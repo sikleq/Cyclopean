@@ -2782,12 +2782,12 @@
    "unreleased": 3
   },
   "line_counts": {
-   "unmatched": 41,
+   "unmatched": 42,
    "described": 66,
    "documented": 80,
    "fix": 25,
    "untracked": 30,
-   "code": 37
+   "code": 36
   },
   "has_notes": true
  },
@@ -2807,6 +2807,26 @@
    "unmatched": 1,
    "documented": 8,
    "described": 1
+  },
+  "has_notes": true
+ },
+ {
+  "id": "2026-11-29",
+  "title": "Minor Update - 11-29-2026",
+  "date": "2026-11-29",
+  "builds": 1,
+  "counts": {
+   "documented": 13,
+   "described": 83,
+   "hidden": 6,
+   "unannounced": 0,
+   "unreleased": 0
+  },
+  "line_counts": {
+   "documented": 14,
+   "described": 8,
+   "unmatched": 5,
+   "code": 1
   },
   "has_notes": true
  }
