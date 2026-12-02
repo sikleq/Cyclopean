@@ -2814,19 +2814,18 @@
   "id": "2026-11-29",
   "title": "Minor Update - 11-29-2026",
   "date": "2026-11-29",
-  "builds": 3,
+  "builds": 4,
   "counts": {
    "documented": 13,
    "described": 69,
-   "hidden": 16,
+   "hidden": 29,
    "unannounced": 0,
-   "unreleased": 0
+   "unreleased": 1
   },
   "line_counts": {
    "documented": 14,
    "described": 7,
-   "unmatched": 6,
-   "code": 1
+   "unmatched": 7
   },
   "has_notes": true
  }
