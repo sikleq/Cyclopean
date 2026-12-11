@@ -2782,12 +2782,12 @@
    "unreleased": 3
   },
   "line_counts": {
-   "unmatched": 42,
+   "unmatched": 43,
    "described": 66,
    "documented": 80,
    "fix": 25,
    "untracked": 30,
-   "code": 36
+   "code": 35
   },
   "has_notes": true
  },
@@ -2828,5 +2828,20 @@
    "unmatched": 7
   },
   "has_notes": true
+ },
+ {
+  "id": "build-6905",
+  "title": "Holiday Greetings from NYC",
+  "date": "2026-12-10",
+  "builds": 2,
+  "counts": {
+   "documented": 0,
+   "described": 0,
+   "hidden": 0,
+   "unannounced": 59,
+   "unreleased": 0
+  },
+  "line_counts": {},
+  "has_notes": false
  }
 ]

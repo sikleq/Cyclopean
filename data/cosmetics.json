@@ -229,6 +229,19 @@
     "hero_kelvin"
    ],
    "files": 1
+  },
+  {
+   "build": 6905,
+   "date": "2026-12-10",
+   "commit": "37c2518b",
+   "kind": "base body",
+   "op": "modified",
+   "subjects": [
+    "hero_bookworm",
+    "hero_deadpack",
+    "hero_frank"
+   ],
+   "files": 6
   }
  ],
  "heroes": {
