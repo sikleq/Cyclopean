@@ -53,7 +53,10 @@ data/tracker_head.txt  last processed tracker commit: update-data.yml checks it 
                           every 15 min and only clones + rebuilds when the tracker moved. GitHub skips
                           most of those cron runs (1 of ~40 overnight on 2026-10-01), so a fallback runs
                           on the maintainer's PC: tools/watch_tracker.ps1 from the Task Scheduler every
-                          20 min dispatches update-data when the tracker moved and nothing is running
+                          20 min dispatches update-data when the tracker moved and nothing is running.
+                          The same task first pulls the bot's data into the local copy (clean main,
+                          fast-forward only, not while a game runs) and rebuilds dist/ for localhost:8791;
+                          log %LOCALAPPDATA%\cyclopean\watch_tracker.log (2026-12-12)
 pipeline/jsonio.py     JSON I/O; *.json.gz is gzip (deterministic, mtime=0) — indexes stay plain JSON
         │
         ▼  (data/ is committed; the site never needs the tracker)
