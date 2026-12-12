@@ -61,6 +61,15 @@ _alias(('golden statue', 'golden statues', 'statue', 'statues'),
                                                                     'spirit', 'weapon', 'firerate', 'movespeed')
         for lv in ('', '_lv2', '_lv3')]
        + [('misc.vdata', 'citadel_breakable_item_container'), ('misc.vdata', 'citadel_breakable_prop_drop_powerups')])
+# things on the ground (2026-11-26: "Soul orb and healing orbs … 7% reduced pickup range", "Floating health snacks
+# pickup range increased from 3m to 3.5m"); the medic trooper drops the healing orb, one per team
+_alias(('soul orb', 'soul orbs'), [('misc.vdata', 'dropped_soul_orb')])
+_alias(('healing orb', 'healing orbs'), [('misc.vdata', 'medic_trooper_aoe_health_pickup_amber'),
+                                         ('misc.vdata', 'medic_trooper_aoe_health_pickup_sapphire')])
+_alias(('health snack', 'health snacks'), [('misc.vdata', 'citadel_pickup_health_float_in_world'),
+                                           ('misc.vdata', 'citadel_pickup_floating_health')])
+# the Unstable Rift event is the King of the Hill mode's parameters ("trailing bonuses … 20% net worth deficit")
+_alias(('unstable rift', 'rift'), [('generic_data.vdata', 'm_KothParams')])
 _alias(('dash', 'dashes'), [('abilities.vdata', 'citadel_ability_dash')])
 _alias(('jump', 'dash jump'), [('abilities.vdata', 'citadel_ability_jump')])
 _alias(('slide', 'sliding'), [('abilities.vdata', 'citadel_ability_slide')])

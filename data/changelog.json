@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-12",
+    "title": "Minor Update 11-26: 16 more lines placed",
+    "items": [
+      "Bug fixes written after an ability's name (“Venator: Gutshot - Fixed …”, “Royal Pestments - T3 Fixed …”) are shown as fixes: 8 lines of 2026-11-26 and 5 of 2026-10-30.",
+      "2026-11-26 lines now point at their fields: soul and healing orb pickup range −7%, health snack pickup range, the Unstable Rift's 20% deficit, Haunts ability damage +30% and Spirit Resist, Sinner's Sacrifice +1% Max HP, Capacitor's tooltip and Street Brawl's last-round souls.",
+      "“N% reduced …” reads as a change by N%: Doorman's gun piercing at 50% reduced damage (2026-03-06) now points at its damage.",
+      "HUD lines of a game system stay interface: “Unstable Rift: The HUD now shows the trailing team's bonus” no longer claims the Rift's numbers."
+    ]
+  },
+  {
     "date": "2026-11-15",
     "title": "Ranked values, fewer repeated rows",
     "items": [

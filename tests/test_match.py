@@ -48,6 +48,39 @@ def test_fixed_amount_is_not_a_bug_fix():
     assert annotate_line('Plated Armor: Fixed on-hit damage', [], {}, {}, {}, {})['status'] == 'fix'
 
 
+def test_percent_before_reduced_is_a_by_percent():
+    # "Soul orb and healing orbs on the ground now have a 7% reduced pickup range" (2026-11-26) was left unmatched
+    from pipeline.match_values import _PCT_LESS
+    assert _PCT_LESS.search('now have a 7% reduced pickup range').group('p') == '7'
+    assert _PCT_LESS.search('deals 30% increased damage').group('p') == '30'
+
+
+def test_new_aliases_name_the_ground_pickups_haunts_and_the_rift():
+    from pipeline import match_rules as r
+    keys = r.alias_keys('Soul orb and healing orbs on the ground now have a 7% reduced pickup range')
+    assert {'misc.vdata:dropped_soul_orb', 'misc.vdata:medic_trooper_aoe_health_pickup_amber'} <= keys
+    assert 'misc.vdata:citadel_pickup_health_float_in_world' in r.alias_keys('Floating health snacks pickup range')
+    # no alias for Haunts: one took the 2026-10-30 "Haunts HP and Damage output" line off the camps' beams and bombs
+    assert not r.alias_keys('Haunts abilities now do 30% more damage')
+    assert 'generic_data.vdata:m_KothParams' in r.alias_keys('Unstable Rift: Trailing bonuses now reach their max')
+
+
+def test_fix_after_ability_name_dash_is_a_fix_only_when_still_unmatched():
+    # 2026-11-26 notes: "Hero: Ability - Fixed ..." and "Ability - T3 Fixed ..." were left unmatched (8 lines).
+    # Read while matching, the dash form took links away from 16 described lines, so it is a last pass.
+    from types import SimpleNamespace
+    from pipeline.match import dash_fix_lines
+    texts = ['Venator: Gutshot - Fixed not hitting enemies hidden in Steam Vents',
+             'Rat King: Royal Pestments - T3 Fixed not working vs shotgun type weapons dealing over 250 damage',
+             'Venator: Gutshot - Hitting an enemy during a ledge grab now breaks the grab before applying knockback',
+             'Lash: Death Slam - Fixed enemies near ledges getting caught on geometry']
+    lines = [{'text': t, 'status': 'unmatched'} for t in texts[:3]] + [{'text': texts[3], 'status': 'described'}]
+    data = {'sections': [{'title': 'Heroes', 'lines': lines}], 'line_counts': {'unmatched': 3, 'described': 1}}
+    assert dash_fix_lines([(SimpleNamespace(id='a', date='2026-11-26', title='A'), data)]) == 2
+    assert [ln['status'] for ln in lines] == ['fix', 'fix', 'unmatched', 'described']
+    assert data['line_counts'] == {'unmatched': 1, 'described': 1, 'fix': 2}
+
+
 def test_global_slow_line_describes_every_slow_not_one():
     from pipeline.match import num
     from pipeline.match_rules import global_line

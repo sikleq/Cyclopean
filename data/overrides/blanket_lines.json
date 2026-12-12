@@ -94,6 +94,46 @@
         {"file": "misc.vdata", "path": "^m_vecPickups|^m_vecPrimaryPickups|^m_iMatchTimeMinsForLevel[23]Pickups$|^m_iLootListDeckSize$|^m_fl(Primary|Powerup)DropChance$", "id": "^citadel_breakable_(item_container|prop_drop_powerups)$"},
         {"file": "generic_data.vdata", "path": "^@add$", "id": "^m_BreakablePowerupLootParams$"}
       ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Haunts abilities now do 30% more damage",
+      "why": "Every damage number of the camps' attacks went x1.3 (Lob Fire 110 -> 143, Sludge 22 -> 28.6, explode on death 82.5 -> 107.3). Those attacks live in modifiers.vdata, outside the camps' own records the word 'Haunts' reaches; an alias for them took the 2026-10-30 'Haunts HP and Damage output' line off its other attacks (beams, bombs, melee), so this one line is tied here.",
+      "match": [
+        {"file": "modifiers.vdata", "path": "Damage|DPS", "id": "^(citadel|modifier)_neutral_attack_"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Haunts Spirit Resist increased by 10%",
+      "why": "The camps' resist modifier was rebuilt: 'ability damage reduction 55%' went away and a Spirit Resist value (65%) came in its place, so no field moved by 10% for the matcher to find. Only the values of that modifier.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_vecIntrinsicModifiers\\{strong_neutral_bullet_armor\\}\\.m_vecScriptValues", "id": "^neutral_"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Sinner's Sacrifice damage per hit increased from 80 to 80 + 1% Max HP",
+      "why": "The 80 stayed; the '+ 1% Max HP' is a new field (Retaliate Damage Max Health 1%) that did not exist before, so the line's pair 80 -> 80 matches nothing.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_flRetaliateDamageMaxHealthPercent$", "id": "^neutral_sinners_sacrifice$"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Capacitor: The tooltip now shows which movement abilities it disables",
+      "why": "The tooltip flag the line describes (Tooltip Show Enemy Movement Abilities) appeared on the item; a line about a tooltip is kept off fields by the matcher.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_bTooltipShowEnemyMovementAbilities$", "id": "^upgrade_capacitor$"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Street Brawl: Final round now reaches the max 35 boons instead of 34",
+      "why": "Boons come from souls: the last round's souls went 14000 -> 14600, the one number of Street Brawl that moved; the notes give boons, the files souls.",
+      "match": [
+        {"file": "generic_data.vdata", "path": "^m_vecGoldPerRound$", "id": "^m_StreetBrawl$"}
+      ]
     }
   ]
 }

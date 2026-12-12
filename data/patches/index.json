@@ -2081,8 +2081,8 @@
    "unreleased": 0
   },
   "line_counts": {
-   "unmatched": 49,
-   "documented": 475,
+   "unmatched": 48,
+   "documented": 476,
    "described": 310,
    "untracked": 2,
    "fix": 9,
@@ -2545,14 +2545,14 @@
   "builds": 13,
   "counts": {
    "documented": 1,
-   "described": 677,
-   "hidden": 505,
+   "described": 675,
+   "hidden": 507,
    "unannounced": 0,
    "unreleased": 262
   },
   "line_counts": {
-   "untracked": 154,
-   "described": 9,
+   "untracked": 155,
+   "described": 8,
    "unmatched": 38,
    "fix": 4,
    "documented": 1
@@ -2711,18 +2711,18 @@
   "date": "2026-10-30",
   "builds": 9,
   "counts": {
-   "documented": 228,
-   "described": 63,
+   "documented": 229,
+   "described": 62,
    "hidden": 80,
    "unannounced": 0,
    "unreleased": 1
   },
   "line_counts": {
-   "unmatched": 26,
+   "unmatched": 21,
    "heading": 4,
-   "described": 53,
-   "documented": 155,
-   "fix": 5,
+   "described": 52,
+   "documented": 156,
+   "fix": 10,
    "rounded": 14,
    "untracked": 3,
    "code": 9
@@ -2775,17 +2775,18 @@
   "date": "2026-11-26",
   "builds": 1,
   "counts": {
-   "documented": 142,
-   "described": 140,
-   "hidden": 141,
+   "documented": 150,
+   "described": 160,
+   "hidden": 113,
    "unannounced": 0,
    "unreleased": 3
   },
   "line_counts": {
-   "unmatched": 43,
-   "described": 66,
-   "documented": 80,
-   "fix": 25,
+   "unmatched": 27,
+   "described": 72,
+   "documented": 81,
+   "rounded": 1,
+   "fix": 33,
    "untracked": 30,
    "code": 35
   },

@@ -48,7 +48,8 @@ from .match_window import (BUILDS, LISTED_STATES, LIST_FILES, LIST_IDS, RELEASED
                            window_changes, window_states)
 from .match_passes import (KEY_KINDS, KEY_LIMIT, KEY_MAX_PCT, LATE_DAYS, LOC_GROUPS, LOC_LIMIT, SHARED_NAMES, States,  # noqa: F401
                            _CONVAR_OP, _CONVAR_ORDER, _DIGIT, _LOOK_LINE, _SOUND_WORD, _TEST_ENTITY, _abilities_blob,
-                           _chain_hit, _days, _late_hit, _subject_of, code_lines, key_changes, late_landings,
+                           _chain_hit, _days, _late_hit, _subject_of, code_lines, dash_fix_lines, key_changes,
+                           late_landings,
                            repeated_lines, sentence, slim_extras, text_state, texts_with_values)
 # second split 2026-11-13: match_score (who a line names, the score of a change for it) and match_lines (reading one
 # line); the record's output, events, blankets, release and late-window passes stay here
@@ -554,6 +555,7 @@ def run() -> None:
     print('notes that landed in a later build:', late_landings(results, cat))
     print('lines repeated from a later patch (edited posts):', repeated_lines(results))
     print('lines about unmoved files (in the code):', code_lines(results))
+    print('bug fixes named after an ability ("Ability - Fixed"):', dash_fix_lines(results))
     for p, data in results:
         jsonio.dump(OUT / f'{p.id}.json.gz', data)
         index.append({'id': p.id, 'title': p.title, 'date': p.date[:10], 'builds': len(p.builds),

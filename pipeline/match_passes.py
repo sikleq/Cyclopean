@@ -317,6 +317,27 @@ _SOUND_WORD = re.compile(r'\b(sounds?|audio|sfx|music|voice)\b', re.I)
 _DIGIT = re.compile(r'\d')
 
 
+# "Venator: Gutshot - Fixed …", "Rat King: Royal Pestments - T3 Fixed …": a fix named after the ability. Only for
+# lines still unmatched at the very end: read while matching, the dash form cost lines their links (2026-12-12).
+_DASH_FIX = re.compile(r'\s[-–—]\s*(T\d\s+)?(fixed|fix(es)?)\b', re.I)
+
+
+def dash_fix_lines(results: list[tuple[Patch, dict]]) -> int:
+    """A line still unmatched after every other pass whose ability part starts with 'Fixed' is a bug fix ('fix'),
+    not a matcher miss. Runs after `code_lines`, so a fix in unmoved code keeps its 'code' status."""
+    n = 0
+    for _p, data in results:
+        for s in data['sections']:
+            for ln in s['lines']:
+                if ln['status'] != 'unmatched' or not _DASH_FIX.search(ln['text']):
+                    continue
+                ln['status'] = 'fix'
+                data['line_counts']['unmatched'] -= 1
+                data['line_counts']['fix'] = data['line_counts'].get('fix', 0) + 1
+                n += 1
+    return n
+
+
 def code_lines(results: list[tuple[Patch, dict]]) -> int:
     """A line about a hero, an ability or an item whose game files did not move in its window, nor in a
     later one within LATE_DAYS, is a change in the game's code ("Vyper: Sliding uphill now allows for

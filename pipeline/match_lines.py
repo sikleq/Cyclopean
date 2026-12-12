@@ -552,6 +552,11 @@ def _line_words(ln: _Line) -> dict:
                 and (subject.kind != 'hero' or not ability_hits or ent_key(c) in ability_hits)]
         if gone:
             return _link(result, gone, text, 'described')
+    if subject.kind == 'alias' and not pairs and by_pct is None and _PRESENTATION_LINE.search(rest):
+        # a game system's line about its HUD with no numbers is interface: "Unstable Rift: The HUD now shows the
+        # trailing team's bonus" is not its new Trailing Bonus Full Deficit 20% (2026-11-26)
+        result['status'], result['topic'] = 'untracked', 'interface'
+        return result
     linked = [c for c in pool if on_topic(c) or named_whole(c)] or [c for c in pool if came(c)]
     # the ability the line names, when it has such a field: "Siphon Life range now scales…" is not
     # Seismic Impact's collide radius
