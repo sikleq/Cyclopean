@@ -65,6 +65,30 @@ def test_new_aliases_name_the_ground_pickups_haunts_and_the_rift():
     assert 'generic_data.vdata:m_KothParams' in r.alias_keys('Unstable Rift: Trailing bonuses now reach their max')
 
 
+def test_interface_lines_of_2026_11_26_are_untracked():
+    from pipeline.match_rules import untracked_topic
+    for text in ("Added an indicator next to the stamina meter that shows your remaining air jumps",
+                 'Weapon Stats panel now shows Bullets per shot for guns that fire multiple pellets',
+                 'Added a few new graphs to the post-match player graph list',
+                 "Swapping heroes now loads the incoming hero's saved build and next ability upgrade immediately"):
+        assert untracked_topic(text) == 'interface', text
+    # a line about an item or ability: only for what it shows on screen
+    assert untracked_topic(' Now shows the instant cast target indicator on the targeted ally', has_subject=True) \
+        == 'interface'
+    assert untracked_topic(" Baba's Brew - Brew bar segments are now always colored and show an icon for each brew",
+                           has_subject=True) == 'interface'
+    assert untracked_topic(' Now shows enemies through walls while channeling', has_subject=True) is None
+
+
+def test_similar_fixes_line_is_a_fix():
+    from types import SimpleNamespace
+    from pipeline.match import dash_fix_lines
+    lines = [{'text': 'Applied similar fixes to Spellslinger and Radiant Regeneration for the above list',
+              'status': 'unmatched'}]
+    data = {'sections': [{'title': 'Items', 'lines': lines}], 'line_counts': {'unmatched': 1}}
+    assert dash_fix_lines([(SimpleNamespace(id='a', date='2026-11-26', title='A'), data)]) == 1
+
+
 def test_fix_after_ability_name_dash_is_a_fix_only_when_still_unmatched():
     # 2026-11-26 notes: "Hero: Ability - Fixed ..." and "Ability - T3 Fixed ..." were left unmatched (8 lines).
     # Read while matching, the dash form took links away from 16 described lines, so it is a last pass.
@@ -693,6 +717,30 @@ def test_blanket_lines_cover_only_their_scope():
     assert [e['change']['status'] for e in evs] == ['described', 'hidden']
     assert lines[0]['status'] == lines[1]['status'] == 'described'
     assert lines[0]['changes'] == [stat.key] and stat.lines == [lines[0]['text']]
+
+
+def test_a_blanket_covers_console_variables_only_when_a_scope_names_them():
+    # 2026-11-26: "comeback souls redirected … up to 80% (previously a flat 70%)" is the convar 0.7 -> 0.8 alone
+    from pipeline.match import blanket_lines
+    cv = MChange('convars', 'citadel_comeback_redirect_fraction', 'citadel_comeback_redirect_fraction', 'change',
+                 0.7, 0.8, 'balance', 'convar', None, 'x', False)
+    other = MChange('convars', 'citadel_bot_drill', 'citadel_bot_drill', 'add', None, 0, 'balance', 'convar', None,
+                    'x', False)
+    lines = [{'text': 'Players above their own team have comeback souls redirected', 'status': 'unmatched',
+              'changes': []}]
+    wide = [{'patch': 'p', 'line': 'comeback souls redirected', 'match': [{'path': 'citadel_'}]}]
+    assert blanket_lines('p', [{'title': 'G', 'lines': lines}], [cv, other], [], {}, wide) == 0
+    named = [{'patch': 'p', 'line': 'comeback souls redirected',
+              'match': [{'file': 'convars', 'id': '^citadel_comeback_redirect_'}]}]
+    assert blanket_lines('p', [{'title': 'G', 'lines': lines}], [cv, other], [], {}, named) == 1
+    assert (cv.status, other.status, lines[0]['status']) == ('described', 'hidden', 'described')
+    # a variable that takes no part in matching (the sandbox drills) is claimed in the window's list
+    listed = [{'name': 'citadel_bot_drill_retreat_distance', 'op': 'add', 'new': '10'}]
+    drill = [{'text': 'Sandbox: Added a "McGinnis - Wall Barrage" bot drill', 'status': 'unmatched', 'changes': []}]
+    one = [{'patch': 'p', 'line': 'McGinnis - Wall Barrage', 'match': [{'file': 'convars', 'id': '^citadel_bot_drill'}]}]
+    assert blanket_lines('p', [{'title': 'G', 'lines': drill}], [], [], {}, one, convars=listed) == 1
+    assert listed[0]['_blanket'] == 'described' and drill[0]['status'] == 'described'
+    assert drill[0]['changes'] == ['convars:citadel_bot_drill_retreat_distance:citadel_bot_drill_retreat_distance']
 
 
 def test_the_blanket_file_is_valid():

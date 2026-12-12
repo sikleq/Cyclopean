@@ -16,7 +16,7 @@ How patch-note lines meet the files: statuses and tags. Split out of `architectu
   the biggest changes and patch notes written from the files |
 | unreleased | a change to a hero still in development at that build — flask mark, violet rows; kept in "Only hidden" |
 | heading (line) | a bare entity name ("Sinclair") heading the lines below it: those lines get it as their subject |
-| untracked (line) | sound / visuals / interface / map / bots / performance / forum links: not in the diffed vdata, so not a matcher failure (`match_rules.untracked_topic`; a line with numbers is never untracked) |
+| untracked (line) | sound / visuals / interface / map / bots / performance / forum links: not in the diffed vdata, so not a matcher failure (`match_rules.untracked_topic`; a line with numbers is never untracked; a line about a hero or item only for its sound, looks, or what it shows on screen — "now shows the … indicator", "bar segments", `_SUBJECT_UI`, 2026-11-26) |
 | nodata (line) | the patch predates every tracker (May 2024): nothing to compare with |
 | repeated (line) | an edited Steam post carries a line that a later patch's notes have and match (the 2026-03-06 post holds 03-21 lines): points to that patch |
 | code (line) | the line is about a hero / ability / item whose gameplay files did not move in the window nor within `LATE_DAYS` after it ("Vyper: Sliding uphill now allows for lateral movement"): the change lives in the game's code, which is not compared (`match_passes.code_lines`, last pass). Not for lines with numbers (more likely our miss) — those stay unmatched; a quiet line about sounds or looks becomes untracked instead |
@@ -454,7 +454,9 @@ Announced features (hidden-story review 2026-10-05):
   unmatched / untracked. Only the event: the new entity's numbers stay hidden.
 - Lines that announce a whole feature without numbers cover the changes
   `data/overrides/blanket_lines.json` scopes to them, by field and kind of operation, never a
-  whole file (`match.blanket_lines`, each entry with its "why"): 2025-05-08 "All hero stats
+  whole file (`match.blanket_lines`, each entry with its "why"; console variables only when a scope says
+  `"file": "convars"`, also those that take no part in matching — the sandbox drills, the parade's switch,
+  claimed in the window's list; 2026-11-26 has 13 such lines): 2025-05-08 "All hero stats
   rebalanced" (base stats and per-boon growth), "Adjusted objective health values" (building
   health fields), "Full shop rework, including many new items" (items added / removed only — the
   numbers of items that stayed keep the eye: audit TRUE_HIDDEN); Old Gods "an Enhanced or

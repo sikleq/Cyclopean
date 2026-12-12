@@ -97,6 +97,55 @@
     },
     {
       "patch": "2026-11-26",
+      "line": "comeback souls redirected to the two poorest teammates",
+      "why": "The redirect is console variables only: its fraction 0.7 -> 0.8 (the line's 70% -> 80%) and a new ratio 1.2 at which it is reached (the line's '20% above'). No vdata field.",
+      "match": [
+        {"file": "convars", "id": "^citadel_comeback_redirect_(fraction|max_ratio)$"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Crowley",
+      "why": "The parade the opening line tells of: its floats and their turkey boxes came with the patch, switched on and timed by new console variables (citadel_seasonal_thanksgiving true, float boxes every 180 s). Only their arrival and the switches: the turkey's numbers stay hidden.",
+      "match": [
+        {"file": "convars", "id": "^citadel_seasonal_thanksgiving"},
+        {"file": "misc.vdata", "path": "^@add$", "id": "^(citadel_breakable_prop_parade_float_box|prop_parade_float_|turkey_pickup)"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Rejuv crystals have numbers next to them",
+      "why": "The numbers are a label drawn over the crystals; a new console variable sizes it (citadel_item_rejuvenator_label_scale 2).",
+      "match": [
+        {"file": "convars", "id": "^citadel_item_rejuvenator_label_scale$"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "McGinnis - Wall Barrage",
+      "why": "The sandbox bot drills are new console variables (citadel_bot_drill_*): the 10 m the line gives is citadel_bot_drill_retreat_distance 10. The drill list covers every drill of the patch's sandbox lines; this is the one line among them left without a match.",
+      "match": [
+        {"file": "convars", "id": "^citadel_bot_drill"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Momentum preservation upon using the jetpack",
+      "why": "Danny's jetpack is Chimera Mk1 (ability_deadpack_rocketeer); its movement springs moved. Which spring is which line is a guess: the surplus spring 3.5 -> 3 (less pull back of extra speed) for the momentum line.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_flIntentSpaceSurplusSpringStrength$", "id": "^ability_deadpack_rocketeer$"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "decreased jetpack's ability to switch directions",
+      "why": "The two springs that came with the patch (opposing 6.1, lateral scale 0.9) for turning against or across the flight; which spring is which line is a guess.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_flIntentSpace(Opposing|Lateral)Spring", "id": "^ability_deadpack_rocketeer$"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
       "line": "Haunts abilities now do 30% more damage",
       "why": "Every damage number of the camps' attacks went x1.3 (Lob Fire 110 -> 143, Sludge 22 -> 28.6, explode on death 82.5 -> 107.3). Those attacks live in modifiers.vdata, outside the camps' own records the word 'Haunts' reaches; an alias for them took the 2026-10-30 'Haunts HP and Damage output' line off its other attacks (beams, bombs, melee), so this one line is tied here.",
       "match": [

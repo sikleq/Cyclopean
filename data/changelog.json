@@ -1,6 +1,17 @@
 [
   {
     "date": "2026-12-12",
+    "title": "Minor Update 11-26: 14 more lines placed",
+    "items": [
+      "The comeback souls line points at its console variables: the redirect 70% → 80% and the 20% at which it is reached.",
+      "Deadman Danny's two jetpack lines point at Chimera Mk1's movement springs (which spring belongs to which line is our guess).",
+      "The parade line points at the Thanksgiving floats, the turkey boxes and their switches; Seasonal events on the Game page has a Thanksgiving part.",
+      "The McGinnis bot drill and the Rejuvenator crystal numbers point at their new console variables (they stay in the patch archive).",
+      "Interface lines are tagged as interface: the stamina meter's air jump indicator, the Weapon Stats panel, the post-match graphs, the saved build on hero swap, Scourge's target indicator, Baba's brew bar. “Applied similar fixes …” is a fix."
+    ]
+  },
+  {
+    "date": "2026-12-12",
     "title": "Minor Update 11-26: 16 more lines placed",
     "items": [
       "Bug fixes written after an ability's name (“Venator: Gutshot - Fixed …”, “Royal Pestments - T3 Fixed …”) are shown as fixes: 8 lines of 2026-11-26 and 5 of 2026-10-30.",

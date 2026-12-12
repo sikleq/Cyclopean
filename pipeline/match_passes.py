@@ -319,7 +319,8 @@ _DIGIT = re.compile(r'\d')
 
 # "Venator: Gutshot - Fixed …", "Rat King: Royal Pestments - T3 Fixed …": a fix named after the ability. Only for
 # lines still unmatched at the very end: read while matching, the dash form cost lines their links (2026-12-12).
-_DASH_FIX = re.compile(r'\s[-–—]\s*(T\d\s+)?(fixed|fix(es)?)\b', re.I)
+# … and "Applied similar fixes to Spellslinger and Radiant Regeneration for the above list" (the fix line before it)
+_DASH_FIX = re.compile(r'\s[-–—]\s*(T\d\s+)?(fixed|fix(es)?)\b|\b(similar|same) fix(es)?\b', re.I)
 
 
 def dash_fix_lines(results: list[tuple[Patch, dict]]) -> int:

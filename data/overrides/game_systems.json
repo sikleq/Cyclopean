@@ -19,7 +19,11 @@
         {"id": "winter", "name": "Winter", "match": [
           "abilities[.]vdata:cosmetic_ability_snowball#",
           "misc[.]vdata:citadel_breakable_prop_xmas",
-          "modifiers[.]vdata:modifier_[a-z_]*(snowball|xmas|holiday)"]}
+          "modifiers[.]vdata:modifier_[a-z_]*(snowball|xmas|holiday)"]},
+        {"id": "thanksgiving", "name": "Thanksgiving", "match": [
+          "misc[.]vdata:(citadel_breakable_prop_parade_float_box|prop_parade_float_|turkey_pickup)",
+          "modifiers[.]vdata:modifier_[a-z_]*turkey",
+          "convar:citadel_seasonal_thanksgiving"]}
       ]
     },
     {

@@ -12,8 +12,8 @@
    "unreleased": 0
   },
   "line_counts": {
-   "nodata": 63,
-   "untracked": 9,
+   "nodata": 62,
+   "untracked": 10,
    "fix": 10
   },
   "has_notes": true
@@ -766,13 +766,13 @@
   },
   "line_counts": {
    "unmatched": 73,
-   "untracked": 39,
+   "untracked": 40,
    "fix": 30,
    "described": 37,
    "rounded": 5,
    "documented": 136,
    "mismatch": 2,
-   "code": 3
+   "code": 2
   },
   "has_notes": true
  },
@@ -1030,8 +1030,8 @@
    "unreleased": 31
   },
   "line_counts": {
-   "untracked": 23,
-   "unmatched": 44,
+   "untracked": 25,
+   "unmatched": 42,
    "fix": 22,
    "heading": 1,
    "documented": 132,
@@ -1397,12 +1397,12 @@
    "unreleased": 0
   },
   "line_counts": {
-   "unmatched": 2,
+   "unmatched": 1,
    "documented": 17,
    "fix": 3,
+   "untracked": 8,
    "described": 3,
-   "heading": 2,
-   "untracked": 7
+   "heading": 2
   },
   "has_notes": true
  },
@@ -2776,19 +2776,19 @@
   "builds": 1,
   "counts": {
    "documented": 150,
-   "described": 160,
-   "hidden": 113,
+   "described": 172,
+   "hidden": 101,
    "unannounced": 0,
    "unreleased": 3
   },
   "line_counts": {
-   "unmatched": 27,
-   "described": 72,
+   "described": 78,
    "documented": 81,
    "rounded": 1,
-   "fix": 33,
-   "untracked": 30,
-   "code": 35
+   "fix": 34,
+   "unmatched": 14,
+   "untracked": 38,
+   "code": 33
   },
   "has_notes": true
  },

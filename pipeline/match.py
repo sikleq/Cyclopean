@@ -195,7 +195,8 @@ def _in_scope(scope: dict, file: str, eid: str, path: str, op: str, kind: str | 
 
 
 def blanket_lines(pid: str, sections: list[dict], changes: list[MChange], events: list[dict],
-                  cat: dict[str, dict], blankets: list[dict] | None = None) -> int:
+                  cat: dict[str, dict], blankets: list[dict] | None = None,
+                  convars: list[dict] | None = None) -> int:
     """A line that announces a whole feature without numbers ('Full shop rework, including many new items')
     covers the changes `data/overrides/blanket_lines.json` scopes to it — by field and kind of operation, never a
     whole file. Only hidden changes move (to 'described', linked to the line). Returns the changes it covered."""
@@ -208,8 +209,11 @@ def blanket_lines(pid: str, sections: list[dict], changes: list[MChange], events
         if line is None:
             continue
         scopes = b.get('match') or []
+        # console variables only when a scope names them ("file": "convars"): the comeback redirect 0.7 -> 0.8 of
+        # 2026-11-26 is a convar and nothing else
+        convars_ok = any(sc.get('file') == 'convars' for sc in scopes)
         for c in changes:
-            if c.status != 'hidden' or c.file == 'convars':
+            if c.status != 'hidden' or (c.file == 'convars' and not convars_ok):
                 continue
             kind = cat.get(ent_key(c), {}).get('kind') or c.kind
             if any(_in_scope(sc, c.file, c.eid, c.path, c.op, kind) for sc in scopes):
@@ -217,6 +221,17 @@ def blanket_lines(pid: str, sections: list[dict], changes: list[MChange], events
                 c.lines.append(line['text'])
                 _claim_line(line, c.key)
                 n += 1
+        if convars_ok:
+            # a console variable that takes no part in matching (added outside a game system, or not a number:
+            # the sandbox drills, the parade's switch, 2026-11-26) is claimed in the window's list itself
+            in_changes = {c.eid for c in changes if c.file == 'convars'}
+            for cv in convars or ():
+                if cv['name'] in in_changes or cv.get('_blanket'):
+                    continue
+                if any(_in_scope(sc, 'convars', cv['name'], cv['name'], cv.get('op') or '', None) for sc in scopes):
+                    cv['_blanket'] = 'described'
+                    _claim_line(line, f"convars:{cv['name']}:{cv['name']}")
+                    n += 1
         for ev in events:
             ch = ev['change']
             op = ch['path'].lstrip('@')
@@ -317,12 +332,14 @@ def build_patch(p: Patch, cat: dict[str, dict]) -> dict:
         # lines that announce what came or went, and features announced in one sentence (after the
         # unreleased pass: work on a hero still in development stays "Before release")
         name_events(sections, events)
-        blanket_lines(p.id, sections, changes, events, cat)
+        blanket_lines(p.id, sections, changes, events, cat, convars=extras['convars'])
     entities: dict[str, dict] = {}
     cv_status = {c.eid: c.status for c in changes if c.file == 'convars'}
     for cv in extras['convars']:
         # a hero's release post is the window's notes: what it left out is hidden (release_pass)
-        cv['status'] = cv_status.get(cv['name'], 'unannounced' if not p.notes and not p.release else 'hidden')
+        cv['status'] = cv_status.get(cv['name']) or cv.pop('_blanket', None) or (
+            'unannounced' if not p.notes and not p.release else 'hidden')
+        cv.pop('_blanket', None)
     shared = SharedGroups()
     alike = alike_in_modifiers(changes)
     for c in changes:

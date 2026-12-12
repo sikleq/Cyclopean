@@ -436,7 +436,10 @@ UNTRACKED_TOPICS = (
                              r'kill ?feed|chat|party|friends?|invites?|matchmaking|queue|lobby|profile|localization|'
                              r'translations?|sandbox|hero labs?|tutorial|camera|mouse|controller|damage report|'
                              r'default builds?|suggested|hud message|voice chat|text chat|mute|report(ing)? players?|'
-                             r'settings? options?|options? (menu|to (show|hide|toggle)))\b',
+                             r'settings? options?|options? (menu|to (show|hide|toggle))|'
+                             # 2026-11-26: "next to the stamina meter", "Weapon Stats panel now shows…", "new graphs
+                             # to the post-match player graph list", "loads the incoming hero's saved build"
+                             r'stamina meter|stats? panel|graphs?|post-?match|saved builds?)\b',
                              re.I)),
     # map geometry only: "walls"/"cover"/"zipline"/"bounce pad"/"geometry" appear in gameplay
     # lines ("can be cast through walls", "no longer prevents zipline usage", Holliday's Bounce Pad)
@@ -457,6 +460,9 @@ _ENGINE_WITH_DIGITS = re.compile(r'\b(tick ?rate|fps|\d+ ?hz|shaders?|dlss|fsr\d
 # a line about a hero or an ability can only be untracked for its sound or looks:
 # "Holliday: Bounce Pad now provides air control" is gameplay whatever the words
 SUBJECT_TOPICS = ('sound', 'visual')
+# … or for what it shows on screen and nothing else (2026-11-26): "Scourge: Now shows the instant cast target
+# indicator on the targeted ally", "Baba: Baba's Brew - Brew bar segments are now always colored and show an icon"
+_SUBJECT_UI = re.compile(r'\bshows? (the |an? )?[\w ]{0,30}?\b(indicator|icon)s?\b|\bbar segments?\b', re.I)
 SECTION_TOPICS = (
     ('sound', re.compile(r'sound|music|\bvo\b|audio', re.I)),
     ('visual', re.compile(r'visual|art|cosmetic', re.I)),
@@ -475,6 +481,8 @@ def untracked_topic(text: str, section: str = '', has_subject: bool = False) -> 
         if not has_subject and _ENGINE_WITH_DIGITS.search(rest):
             return 'performance'
         return None
+    if has_subject and _SUBJECT_UI.search(rest):
+        return 'interface'
     for topic, rx in UNTRACKED_TOPICS:
         if has_subject and topic not in SUBJECT_TOPICS:
             continue

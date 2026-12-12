@@ -650,11 +650,14 @@ def test_every_gameplay_row_lands_on_a_hero_item_unit_or_game_page():
 def test_every_announced_console_variable_is_on_a_game_page():
     """Valve's own numbers ("Respawn Time at 20 minutes increased from 35s to 38s") never only in the archive."""
     from builders.common import load_json
-    from builders.game_systems import convar_place
+    from builders.game_systems import _hide, convar_place
     missed = []
     for row in load_json('patches/index.json'):
         for x in load_json(f'patches/{row["id"]}.json.gz').get('extras', {}).get('convars', []):
-            if x.get('status') in ('documented', 'described') and not convar_place(x):
+            # (a variable the Game section leaves to the archive by its rule — client only, bots, display — may be
+            # what a line announces: the sandbox drills and the Rejuvenator label of 2026-11-26)
+            archive_only = 'gamedll' not in str(x.get('flags') or '').split() or _hide().search(x['name'])
+            if x.get('status') in ('documented', 'described') and not archive_only and not convar_place(x):
                 missed.append((row['id'], x['name']))
     assert not missed, missed
 
