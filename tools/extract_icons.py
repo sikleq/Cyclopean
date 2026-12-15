@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools'))
 
-from pipeline import cache, tracker  # noqa: E402
+from pipeline import cache, icon_state, tracker  # noqa: E402
 
 # Source2Viewer-CLI: env var, else a copy in vendor/vrf/ (git-ignored), else PATH.
 VRF = Path(os.environ.get('CYCLOPEAN_VRF')
@@ -645,6 +645,11 @@ def main() -> int:
     if not args.check:
         MANIFEST.parent.mkdir(parents=True, exist_ok=True)
         MANIFEST.write_text(json.dumps(dict(sorted(manifest.items())), indent=1), encoding='utf-8', newline='\n')
+    if not args.check and not args.skip_extract:
+        inf = VPK.parent / 'steam.inf'
+        found = re.search(r'^ClientVersion=(\d+)', inf.read_text(encoding='utf-8'), re.M) if inf.exists() else None
+        if found:
+            icon_state.write(int(found.group(1)))
     if UNREAD:
         print(f'{len(UNREAD)} textures Source2Viewer-CLI could not read were decoded by tools/vtex.py')
     print(f'icons: {len(manifest)} stored, {len(missing)} missing ({len(unexpected)} not allow-listed)')

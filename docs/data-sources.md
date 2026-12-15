@@ -100,6 +100,10 @@ buckets, bot difficulty, HUD button hints, spline tangents, recoil seeds.
   on a green `pytest` it commits and pushes only `icons/` (`data: icons build N`). A failed run is remembered in
   `%LOCALAPPDATA%\cyclopean\icons_failed.txt` and not repeated until a build changes. A re-encode of an unchanged
   picture is skipped (`_same_pixels`, tolerance 16 levels) so a new libwebp does not rewrite hundreds of files.
+- `icons/build.json` (written by the extractor) is the game build the pictures were cut from. While it is older than
+  the data's build, and by at most 3 days, `tests/test_vis_art.py` does not demand the new hero's art (Steam has not
+  updated the maintainer's PC yet; `pipeline/icon_state.py`); the watcher fetches it when the game updates. Equal builds,
+  or a lag over 3 days, is strict again, so a really lost picture still turns CI red (2026-12-15).
 - Which images to take comes from the tracker clone's vdata, so the script pulls the tracker first (`--no-sync`
   skips it): a clone left at 2026-10-16 had no Nurse Harrow, her abilities stayed without icons and CI was red for
   three builds (2026-10-21). The game folder itself is kept current by Steam.

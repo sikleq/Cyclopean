@@ -103,7 +103,11 @@ function Update-Icons {
     Push-Location $root
     try {
         & $py tools/extract_icons.py *> $extractLog
-        if ($LASTEXITCODE -ne 0) { Write-Log "icons: extract_icons exit $LASTEXITCODE for $key (see extract_icons.log)"; $key | Set-Content $failed; return }
+        # exit 1 with its summary line = some art is not in the installed game yet (Steam lags the tracker): keep
+        # what exists, icons/build.json says which build it is, and pytest decides. No summary = a real crash.
+        if ($LASTEXITCODE -ne 0 -and -not (Select-String -LiteralPath $extractLog -Pattern '^icons: \d+ stored' -Quiet)) {
+            Write-Log "icons: extract_icons crashed ($LASTEXITCODE) for $key (see extract_icons.log)"; $key | Set-Content $failed; return
+        }
         git add -A icons
         if (-not (git status --porcelain icons | Out-String).Trim()) { Write-Log "icons: build $ver, nothing changed"; $key | Set-Content $stamp; return }
         & $py -m pytest -q *> (Join-Path $LogDir 'icons_pytest.log')
