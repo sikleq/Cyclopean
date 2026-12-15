@@ -80,7 +80,7 @@ function Update-Icons {
     $inf = Join-Path $game 'game\citadel\steam.inf'
     if (-not (Test-Path -LiteralPath $inf)) { return }
     $ver = ((Select-String -LiteralPath $inf -Pattern '^ClientVersion=(\d+)').Matches.Groups[1].Value)
-    $manifest = Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $game))) 'appmanifest_1422450.acf'
+    $manifest = Join-Path (Split-Path -Parent (Split-Path -Parent $game)) 'appmanifest_1422450.acf'
     if ((Test-Path -LiteralPath $manifest) -and -not (Select-String -LiteralPath $manifest -Pattern '"StateFlags"\s+"4"' -Quiet)) { return }  # Steam is mid-update
     $head = ((git ls-remote $Tracker HEAD) -split "`t")[0]
     if (-not $head) { return }
@@ -99,10 +99,10 @@ function Update-Icons {
     }
     New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
     $py = (Get-Command python).Source
-    $log = Join-Path $LogDir 'extract_icons.log'
+    $extractLog = Join-Path $LogDir 'extract_icons.log'   # not $log: names are case-insensitive and Write-Log reads $Log
     Push-Location $root
     try {
-        & $py tools/extract_icons.py *> $log
+        & $py tools/extract_icons.py *> $extractLog
         if ($LASTEXITCODE -ne 0) { Write-Log "icons: extract_icons exit $LASTEXITCODE for $key (see extract_icons.log)"; $key | Set-Content $failed; return }
         git add -A icons
         if (-not (git status --porcelain icons | Out-String).Trim()) { Write-Log "icons: build $ver, nothing changed"; $key | Set-Content $stamp; return }
