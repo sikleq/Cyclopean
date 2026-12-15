@@ -1288,6 +1288,7 @@
  "misc:small_gold_pickup": "units/_mark/gold.webp",
  "misc:souls_powerup_pickup": "game/powerup_souls.webp",
  "misc:survival_powerup_pickup": "misc/survival_powerup_pickup.svg",
+ "misc:turkey_pickup": "misc/turkey_pickup.webp",
  "misc:xp_orb": "game/icon_soul.svg",
  "misc:xp_orb_idol_dropoff": "game/soul_jar_marker_return.webp",
  "misc:xp_orb_koth_giveup": "game/minimap_icon_koth.svg",
