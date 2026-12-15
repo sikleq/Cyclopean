@@ -70,7 +70,58 @@ function Sync-LocalCopy {
     } finally { Pop-Location }
 }
 
+function Update-Icons {
+    # Game pictures come from the INSTALLED game (extract_icons.py), so nothing on GitHub can make them.
+    # Run it once per (installed build, tracker HEAD); commit and push only icons/ when pytest is green
+    # (owner 2026-12-15: "with automatic push"). A failed run is not repeated until a build changes.
+    $ErrorActionPreference = 'Continue'     # python/git write progress to stderr; only exit codes matter here
+    $root = Split-Path -Parent $PSScriptRoot
+    $game = if ($env:CYCLOPEAN_GAME) { $env:CYCLOPEAN_GAME } else { 'C:\Program Files (x86)\Steam\steamapps\common\Deadlock' }
+    $inf = Join-Path $game 'game\citadel\steam.inf'
+    if (-not (Test-Path -LiteralPath $inf)) { return }
+    $ver = ((Select-String -LiteralPath $inf -Pattern '^ClientVersion=(\d+)').Matches.Groups[1].Value)
+    $manifest = Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $game))) 'appmanifest_1422450.acf'
+    if ((Test-Path -LiteralPath $manifest) -and -not (Select-String -LiteralPath $manifest -Pattern '"StateFlags"\s+"4"' -Quiet)) { return }  # Steam is mid-update
+    $head = ((git ls-remote $Tracker HEAD) -split "`t")[0]
+    if (-not $head) { return }
+    $key = "$ver $head"
+    $stamp = Join-Path $LogDir 'icons_stamp.txt'
+    $failed = Join-Path $LogDir 'icons_failed.txt'
+    foreach ($f in $stamp, $failed) { if ((Test-Path $f) -and ((Get-Content $f -Raw).Trim() -eq $key)) { return } }
+    if (Get-Process -Name deadlock, project8, dota2 -ErrorAction SilentlyContinue) { return }
+    $branch = (git -C $root rev-parse --abbrev-ref HEAD).Trim()
+    $behind = [int](git -C $root rev-list --count 'HEAD..origin/main')
+    $ahead = [int](git -C $root rev-list --count 'origin/main..HEAD')
+    $dirty = (git -C $root status --porcelain --untracked-files=no | Out-String).Trim()
+    if ($branch -ne 'main' -or $behind -gt 0 -or $ahead -gt 0 -or $dirty) {
+        Write-Log "icons: build $ver waits (branch $branch, behind $behind, ahead $ahead, edits: $([bool]$dirty))"
+        return
+    }
+    New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+    $py = (Get-Command python).Source
+    $log = Join-Path $LogDir 'extract_icons.log'
+    Push-Location $root
+    try {
+        & $py tools/extract_icons.py *> $log
+        if ($LASTEXITCODE -ne 0) { Write-Log "icons: extract_icons exit $LASTEXITCODE for $key (see extract_icons.log)"; $key | Set-Content $failed; return }
+        git add -A icons
+        if (-not (git status --porcelain icons | Out-String).Trim()) { Write-Log "icons: build $ver, nothing changed"; $key | Set-Content $stamp; return }
+        & $py -m pytest -q *> (Join-Path $LogDir 'icons_pytest.log')
+        if ($LASTEXITCODE -ne 0) {
+            git reset -q; Write-Log "icons: pytest red after extract for $key, nothing committed (icons_pytest.log); changes stay in the tree"
+            $key | Set-Content $failed; return
+        }
+        git commit -q -m "data: icons build $ver" -- icons
+        git push -q origin main
+        if ($LASTEXITCODE -ne 0) { Write-Log "icons: committed but push failed for $key"; $key | Set-Content $failed; return }
+        Write-Log "icons: build $ver committed and pushed"
+        $key | Set-Content $stamp
+        & $py build_site.py *> (Join-Path $LogDir 'build_site.log')
+    } finally { Pop-Location }
+}
+
 try { Sync-LocalCopy } catch { Write-Log "local error: $($_.Exception.Message)" }
+try { Update-Icons } catch { Write-Log "icons error: $($_.Exception.Message)" }
 if ($LocalOnly) { exit 0 }
 
 try {

@@ -95,6 +95,11 @@ buckets, bot difficulty, HUD button hints, spline tangents, recoil seeds.
 
 - `tools/extract_icons.py` runs Source2Viewer-CLI (`CYCLOPEAN_VRF`, or a copy in `vendor/vrf/`, or PATH) on
   `…/Deadlock/game/citadel/pak01_dir.vpk` (`CYCLOPEAN_VPK`) → PNG/SVG → WebP in `icons/`, keyed by entity id.
+- It runs by itself (2026-12-15): `tools/watch_tracker.ps1` (`Update-Icons`) starts it once per pair (installed
+  `steam.inf` ClientVersion, tracker HEAD) when Steam is not mid-update, no game runs and main is clean and in sync;
+  on a green `pytest` it commits and pushes only `icons/` (`data: icons build N`). A failed run is remembered in
+  `%LOCALAPPDATA%\cyclopean\icons_failed.txt` and not repeated until a build changes. A re-encode of an unchanged
+  picture is skipped (`_same_pixels`, tolerance 16 levels) so a new libwebp does not rewrite hundreds of files.
 - Which images to take comes from the tracker clone's vdata, so the script pulls the tracker first (`--no-sync`
   skips it): a clone left at 2026-10-16 had no Nurse Harrow, her abilities stayed without icons and CI was red for
   three builds (2026-10-21). The game folder itself is kept current by Steam.

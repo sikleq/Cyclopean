@@ -22,6 +22,7 @@ Gotchas (see docs/data-sources.md):
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import re
@@ -195,7 +196,30 @@ def _to_webp(src: Path, dst: Path, max_side: int, trim: bool = False) -> None:
             im = trimmed(im)
         if max(im.size) > max_side:
             im.thumbnail((max_side, max_side), Image.LANCZOS)
-        im.save(dst, 'WEBP', quality=92, method=4)
+        buf = io.BytesIO()
+        im.save(buf, 'WEBP', quality=92, method=4)
+        if dst.exists() and _same_pixels(dst, buf.getvalue()):
+            return                  # same picture: a new Pillow/libwebp encodes identical pixels to other bytes
+        dst.write_bytes(buf.getvalue())
+
+
+SAME_PICTURE_TOLERANCE = 16
+
+
+def _same_pixels(dst: Path, data: bytes) -> bool:
+    """True when the stored WebP decodes to the same picture as the freshly encoded `data`. Without this a new
+    Pillow/libwebp rewrote 662 icons whose pictures had not changed (2026-12-15), and every automatic run
+    would bury the real changes in the commit."""
+    from PIL import Image, ImageChops
+    try:
+        with Image.open(dst) as old, Image.open(io.BytesIO(data)) as new:
+            old, new = old.convert('RGBA'), new.convert('RGBA')
+            if old.size != new.size:
+                return False
+            # lossy WebP from another libwebp differs by up to ~12 levels per channel; a real art edit is far above
+            return max(hi for _, hi in ImageChops.difference(old, new).getextrema()) <= SAME_PICTURE_TOLERANCE
+    except OSError:
+        return False
 
 
 RAW_OWNER: dict[str, str] = {}      # decompiled file -> manifest key of the entity that uses it
