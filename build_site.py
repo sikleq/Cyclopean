@@ -1,7 +1,7 @@
 """Cyclopean — the single site build entrypoint.
 
     python build_site.py              # build every page into dist/
-    python build_site.py patches      # only some steps (patches builds entities tables home)
+    python build_site.py patches      # only some steps (patches builds entities tables home forum)
     python build_site.py --data       # refresh data/ from the tracker first (needs vendor/ clone)
 
 The site is built ONLY from data/ (committed JSON) + site/ + icons/, so CI can
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from builders import builds_pages, entities_pages, home_page, patches_pages, tables_pages  # noqa: E402
+from builders import builds_pages, dev_posts_page, entities_pages, home_page, patches_pages, tables_pages  # noqa: E402
 from builders.common import DIST, ICONS, SITE, site_text  # noqa: E402
 
 STEPS = (
@@ -29,11 +29,12 @@ STEPS = (
     ('entities', entities_pages.build_all),
     ('tables', tables_pages.build_all),
     ('home', home_page.build_all),
+    ('forum', dev_posts_page.build_all),        # temporary: Valve developers' forum posts (owner 2026-12-20)
 )
 # page folders each step owns: emptied first, so a patch that no longer exists
 # (merged or renamed window) leaves no stale page behind
 STEP_DIRS = {'patches': ('patches',), 'builds': ('builds',), 'entities': ('heroes', 'items', 'units', 'game'),
-             'tables': ('tables',)}
+             'tables': ('tables',), 'forum': ('forum',)}
 
 
 def refresh_data(sync: bool) -> None:

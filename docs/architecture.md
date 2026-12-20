@@ -123,7 +123,7 @@ the workflow by hand with `alert_drill` fails on purpose, to check the whole pat
 
 | # | Function | What it does |
 |---|---|---|
-| 1 | `build_site.py:main` | The entrypoint: `refresh_data` with `--data` (tracker → history → enrich → catalog → cosmetics → abilities → tables → news → match), `copy_assets` (`sync_tree`), then the STEPS (patches, builds, entities, tables, home). |
+| 1 | `build_site.py:main` | The entrypoint: `refresh_data` with `--data` (tracker → history → enrich → catalog → cosmetics → abilities → tables → news → match), `copy_assets` (`sync_tree`), then the STEPS (patches, builds, entities, tables, home, and the temporary forum tab). |
 | 2 | `pipeline/history.py:entity_changes` | One tracker commit against the one before → a `data/builds` record, via `flatten.flatten` and `diff.diff_entity`. |
 | 3 | `pipeline/enrich.py:enrich_record` | Labels, display values, units and BUFF / NERF on a build record, with that build's localization. |
 | 4 | `pipeline/semantics.py:direction` | buff / nerf / up / down / changed and the % of one numeric change, from the property's polarity (signed for a hero's base stats). |

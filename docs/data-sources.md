@@ -42,6 +42,12 @@
   that the report and the line are one misbehaviour, in the replies too, with no limit on how old the report is; a report
   of the update's own day does not count). The site keeps the number only: no link, thread or player's words (owner
   2026-11-03).
+- What Valve developers wrote on the forum (temporary tab, owner 2026-12-20): `data/dev_posts.json`, a list of posts,
+  newest first (`id`, `thread`, `href` from the forum's root, `title`, `author`, `date` as the forum gives it, `forum`,
+  `text` without quotes of other people, `fix`: `fixed` / `coming` / ''), imported by hand with
+  `tools/import_dev_posts.py` from the same private reading (a daily check of each developer's recent posts and an
+  older copy of Bug Reports); the fix mark is read again from the developer's own words at every import. Only
+  developers' words; a broken post or an empty reading stops the import.
 - Seasonal events: `game/citadel/pak01_dir/events/events.vdata` → `data/events.json` (`pipeline/events.py`): start,
   Valve's test start, end, must be owned. The event's reward list (`events/halloween_2026.vdata_inc`) is not dumped by
   the tracker.

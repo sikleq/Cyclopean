@@ -53,6 +53,15 @@ NAV = (
     # everything that is not one hero, item or unit: the Soul Urn, crates, souls, respawn (coverage audit 2026-10-05)
     ('game', 'Game', 'game/index.html'),
 )
+# a temporary tab after the sections (owner 2026-12-20: Valve developers' forum posts, builders/dev_posts_page.py),
+# shown while its data file is there; to remove it, see that module's docstring
+TEMP_NAV = (('valve', 'Valve replies', 'forum/valve.html', 'dev_posts.json'),)
+
+
+def nav_tabs() -> tuple[tuple[str, str, str], ...]:
+    return NAV + tuple((k, label, href) for k, label, href, data in TEMP_NAV if (DATA / data).exists())
+
+
 # each section: its index, its stats table, its change matrix (Sloppy's Materials / Dynamics)
 SECTION_TABS = {
     'heroes': (('index', 'Heroes', 'heroes/index.html'), ('stats', 'Hero Stats', 'tables/heroes.html'),
@@ -470,7 +479,7 @@ def page(title: str, body: str, rel: str = '', active: str = '', build: int | No
     main_cls = 'page' + (' wide' if wide else '') + (f' {cls}' if cls else '')
     tabs = ''.join(
         f'<a class="nav-tab{" active" if key == active else ""}" href="{rel}{href}">{label}</a>'
-        for key, label, href in NAV)
+        for key, label, href in nav_tabs())
     ver = asset_version()
     build_s = build_badge(rel)
     desc = f'<meta name="description" content="{esc(description)}">' if description else ''

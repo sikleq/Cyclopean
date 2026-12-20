@@ -301,7 +301,7 @@ def test_the_matrix_column_row_sticks_right_under_the_month_row(browser, tmp_pat
 # ---------- the built pages (when there is a dist/), with the current stylesheet ----------
 
 BUILT = ['index', 'heroes/haze', 'units/trooper_normal', 'items/warp_stone', 'game/combat', 'tables/items',
-         'heroes/changes', 'patches/2026-10-14', 'patches/index']
+         'heroes/changes', 'patches/2026-10-14', 'patches/index', 'forum/valve']
 
 
 @pytest.mark.parametrize('width', [1440, 390])
