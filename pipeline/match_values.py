@@ -135,6 +135,9 @@ class MChange:
         if self.base is not None and self.op == 'add':
             # a mode's value set against the value it replaces: "Threadsap duration lasts 35% less" is 22 -> 14
             pairs.append((self.base, self.new))
+        if self.base is not None and self.op == 'remove':
+            # the mode's own value went: the mode is on the normal value again (Threadsap 7 -> 10, 2026-12-19)
+            pairs.append((self.old, self.base))
         if self.scale != 1.0:
             # the patch rescaled every per-boon value (rules.boon_rescale): the notes quote the new value
             # in the old scale ("Kelvin: Bullet damage growth 1.2 -> 0.9" is 1.2 -> 0.707 in the files)

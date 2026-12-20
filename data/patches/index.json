@@ -1950,9 +1950,9 @@
   "date": "2026-01-30",
   "builds": 9,
   "counts": {
-   "documented": 118,
+   "documented": 126,
    "described": 45,
-   "hidden": 118,
+   "hidden": 110,
    "unannounced": 0,
    "unreleased": 0
   },
@@ -2851,7 +2851,7 @@
   "date": "2026-12-19",
   "builds": 2,
   "counts": {
-   "documented": 20,
+   "documented": 21,
    "described": 8,
    "hidden": 2,
    "unannounced": 0,

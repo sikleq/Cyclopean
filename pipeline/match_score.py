@@ -345,12 +345,12 @@ def score(c: MChange, text: str, pairs, by_pct, lw: set[str], tier: int | None, 
     for a, b in pairs:
         if any(value_matches(o, a, c) and value_matches(n, b, c) for o, n in steps):
             s += 10
-        elif any(value_matches(o, a, c, APPROX) and value_matches(n, b, c, APPROX) for o, n in steps):
-            s += 7          # the notes rounded a value ("0.5" for 0.54)
         elif c.op == 'add' and value_matches(c.new, b, c):
             s += 8          # value made explicit: "stacks from +2 to +3" where 2 was the default
         elif c.op == 'remove' and value_matches(c.old, a, c):
-            s += 8
+            s += 8          # before the rounded pair: a Street Brawl base (Crackshot 1.12 for the notes' 1.1) gives 7
+        elif any(value_matches(o, a, c, APPROX) and value_matches(n, b, c, APPROX) for o, n in steps):
+            s += 7          # the notes rounded a value ("0.5" for 0.54)
         elif granted and not a and c.op == 'change' and value_matches(c.new, b, c):
             s += 8          # "Now has a 8s cooldown" while it was 3s: the line states the new value
     if by_pct is not None and pct_close(c, by_pct, verb_sign(text), bool(re.search(r'rate|speed', text, re.I)),

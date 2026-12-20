@@ -1,0 +1,12 @@
+{
+  "_why": "Bug fixes Valve shipped in the game code with no line in the patch notes (owner 2026-12-20). One entry per fix: the patch it shipped in, the entity, the fix in plain words, the build, the day players first reported the bug (the site shows only the number of days, no link and no thread: owner 2026-11-03) and the proof. An entry goes in only with proof from the code and a check in the game.",
+  "2026-12-19": [
+    {
+      "entity": "abilities.vdata:upgrade_siphon_bullets",
+      "build": 6915,
+      "label": "Fixed hidden stacks kept after a Rejuvenator revive: hitting the revived target again no longer continues the old stack count",
+      "reported": "2026-08-21",
+      "proof": "server.dll 6913 kept the per-target stack record counting on its own (0x5b5937-0x5b5975: old value + 1); 6915 sets it to the debuff's own stack count (0x5b56a7). Checked in a lobby by the owner on 2026-12-20."
+    }
+  ]
+}

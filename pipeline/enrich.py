@@ -62,17 +62,28 @@ def negative_props(data: dict | None) -> set[str]:
     return out
 
 
-_SB_VALUE = re.compile(r'^m_mapAbilityProperties\.([^.]+)\.m_strStreetBrawlValue$')
+_SB_VALUE = re.compile(r'^m_mapAbilityProperties\.([^.]+)\.(m_strStreetBrawlValue'
+                       r'|m_subclassScaleFunction\.m_flStreetBrawlStatScale)$')
 
 
 def street_brawl_base(data: dict | None, path: str) -> float | None:
     """An ability property's Street Brawl value replaces its value in that mode: the value it replaces, from the
-    same build (Threadsap's Debuff Duration 22 for the mode's 14: "lasts 35% less")."""
+    same build (Threadsap's Debuff Duration 22 for the mode's 14: "lasts 35% less"). The mode's own coefficient
+    replaces the property's m_flStatScale (Graves' Ghoul health "+8 per boon" to the mode's "+6", 2026-12-19).
+    Read from the build the change is in: a mode value that went leaves the mode on this normal value."""
     m = _SB_VALUE.match(path)
     if not m:
         return None
     prop = ((data or {}).get('m_mapAbilityProperties') or {}).get(m.group(1))
-    return _num(prop.get('m_strValue')) if isinstance(prop, dict) else None
+    if not isinstance(prop, dict):
+        return None
+    if m.group(2) == 'm_strStreetBrawlValue':
+        v = prop.get('m_strValue')
+        if _num(v) is not None and re.search(r'\dm\s*$', str(v)):
+            return str(v).strip()       # "9.5m" stays metres: a bare 9.5 read as engine units was 0.24m
+        return _num(v)
+    sf = prop.get('m_subclassScaleFunction')
+    return _num(sf.get('m_flStatScale')) if isinstance(sf, dict) else None
 
 
 # the bonus itself — not its sibling fields (the upgrade type, the property name: plumbing rows)

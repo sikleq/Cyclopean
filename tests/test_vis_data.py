@@ -345,6 +345,46 @@ def test_a_street_brawl_value_knows_the_value_it_replaces():
     assert street_brawl_base(data, 'm_mapAbilityProperties.DebuffDuration.m_strValue') is None
 
 
+def test_a_street_brawl_coefficient_set_or_gone_stands_against_the_normal_value():
+    """2026-12-19: Graves' Ghoul health "+8 per boon" became the mode's own +6 (m_flStreetBrawlStatScale, new), and
+    Threadsap lost its mode duration 7: the rows read 8 -> 6 and 7 -> 10, not "— -> 6" and "7 -> —"."""
+    from pipeline.enrich import street_brawl_base
+    from pipeline.match import change_json
+    scale = 'm_mapAbilityProperties.SummonHealth.m_subclassScaleFunction.m_flStreetBrawlStatScale'
+    data = {'m_mapAbilityProperties': {'SummonHealth': {'m_strValue': '180', 'm_strStreetBrawlValue': '135',
+            'm_subclassScaleFunction': {'m_flStatScale': 8.0, 'm_flStreetBrawlStatScale': 6.0}}}}
+    assert street_brawl_base(data, scale) == 8
+    assert street_brawl_base(data, 'm_mapAbilityProperties.SummonHealth.m_subclassScaleFunction.m_flStatScale') is None
+    added = _mc('abilities.vdata', 'ability_necro_gravestone', scale, None, 6, 'Ghoul Health', op='add', base=8)
+    assert (8, 6) in added.steps()
+    gone = _mc('abilities.vdata', 'ability_baba_bubbling_brew',
+               'm_mapAbilityProperties.DebuffDuration.m_strStreetBrawlValue', '7', None, 'Debuff Duration (Street Brawl)',
+               op='remove', base=10)
+    assert ('7', 10) in gone.steps()
+    row = change_json(gone)
+    assert (row['old_s'], row['new_s'], row['op']) == ('7', '10', 'change') and row['dir'] != 'changed'
+    assert change_json(added)['old_s'] == '8'
+    # a length keeps its metres: Aura of Suffering's "9.5m" for the mode's 7.5m, not 0.2413m
+    radius = 'm_mapAbilityProperties.Radius.m_strStreetBrawlValue'
+    base = street_brawl_base({'m_mapAbilityProperties': {'Radius': {'m_strValue': '9.5m'}}}, radius)
+    aura = _mc('abilities.vdata', 'ability_x', radius, None, '7.5m', 'Radius (Street Brawl)', op='add', base=base)
+    assert change_json(aura)['old_s'] == '9.5m'
+
+
+def test_a_rounded_note_still_takes_a_street_brawl_scale_set_against_its_base():
+    """"Crackshot Spirit Scaling increased from 1.1 to 2.5" (2026-01-30): the mode's new 2.5 against the normal 1.12
+    is the notes' rounding; the pair with the base must not score below the plain "new value made explicit"."""
+    from pipeline.match_score import score
+    c = _mc('abilities.vdata', 'ability_crackshot',
+            'm_mapAbilityProperties.Damage.m_subclassScaleFunction.m_flStreetBrawlStatScale', None, 2.5,
+            'Damage · Street Brawl Stat Scale', op='add', base=1.12)
+    plain = _mc('abilities.vdata', 'ability_crackshot',
+                'm_mapAbilityProperties.Damage.m_subclassScaleFunction.m_flStreetBrawlStatScale', None, 2.5,
+                'Damage · Street Brawl Stat Scale', op='add')
+    text = 'Holliday: Crackshot Spirit Scaling increased from 1.1 to 2.5'
+    assert score(c, text, [(1.1, 2.5)], None, set(), None, set()) >= score(plain, text, [(1.1, 2.5)], None, set(), None, set())
+
+
 def _brawl_patch(lines):
     sb = _mc('abilities.vdata', 'ability_baba_bubbling_brew', 'm_mapAbilityProperties.DebuffDuration.m_strStreetBrawlValue',
              None, 14, 'Debuff Duration (Street Brawl)', op='add', owner='hero_baba', base=22)

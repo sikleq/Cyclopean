@@ -389,7 +389,10 @@ Data-quality audit, part 2 (2026-10-04, enrich 30):
   (`match_lines.post_pass`; one with a number of its own only on a "no longer / removed" line — "Baba's Brew - No longer
   has an initial brew time" is its three Lock Times; a new number stays hidden: Walker's 30% trooper factor); a tier
   line "T3 no longer has …" what that tier lost; a sub-heading line inside a post ("Street Brawl:", `match_lines._SUBHEAD`)
-  heads the lines below it, so that mode's lines answer with its Street Brawl numbers; "N% faster / slower" is a
+  heads the lines below it, so that mode's lines answer with its Street Brawl numbers (a mode value stands against
+  the normal value it replaces, `enrich.street_brawl_base`: its `m_strValue` as written, "9.5m" stays metres, or for
+  the mode's own coefficient `m_flStreetBrawlStatScale` the property's `m_flStatScale` — Graves' Ghoul "+8 per boon
+  → +6", 2026-12-19; a mode value that went reads old → the normal value, Threadsap 7 → 10); "N% faster / slower" is a
   speed by that percent; a name that is also an alias brings the alias's entries ("Mid-Boss" + its Rejuvenator,
   `m_RejuvParams`, spelt "Rejuvinator" in the files); a DPS field is damage ("Haunts … Damage output increased by
   10%"). Audit: coverage 86 → 87%, real hidden kept 92 → 91%. Round 2 (same day, every version): a percent over
@@ -714,3 +717,10 @@ whose entity a gap build changed reads its values at its own builds (`match_wind
 `slim_extras` to `texts_with_values`). A hero that arrives already released (a new entry with the state Release) counts
 as a release too, and when several posts lie within the gap the one that names the hero (title or text, `names_hero`)
 wins over the nearest (2026-11-15).
+
+Fixes in the code with no note line (2026-12-20): `data/overrides/code_fixes.json`, by patch id, one entry per fix with
+the entity, the fix in plain words, the build, the day players first reported the bug and the proof (the code and a
+check in the game; no entry without both). `pipeline/code_fixes.fix_events` gives each a hidden MECH row on its entity
+(path `@fix`, counted with the patch's hidden changes); the row carries "was first reported N days before"
+(`reported_days`, no link or thread, as `builders/fix_reports`). First entry: Siphon Bullets' hidden stacks after a
+Rejuvenator revive, fixed in 6915.

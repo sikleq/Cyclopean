@@ -144,3 +144,30 @@ def test_release_window_prefers_the_post_that_names_the_hero_and_counts_heroes_a
     rec = {'entities': [{'file': 'heroes.vdata', 'id': 'hero_new', 'status': 'added', 'changes': [
         {'path': 'm_eHeroDevelopmentState', 'op': 'add', 'old': None, 'new': 'EHeroDevState_Release'}]}]}
     assert released_heroes(rec) == ['hero_new']
+
+
+def test_a_fix_in_the_code_no_note_names_is_a_hidden_row_with_the_days_it_was_reported():
+    """Owner 2026-12-20: Siphon Bullets' hidden stacks after a Rejuvenator revive were fixed in 6915 with no note line
+    (proved in server.dll, checked in a lobby). data/overrides/code_fixes.json puts it on the patch as a hidden row of
+    the item, with "was first reported 120 days before" and no link."""
+    import pytest
+    from builders.cards import change_row, writes_rows
+    from pipeline import code_fixes
+    fixes = {'2026-12-19': [{'entity': 'abilities.vdata:upgrade_siphon_bullets', 'build': 6915,
+                             'label': 'Fixed hidden stacks', 'reported': '2026-08-21', 'proof': 'server.dll'}]}
+    cat = {'abilities.vdata:upgrade_siphon_bullets': {'kind': 'item', 'name': 'Siphon Bullets'}}
+    [ev] = code_fixes.fix_events('2026-12-19', '2026-12-19', cat, fixes)
+    row = ev['change']
+    assert (ev['name'], row['status'], row['reported_days']) == ('Siphon Bullets', 'hidden', 120)
+    assert writes_rows([row])
+    html = change_row(row, source=False)
+    assert 'Fixed hidden stacks' in html and 'was first reported 120 days before' in html and 'href="http' not in html
+    assert code_fixes.fix_events('2026-11-26', '2026-11-26', cat, fixes) == []
+    # the patch page's "What the patch notes left out" list: its words, no trailing "changed"
+    from builders.written_notes import line_text
+    assert line_text(row) == 'Fixed hidden stacks'
+    # a fix without its proof is an error, not a quiet row
+    with pytest.raises(ValueError):
+        code_fixes.fix_events('x', '2026-12-19', {}, {'x': [{'entity': 'a:b', 'build': 1, 'label': 'l', 'reported': '2026-01-01',
+                                                           'proof': 'p'}]})
+    assert code_fixes.load()['2026-12-19'][0]['entity'] == 'abilities.vdata:upgrade_siphon_bullets'

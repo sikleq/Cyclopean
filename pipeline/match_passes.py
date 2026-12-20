@@ -33,6 +33,8 @@ def sentence(name: str, c: dict) -> str:
         return f'{name}: back in the game files'
     if c.get('path') == '@remove':
         return f'{name}: removed from the game'
+    if c.get('path') == '@fix':
+        return f'{name}: {label}'          # a fix in the code no note line names (pipeline/code_fixes.py)
     # a sound, look or interface field keeps no value (diff.VALUELESS_CATS): "removed", not "removed (was —)"
     if c['op'] == 'add':
         new = c.get('new_s')

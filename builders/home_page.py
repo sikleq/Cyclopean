@@ -442,16 +442,4 @@ def build_all() -> int:
     write('index.html', page('Deadlock change history', body, '', '',
                              description='What changed on every Deadlock hero, item, unit and game rule, from the game '
                                          'files: exact values and the changes the notes leave out.'))
-    write('changelog.html', changelog_page())
-    return 2
-
-
-def changelog_page() -> str:
-    entries = load_json('changelog.json')
-    parts = ['<h1>Site changelog</h1>']
-    for e in sorted(entries, key=lambda x: x['date'], reverse=True):
-        items = ''.join(f'<li><span class="lbl">{esc(i)}</span></li>' for i in e['items'])
-        parts.append(f'<section class="section px-frame"><h3 class="section-title">{esc(e["title"])}'
-                     f'<span class="dimmer">{esc(e["date"])}</span></h3><ul class="change-list">{items}</ul></section>')
-    # one column of readable lines (common.page cls: styles.css .page.changelog)
-    return page('Site changelog', ''.join(parts), '', '', cls='changelog')
+    return 1

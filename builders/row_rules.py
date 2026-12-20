@@ -464,6 +464,8 @@ def is_noop(c: dict) -> bool:
     op = c.get('op')
     if c.get('same'):
         return True        # the same value written another way (units -> metres, 1 -> 100%)
+    if c.get('path') == '@fix':
+        return False       # a fix in the code: the row is its words, no values (pipeline/code_fixes.py)
     if c.get('drafts'):
         return False       # a patch's Street Brawl draft weights: one row whose values are its fold (brawl.draft_row)
     if op == 'change':

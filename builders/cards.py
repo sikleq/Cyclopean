@@ -9,6 +9,7 @@ import re
 from .brawl import drafts_html, gameplay_rows, is_gameplay  # noqa: F401 (THE gameplay rule of every builder)
 from .common import esc, mark, plural, visual, wbr_ids
 from .evidence import row_evidence, row_source
+from .fix_reports import reported_words
 from .render import (HIDDEN_LIKE, NOT_IN_NOTES, fold_tier_swaps, fold_versions, folded_source, not_in_notes, sort_changes,
                      tag_badge, tag_html, tag_of, tag_summary, vals_html)
 from .shared_rows import is_every
@@ -96,7 +97,11 @@ def change_row(c: dict, source: bool = True) -> str:
         return row(c.get('status', 'hidden'), tag_html(c), esc(c.get('label')), drafts_html(c), 'rw', tip=tip,
                    href=href, late=late)
     # a long console variable's name breaks after its underscores, not mid-word (common.wbr_ids)
-    html = row(c.get('status', 'hidden'), tag_html(c), wbr_ids(esc(c.get('label'))) + shared_chip(c) + revert_chip(c),
+    # a fix in the code no note line names: how long players had reported the bug (fix_reports, owner 2026-11-03)
+    days = c.get('reported_days')
+    reported = f' <span class="reported">{reported_words(days)}</span>' if days is not None else ''
+    html = row(c.get('status', 'hidden'), tag_html(c),
+               wbr_ids(esc(c.get('label'))) + reported + shared_chip(c) + revert_chip(c),
                vals_html(c), extra, tip=tip, href=href, late=late)
     # a build page's row: its source a click away and its anchor (the eye on an entity page lands here)
     aid, src = row_source(c) if source else (None, '')

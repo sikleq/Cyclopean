@@ -262,16 +262,10 @@ def test_the_newest_patch_names_both_steps():
     assert '◀ Older</a>' in steps and '<span class="step off" aria-disabled="true">Newer ▶</span>' in steps
 
 
-# ---- 9. the changelog reads as a column ----------------------------------------------------------------------------
-
-def test_the_changelog_lines_stay_readable(browser):
-    from builders.home_page import changelog_page
-    html = changelog_page()
-    assert '<main class="page changelog">' in html
-    body = ('<section class="section px-frame"><h3 class="section-title">A title<span class="dimmer">2026-10-17</span>'
-            '</h3><ul class="change-list"><li><span class="lbl" id="l">' + 'word ' * 120 + '</span></li></ul></section>')
-    ctx, page, errors = _open(browser, body, width=1440, main='page changelog')
-    width = page.evaluate("() => document.querySelector('#l').getBoundingClientRect().width")
-    assert width < 760, width                                      # ~80 characters, not ~1370px
-    assert not errors
-    ctx.close()
+def test_the_site_has_no_changelog_page():
+    """Owner 2026-12-20: the site changelog page is not needed and is not kept — no page, no footer link, no data."""
+    from builders import common, home_page
+    from pipeline import tracker
+    assert not hasattr(home_page, 'changelog_page')
+    assert 'changelog.html' not in common.page('x', '', '', '')
+    assert not (tracker.ROOT / 'data' / 'changelog.json').exists()

@@ -59,6 +59,8 @@ def line_text(c: dict) -> str:
         return 'back in the game files'
     if path == '@remove':
         return 'removed from the game'
+    if path == '@fix':
+        return str(c.get('label') or '')       # a fix in the code is its own words (pipeline/code_fixes.py)
     label = str(c.get('label') or '')
     op = c.get('op')
     v = shown_pair(c)
@@ -176,6 +178,9 @@ def notes_html(rows: list[tuple[dict | None, dict, bool]], name_of, heroes: dict
                     if sid == 'convars' else f'{esc(subject)}: {esc(line_text(c))}')
             st = c.get('status') or 'hidden'
             lead = mark(st, marks.get(st)) if marks is not None else ''
+            if c.get('reported_days') is not None:          # a fix in the code: how long players had reported it
+                from .fix_reports import reported_words
+                text += f' <span class="reported">{reported_words(c["reported_days"])}</span>'
             lis.append(f'<li>{lead}{tag_badge(cls, word)}<span class="gn-t">{text}</span></li>')
         if lis:
             out.append(f'<h3 class="gn-h">{esc(title)}<span class="n">{len(lis)}</span></h3>'

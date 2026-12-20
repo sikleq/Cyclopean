@@ -21,7 +21,7 @@ from __future__ import annotations
 import json
 import re
 
-from . import cache, catalog, jsonio, loc, semantics, tracker
+from . import cache, catalog, code_fixes, jsonio, loc, semantics, tracker
 from . import flags as flag_rules
 from . import match_rules as rules
 from . import patches as patches_mod
@@ -72,7 +72,15 @@ OUT = tracker.ROOT / 'data' / 'patches'
 def change_json(c: MChange) -> dict:
     kind = c.kind or ''
     # one side in metres, the other bare (engine units): both in metres, for the numbers and the % alike
-    old, new = semantics.units_when_bare(c.path, *semantics.metres_pair(c.old, c.new))
+    old, new, op = c.old, c.new, c.op
+    if c.base is not None:
+        # a Street Brawl value set or gone stands against the normal value the mode had or has again: "8 -> 6",
+        # "7 -> 10", not "— -> 6" / "7 -> —" (Graves, Threadsap 2026-12-19)
+        if c.op == 'add' and old is None:
+            old = c.base
+        elif c.op == 'remove' and new is None:
+            new, op = c.base, 'change'      # the mode's value changed: a row "7 -> 10", not "removed (was 7)"
+    old, new = semantics.units_when_bare(c.path, *semantics.metres_pair(old, new))
     dirn, pct = semantics.direction(c.path, num(old), num(new), kind, c.drawback, c.neg_base)
     flag = flag_rules.is_flag_field(c.path)
     if flag and kind not in semantics.SHARED_KINDS:
@@ -89,7 +97,7 @@ def change_json(c: MChange) -> dict:
     if switched:
         dirn, pct = 'changed', None   # another unit: the numbers do not compare (labels.unit_switch)
     return {
-        'key': c.key, 'file': c.file, 'id': c.eid, 'path': c.path, 'op': c.op, 'cat': c.cat,
+        'key': c.key, 'file': c.file, 'id': c.eid, 'path': c.path, 'op': op, 'cat': c.cat,
         'label': c.shown or c.label,
         'old_s': semantics.show(old, shown, c.old_unit if switched else unit, c.invert, magnitude),
         'new_s': semantics.show(new, shown, unit, c.invert, magnitude),
@@ -333,6 +341,8 @@ def build_patch(p: Patch, cat: dict[str, dict]) -> dict:
         # unreleased pass: work on a hero still in development stays "Before release")
         name_events(sections, events)
         blanket_lines(p.id, sections, changes, events, cat, convars=extras['convars'])
+    # fixes in the code that no note line names (data/overrides/code_fixes.json): hidden rows of their entity
+    events += code_fixes.fix_events(p.id, p.date, cat)
     entities: dict[str, dict] = {}
     cv_status = {c.eid: c.status for c in changes if c.file == 'convars'}
     for cv in extras['convars']:

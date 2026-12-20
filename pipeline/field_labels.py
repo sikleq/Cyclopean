@@ -370,8 +370,11 @@ def _describe_raw(path: str, tok: dict[str, str], entity: str = '', kind: str = 
         # Escalating Exposure: shred +8 → +10" in the notes, "Upgrade:" on 646 rows until 2026-10-01
         # a hero's ability filed as a weapon by its class (Venator's ultimate) has T1-T3 too: "Upgrade: Bonus
         # Damage 150 → 65" where the notes say "T2" (audit 2026-10-04)
+        # an item has one upgrade entry; a bonus in a second one is Valve's slip and is named apart: build 6915 put
+        # Cursed Relic's new Enhanced -20s cooldown in entry #2 and 6916 moved it into the Enhanced one — under one
+        # label both rows folded into nothing and build 6916 read "0 gameplay changes"
         prefix = (f'T{tier}' if kind in ('ability', 'ability_other', '', 'weapon', 'melee', 'shared')
-                  else 'Enhanced' if kind == 'item' else 'Upgrade')
+                  else ('Enhanced' if tier == 1 else f'Upgrade entry #{tier}') if kind == 'item' else 'Upgrade')
         unit = '%' if 'EMultiplyBase' in parts else '' if scaling or field != 'm_strBonus' else prop_unit(tok, prop, token)
         # a flat bonus to a travel speed is engine units/s like the speed (Lunge's T3 Dash Speed +550)
         plain = field == 'm_strBonus' and not scaling and 'EMultiplyBase' not in parts

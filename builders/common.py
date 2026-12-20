@@ -498,7 +498,7 @@ def page(title: str, body: str, rel: str = '', active: str = '', build: int | No
 <main class="{main_cls}">
 {body}
 </main>
-<footer class="site-foot">Data: SteamTracking GameTracking-Deadlock, Steam News, the official Deadlock forum; icons from the game files. Not affiliated with Valve. <a href="{rel}patches/index.html">Patch archive</a>, <a href="{rel}builds/index.html">Builds</a>, <a href="{rel}changelog.html">Site changelog</a>, <a href="https://github.com/sikleq/Cyclopean" rel="noopener">Source</a></footer>
+<footer class="site-foot">Data: SteamTracking GameTracking-Deadlock, Steam News, the official Deadlock forum; icons from the game files. Not affiliated with Valve. <a href="{rel}patches/index.html">Patch archive</a>, <a href="{rel}builds/index.html">Builds</a>, <a href="https://github.com/sikleq/Cyclopean" rel="noopener">Source</a></footer>
 <script src="{rel}scripts.js?v={ver}"></script>
 </body>
 </html>

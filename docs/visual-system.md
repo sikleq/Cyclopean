@@ -386,8 +386,6 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   80 and no gap tile).
 - Page shell: `.page.wide` is `max-width: var(--content-w)` like the site bar, so the title, toolbar and table start at
   the brand's x (at 1920: 134px); the footer's side padding is `--gutter`.
-- Site changelog (`changelog.html`, `home_page.changelog_page` from `data/changelog.json`): `page(cls='changelog')`
-  makes it one column of about 80 characters (`max-width: calc(80ch + 2 * var(--gutter) + 40px)`).
 - Palette: `--text-dimmer` #85918b (4.5:1 on every panel up to `--bg-panel-3`; was #6b7772, 3.2:1).
 - Switches (`.switch`, a `data-toggle-class` checkbox): off = a dark slot (`--bg-page`) with a `--line-bright` frame and
   a `--text-dim` knob on the left; on = a `--patina` fill with a `--text-bright` knob on the right.

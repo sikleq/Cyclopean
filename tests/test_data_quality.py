@@ -387,3 +387,17 @@ def test_proc_on_ally_hits_is_gameplay_while_watcher_wiring_stays_technical():
     # its label names no internal modifier ("headhunter watcher")
     from pipeline.field_labels import describe
     assert describe(flag, {}, 'upgrade_medic_bullets')['label'] == 'Procs on Bullet Hits on Allies'
+
+
+def test_a_bonus_moved_between_an_items_upgrade_entries_is_a_row():
+    """Build 6915 put Cursed Relic's Enhanced -20s cooldown in a second upgrade entry, 6916 moved it into the Enhanced
+    one: under one label "Enhanced: Cooldown" the two rows folded into nothing and the build page read 0 changes."""
+    from builders.cards import writes_rows
+    from pipeline.field_labels import describe
+    path = 'm_vecAbilityUpgrades[%d].m_vecPropertyUpgrades{AbilityCooldown}.m_strBonus'
+    first = describe(path % 0, {}, 'upgrade_glitch', 'item')['label']
+    second = describe(path % 1, {}, 'upgrade_glitch', 'item')['label']
+    assert first.startswith('Enhanced: ') and first != second
+    rows = [{'op': 'add', 'cat': 'balance', 'path': path % 0, 'label': first, 'new_s': '-20s', 'status': 'raw'},
+            {'op': 'remove', 'cat': 'balance', 'path': path % 1, 'label': second, 'old_s': '-20s', 'status': 'raw'}]
+    assert writes_rows(rows)
