@@ -41,7 +41,9 @@ if ($Register) {
 
 function Sync-LocalCopy {
     # The owner browses the LOCAL site (dist/ on localhost:8791). The bot commits new data on GitHub,
-    # so pull it and rebuild dist/. Never merges: only a clean main that is strictly behind moves.
+    # so pull it and rebuild dist/. Never merges: only main that is strictly behind moves (fast-forward).
+    # Local edits do not stop it (owner 2026-12-20: the daily task leaves data/dev_posts.json unsaved): git itself
+    # refuses the fast-forward when the bot's commits touch an edited file, and nothing local is lost.
     $root = Split-Path -Parent $PSScriptRoot
     git -C $root fetch -q origin 2>$null
     if ($LASTEXITCODE -ne 0) { Write-Log 'local: fetch failed'; return }
@@ -49,9 +51,8 @@ function Sync-LocalCopy {
     if ($behind -eq 0) { return }                          # up to date: stay silent
     $branch = (git -C $root rev-parse --abbrev-ref HEAD).Trim()
     $ahead = [int](git -C $root rev-list --count 'origin/main..HEAD')
-    $dirty = (git -C $root status --porcelain --untracked-files=no | Out-String).Trim()
-    if ($branch -ne 'main' -or $ahead -gt 0 -or $dirty) {
-        Write-Log "local: $behind behind GitHub, not pulled (branch $branch, ahead $ahead, edits: $([bool]$dirty))"
+    if ($branch -ne 'main' -or $ahead -gt 0) {
+        Write-Log "local: $behind behind GitHub, not pulled (branch $branch, ahead $ahead)"
         return
     }
     # a rebuild loads the CPU for about a minute: wait while a game runs
@@ -60,7 +61,7 @@ function Sync-LocalCopy {
         return
     }
     git -C $root pull -q --ff-only origin main
-    if ($LASTEXITCODE -ne 0) { Write-Log 'local: pull failed'; return }
+    if ($LASTEXITCODE -ne 0) { Write-Log 'local: pull failed (an edited file is in the bot commits?)'; return }
     Push-Location $root
     try {
         New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
