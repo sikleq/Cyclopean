@@ -2844,5 +2844,28 @@
   },
   "line_counts": {},
   "has_notes": false
+ },
+ {
+  "id": "2026-12-19",
+  "title": "Street Brawl Hotfix - 12-19-2026",
+  "date": "2026-12-19",
+  "builds": 1,
+  "counts": {
+   "documented": 19,
+   "described": 10,
+   "hidden": 2,
+   "unannounced": 0,
+   "unreleased": 0
+  },
+  "line_counts": {
+   "heading": 1,
+   "described": 4,
+   "documented": 5,
+   "fix": 1,
+   "unmatched": 0,
+   "rounded": 14,
+   "code": 3
+  },
+  "has_notes": true
  }
 ]
