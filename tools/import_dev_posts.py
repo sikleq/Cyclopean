@@ -6,7 +6,7 @@ posts (`all_posts()`) and the fix mark read from a developer's own words (`fix_k
 The mark is computed here again with that same function, so a change of its rules reaches the site on the next import.
 The site keeps what a developer wrote and where (a link to the post); no player's words: the reader strips quotes.
 
-    python tools/import_dev_posts.py <path to the reader's forum_devs.py>
+    python tools/import_dev_posts.py <path to the reader module>
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ FIELDS = ('id', 'thread', 'href', 'title', 'author', 'date', 'forum', 'text', 'f
 
 
 def load_reader(path: Path):
-    spec = importlib.util.spec_from_file_location('forum_devs_reader', path)
+    spec = importlib.util.spec_from_file_location('dev_posts_reader', path)
     if spec is None or spec.loader is None:
         raise SystemExit(f'not a Python module: {path}')
     mod = importlib.util.module_from_spec(spec)
