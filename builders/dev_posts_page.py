@@ -64,11 +64,11 @@ def reply(p: dict) -> str:
 
 
 def thread(ps: list[dict]) -> str:
+    """The fix mark sits on the post only: the thread's column repeated it (owner 2026-12-20)."""
     last = ps[-1]
-    marks = ''.join(fix_chip(k) for k in dict.fromkeys(p['fix'] for p in ps) if k)
     return (f'<section class="dv-row"><div class="dv-t"><a class="tt" href="{esc(thread_url(last["href"]))}" '
             f'rel="noopener">{esc(last["title"] or "(untitled)")}</a>'
-            f'<div class="meta">{esc(last["forum"])}{marks}</div></div>'
+            f'<div class="meta">{esc(last["forum"])}</div></div>'
             f'<div class="dv-rs">{"".join(reply(p) for p in ps)}</div></section>')
 
 

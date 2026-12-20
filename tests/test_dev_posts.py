@@ -104,6 +104,12 @@ def test_a_post_has_its_link_time_mark_and_whole_text():
     assert '2026-12-05 09:30' in html and 'class="dv-fix coming"' in html and 'A A A' in html and 'end</p>' in html
 
 
+def test_the_fix_mark_is_on_the_post_only():
+    html = dp.thread([post(1, 7, '2026-12-05T09:30:00-0800', fix='fixed')])
+    assert html.count('class="dv-fix fixed"') == 1
+    assert 'dv-fix' not in html.split('<div class="dv-rs">')[0]
+
+
 def test_forum_text_is_escaped():
     html = dp.posts_html([post(1, 7, '2026-12-05T09:30:00-0800', text='<script>alert(1)</script>',
                                author='a"b')])

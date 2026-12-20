@@ -6,8 +6,8 @@ What each kind of page shows and how it is built. Split out of `architecture.md`
 
 Every post Valve developers wrote on the forum, not only the fixes (owner 2026-12-20; layout C of three mockups: "by
 threads and dates, the whole page width"). Date bands, newest first: the day of a thread's newest developer post as the
-forum dates it. In a band one row per thread (`.dv-row`): the thread on the left (title linking the thread, board, its
-posts' fix marks), its developers' posts on the right, oldest first (author, date and time, fix mark, "post ↗",
+forum dates it. In a band one row per thread (`.dv-row`): the thread on the left (title linking the thread, board; no fix
+mark, the post carries it), its developers' posts on the right, oldest first (author, date and time, fix mark, "post ↗",
 the whole text); under 760px the thread sits above its posts. The sticky bar (`.toolbar.dv-bar`): a search over text,
 thread title and author (commas = any of), All / Fixed / Fix coming (`aria-pressed`, counts of all posts), developer and
 board lists; a post that does not match hides, then a thread with no post, then a day; the days' and the bar's counts
