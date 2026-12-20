@@ -2849,10 +2849,10 @@
   "id": "2026-12-19",
   "title": "Street Brawl Hotfix - 12-19-2026",
   "date": "2026-12-19",
-  "builds": 1,
+  "builds": 2,
   "counts": {
-   "documented": 19,
-   "described": 10,
+   "documented": 20,
+   "described": 8,
    "hidden": 2,
    "unannounced": 0,
    "unreleased": 0
