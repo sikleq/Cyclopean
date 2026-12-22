@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Callable
 
 from .common import entity_icon, esc, hero_icon, json_attr, load_json, page, pretty_id, section_tabs, write
+from .value_notes import note_parts
 
 
 # Hero table layout: the group header gives the context, so column headers stay one
@@ -236,7 +237,9 @@ def render_table(cols: list[dict], rows: list[dict], name_cell: Callable[[dict],
                                       (r.get('odir') or {}).get(c['key']))
             cls += hcls
             attrs += hattrs
-            cells.append(f'<td class="{" ".join(cls)}"{attrs}>{_fmt(v, c["digits"])}</td>')
+            ncls, note = note_parts(r.get('id', ''), c['key'], v)
+            cls += [ncls] if ncls else []
+            cells.append(f'<td class="{" ".join(cls)}"{attrs}>{_fmt(v, c["digits"])}{note}</td>')
         if section_of:
             sec = section_of(r)
             label, sattrs = sec if isinstance(sec, tuple) else (sec, '')

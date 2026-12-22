@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from .common import esc, json_attr, page, plural, wbr_ids
 from .game_systems import SECTION, convar_number, convar_place, convar_side, convar_unit, convar_value, shown
+from .value_notes import CONVAR, note_parts
 
 DIGITS = 3
 
@@ -64,7 +65,7 @@ def rules_rows(raw: list, led: dict | None = None) -> dict[str, list[tuple[str, 
 
 
 def value_parts(name: str, slot: dict) -> tuple[str, str, str]:
-    """(class, attributes, text) of a console variable's value now in the game's units (game_systems.convar_value:
+    """(class, attributes, HTML) of a console variable's value now in the game's units (game_systems.convar_value:
     2165.35 engine units read 55m) with its history on hover on the same scale (`data-unit`) — the Game rules table
     and a system page's "now" block (game_now) print it alike."""
     unit = convar_unit(name)[0]
@@ -80,7 +81,8 @@ def value_parts(name: str, slot: dict) -> tuple[str, str, str]:
     if hist:
         cls += ' has-hist'
         attrs += json_attr('data-hist', hist) + f' data-title="{esc(name)}"'
-    return cls, attrs, esc(convar_value(name, slot['value']))
+    ncls, note = note_parts(CONVAR, name, slot['value'])
+    return f'{cls} {ncls}'.strip(), attrs, esc(convar_value(name, slot['value'])) + note
 
 
 def _cell(name: str, slot: dict) -> str:

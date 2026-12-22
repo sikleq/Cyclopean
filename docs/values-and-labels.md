@@ -46,6 +46,13 @@ ability damage reduction) whatever the modifier is called — a column path segm
 its _my_subclass_name / modifier value, "{*}" any entry (`_walk`). Guardian 10%, Base Guardian 20%, Walker 35%,
 Mid-Boss 15%, neutrals 50-60% / 45-55%; Sight Range = m_flSightRangePlayers (troopers 25 m, Guardian 34 m).
 
+A value the game does not take as the files have it (owner 2026-12-22) keeps the file's number and gets an icon with its
+words: `data/overrides/value_notes.json` (unit + column key, or `convar` + variable), drawn by
+`builders/value_notes.note_parts` on Unit Stats, unit pages, Game rules and the systems' pages. "i" = the fight goes by
+other numbers (Guardian's 50.8 m range: heroes to 25.4 m) or only part of the damage; the OFF box + a dimmed number =
+not used (Walker's melee 300). Every note carries its proof and the number it was proved at: when a build changes the
+number, the icon goes and the build log warns.
+
 ## Labels and units (`pipeline/semantics.py`, enrich 33)
 
 `field_label_tables.boss_field`: a trooper's flat fields against a boss in the m_VS words ("Damage Resist at most vs

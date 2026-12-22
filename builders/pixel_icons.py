@@ -248,6 +248,27 @@ SORT_ART: dict[str, tuple[str, ...]] = {
 }
 
 
+# beside a value the game does not take as the files have it (builders/value_notes.py): an "i" in a ring; an unused one
+# wears the OFF tag's crossed box
+INFO_ART = (
+    '..######..',
+    '.#......#.',
+    '#...##...#',
+    '#........#',
+    '#...##...#',
+    '#...##...#',
+    '#...##...#',
+    '#...##...#',
+    '.#......#.',
+    '..######..',
+)
+
+
+def note_mask(mark: str) -> str:
+    """A value note's icon as a CSS mask: `.val-note.<mark>` in styles.css (tests/test_value_notes.py keeps them equal)."""
+    return svg_mask(art_path(INFO_ART if mark == 'info' else TAG_ART['off']), GRID)
+
+
 def sort_mask(name: str) -> str:
     """A SORT_ART shape as a CSS mask: the `--mask-<name>` tokens in styles.css (tests/test_page_polish.py keeps them
     equal)."""

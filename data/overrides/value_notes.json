@@ -1,0 +1,35 @@
+{
+  "_why": "Values whose number in the game files is not what the game does with it (owner 2026-12-22, seen on a Guardian mock first). The cell keeps the file's number: histories, sorting and the hidden changes stand on it; an icon beside it says the rest. mark 'info' = the fight goes by other numbers or only part of the damage; 'off' = the game does not use it (the number is dimmed). `value` is the number the proof was read against: a build that changes it drops the icon with a warning until the proof is read again. Facts: the mechanics base of deadlock-ida-researcher, build 6916.",
+  "notes": [
+    {
+      "of": ["npc_boss_tier1", "alt_npc_boss_tier1"],
+      "key": "range", "value": 50.8, "mark": "info",
+      "text": "In combat: heroes up to 25.4 m, troopers up to 17.8 m",
+      "proof": "guardian_aggro F13, F14: a hero is dropped as a target past 1000 units (horizontal), a trooper is noticed within 700"
+    },
+    {
+      "of": ["npc_barrack_boss", "npc_barrack_boss_amber", "npc_barrack_boss_sapphire"],
+      "key": "range", "value": 50.8, "mark": "info",
+      "text": "In combat: heroes up to 24.1 m, troopers up to 33 m",
+      "proof": "guardian_aggro F24, F110, F111: heroes within 950 units (horizontal), any target within 1300"
+    },
+    {
+      "of": ["npc_boss_tier1", "alt_npc_boss_tier1", "npc_barrack_boss", "npc_barrack_boss_amber", "npc_barrack_boss_sapphire"],
+      "key": "res_hero", "value": -25, "mark": "info",
+      "text": "Counts for hero bullets only",
+      "proof": "damage_pipeline F27: m_flPlayerDamageResistPct applies to a player's damage of type BULLET. Troopers have the field too, their code was not read: no icon there"
+    },
+    {
+      "of": ["npc_boss_tier2", "npc_boss_tier2_weak", "alt_npc_boss_tier2", "alt_npc_boss_tier2_weak"],
+      "key": "melee", "value": 300, "mark": "off",
+      "text": "Not used: the Walker has no melee attack in the game, it stomps",
+      "proof": "guardian_aggro F71: the melee schedule and its numbers are read only with citadel_boss_tier2_bull_wip = true (false by default)"
+    },
+    {
+      "of": ["convar"],
+      "key": "citadel_trooper_siege_instant_gold_ratio", "value": 0.5, "mark": "off",
+      "text": "Not used: the server never reads it",
+      "proof": "souls_troopers F38: no instruction of server.dll reads the variable"
+    }
+  ]
+}

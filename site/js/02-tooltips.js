@@ -154,6 +154,8 @@
     }
     document.addEventListener('mouseover', function (ev) {
       var td = ev.target.closest && ev.target.closest('[data-hist]');
+      // a value's note icon has words of its own (value_notes): one tip at a time
+      if (td && ev.target.closest('.val-note')) { hide(); return; }
       if (td) show(td);
     });
     document.addEventListener('mouseout', function (ev) {

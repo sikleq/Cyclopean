@@ -10,6 +10,7 @@ from .history_view import history_table
 from .now_values import Row, flow as now_flow, group as now_group
 from .render import tag_badge
 from .tables_pages import _fmt, hist_attrs
+from .value_notes import note_parts
 
 SLOT_ORDER = ('Weapon_Primary', 'Weapon_Secondary', 'Signature_1', 'Signature_2', 'Signature_3', 'Signature_4')
 SLOT_LABEL = {'Weapon_Primary': 'Weapon', 'Weapon_Secondary': 'Alt weapon', 'Signature_1': 'Ability 1',
@@ -122,8 +123,9 @@ def _cells(row: dict, cs: list[dict], name: str, rel: str) -> list[Row]:
             continue
         cls, attrs = _hist_attrs(row, c, name)
         label, unit = _split_unit(c['label'])           # "Ground Dash 0.72 s", not "Ground Dash (s) 0.72"
-        out.append(Row(esc(label), f'{_fmt(v, c["digits"])}{_unit_html(unit)}', _stat_src(c['key'], rel),
-                       vcls=cls, attrs=attrs))
+        ncls, note = note_parts(row.get('id', ''), c['key'], v)
+        out.append(Row(esc(label), f'{_fmt(v, c["digits"])}{_unit_html(unit)}{note}', _stat_src(c['key'], rel),
+                       vcls=f'{cls} {ncls}'.strip(), attrs=attrs))
     return out
 
 

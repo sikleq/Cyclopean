@@ -18,3 +18,11 @@ table.stats td.tint-spi { color: color-mix(in srgb, var(--spirit) 55%, var(--tex
 table.stats td.has-hist { text-decoration: underline dotted color-mix(in srgb, var(--text-dim) 60%, transparent);
   text-underline-offset: 3px; }
 
+/* a value the game does not take as the files have it (builders/value_notes.py): a quiet icon after the number, the
+   words on hover; a number the game does not use is dimmed */
+.val-note { display: inline-block; width: 10px; height: 10px; margin-left: 5px; vertical-align: baseline; cursor: help;
+  background: var(--text-dim); -webkit-mask: var(--vn) center / 10px 10px no-repeat; mask: var(--vn) center / 10px 10px no-repeat; }
+.val-note:hover { background: var(--text-bright); }
+.val-note.info { --vn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h-6zM1 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM4 2h2v1h-2zM9 2h1v1h-1zM0 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM4 4h2v1h-2zM9 4h1v1h-1zM0 5h1v1h-1zM4 5h2v1h-2zM9 5h1v1h-1zM0 6h1v1h-1zM4 6h2v1h-2zM9 6h1v1h-1zM0 7h1v1h-1zM4 7h2v1h-2zM9 7h1v1h-1zM1 8h1v1h-1zM8 8h1v1h-1zM2 9h6v1h-6z'/%3E%3C/svg%3E"); }
+.val-note.off { --vn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h8v1h-8zM1 2h2v1h-2zM7 2h2v1h-2zM1 3h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM4 4h2v1h-2zM8 4h1v1h-1zM1 5h1v1h-1zM4 5h2v1h-2zM8 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM1 7h2v1h-2zM7 7h2v1h-2zM1 8h8v1h-8z'/%3E%3C/svg%3E"); }
+table.stats td.unread, .sc-row .v.unread, table.game-rules td.v.unread { color: var(--text-dimmer); }
