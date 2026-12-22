@@ -147,8 +147,16 @@ def boons(hero: dict) -> int:
     return sum(1 for v in levels.values() if isinstance(v, dict) and v.get('m_bUseStandardUpgrade'))
 
 
+def full_spin_cycle(w: dict):
+    """The interval the game's stats count from: a gun that spins up (McGinnis, Victor) has its own at full spin,
+    m_flMaxSpinCycleTime; not above 0 (-1.0 in the files) = no spin-up, the plain m_flCycleTime. DPS read the first
+    shots' interval (McGinnis 30.1 for 75.2). Source: mechanics base, weapon_damage F53, build 6916"""
+    spun = _num(w.get('m_flMaxSpinCycleTime'))
+    return spun if spun and spun > 0 else _num(w.get('m_flCycleTime'))
+
+
 def bullets_per_sec(h, w, g):
-    cyc = _num(w.get('m_flCycleTime')) if w else None
+    cyc = full_spin_cycle(w) if w else None
     if not cyc:
         return None
     burst = _num(w.get('m_iBurstShotCount')) or 1
@@ -204,7 +212,7 @@ def full_clip(h, w, g):
 
 COLUMNS: tuple[Col, ...] = (
     # --- Damage (weapon) ---
-    Col('dps', 'DPS', 'Damage', dps, digits=1, note='Bullet damage × pellets × bullets per second, level 1.'),
+    Col('dps', 'DPS', 'Damage', dps, digits=1, note='Bullet damage × pellets × bullets per second, level 1; a gun that spins up at full spin.'),
     Col('dps_max', 'Max DPS', 'Damage', lambda h, w, g: dps(h, w, g, True), digits=1, note='DPS with every boon.'),
     Col('bullet_dmg', 'Bullet DMG', 'Damage', _wf('m_flBulletDamage'), scaling_stat='EBulletDamage'),
     Col('bullet_dmg_lvl', '+Bullet DMG / boon', 'Damage', _lvl('MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL'), digits=3),

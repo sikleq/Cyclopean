@@ -13,7 +13,7 @@ cell's history is the list of `[build, date, old, new]` where the value moved. C
 | Bullet DMG | weapon `m_flBulletDamage` |
 | +Bullet DMG / boon | `m_mapStandardLevelUpUpgrades.MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL` |
 | Max Bullet DMG | bullet dmg + per-boon × boons (levels with `m_bUseStandardUpgrade`) |
-| Bullets / s | burst / (burst × `m_flIntraBurstCycleTime` + `m_flCycleTime`), the gap only when burst > 1: the game waits it after every bullet of a burst, the last too (deadlock-ida-researcher mechanics base, weapon_damage F52 / F56; until 2026-12-22 it was (burst − 1), burst guns read ~20% high) |
+| Bullets / s | burst / (burst × `m_flIntraBurstCycleTime` + `m_flCycleTime`), the gap only when burst > 1: the game waits it after every bullet of a burst, the last too (deadlock-ida-researcher mechanics base, weapon_damage F52 / F56; until 2026-12-22 it was (burst − 1), burst guns read ~20% high). A gun that spins up (`m_flMaxSpinCycleTime` > 0: McGinnis, Victor) counts from that interval, full spin, as the game's own stat does (F53) |
 | DPS | bullet dmg × `m_iBullets` × bullets/s (level 1); Max DPS uses max bullet dmg |
 | Ammo, Reload | `m_iClipSize`, `m_reloadDuration`; single-bullet reloaders (`m_bReloadSingleBullets`): Reload = `m_flReloadSingleBulletsInitialDelay` + one bullet (the sheet's convention), Full Reload = delay + clip × per-bullet |
 | Headshot × | weapon `m_flCritBonusStart` |
@@ -50,4 +50,4 @@ over `alt_columns` — the gun's columns that read the weapon alone (no per-boon
 an alt fire after one reads as removed. The hero page shows it as a compact row under the weapon block's
 "Alt fire" line (`hero_page.alt_cells`); the Hero Stats table has no column for it.
 
-Known gaps: spin-up weapons (McGinnis) use the starting fire interval.
+Known gaps: Full Clip (s) of spin-up weapons (McGinnis, Victor) is at full spin too, so the real clip lasts a little longer.

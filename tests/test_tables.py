@@ -68,6 +68,16 @@ def test_burst_weapon_bullets_per_second():
     assert evaluate(hero, abilities)['bps'] == 2
 
 
+def test_a_gun_that_spins_up_counts_dps_at_full_spin():
+    """The game's rate comes from m_flMaxSpinCycleTime (mechanics base weapon_damage F53): McGinnis 0.084, not the
+    first shots' 0.21; -1.0 = the gun has no spin-up. The Fire Interval column keeps the file's own number."""
+    gun = {'m_flBulletDamage': 6.32, 'm_flCycleTime': 0.21, 'm_iClipSize': 66}
+    v = evaluate(*_hero({**gun, 'm_flMaxSpinCycleTime': 0.084}))
+    assert (round(v['bps'], 2), round(v['dps'], 1), v['cycle']) == (11.9, 75.2, 0.21)
+    for no_spin in (-1.0, 0.0):
+        assert round(evaluate(*_hero({**gun, 'm_flMaxSpinCycleTime': no_spin}))['dps'], 1) == 30.1
+
+
 def test_item_cost_from_tier_price_table():
     from pipeline.item_table import evaluate as item_eval
     item = {'m_iItemTier': 'EModTier_3', 'm_mapAbilityProperties': {
