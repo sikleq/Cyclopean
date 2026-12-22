@@ -152,8 +152,12 @@ def bullets_per_sec(h, w, g):
     if not cyc:
         return None
     burst = _num(w.get('m_iBurstShotCount')) or 1
-    intra = _num(w.get('m_flIntraBurstCycleTime')) or 0
-    return burst / ((burst - 1) * intra + cyc)
+    # the game waits the intra-burst gap after EVERY bullet of a burst, the last one too, then the cycle: a burst of n
+    # takes n × gap + cycle (the stat ERoundsPerSecond is n / (n × gap + cycle), the gap only when n > 1). Seven: 3 /
+    # (3 × 0.084 + 0.2625) = 5.83/s; it was (n − 1) × gap, and burst guns' DPS read ~20% high (Lash 61.3 for 51.3).
+    # Source: deadlock-ida-researcher mechanics base, weapon_damage F52 / F56, build 6916
+    intra = (_num(w.get('m_flIntraBurstCycleTime')) or 0) if burst > 1 else 0
+    return burst / (burst * intra + cyc)
 
 
 def dps(h, w, g, at_max=False):

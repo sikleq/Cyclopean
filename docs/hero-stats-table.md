@@ -13,12 +13,12 @@ cell's history is the list of `[build, date, old, new]` where the value moved. C
 | Bullet DMG | weapon `m_flBulletDamage` |
 | +Bullet DMG / boon | `m_mapStandardLevelUpUpgrades.MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL` |
 | Max Bullet DMG | bullet dmg + per-boon × boons (levels with `m_bUseStandardUpgrade`) |
-| Bullets / s | burst / ((burst − 1) × `m_flIntraBurstCycleTime` + `m_flCycleTime`) |
+| Bullets / s | burst / (burst × `m_flIntraBurstCycleTime` + `m_flCycleTime`), the gap only when burst > 1: the game waits it after every bullet of a burst, the last too (deadlock-ida-researcher mechanics base, weapon_damage F52 / F56; until 2026-12-22 it was (burst − 1), burst guns read ~20% high) |
 | DPS | bullet dmg × `m_iBullets` × bullets/s (level 1); Max DPS uses max bullet dmg |
 | Ammo, Reload | `m_iClipSize`, `m_reloadDuration`; single-bullet reloaders (`m_bReloadSingleBullets`): Reload = `m_flReloadSingleBulletsInitialDelay` + one bullet (the sheet's convention), Full Reload = delay + clip × per-bullet |
 | Headshot × | weapon `m_flCritBonusStart` |
 | Bullet speed, ranges | `m_flBulletSpeed`, `m_flRange`, `m_flDamageFalloff{Start,End}Range` ÷ 39.37 |
-| Melee | `m_mapStartingStats.E{Light,Heavy}MeleeDamage`, `…BASE_MELEE_DAMAGE_FROM_LEVEL` |
+| Melee | `m_mapStartingStats.E{Light,Heavy}MeleeDamage`, `…BASE_MELEE_DAMAGE_FROM_LEVEL`; with boons the heavy grows by the light step × heavy / light (1.58 × 116 / 50 = 3.67 a boon, mechanics base melee_parry F5; until 2026-12-22 by the light step) |
 | Vitality | `EMaxHealth`, `EBaseHealthRegen`, `EBulletArmorDamageReduction`, `ETechArmorDamageReduction`, `ECritDamageReceivedScale`, collision (removed in later builds) |
 | Mobility | `EMaxMoveSpeed`, `ESprintSpeed`, `EStamina`, `EStaminaRegenPerSecond`, `ECrouchSpeed`, dash durations |
 | Spirit | `MODIFIER_VALUE_TECH_POWER` per boon |

@@ -55,10 +55,17 @@ def test_the_alt_fire_has_its_own_gun_numbers():
 
 
 def test_burst_weapon_bullets_per_second():
-    hero, abilities = _hero({'m_flBulletDamage': 10, 'm_flCycleTime': 0.5, 'm_iBurstShotCount': 3,
-                             'm_flIntraBurstCycleTime': 0.1, 'm_iClipSize': 30})
+    """A burst of n waits the gap after every bullet, the last too, then the cycle: n / (n × gap + cycle) (the game's
+    ERoundsPerSecond, mechanics base weapon_damage F52 / F56: Seven 3 / (3 × 0.084 + 0.2625) = 5.83). It was
+    (n − 1) × gap, ~20% too many bullets for burst guns."""
+    hero, abilities = _hero({'m_flBulletDamage': 10, 'm_flCycleTime': 0.2625, 'm_iBurstShotCount': 3,
+                             'm_flIntraBurstCycleTime': 0.084, 'm_iClipSize': 30})
     v = evaluate(hero, abilities)
-    assert round(v['bps'], 4) == round(3 / (2 * 0.1 + 0.5), 4)
+    assert round(v['bps'], 2) == 5.83
+    # one bullet a "burst": the gap does not count (ERoundsPerSecond takes it only when n > 1)
+    hero, abilities = _hero({'m_flBulletDamage': 10, 'm_flCycleTime': 0.5, 'm_iBurstShotCount': 1,
+                             'm_flIntraBurstCycleTime': 0.1, 'm_iClipSize': 30})
+    assert evaluate(hero, abilities)['bps'] == 2
 
 
 def test_item_cost_from_tier_price_table():
@@ -302,6 +309,16 @@ def test_hero_stats_boons_and_roles():
     # DPS grows with the bullet: 51.4 * 0.1 / 3.6 per boon
     assert boon_attrs(r, {'key': 'dps'}) == ' data-per="1.42778"'
     assert boon_attrs(r, {'key': 'reload'}) == ''
+
+
+def test_heavy_melee_grows_by_the_light_steps_times_heavy_over_light():
+    """The game adds the light melee's boon step × heavy / light to the heavy melee (mechanics base melee_parry F5,
+    build 6916): 1.58 × 116 / 50 = 3.67 a boon, 244 at 35 boons; it grew by the light step, 171 at 35."""
+    from builders.tables_pages import boon_attrs
+    r = {'values': {'light_melee': 50, 'heavy_melee': 116, 'melee_lvl': 1.58}}
+    assert boon_attrs(r, {'key': 'light_melee'}) == ' data-per="1.58"'
+    assert boon_attrs(r, {'key': 'heavy_melee'}) == ' data-per="3.6656"'
+    assert round(116 + 35 * 3.6656) == 244
 
 
 ITEM_COLS = [{'key': 'tier', 'label': 'Tier', 'group': 'Shop', 'pol': 0, 'digits': 0, 'unit': ''},

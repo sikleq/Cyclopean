@@ -283,7 +283,7 @@ def _toolbar(placeholder: str, details: bool = False, extra: str = '', heat_on: 
 
 MAX_BOONS = 35            # levels 2-36 each give a boon (heroes.vdata m_mapLevelInfo)
 # a column's value at N boons = base + N x its per-boon column (DPS grows with the bullet's damage)
-BOON_PER = {'hp': 'hp_lvl', 'bullet_dmg': 'bullet_dmg_lvl', 'light_melee': 'melee_lvl', 'heavy_melee': 'melee_lvl',
+BOON_PER = {'hp': 'hp_lvl', 'bullet_dmg': 'bullet_dmg_lvl', 'light_melee': 'melee_lvl',
             'bullet_resist': 'bullet_resist_lvl', 'spirit_resist': 'spirit_resist_lvl'}
 # numbers tinted by what they are, as Sloppy tints HP green and mana blue
 COLUMN_TINT = {'hp': 'tint-vit', 'hp_lvl': 'tint-vit', 'hp_regen': 'tint-vit', 'dps': 'tint-wpn', 'dps_max': 'tint-wpn',
@@ -296,6 +296,10 @@ def boon_attrs(r: dict, c: dict) -> str:
     key = c['key']
     if key in BOON_PER and vals.get(key) is not None and vals.get(BOON_PER[key]):
         return f' data-per="{vals[BOON_PER[key]]}"'
+    if key == 'heavy_melee' and vals.get('heavy_melee') and vals.get('light_melee') and vals.get('melee_lvl'):
+        # the heavy melee grows by the light one's boon step × heavy / light: 1.58 × 116 / 50 = 3.67 a boon, 244 at 35
+        # boons, not 171 (mechanics base melee_parry F5, build 6916)
+        return f' data-per="{vals["melee_lvl"] * vals["heavy_melee"] / vals["light_melee"]:.6g}"'
     if key == 'dps' and vals.get('dps') and vals.get('bullet_dmg') and vals.get('bullet_dmg_lvl'):
         return f' data-per="{vals["dps"] * vals["bullet_dmg_lvl"] / vals["bullet_dmg"]:.6g}"'
     return ''
