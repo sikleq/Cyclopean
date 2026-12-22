@@ -1,5 +1,14 @@
 {
   "_why": "Bug fixes Valve shipped in the game code with no line in the patch notes (owner 2026-12-20). One entry per fix: the patch it shipped in, the entity, the fix in plain words, the build, the day players first reported the bug (the site shows only the number of days, no link and no thread: owner 2026-11-03) and the proof. An entry goes in only with proof from the code and a check in the game.",
+  "2026-11-26": [
+    {
+      "entity": "abilities.vdata:ability_warden_high_alert",
+      "build": 6871,
+      "label": "Fixed Golden Goose Egg's damage penalty shrinking the barrier (the ability's tooltip still shows the reduced number)",
+      "reported": "2026-03-18",
+      "proof": "server.dll: the stat list of CScaleFunctionAbilityProperty_TechDamage (slot 0x50) was 59, 61, 57 in 6813 (F:0xB7A4A0; 57 is the outgoing damage multiplier) and is 59, 61 in 6916 (F:0xB7EC50); the change landed in 6871. Checked in a lobby by the owner on 2026-12-22: Warden level 1, Willpower 765 -> 890 health without the egg, 765 -> 896 with it. The tooltip still multiplies by the penalty (client.dll 6916 F:0x9160D0: shows 115). Slither (Vyper, third upgrade) and Baba's Brew use the same formula but were not checked in the game, so they are not listed."
+    }
+  ],
   "2026-12-19": [
     {
       "entity": "abilities.vdata:upgrade_siphon_bullets",
