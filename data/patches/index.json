@@ -2867,5 +2867,20 @@
    "code": 3
   },
   "has_notes": true
+ },
+ {
+  "id": "build-6938",
+  "title": "The Broker Arrives for the Holidays...",
+  "date": "2026-12-22",
+  "builds": 1,
+  "counts": {
+   "documented": 0,
+   "described": 0,
+   "hidden": 0,
+   "unannounced": 111,
+   "unreleased": 0
+  },
+  "line_counts": {},
+  "has_notes": false
  }
 ]
