@@ -39,9 +39,11 @@
   .hroles { gap: var(--sp-22) var(--sp-16); }
 }
 /* five columns too narrow for the faces: the numbers alone (a face over its number made every line two) */
-@media (min-width: 1251px) and (max-width: 1460px) { .hr-stats img { display: none; } }
+@media (min-width: 1271px) and (max-width: 1560px) { .hr-stats img { display: none; } }
+/* room for a wider fallback font: without our web font the tables stood 17-29px over their columns */
+@media (min-width: 1271px) and (max-width: 1700px) { .hr-stats th, .hr-stats td { padding-left: var(--sp-2); padding-right: var(--sp-2); } }
 /* narrower, a table came out wider than its column: three roles a row */
-@media (max-width: 1250px) { .hroles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1270px) { .hroles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* a phone: one role under another, three heroes a row */
 @media (max-width: 700px) {
   .hroles { grid-template-columns: minmax(0, 1fr); }

@@ -263,7 +263,7 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   switch (owner, the same day). Under a role one table, Min | Avg | Max (released heroes
   only), ten lines in four groups: health, HP per boon, regen; DPS, Max DPS, ammo; move speed, sprint; the last year's buffs and
   nerfs (`STATS`, `YEAR`; numbers nearly a whole role shares, like stamina, are left out). A number has the face of its hero, none
-  when several heroes share it, and no faces at all where five columns are narrow (1251 to 1460px). A search hides the roles without a hit and the tables (`data-search-group`).
+  when several heroes share it, and no faces at all where five columns are narrow (1271 to 1560px). A search hides the roles without a hit and the tables (`data-search-group`).
 - Index cards on a phone (below 600px): Heroes three a row (`.hgrid-cards`), the roles one under another; Units
   and Game two a row (`.grid.units`, 56px icon).
 - Unit families (`builders/unit_families.py`, owner 2026-10-03: "many identical units, only the tier

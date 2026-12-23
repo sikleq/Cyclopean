@@ -476,7 +476,9 @@ def test_a_header_card_on_a_phone_opens_with_the_tap_that_sorts(browser, tmp_pat
         assert 'm_flBulletDamage' in pg.evaluate(_TIP) and pg.get_attribute('th[data-col="dps"]', 'aria-sort') == 'descending'
         box = pg.evaluate("(() => { const r = document.querySelector('.tip').getBoundingClientRect(); return [r.left, r.right]; })()")
         assert box[0] >= 0 and box[1] <= 390
-        pg.tap('td[data-col="clip"]')
+        # a cell in sight clear of the sticky names: scrolled to its place a far one stood against them, and with the CI's
+        # wider font the finger took the hero's link beside it
+        pg.tap('td[data-col="dps_max"]')
         assert pg.evaluate(_TIP) is None and not errors
     finally:
         ctx.close()

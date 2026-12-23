@@ -255,11 +255,13 @@ def test_a_roles_table_stays_inside_its_column(browser, monkeypatch):
     monkeypatch.setattr('builders.heroes_grid.hero_icon', lambda hid, rel: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'/%3E")
     ctx, page, errors = _open(browser, heroes_grid_html(heroes, [], rows, '../', year), width=1110, height=900)
     assert page.locator('.hr-stats').first.locator('tr').count() == 11 and page.locator('.hr-stats img').count() == 5 * 10 * 2
-    for width in (390, 1110, 1251, 1461, 1600):
+    # our font and a wide one: a visitor whose web font did not load (the CI too) had tables 17px over their columns
+    for width, font in [(w, f) for f in ('', 'Verdana, "DejaVu Sans", sans-serif') for w in (390, 1110, 1271, 1561, 1600)]:
         page.set_viewport_size({'width': width, 'height': 900})
+        page.evaluate("f => f && document.documentElement.style.setProperty('--font-ui', f)", font)
         got = page.evaluate("""() => [...document.querySelectorAll('.hr-stats')].map(t =>
           t.getBoundingClientRect().width - t.parentElement.getBoundingClientRect().width)""")
-        assert len(got) == len(ROLES) and max(got) <= 1, (width, got)
+        assert len(got) == len(ROLES) and max(got) <= 1, (width, font, got)
         lines = page.evaluate("() => [...document.querySelectorAll('.hr-stats tr + tr')].map(r => r.offsetHeight)")
         assert max(lines) <= 34 and max(lines) - min(lines) <= 1, (width, lines)          # one line each, all level
     assert not errors
