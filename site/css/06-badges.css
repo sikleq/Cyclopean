@@ -47,23 +47,25 @@ button.tag:hover { background: linear-gradient(var(--c), var(--c)) left / 2px 10
 .tag.changed, .pip.changed { --ti-content: ""; --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 2h1v1h-1zM7 2h1v1h-1zM1 3h2v1h-2zM7 3h2v1h-2zM0 4h10v1h-10zM0 5h10v1h-10zM1 6h2v1h-2zM7 6h2v1h-2zM2 7h1v1h-1zM7 7h1v1h-1z'/%3E%3C/svg%3E"); }
 .pip { display: inline-flex; align-items: center; gap: var(--sp-3); }
 .ixs .pip::before { width: 12px; height: 12px; }
-.tag.buff, .pip.buff { --c: var(--tag-buff); }
-.tag.nerf, .pip.nerf { --c: var(--tag-nerf); }
-.tag.new, .pip.new { --c: var(--tag-new); }
-.tag.del, .pip.del { --c: var(--tag-del); }
-.tag.rework, .pip.rework { --c: var(--tag-rework); }
-.tag.changed, .pip.changed { --c: var(--tag-changed); }
+.tag.buff, .pip.buff, .rl.t-buff { --c: var(--tag-buff); }
+.tag.nerf, .pip.nerf, .rl.t-nerf { --c: var(--tag-nerf); }
+.tag.new, .pip.new, .rl.t-new { --c: var(--tag-new); }
+.tag.del, .pip.del, .rl.t-del { --c: var(--tag-del); }
+.tag.rework, .pip.rework, .rl.t-rework { --c: var(--tag-rework); }
+.tag.changed, .pip.changed, .rl.t-changed { --c: var(--tag-changed); }
 
-/* a filter's tag button: the badge and its number (render.filter_tag), one look over a history, a matrix, a patch */
-.rl { display: inline-flex; align-items: center; gap: var(--sp-6); padding: var(--sp-2) var(--sp-7) var(--sp-2) var(--sp-2); border: 0; cursor: pointer; background: none;
-  box-shadow: inset var(--ring-1) var(--line); }
-.rl .n { font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.rl:hover { background: var(--bg-hover); }
-.rl[aria-pressed="true"] { background: var(--bg-hover); box-shadow: inset var(--ring-2) var(--brass); }
-.rl[aria-pressed="true"] .n { color: var(--text-bright); }
+/* a filter's tag button (render.filter_tag) and the eye's: THE button in the tag's own colour, the word in the buttons' letters
+   (owner 2026-12-23: "make the tag buttons better"; grey with 11px capitals before); pressed = filled, its icon and word dark */
+.hid-btn { --c: var(--eye); }
+.hf-dev { --c: var(--dev); }
+.px-btn.rl, .px-btn.hid-btn, .px-btn.hf-dev { background: color-mix(in srgb, var(--c) 15%, var(--bg-panel)); box-shadow: var(--btn-tint); }
+.px-btn.rl:hover, .px-btn.hid-btn:hover, .px-btn.hf-dev:hover { background: color-mix(in srgb, var(--c) 28%, var(--bg-panel)); }
+.px-btn.rl[aria-pressed="true"], .px-btn.hid-btn[aria-pressed="true"], .px-btn.hf-dev[aria-pressed="true"] { background: var(--c); color: var(--bg-page); box-shadow: var(--btn-tint-on); }
+.rl .tag { min-width: 0; padding: 0; gap: var(--sp-6); font: inherit; letter-spacing: 0; text-transform: none; color: inherit; background: none; box-shadow: none; }
+.rl .tag::before { background: var(--c); }
+.rl[aria-pressed="true"] .tag::before { background: currentColor; }
 .rl.n0:not([aria-pressed="true"]) > * { opacity: .4; }
-.hf-clear { padding: var(--sp-4) var(--sp-6); border: 0; cursor: pointer; background: none; font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--patina); }
-.hf-clear:hover { color: var(--text-bright); }
+.hf-clear { color: var(--patina); }
 .hf-clear[hidden] { display: none; }
 
 /* tag counters in an entity header: small tinted number squares in the tag colours */
@@ -90,7 +92,7 @@ button.tag:hover { background: linear-gradient(var(--c), var(--c)) left / 2px 10
 .mark.fix { --mk-on: ""; --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M10 2h3v1h-3zM9 3h2v3H9zM13 3h1v3h-1zM11 6h2v1h-2zM8 6h2v2H8zM6 8h2v2H6zM4 10h2v2H4zM2 12h2v2H2z'/%3E%3C/svg%3E"); }
 .mark.hidden { --mk-on: ""; --mk: var(--mask-eye); }
 .mark.unreleased { --mk-on: ""; --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M5 2h6v1H5zM6 3h1v4H6zM9 3h1v4H9zM5 7h1v1H5zM10 7h1v1h-1zM4 8h1v2H4zM11 8h1v2h-1zM3 10h1v3H3zM12 10h1v3h-1zM3 13h10v1H3zM4 11h8v2H4z'/%3E%3C/svg%3E"); }
-/* ONE icon for "not in patch notes": an update without notes has the eye too (review 2026-10-17) */
+/* ONE icon for "hidden change": an update without notes has the eye too (review 2026-10-17) */
 .mark.unannounced { --mk-on: ""; --mk: var(--mask-eye); }
 .mark.documented, .mark.rounded { --mk-on: ""; --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M13 3h2v2h-2zM11 5h2v2h-2zM9 7h2v2H9zM7 9h2v2H7zM3 7h2v2H3zM5 9h2v2H5z'/%3E%3C/svg%3E"); }
 .mark.mismatch { --mk-on: ""; --mk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M7 2h2v8H7zM7 12h2v2H7z'/%3E%3C/svg%3E"); }
@@ -106,13 +108,10 @@ a.mark.unannounced:hover, a.mark.unannounced:focus-visible { color: var(--text-b
 .mark.rounded { color: var(--patina-dim); }
 .mark.unreleased { color: var(--dev); }
 .mark.code { color: var(--patina-dim); }   /* a real change, in the game's code rather than its data files */
-/* the "not in patch notes" filter: the eye alone (its words in aria-label and the tooltip), the count beside it where
-   there is one. Pressed = the button filled with the eye's colour, the eye and count dark: it reads without colour */
-.px-btn.hid-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-6);
-  padding: var(--sp-6) var(--sp-10); }
+/* the "hidden change" filter: the eye alone (its words in aria-label and the tooltip), the count beside it where
+   there is one. Its colours: with the tag buttons', above */
 .px-btn.hid-btn .mark, .px-btn.hid-btn .mark::before { width: 16px; height: 16px; margin: 0; }
 .px-btn.hid-btn .n { margin: 0; padding: 0; color: var(--eye); }
-.px-btn.hid-btn[aria-pressed="true"] { background: var(--eye); }
 .px-btn.hid-btn[aria-pressed="true"] .mark, .px-btn.hid-btn[aria-pressed="true"] .n { color: var(--bg-panel); filter: none; }
 .chip.dev { color: var(--dev); background: var(--dev-10); }
 .chip .mark { width: 16px; height: 16px; margin-right: var(--sp-3); }

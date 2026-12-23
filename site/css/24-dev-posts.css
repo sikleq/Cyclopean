@@ -1,7 +1,6 @@
 /* ---------- 24. Valve replies (temporary tab, builders/dev_posts_page.py) ---------- */
 .dv-bar { display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: center; }
-.dv-bar input[type=search] { flex: 1 1 260px; }
-.dv-seg { display: inline-flex; gap: var(--sp-4); }
+.dv-seg { display: inline-flex; gap: var(--sp-2); }
 .dv-count { color: var(--text-dim); font-size: var(--fs-sm); margin-left: auto; }
 .dv-fix {
   --c: var(--text-dim);

@@ -83,14 +83,14 @@ def test_a_release_shows_the_eye_on_the_home_page_the_list_and_its_page(monkeypa
            'release': ['hero_0'], 'builds': 1, 'line_counts': {}}
     feed = home_page._feed([row], {}, frozenset(), {}, PAGES)
     # the banner counts what the post left out; the icon of the other hero carries the eye
-    assert re.search(r'</span>1 not in patch notes</a>', feed) and 'no patch notes' not in feed
+    assert re.search(r'</span>1 hidden change</a>', feed) and 'no patch notes' not in feed
     assert 'lu-eye' in feed or 'lu-all' in feed
     ix = patches_pages._index_row(row, {}, '../', False)
     assert re.search(r'au-hidden">.*?<b>1</b>', ix) and 'no notes' not in ix
     assert re.search(r'class="b-hid" style="width:(?!0\.0%)', ix)          # the bar's hidden part
     # every counted row in one bucket of the check line: 1 released + 1 other + 1 in development
     audit = patches_pages._audit_line(p)
-    assert '<b>1</b> released with the hero' in audit and '<b>1</b> other change not in patch notes' in audit
+    assert '<b>1</b> released with the hero' in audit and '<b>1</b> other hidden change<' in audit
     assert '<b>1</b> on heroes in development' in audit
     # an update with no post at all keeps its one "no patch notes"
     quiet = home_page._feed([{**row, 'release': None}], {}, frozenset(), {}, PAGES)

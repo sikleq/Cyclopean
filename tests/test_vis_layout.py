@@ -199,14 +199,13 @@ def test_item_stats_rows_are_one_line_on_a_phone(browser, tmp_path):
 def test_a_switch_reads_on_and_off(browser, tmp_path):
     body = ('<label class="switch"><input type="checkbox" id="a"><span class="track"></span>Off</label>'
             '<label class="switch"><input type="checkbox" id="b" checked><span class="track"></span>On</label>'
-            '<i id="sel" style="background: var(--brass)"></i><i id="pg" style="background: var(--hole)"></i>')
+            '<button class="px-btn" aria-pressed="true">On</button>')
     ctx, pg, errors = _open(browser, tmp_path, body, DESK)
     try:
         bg = "(s) => getComputedStyle(document.querySelector(s)).backgroundColor"
-        assert pg.evaluate(bg, '#b + .track') == pg.evaluate(bg, '#sel')            # on: filled brass
-        assert pg.evaluate(bg, '#a + .track') == pg.evaluate(bg, '#pg')             # off: the dark slot
-        knob = "(s) => getComputedStyle(document.querySelector(s), '::after').left"
-        assert pg.evaluate(knob, '#a + .track') == '4px' and pg.evaluate(knob, '#b + .track') == '18px'
+        # a switch is THE button (owner 2026-12-23): on = a pressed button's fill, off = nothing over its own; no knob
+        assert pg.evaluate(bg, '#b + .track') == pg.evaluate(bg, '.px-btn') != pg.evaluate(bg, '#a + .track') == 'rgba(0, 0, 0, 0)'
+        assert pg.evaluate("getComputedStyle(document.querySelector('#b + .track'), '::after').content") == 'none'
         assert not errors
     finally:
         ctx.close()
@@ -286,7 +285,7 @@ def test_small_links_get_a_fingers_hit_area_and_keep_their_look(browser, tmp_pat
 def test_touch_words_say_tap(browser, tmp_path):
     from builders.tables_pages import _toolbar
     body = (_toolbar('Hero…') + '<p><a class="mark hidden" href="#build" '
-            'data-tooltip="Not in patch notes — in the game files of build 6790 · click to open that build"></a></p>')
+            'data-tooltip="Hidden change — in the game files of build 6790 · click to open that build"></a></p>')
     tablet = {'viewport': {'width': 820, 'height': 1180}, 'is_mobile': True, 'has_touch': True}
     for args, word in ((DESK, 'hover'), (tablet, 'tap')):
         ctx, pg, errors = _open(browser, tmp_path, body, args)

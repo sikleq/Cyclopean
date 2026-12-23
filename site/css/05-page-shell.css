@@ -15,14 +15,16 @@
 /* flush under the site bar: a 2px gap let the content scroll through between the two */
 .toolbar {
   position: sticky; top: var(--nav-h); z-index: var(--z-sticky);
-  display: flex; flex-wrap: wrap; gap: var(--sp-6) var(--sp-10); align-items: center;
+  display: flex; flex-wrap: wrap; gap: var(--sp-6) var(--sp-2); align-items: center;      /* + 2px of margin a control: 6px in a group */
   padding: var(--sp-10) var(--sp-12);
   background: var(--bg-panel);
   box-shadow: inset var(--ring-2) var(--edge);
   margin: 0 0 var(--sp-18);
   scroll-margin-top: var(--nav-h);      /* a bar scrolled to (#hidden) stops at its stuck place, under the site bar */
 }
-.toolbar .sep { width: 2px; height: 26px; background: var(--line); margin: 0 var(--sp-4); }
+.toolbar .sep { width: 2px; height: 20px; margin: 0 var(--sp-6); background: var(--line); }
+/* a search box alone needs no panel round it */
+.toolbar.bare { position: static; padding: 0; background: none; box-shadow: none; }
 .toolbar .sep.eol { visibility: hidden; }      /* the bar wraps right after it (00-core.js) */
 /* a phone: an index's toolbar scrolls away like a table's (stuck, it took 96px for a search box), and the separators
    go — once a bar wraps they dangled at a row's end or stood alone on a row */
@@ -30,14 +32,14 @@
   main.page.wide > .toolbar { position: static; }
   .toolbar .sep { display: none; }
 }
-.toolbar input[type=search], .site-search input[type=search], .boons input, .dv-bar select, .build-pick, .sec-jump {
-  font: var(--fs-md) var(--font-ui); color: var(--text-main);
-  background: var(--hole); border: var(--bw-1) solid var(--brass-dim); padding: var(--sp-6) var(--sp-10);
+.toolbar input[type=search], .site-search input[type=search], .boons input, .dv-bar select, .build-pick {
+  box-sizing: border-box; height: var(--ctl-h); margin: var(--sp-2);
+  font: var(--fs-sm) var(--font-ui); color: var(--text-main);
+  background: var(--hole); border: 0; box-shadow: var(--ring-2) var(--brass-dim); padding: 0 var(--sp-10);
 }
-.dv-bar select, .build-pick, .sec-jump { font-size: var(--fs-sm); }
-.toolbar input[type=search], .site-search input[type=search] { min-width: 220px; }
-/* a bar whose only control is the search: the field fills it (the heroes index) */
-.toolbar > input[type=search]:only-child { flex: 1 1 240px; }
+.toolbar input[type=search] { width: 200px; }
+/* a phone zooms into a field with smaller letters than these */
+@media (max-width: 760px) { .toolbar input[type=search], .site-search input[type=search], .boons input { font-size: var(--fs-md); } }
 
 .stat-strip { display: flex; flex-wrap: wrap; gap: var(--sp-10); margin: var(--sp-12) 0 var(--sp-20); }
 .stat-box { padding: var(--sp-10) var(--sp-14); min-width: 140px; }

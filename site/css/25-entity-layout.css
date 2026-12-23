@@ -1,6 +1,6 @@
 /* ---------- 25. A hero's page in three columns (builders/hero_page.py; the redesign of 2026-12-23) ----------
-   the main numbers now (beside the open Stats tab: what its panels lack) | the head with its curve, the tabs, the open tab | the filter. The side columns stick under the
-   site bar. Up to 1180px the column stands under the Stats tab only, up to 860px (a phone) everything is one column and
+   every number now | the head with its curve, the tabs, the open tab | the filter. The side columns stick under the
+   site bar. Up to 1180px the column stands under a Stats tab of its own, up to 860px (a phone) everything is one column and
    the filter shows with the history alone */
 .ep { display: grid; grid-template-columns: var(--side-now) minmax(0, 1fr) var(--side-filter); gap: 0 var(--sp-20); align-items: start;
   grid-template-areas: "now head filter" "now tabs filter" "now body filter"; grid-template-rows: auto auto 1fr; }
@@ -17,41 +17,36 @@
   background: var(--bg-panel); box-shadow: inset var(--ring-2) var(--edge); }
 .ep-side > h2, .ep-now h2 { margin: var(--sp-2) var(--sp-2) 0; padding: var(--sp-10) var(--sp-12) var(--sp-9); font: var(--fs-xl)/1 var(--font-px); color: var(--brass);
   background: var(--bg-panel-3); border: 0; }
-.now-more, .ep[data-open="t-stats"] .two .now-main { display: none; }
-.ep[data-open="t-stats"] .now-more { display: block; }
-.ep-now h3 { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; margin: 0 var(--sp-2); padding: var(--sp-8) var(--sp-12) var(--sp-4);
-  border-top: var(--bw-1) solid var(--line); font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--brass); }
-.ep-now section:first-of-type h3 { border-top: 0; }
-.ep-now h3 i { font-size: var(--fs-xs); font-style: normal; font-weight: var(--fw-normal); color: var(--text-dimmer); }
-.nw { display: grid; grid-template-columns: minmax(0, 1fr) auto 42px; column-gap: var(--sp-6); align-items: baseline; margin: 0 var(--sp-2); padding: var(--sp-2) var(--sp-12);
-  font-size: var(--fs-sm); line-height: 1.4; }
+/* a table of three columns: the stat, its number, what a boon adds; the lines are a table's (owner 2026-12-23) */
+.ep-now h3, .nw { display: grid; grid-template-columns: minmax(0, 1fr) var(--now-v) var(--now-g); align-items: stretch; margin: 0 var(--sp-2); }
+.ep-now h3 { padding: var(--sp-8) 0 var(--sp-7); background: var(--bg-panel-2); border-top: var(--bw-1) solid var(--grid-strong);
+  font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--brass); padding-left: var(--sp-12); grid-template-columns: minmax(0, 1fr) var(--now-g); }
+.ep-now h3 i { align-self: center; text-align: center; font-size: var(--fs-xs); font-style: normal; font-weight: var(--fw-normal); color: var(--text-dimmer); white-space: nowrap; }
+.nw { border-top: var(--bw-1) solid var(--grid); font-size: var(--fs-sm); line-height: 1.4; }
+.nw.one { grid-template-columns: minmax(0, 1fr) calc(var(--now-v) + var(--now-g)); }
+.nw > * { padding: var(--sp-3) var(--sp-2); }
+.nw > span { padding-left: var(--sp-12); }
 .nw:hover { background: var(--bg-hover); }
-.nw b, .nw i { text-align: right; font-variant-numeric: tabular-nums; }
+.nw b, .nw i { text-align: center; border-left: var(--bw-1) solid var(--grid); font-variant-numeric: tabular-nums; }
 .nw b { font-weight: var(--fw-semi); color: var(--text-bright); }
 .nw i { font-style: normal; color: var(--text-dim); }
 .nw b.spirit { color: var(--text-bright); }
 .nw .has-hist { cursor: help; text-decoration: underline dotted color-mix(in srgb, var(--text-dim) 60%, transparent); text-underline-offset: 3px; }
 .nw .grow { margin-left: var(--sp-1); font-size: var(--fs-2xs); line-height: 0; vertical-align: super; font-weight: var(--fw-medium); color: var(--spirit); }
 .ep-now section { break-inside: avoid; }
-.ep-now section:last-child { padding-bottom: var(--sp-8); }
 
 /* the head: one panel, the portrait at its left, the curve and the patches under the name */
 .ep .hero-head { grid-area: head; grid-template-columns: 150px minmax(0, 1fr) auto; margin: 0; padding: var(--sp-16);
   background: linear-gradient(110deg, var(--bg-panel-3), var(--bg-panel) 60%); box-shadow: inset var(--ring-2) var(--edge); }
 .ep .hero-head h1 { color: var(--brass); }
-.ep .hero-head .meta { margin-bottom: 0; }
+/* the role stands on the name's line, by its middle (owner 2026-12-23: under the name it sat crooked) */
+.ep .hh-id { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-14); align-self: start; }
+.ep .hero-head > .meta { align-self: start; margin: var(--sp-5) 0 0; white-space: nowrap; }
 .ep .hero-head > .head-strip { grid-column: 2 / -1; align-self: end; }
-.hh-n { display: flex; align-items: center; }
-.hh-n > * { display: inline-flex; align-items: center; gap: var(--sp-5); padding: var(--sp-5) var(--sp-12); font: var(--fw-semi) var(--fs-base)/1 var(--font-ui);
-  font-variant-numeric: tabular-nums; }
-.hh-n > * + * { border-left: var(--bw-1) solid var(--line); }
-.hh-n > :last-child { padding-right: 0; }
-.hh-n .eye-link { color: var(--eye); }
-.hh-n .eye-link:hover, .hh-n .eye-link:focus-visible { color: var(--text-bright); }
-.hh-n .mark, .hh-n .mark::before { width: 16px; height: 16px; }
 
 /* the curve: every patch adds its net weight to the last (patch_strip `data-s`; scripts.js strip-end draws it over the
-   tiles that fit). A point has the patch's own colour, an eye-coloured ring when the notes left something out */
+   tiles that fit). A point has the patch's own colour (the orange ring of a hidden change went, owner
+   2026-12-23; its tile keeps the corner) */
 .patch-strip.curve { position: relative; gap: var(--sp-6); padding: 104px var(--sp-6) var(--sp-23); }
 .patch-strip.curve.full { justify-content: space-between; }
 .patch-strip.curve .ps-tile { flex-basis: 30px; height: 30px; }
@@ -62,13 +57,13 @@
 .crv .l { stroke: var(--brass); stroke-width: 2; }
 .curve .ps-tile > b { position: absolute; left: 50%; top: calc(var(--y, 48px) - 104px); width: 11px; height: 11px; transform: translate(-50%, -50%);
   background: var(--c); box-shadow: var(--ring-2) var(--hole); }
-.curve .ps-tile.hid > b { box-shadow: var(--ring-2) var(--eye); }
 .curve .ps-tile:hover > b, .curve .ps-tile:focus-visible > b { box-shadow: var(--ring-2) var(--brass); }
 
 /* the tabs: brass is the open one, its frame runs into the line under the row */
 .ep-tabs { display: flex; margin-top: var(--sp-16); border-bottom: var(--bw-2) solid var(--brass-dim); }
 .ep-tab { padding: var(--sp-9) var(--sp-20) var(--sp-8); border: var(--bw-2) solid transparent; border-bottom: 0; cursor: pointer; background: none;
   font: var(--fs-xl)/1 var(--font-px); color: var(--text-dim); }
+.ep-tab.narrow { display: none; }
 .ep-tab:hover { color: var(--text-bright); }
 .ep-tab.on { color: var(--brass); background: var(--bg-panel-3); border-color: var(--brass-dim); }
 .ep-tab:focus-visible { outline-offset: -2px; }
@@ -76,27 +71,20 @@
 .ep .hblocks > .hyear:first-child { margin-top: 0; }
 .ep .tab-panel { scroll-margin-top: calc(var(--nav-h) + 12px); }
 
-/* the filter as a column: a tag a line with its count, then the eye, the parts, the abilities */
+/* the filter as a column: the tags and the eye two a line, then the parts, the abilities */
 .hist-bar.rail { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-10); margin: 0; padding: var(--sp-10) var(--sp-12) var(--sp-14); }
 .rail .sep { width: auto; height: 1px; background: var(--line); }
-.rail .hf-tags { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
-.hist-bar.rail .rl .tag { min-width: var(--tag-w); height: 24px; }
-.hist-bar.rail .rl { justify-content: space-between; height: auto; padding: var(--sp-3) var(--sp-6) var(--sp-3) var(--sp-3); box-shadow: none; }
-.hist-bar.rail .rl[aria-pressed="true"] { box-shadow: inset var(--ring-2) var(--brass); }
+.rail .px-btn, .hist-bar.rail .hf-ab { margin: 0; }
+.rail .hf-tags { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-6); }
+.hist-bar.rail .rl { padding-left: var(--sp-2); padding-right: var(--sp-2); }
 /* "Clear" stands in the column's heading */
-.rail .hf-clear { position: absolute; right: var(--sp-14); top: var(--sp-12); }
-.rail > .px-btn { display: flex; align-items: center; text-align: left; white-space: normal; }
-.rail > .px-btn .n { margin-left: auto; padding-left: var(--sp-6); }
+.rail .hf-clear { position: absolute; right: var(--sp-12); top: var(--sp-9); }
+.rail > .px-btn { align-self: flex-start; }
 .hist-bar.rail .hf-areas { display: grid; grid-template-columns: auto auto auto; gap: var(--sp-6); }
-.hist-bar.rail .hf-areas .px-btn { justify-content: center; padding-left: var(--sp-2); padding-right: var(--sp-2); font-size: var(--fs-xs); }
+.hist-bar.rail .hf-areas .px-btn { justify-content: center; padding-left: 0; padding-right: 0; }
 .hist-bar.rail .hf-abs { gap: var(--sp-7); padding: var(--sp-2); }
 .hist-bar.rail .hf-abs .hf-gone-btn .n { margin-left: var(--sp-6); color: var(--text-dimmer); }
 .hist-bar.rail > .px-btn .mark { flex: none; }
-.hist-bar.rail > .hid-btn { justify-content: flex-start; }
-.hist-bar.rail > .hid-btn .n { margin-left: auto; }
-
-/* the select at the end of the section's row */
-.sec-jump { align-self: center; margin-left: auto; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
 
 /* Stats and Abilities in the middle column: a number over its name, two abilities a row, the upgrades side by side */
 .ep .gp-tile { flex-direction: column; align-items: flex-start; gap: var(--sp-4); min-height: 48px; padding: var(--sp-9) var(--sp-10) var(--sp-7); }
@@ -113,7 +101,7 @@
   .ep .gpanel.w { grid-column: 1 / -1; }
 }
 @media (max-width: 1350px) {
-  .ep { --side-now: 196px; --side-filter: 188px; column-gap: var(--sp-14); }
+  .ep { --side-filter: 188px; column-gap: var(--sp-14); }
   .hist-bar.rail { padding-left: var(--sp-9); padding-right: var(--sp-9); }
   .hist-bar.rail .px-btn { padding-left: var(--sp-6); padding-right: var(--sp-6); }
   .hist-bar.rail > .px-btn .mark { margin-right: var(--sp-4); }
@@ -125,6 +113,7 @@
     grid-template-areas: "head filter" "tabs filter" "body filter" "now filter"; }
   .ep.no-filter, .ep.no-now.no-filter { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "tabs" "body" "now"; }
   .ep .ep-now { display: none; }
+  .ep-tab.narrow { display: block; }
   .ep[data-open="t-stats"] .ep-now { display: block; columns: 210px; column-gap: 0; position: static;
     max-height: none; margin-top: var(--sp-14); padding-bottom: var(--sp-2); }
   .ep .ep-now h2 { column-span: all; margin: 0; }
@@ -137,20 +126,16 @@
   .ep-filter > h2 { display: none; }
   .hist-bar.rail { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sp-8); padding: var(--sp-10); }
   .rail .sep { display: none; }
-  .rail .hf-tags { flex-flow: row wrap; gap: var(--sp-4) var(--sp-8); }
-  .hist-bar.rail .rl { gap: var(--sp-6); padding: var(--sp-2) var(--sp-6) var(--sp-2) var(--sp-2); }
+  .rail .hf-tags { display: flex; flex-flow: row wrap; padding: 0; }
+  .hist-bar.rail .rl { padding: 0 var(--sp-8) var(--sp-2); }
   .rail .hf-clear { position: static; }
-  .hist-bar.rail .rl .tag { min-width: 0; }
-  .ep .nw, .ep .ep-now h3 { margin: 0; padding-left: var(--sp-9); padding-right: var(--sp-9); }
   .hist-bar.rail .hf-areas { display: flex; }
-  .hist-bar.rail .hf-areas .px-btn { padding: var(--sp-5) var(--sp-8) var(--sp-6); font-size: var(--fs-sm); }
+  .hist-bar.rail .hf-areas .px-btn { padding: 0 var(--sp-10) var(--sp-2); }
   .ep-tab { flex: 1; padding-left: var(--sp-6); padding-right: var(--sp-6); }
   .ep .hero-head { grid-template-columns: 88px minmax(0, 1fr); padding: var(--sp-12); }
   .ep .hero-head .portrait { grid-row: 1 / span 2; width: 88px; }
   .ep .hero-head > .head-strip { grid-column: 1 / -1; margin-top: var(--sp-8); }
-  .hh-n { grid-column: 2; }
-  .hh-n > :first-child { padding-left: 0; }
-  .sec-jump { display: none; }
+  .ep .hero-head > .meta { grid-column: 2; }
 }
 @media (max-width: 700px) {
   .ep .gpanels, .ep .ability-grid { grid-template-columns: minmax(0, 1fr); }

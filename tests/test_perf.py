@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from tests.helpers import site_css, site_js
+from tests.helpers import ROOT, site_css, site_js
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -90,23 +90,26 @@ def test_marks_counters_and_glyphs_are_css_masks_in_sync():
     assert '<svg' not in mark('hidden') + pip('buff', 3) + visual(None, 'map')
 
 
-def test_fonts_are_one_stylesheet_that_does_not_block_the_first_paint():
-    """Google Fonts held the first paint back (blocking CSS, 150-270 ms; a cold index.html waited ~3 s for its
-    DOMContentLoaded, since the script at the end of <body> waits for blocking stylesheets); the shop page
-    asked for a second stylesheet. One request, media="print" until scripts.js switches it on."""
+def test_the_sites_fonts_are_its_own_files_asked_for_first():
+    """Owner 2026-12-23: "on a reload every label shows in the old font": Google's stylesheet came after the first paint. The
+    three files are ours, preloaded before the stylesheet, and a label never shows in another font first. Only the shop
+    page's own families still come from Google, one stylesheet that holds nothing back."""
     import re
-    from builders.common import page
+    from builders.common import FONT_FILES, page
     from builders.game_shop import FONTS as SHOP_FONTS
-    html = page('T', '<p>x</p>', '', fonts=SHOP_FONTS)
-    links = re.findall(r'<link rel="stylesheet" href="(https://fonts[^"]+)"([^>]*)>', html)
-    assert len(links) == 2                                  # the switchable one + its <noscript> copy
-    (url, attrs), (url2, attrs2) = links
-    assert url == url2 and 'family=Archivo+Narrow' in url and 'family=Jersey+20' in url and 'display=swap' in url
-    assert 'media="print"' in attrs and 'data-fonts' in attrs and attrs2 == ''
-    assert '<noscript><link rel="stylesheet" href="' + url + '"></noscript>' in html
-    assert 'Archivo' not in page('T', '<p>x</p>')
-    js = site_js()
-    assert "link[data-fonts]" in js and "l.media = 'all'" in js
+    html, css = page('T', '<p>x</p>', '../'), site_css()
+    assert 'googleapis' not in html
+    pre = re.findall(r'<link rel="preload" href="\.\./fonts/([\w]+)\.woff2" as="font" type="font/woff2" crossorigin>', html)
+    assert pre == list(FONT_FILES) and html.rindex('rel="preload"') < html.index('styles.css')
+    faces = re.findall(r'@font-face \{[^}]*\}', css)
+    assert len(faces) == 3 and all('font-display: block' in f for f in faces)
+    for f in FONT_FILES:
+        assert any(f'url("fonts/{f}.woff2")' in x for x in faces)
+        assert (ROOT / 'site' / 'fonts' / f'{f}.woff2').read_bytes()[:4] == b'wOF2'
+    shop = page('T', '<p>x</p>', '', fonts=SHOP_FONTS)
+    (url, attrs), (url2, attrs2) = re.findall(r'<link rel="stylesheet" href="(https://fonts[^"]+)"([^>]*)>', shop)
+    assert url == url2 and 'family=Archivo+Narrow' in url and 'Jersey' not in url and 'media="print"' in attrs and 'data-fonts' in attrs and attrs2 == ''
+    assert "link[data-fonts]" in site_js()
 
 
 def test_sync_tree_copies_only_what_changed(tmp_path):

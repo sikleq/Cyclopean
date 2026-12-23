@@ -3,7 +3,7 @@ a strip of icons per update, each opening that hero's, item's, unit's or Game sy
 site is about the entities, not the patch notes (owner, 2026-10-03: "closer to Sloppy")."""
 from __future__ import annotations
 
-from .common import (EYE_MARK, checks_notes, display_name, entity_icon, esc, glyph_for, hero_icon, load_json, mark,
+from .common import (hidden_count, EYE_MARK, checks_notes, display_name, entity_icon, esc, glyph_for, hero_icon, load_json, mark,
                      page, patch_name, patch_title_html, plural, pretty_id, slug, visual, write)
 from . import archive
 from .site_search import search_box
@@ -188,7 +188,7 @@ def _chip(key: str, s: dict, pid: str, names: dict[str, str], k: int | None = No
     # the icon's underline: what the update did to the page on balance, weighed as everywhere (weights.net_of)
     if net is None:
         net = net_of(c for _, c in s['rows'])
-    tip = f'{name}: {plural(s["n"], "change")}' + (f', {s["hidden"]} not in patch notes' if s['hidden'] else '')
+    tip = f'{name}: {plural(s["n"], "change")}' + (f', {hidden_count(s["hidden"])}' if s['hidden'] else '')
     # with a card the eye says nothing of its own (its tooltip stacked on the card)
     eye_mark = mark('hidden') if k is None else EYE_MARK
     eye = f'<span class="lu-eye">{eye_mark}</span>' if s['hidden'] and eye else ''
@@ -277,9 +277,9 @@ def _feed(patches: list[dict], names: dict[str, str], templates: frozenset[str],
                     cards.append([len(updates) - 1, *chip_card(s), net])
                 if bare:
                     chips.append(_fold_tile(bare, row['id'], names, eye=notes and not all_out))
-                # the eye alone beside the count, the words in its tooltip: the boxed "ALL NOT IN PATCH NOTES" chip stood
+                # the eye alone beside the count, the words in its tooltip: a boxed chip of its words stood
                 # out of the feed's design (owner 2026-10-21, question 3)
-                whole = (f'<span class="lu-all" data-tooltip="All not in patch notes">{EYE_MARK}</span>'
+                whole = (f'<span class="lu-all" data-tooltip="All hidden changes">{EYE_MARK}</span>'
                          if all_out else '')
                 # a phone shows three rows of icons (styles.css); the rest is the patch page's (City Never Sleeps'
                 # 102 items were 17 rows, ~900px). The fold tile stands for all its units.
@@ -293,17 +293,17 @@ def _feed(patches: list[dict], names: dict[str, str], templates: frozenset[str],
         pc = for_id(row['id'])
         eye = ''
         if pc['not_in_notes']:
-            # a way in: the patch page with its "Not in patch notes" filter pressed (scripts.js hidden-hash)
+            # a way in: the patch page with its "Hidden changes" filter pressed (scripts.js hidden-hash)
             # an update Valve posted no notes for says so, as its bands do (Rat King's build 6736: nothing was "left
             # out" of notes that do not exist)
-            # one term a site (review 2026-10-17): "N not in patch notes" (an update with notes, or a hero's release:
+            # one term a site (review 2026-10-17): "N hidden changes" (an update with notes, or a hero's release:
             # what its post left out), or for an update without any "N changes · no patch notes" ("12 · NO PATCH NOTES"
             # said 12 of what?)
-            what = ('not in patch notes' if checks_notes(row)
+            what = (f'hidden {"change" if pc["not_in_notes"] == 1 else "changes"}' if checks_notes(row)
                     else f'{"change" if pc["not_in_notes"] == 1 else "changes"} · no patch notes')
-            # the entity pages' eye chip (history_view.hidden_link: "2 NOT IN PATCH NOTES"); the clauses that explain
+            # the entity pages' eye chip (history_view.hidden_link); the clauses that explain
             # the number follow it in the date's quiet type, each after " · " (review 2026-10-17: 13px pixel caps, two
-            # clauses run together, "46 NOT IN PATCH NOTES 2 OF THEM IN GAME RULES…")
+            # clauses run together, "46 … 2 OF THEM IN GAME RULES…")
             eye = (f'<a class="chip eye-link" href="patches/{esc(row["id"])}.html#hidden">{mark("hidden")}'
                    f'{pc["not_in_notes"]} {what}</a>')
             more = []
@@ -358,16 +358,16 @@ def _tiles(counts: dict[str, int], faces: list[str], units: list[str], items: li
         for sec, title in SECTIONS) + '</div>'
 
 
-HIDDEN_VIEW = 'changes.html#hidden'    # a section's change matrix with its "Not in patch notes" filter on (dyn-url)
+HIDDEN_VIEW = 'changes.html#hidden'    # a section's change matrix with its "Hidden changes" filter on (dyn-url)
 
 
 def _top(total: int, hidden: int) -> str:
     """The logo, the search and the two counters (all changes, those not in the patch notes). The second opens the
-    change matrices with their "Not in patch notes" filter on — the Hero changes, or any section by its name (review
+    change matrices with their "Hidden changes" filter on — the Hero changes, or any section by its name (review
     2026-10-17: it opened the plain patch archive; the site is about the entities, the patches are its archive)."""
     ways = ' · '.join(f'<a href="{sec}/{HIDDEN_VIEW}">{title.lower()}</a>' for sec, title in SECTIONS)
     count = (f'<a class="hs-go" href="heroes/{HIDDEN_VIEW}"><span class="n">{hidden}</span>'
-             f'<span class="l">not in patch notes</span></a>')
+             f'<span class="l">hidden changes</span></a>')
     return f'''<div class="home-top">
   <h1 class="vh">Cyclopean</h1>
   {search_box()}

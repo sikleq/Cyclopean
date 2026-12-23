@@ -33,12 +33,12 @@ def test_the_eye_names_the_build_and_opens_it(monkeypatch):
     assert evidence.row_evidence(ch()) == (None, None, False)          # outside a patch: the eye's own words
     with evidence.patch_builds(BUILDS, '../', 'p1'):
         tip, href, late = evidence.row_evidence(ch())
-        assert tip.startswith('Not in patch notes — in the game files of build 6440 (2026-04-10)')
+        assert tip.startswith('Hidden change — in the game files of build 6440 (2026-04-10)')
         assert href == '../builds/6440.html' and not late             # the build page has no card of hers: no anchor
         # a silent hotfix: a later build than the notes' own, at the hero's card of that build; dated by the game
         # build (6444: "Apr 10 2026 20:42:38"), not by the tracker's commit (2026-04-11 04:07 UTC)
         tip, href, late = evidence.row_evidence(ch(builds=[6444]))
-        assert 'Not in patch notes — came in build 6444 (2026-04-10), after the patch' in tip and href == '../builds/6444.html#c-hero_haze' and late
+        assert 'Hidden change — came in build 6444 (2026-04-10), after the patch' in tip and href == '../builds/6444.html#c-hero_haze' and late
         # several builds; an update without notes says so
         tip, _, _ = evidence.row_evidence(ch(builds=[6444, 6440], status='unannounced'))
         assert tip.startswith('No patch notes for this update — in the game files of builds 6440 (2026-04-10) '
@@ -70,7 +70,7 @@ def test_an_ability_row_lands_on_its_heros_card_and_a_folded_row_keeps_its_build
 def test_the_eye_is_a_link_in_the_tab_order_and_a_silent_hotfix_is_marked_late():
     from builders.cards import row
     from builders.common import mark
-    words = 'Not in patch notes — in the game files of build 6440'
+    words = 'Hidden change — in the game files of build 6440'
     # the words once, as the link's name (the tooltip reads them there); a row's eye is in the tab order (review
     # 2026-10-17: it was tabindex -1, the keyboard reached no row's proof)
     assert mark('hidden', words, '../builds/6440.html') == (f'<a class="mark hidden" href="../builds/6440.html" '
@@ -94,7 +94,7 @@ def test_a_bands_banner_eye_opens_the_build(monkeypatch):
     # the whole chip is the link (review 2026-10-17: only its eye was), its words the tooltip
     chip = re.search(r'<a class="chip eye-chip"[^>]*>.*?</a>', html).group(0)
     assert chip.startswith('<a class="chip eye-chip" href="../builds/6440.html#c-hero_haze"')
-    assert 'in the game files of build 6440 (2026-04-10)' in chip and '>all 2 not in patch notes</span>' in chip
+    assert 'in the game files of build 6440 (2026-04-10)' in chip and '>all 2 hidden changes</span>' in chip
     # the rows' eyes link too, and none of them is a hotfix
     assert html.count('<a class="mark hidden" href="../builds/6440.html#c-hero_haze"') == 2 and ' late"' not in html
 
@@ -128,8 +128,8 @@ def test_on_a_phone_the_first_tap_shows_the_eyes_words_and_the_second_opens_the_
     errors: list[str] = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.set_content(f'<!doctype html><html><head><style>{css}</style></head><body><p style="height:200px">x</p>'
-                     '<a class="mark hidden" href="#b6444" data-tooltip="Not in patch notes — build 6444" '
-                     f'aria-label="Not in patch notes — build 6444"></a><script>{js}</script></body></html>')
+                     '<a class="mark hidden" href="#b6444" data-tooltip="Hidden change — build 6444" '
+                     f'aria-label="Hidden change — build 6444"></a><script>{js}</script></body></html>')
     assert page.evaluate("() => matchMedia('(hover: none)').matches")
     page.tap('a.mark')
     assert page.evaluate('() => location.hash') == '' and 'on' in page.locator('.tip').get_attribute('class')
@@ -152,8 +152,8 @@ def test_on_an_iphone_the_eye_opens_its_build_on_the_second_tap(browser):
     ctx = browser.new_context(viewport={'width': 390, 'height': 800}, is_mobile=True, has_touch=True)
     page = ctx.new_page()
     page.set_content(f'<!doctype html><html><head><style>{css}</style></head><body><p style="height:200px">x</p>'
-                     '<a class="mark hidden" href="#b6444" data-tooltip="Not in patch notes — build 6444" '
-                     f'aria-label="Not in patch notes — build 6444"></a><script>{js}</script></body></html>')
+                     '<a class="mark hidden" href="#b6444" data-tooltip="Hidden change — build 6444" '
+                     f'aria-label="Hidden change — build 6444"></a><script>{js}</script></body></html>')
     page.evaluate("""() => { const a = document.querySelector('a.mark');
       a.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerType: 'touch'}));
       a.dispatchEvent(new MouseEvent('mouseover', {bubbles: true})); }""")     # the first tap, as iOS sends it
@@ -222,7 +222,7 @@ def test_the_history_tip_draws_the_eye_on_a_hidden_step(browser):
     page.hover('.has-hist')
     eyes = page.evaluate("() => [...document.querySelectorAll('.hist-tip li .p')].map(p => !!p.querySelector('.mark.hidden'))")
     assert eyes == [False, True] and not errors                             # newest first
-    assert page.locator('.hist-tip .mark.hidden').get_attribute('aria-label') == 'not in patch notes'
+    assert page.locator('.hist-tip .mark.hidden').get_attribute('aria-label') == 'hidden change'
 
 
 # ---- the eye on the trail squares and the Game index cards -----------------------------------------------------
@@ -245,4 +245,4 @@ def test_a_game_card_says_how_many_changes_the_notes_left_out(monkeypatch):
     assert game_pages._stats(hist, ['misc.vdata:x', 'misc.vdata:y']) == (3, '2026-01-01', 2)
     html = game_pages.index_page({'souls': {'p': [('misc.vdata:x', 'X', ''), ('misc.vdata:y', 'Y', '')]}}, hist)
     card = html.split('class="card px-frame game-card"')[1].split('</a>')[0]
-    assert '3 changes' in card and '<span class="gc-hid"><span class="mark hidden"></span>2 not in patch notes</span>' in card
+    assert '3 changes' in card and '<span class="gc-hid"><span class="mark hidden"></span>2 hidden changes</span>' in card

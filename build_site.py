@@ -74,6 +74,7 @@ def copy_assets() -> None:
         pass
     (DIST / 'styles.css').write_text(css, encoding='utf-8')
     (DIST / 'scripts.js').write_text(js, encoding='utf-8')
+    sync_tree(SITE / 'fonts', DIST / 'fonts')
     for name in ('favicon.svg', 'logo.svg'):
         shutil.copyfile(SITE / name, DIST / name)
     if ICONS.exists():

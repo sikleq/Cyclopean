@@ -513,20 +513,21 @@ NOW = (
                   ('stamina_regen', 'Stamina regen', 2, None), ('ground_dash', 'Ground dash', 2, None), ('air_dash', 'Air dash', 2, None))),
     ('Spirit', (('spirit_lvl', 'Spirit power', 0, 'spirit_lvl'),)),
 )
-# beside the open Stats tab the column would repeat the game's panels (owner 2026-12-23): there it holds the numbers they lack.
-# `None` digits: only what a boon adds (the panel has the value). The gun's engine fields stay in Hero Stats ("Advanced")
+# under it, "More stats": what NOW leaves out (owner 2026-12-23: no Stats tab, the column has it all). The gun's engine fields
+# stay in Hero Stats ("Details")
 MORE = (
-    ('Weapon', (('dps', 'DPS', None, None), ('dps_max', 'Max DPS', 1, None), ('bullet_dmg_max', 'Max bullet damage', 2, None),
-                ('headshot', 'Headshot', 2, None), ('pellets', 'Pellets', 0, None), ('reload_full', 'Full reload', 2, None),
+    ('Weapon', (('bullet_dmg_max', 'Max bullet dmg', 2, None), ('reload_full', 'Full reload', 2, None),
                 ('full_clip', 'Full clip', 2, None), ('windup', 'Windup', 2, None), ('spread', 'Spread', 2, None),
                 ('bullet_radius', 'Bullet radius', 2, None), ('gravity', 'Bullet gravity', 2, None), ('range', 'Max range', 0, None))),
-    ('Melee', (('heavy_melee', 'Heavy', None, None), ('light_every', 'Light interval', 2, None), ('melee_angle', 'Half angle', 0, None))),
-    ('Vitality', (('bullet_resist_lvl', 'Bullet resist', 0, 'bullet_resist_lvl'), ('spirit_resist_lvl', 'Spirit resist', 0, 'spirit_resist_lvl'),
-                  ('bullet_ls_eff', 'Bullet lifesteal eff.', 0, None))),
-    ('Mobility', (('crouch', 'Crouch', 2, None), ('ground_dash', 'Ground dash', 2, None), ('air_dash', 'Air dash', 2, None),
-                  ('jump', 'Jump speed', 2, None), ('hero_gravity', 'Hero gravity', 0, None), ('air_control', 'Air control', 0, None),
-                  ('air_accel', 'Air acceleration', 0, None), ('collision_r', 'Body radius', 2, None), ('step_h', 'Step height', 2, None))),
+    ('Melee', (('light_every', 'Light interval', 2, None), ('melee_angle', 'Half angle', 0, None))),
+    ('Vitality', (('bullet_ls_eff', 'Lifesteal eff.', 0, None),)),
+    ('Mobility', (('crouch', 'Crouch', 2, None), ('jump', 'Jump speed', 2, None), ('hero_gravity', 'Hero gravity', 0, None),
+                  ('air_control', 'Air control', 0, None), ('air_accel', 'Air acceleration', 0, None),
+                  ('collision_r', 'Body radius', 2, None), ('step_h', 'Step height', 2, None))),
 )
+# the alt fire's own numbers (`alt_cells`' set), a panel of "More stats"
+ALT_NOW = (('dps', 'DPS'), ('bullet_dmg', 'Bullet damage'), ('pellets', 'Pellets'), ('bps', 'Shots per second'), ('clip', 'Ammo'),
+           ('ammo_shot', 'Ammo per shot'), ('reload', 'Reload'), ('bullet_speed', 'Bullet speed'), ('range', 'Max range'))
 
 
 def _now_cell(tag: str, row: dict, col: dict | None, name: str, digits: int, plus: bool = False) -> str:
@@ -545,19 +546,29 @@ def _now_cell(tag: str, row: dict, col: dict | None, name: str, digits: int, plu
     return f'<{tag}{at}{attrs}>{text}</{tag}>'
 
 
-def now_column(row: dict | None, cols: list[dict], name: str, panels: bool = False) -> str:
+def now_column(row: dict | None, cols: list[dict], name: str) -> str:
     """The hero's numbers today by panel, a line each: the stat, its value, what a boon adds; what each was before is in
     its card (hover, tap), as in Hero Stats. '' without a Hero Stats row. A stat the hero does not have, or that prints
     only a default, has no line. A borrowed gun's numbers (`borrowed_gun`: no weapon in the row) are not the hero's.
-    `panels`: the Stats tab has the game's panels, so beside it the column shows `MORE`, what they lack."""
+    Under it `MORE` and the alt fire."""
     if not row:
         return ''
     now = _now_sections(row, cols, name, NOW)
-    more = _now_sections(row, cols, name, MORE, every=True) if panels else ''
+    more = _alt_section(row, name) + _now_sections(row, cols, name, MORE, every=True)
     if not now:
         return ''
-    two = f'<div class="now-more"><h2>More stats</h2>{more}</div>' if more else ''
-    return f'<aside class="ep-now ep-side{" two" if two else ""}"><div class="now-main"><h2>Now</h2>{now}</div>{two}</aside>'
+    more = f'<div class="now-more"><h2>More stats</h2>{more}</div>' if more else ''
+    return f'<aside class="ep-now ep-side"><div class="now-main"><h2>Now</h2>{now}</div>{more}</aside>'
+
+
+def _alt_section(row: dict, name: str) -> str:
+    """The alt fire's numbers with their history; '' for a hero without one. A default (one pellet) is left out."""
+    alt = row.get('alt') or {}
+    sub = {'values': alt.get('values') or {}, 'history': alt.get('history') or {}}
+    cols = _alt_columns()
+    lines = [f'<div class="nw one"><span>{esc(label)}</span>{cell}</div>' for key, label in ALT_NOW
+             if not at_default(sub, key) and (cell := _now_cell('b', sub, cols.get(key), f'{name} · Alt fire', min((cols.get(key) or {}).get('digits', 2), WEAPON_DIGITS)))]
+    return f'<section><h3>Alt fire</h3>{"".join(lines)}</section>' if lines else ''
 
 
 def _now_sections(row: dict, cols: list[dict], name: str, groups: tuple, every: bool = False) -> str:
@@ -580,7 +591,12 @@ def _now_sections(row: dict, cols: list[dict], name: str, groups: tuple, every: 
             if not value and not gain:
                 continue
             gains = gains or bool(gain)
-            lines.append(f'<div class="nw"><span>{esc(label)}</span>{value or "<b></b>"}{gain or "<i></i>"}</div>')
+            lines.append((label, value, gain))
+        # a table (owner 2026-12-23: "not enough table lines, one solid text"): an empty cell is a dash, and a panel no boon
+        # raises has no third column
+        dash = '<span class="dash">—</span>'
+        lines = [f'<div class="nw{"" if gains else " one"}"><span>{esc(label)}</span>{value or f"<b>{dash}</b>"}'
+                 f'{(gain or f"<i>{dash}</i>") if gains else ""}</div>' for label, value, gain in lines]
         if lines:
             out.append(f'<h3>{group}{"<i>per boon</i>" if gains else ""}</h3>{"".join(lines)}')
     return ''.join(f'<section>{g}</section>' for g in out)
@@ -592,44 +608,25 @@ def _now_has(row: dict, key: str) -> bool:
     return bool(row['values'].get(key)) or grow is not None or bool(row['values'].get(f'{key}_lvl'))
 
 
-def hero_picker(name: str, own: str, peers: list[tuple[str, str]]) -> str:
-    """The heroes by name; a choice opens the page (scripts.js hero-jump). One out of the list (in development) stands
-    first, so the box never names another hero."""
-    if not peers:
-        return ''
-    rows = peers if any(href == own for href, _ in peers) else [(own, name), *peers]
-    return ('<select class="sec-jump" aria-label="Hero">' + ''.join(
-        f'<option value="{esc(href)}"{" selected" if href == own else ""}>{esc(nm)}</option>' for href, nm in rows)
-        + '</select>')
-
-
-def head_counts(told: dict) -> str:
-    """BUFF and NERF over every patch and what the notes left out, at the head's right: the filter's own numbers."""
-    from .render import pip
-    tally, hidden = told.get('tally') or {}, told.get('hidden') or 0
-    parts = [pip(t, tally[t]) for t in ('buff', 'nerf') if tally.get(t)]
-    if hidden:
-        parts.append(f'<a class="eye-link" href="#hidden" aria-label="{hidden} not in patch notes">{mark("hidden")}{hidden}</a>')
-    return f'<div class="hh-n">{"".join(parts)}</div>' if parts else ''
-
-
-def page_tabs(panels: list[tuple[str, str, str]]) -> str:
-    """History | Stats | Abilities (scripts.js tabs): the first with something in it is open; one alone needs no row."""
+def page_tabs(panels: list[tuple[str, str, str]], numbers: bool = False) -> str:
+    """History | Abilities (scripts.js tabs): the first with something in it is open; one alone needs no row. `numbers`: a
+    screen with no room for the "Now" column gets a third tab, Stats, which shows that column (styles.css .narrow)."""
     got = [p for p in panels if p[2]]
-    row = ''.join(f'<button class="ep-tab{" on" if i == 0 else ""}" data-tab="{k}" aria-pressed="{"false" if i else "true"}">'
-                  f'{esc(lbl)}</button>' for i, (k, lbl, _) in enumerate(got))
+    if numbers:
+        got.insert(1, ('t-stats', 'Stats', ''))
+    row = ''.join(f'<button class="ep-tab{" on" if i == 0 else ""}{" narrow" if k == "t-stats" else ""}" data-tab="{k}" '
+                  f'aria-pressed="{"false" if i else "true"}">{esc(lbl)}</button>' for i, (k, lbl, _) in enumerate(got))
     return ((f'<div class="ep-tabs">{row}</div>' if len(got) > 1 else '') + '<div class="ep-body">' + ''.join(
         f'<section class="tab-panel{" on" if i == 0 else ""}" id="{k}">{html}</section>'
         for i, (k, _, html) in enumerate(got)) + '</div>')
 
 
 def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], ents_by_id: dict,
-              by_ent, by_subject, pickups: list[dict] = (), peers: list[tuple[str, str]] = ()) -> str:
+              by_ent, by_subject, pickups: list[dict] = ()) -> str:
     """`pickups`: what the hero's abilities drop (game_map.pickup_owner: Violet's sketches), after its abilities in
-    the history (owner 2026-10-21, question 13: they sat in Game › Pickups). `peers`: (page, name) of the heroes the
-    picker lists.
+    the history (owner 2026-10-21, question 13: they sat in Game › Pickups).
     The page (redesign of 2026-12-23): the main numbers on the left, the filter on the right, the head with its curve
-    and the tabs History | Stats | Abilities between them — the history stood 1600px down under everything else."""
+    and the tabs History | Abilities between them — the history stood 1600px down under everything else."""
     rel = '../'
     hid = h['id']
     name = display_name(h)
@@ -671,12 +668,8 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
                   for c in mine if str(c.get('slot', '')).startswith('Signature_') and has_content(c)]
     abil = ('<h2 class="vh">Abilities</h2><div class="ability-grid">' + ''.join(abil_cards) + '</div>') if abil_cards else ''
     game_panels = bool(gun and table_row and table_row.get('panels'))
-    if game_panels:
-        # the game's panels show what the game shows; everything else from the files is in the same panels behind
-        # their Advanced switch (owner 2026-10-22, hero_panels.adv_tiles), not in a Stats block under the abilities
-        stats = weapon
-    else:
-        stats = weapon + (more_stats(table_row, cols, name, rel) if table_row else '')
+    if not game_panels:         # a hero in development: its gun's name, or that it has none yet, over its abilities
+        abil = weapon + abil
     parents = sub_parents(hid, mine, ents_by_id)
     templates = gun_templates(hid, ents_by_id)
     keys = _owned_keys(hid, mine, ents_by_id, rel, skip=(set(alts) if gun else set()) | set(templates),
@@ -701,19 +694,18 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
     from .history_view import head_strip
     pic = (f'<img class="portrait px-frame" src="{esc(portrait)}" alt="{esc(name)}">' if portrait
            else img(None, name, 'portrait px-frame', 'hero'))
-    from .common import section_tabs, slug
-    own = slug(h['file'], hid).rpartition('/')[2]
-    nav = section_tabs('heroes', '', rel, here=name, extra=hero_picker(name, own, list(peers)))
+    from .common import section_tabs
+    nav = section_tabs('heroes', '', rel, here=name)
     # portrait and the name block are the head grid's own items: under 980px the portrait keeps the name beside it; a
     # hero in development whose only picture is its name (extract_icons.name_placeholder) shows the hero glyph
     head = (f'<div class="hero-head">{pic}'
             f'<div class="hh-id"><h1>{esc(name)}</h1><div class="chips">{"".join(chips)}</div>'
-            f'{first_seen(h["first"])}</div>{head_counts(told)}{head_strip(told)}</div>')
-    now = now_column(table_row, cols, name, game_panels)
+            f'</div>{first_seen(h["first"])}{head_strip(told)}</div>')
+    now = now_column(table_row, cols, name)
     bar = told.get('bar') or ''
     side = f'<aside class="ep-filter ep-side"><h2>Filter</h2>{bar}</aside>' if bar else ''
     cls = 'ep' + ('' if now else ' no-now') + ('' if side else ' no-filter')
-    tabs = page_tabs([('t-history', 'History', hist), ('t-stats', 'Stats', stats), ('t-abilities', 'Abilities', abil)])
+    tabs = page_tabs([('t-history', 'History', hist), ('t-abilities', 'Abilities', abil)], numbers=bool(now))
     body = f'{nav}<div class="{cls}" data-open="t-history">{now}{head}{side}{tabs}</div>'
     return page(name, body, rel, 'heroes', description=f'Deadlock {name}: every change to its stats and abilities',
                 cls='entity')

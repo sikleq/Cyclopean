@@ -1,4 +1,4 @@
-"""Patch notes written from the files: the patch page's "Not in patch notes" tab (what Valve's notes left out) and
+"""Patch notes written from the files: the patch page's "Hidden changes" tab (what Valve's notes left out) and
 "From the files" (an update Valve wrote nothing for).
 
 One line per row the patch's counters count (`patch_counts.counted_rows`, so the tab says the number it lists), in

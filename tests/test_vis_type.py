@@ -121,8 +121,8 @@ def test_each_family_keeps_to_its_own_steps():
 
 def test_no_vt323_anywhere():
     """Owner 2026-10-22: VT323 off the whole site — no family token, no rule, no Google Fonts request for it."""
-    from builders.common import fonts_url
-    assert 'VT323' not in fonts_url()
+    from builders.game_shop import FONTS
+    assert not [f for f in FONTS if 'VT323' in f]
     for f in [*site_files(), *sorted((ROOT / 'builders').glob('*.py'))]:
         text = f.read_text(encoding='utf-8')
         assert 'VT323' not in text and '--font-label' not in text and '--font-px-small' not in text, f.name
@@ -269,7 +269,7 @@ def test_a_chip_is_one_height_in_its_place(browser):
     from builders.render import pip
     from test_perf_browser import _open
     body = ('<div class="chips"><span class="chip">Assassin</span><span class="chip dev">In development</span>'
-            '<a class="chip eye-link"><span class="mark hidden"></span>49 not in patch notes</a></div>'
+            '<a class="chip eye-link"><span class="mark hidden"></span>49 hidden changes</a></div>'
             '<div class="ability-card"><div class="ac-hdr"><span class="chip">Cooldown <b>30s</b></span>'
             '<span class="chip">Cast time <b>0.2s</b></span></div></div>'
             f'<div class="erow"><span class="st"></span><span class="tg"></span><span class="tx">A <span class="chip shr">shared ×5 troopers</span> '

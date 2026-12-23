@@ -11,7 +11,7 @@
 
   /* ---------- hover cards: what a patch did. ONE renderer for a change-matrix cell, an entity page's strip
      tile (the whole patch) and an ability card's trail square (that ability in the patch): head, counts by
-     tag, "N not in patch notes", the biggest changes grouped by ability, a foot. Each page's JSON is parsed
+     tag, "N hidden changes", the biggest changes grouped by ability, a foot. Each page's JSON is parsed
      on the first hover, not at load (heroes/changes carries 313 KB of it); the older history bands are
      <template>s, so the cards never read the page (builders/history_view.strip_data). ---------- */
   safe('dyn-tip', function () {
@@ -74,7 +74,7 @@
         (o.name ? '<span class="dt-name">' + txt(o.name) + '</span>' : '') +
         '<span class="dt-patch' + (o.named ? ' named' : '') + '">' + txt(o.patch) + '</span></div>';
       if (o.counts) html += countsHtml(o.counts, o.d, o.net);
-      if (o.hidden) html += '<div class="dt-eye">' + (o.d.eye || '') + o.hidden + ' not in patch notes</div>';
+      if (o.hidden) html += '<div class="dt-eye">' + (o.d.eye || '') + o.hidden + ' hidden change' + (o.hidden === 1 ? '' : 's') + '</div>';
       if (o.rows) html += '<table class="dt-rows">' + o.rows + '</table>';
       // a touch screen's first tap showed this card: the second opens it (as the tooltip module words an eye's link)
       var foot = o.foot && noHover ? o.foot.replace(/^click/, 'tap again') : o.foot;
@@ -90,7 +90,7 @@
       var k = a.getAttribute('data-k');
       if (!d || k === null) return null;
       var c = d.cells[+k], p = d.patches[c[0]], tr = a.closest('tr');
-      // "Not in patch notes": the card says what the tile shows — those rows only, their biggest changes
+      // "Hidden changes": the card says what the tile shows — those rows only, their biggest changes
       var only = table.classList.contains('only-hid'), h = only ? dynHidden(c, true) : null;
       var counts = only ? h.counts : c[1], samples = only ? h.samples : c[2], parts = only ? h.parts : c[3];
       var part = table.getAttribute('data-part') || 'all';
@@ -121,7 +121,7 @@
           '</td><td class="dt-vals">' + valsHtml(s[2], s[3], s[4]) + '</td></tr>';
       });
       // how many the notes left out: the whole cell's (a part or tag filter does not split it), so only unfiltered;
-      // under "Not in patch notes" every count shown is one
+      // under "Hidden changes" every count shown is one
       var whole = part === 'all' && !sel.length;
       return card({ icon: tr.getAttribute('data-icon'), name: tr.getAttribute('data-name'), patch: p[1], named: p[2],
                     counts: counts, net: whole && !only ? c[5] : '', hidden: only ? total(counts) : whole ? c[4] : 0,
@@ -344,7 +344,7 @@
       var sel = table.__sel || [];
       var hidden = sel.length ? order.filter(function (t) { return sel.indexOf(t) < 0; }) : [];
       var showOld = table.classList.contains('show-old'), showExtra = table.classList.contains('show-extra');
-      // "Not in patch notes" (the bar's eye button): each tile is drawn from its rows the notes left out only
+      // "Hidden changes" (the bar's eye button): each tile is drawn from its rows the notes left out only
       var only = table.classList.contains('only-hid');
       function pick(counts, parts) { return part === 'all' ? counts : ((parts || {})[part] || {}); }
       function sum(counts) {
@@ -397,7 +397,7 @@
       });
       document.querySelectorAll('.dyn-tags [data-dyn-tag][data-target="#' + table.id + '"]').forEach(function (b) {
         var v = sum[b.getAttribute('data-dyn-tag')] || 0;
-        b.querySelector('.n').textContent = v;
+        b.setAttribute('data-n', v);
         b.classList.toggle('n0', !v);
       });
     }
@@ -435,7 +435,7 @@
         redraw(table);
       });
     });
-    // "Not in patch notes": the tiles of the rows the notes left out only (a row with none goes: `tr.nh`, built);
+    // "Hidden changes": the tiles of the rows the notes left out only (a row with none goes: `tr.nh`, built);
     // pressed = `.on` too, as the part and row buttons
     document.querySelectorAll('.dyn-bar .dyn-hid[data-target]').forEach(function (btn) {
       btn.addEventListener('click', function () {

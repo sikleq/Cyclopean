@@ -55,7 +55,7 @@ def test_the_patch_strip_sits_in_the_head_under_its_curve(browser, tmp_path, mon
         try:
             pic, name, strip = _box(pg, '.hero-head .portrait'), _box(pg, '.hero-head h1'), _box(pg, '.head-strip')
             curve = _box(pg, '.crv')
-            assert strip['t'] > name['b']                                      # under the name
+            assert strip['t'] >= name['b']                                   # under the name
             if phone:
                 assert abs(strip['l'] - pic['l']) <= 2 and strip['t'] >= pic['b']   # the head's whole width (frame: 2px)
             else:

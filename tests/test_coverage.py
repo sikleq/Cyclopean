@@ -5,7 +5,7 @@ game"), and one count of what the patch notes left out.
   and is spread back over them on every hero / item / unit view (builders/shared_rows.py): 13,573 hero × row pairs and
   278 hero patch bands were on no hero page. A block on some of them is an ordinary row with a chip "shared ×N heroes";
   a rule for (almost) all of them folds into "N changes for all heroes" and is counted apart.
-- "Not in patch notes" is one status and one count per patch (builders/patch_counts.py): City Never Sleeps read 1232
+- "Hidden changes" is one status and one count per patch (builders/patch_counts.py): City Never Sleeps read 1232
   on its page, 620 under "Only hidden" and 212 on the home page."""
 import re
 from pathlib import Path
@@ -187,7 +187,7 @@ def test_a_rule_for_all_is_counted_apart_on_the_band_and_the_strip():
     bar = html[html.index('hist-bar'):html.index('id="history"')]
     assert 'data-f-tag="buff"' not in bar and 'data-f-tag="nerf"' in bar
     # the toolbar's eye counts the hero's own rows only (the level rows are hidden, the own one documented)
-    assert 'Not in patch notes' not in html
+    assert 'Hidden changes' not in html
 
 
 def test_a_rule_for_all_is_one_link_row_per_band_whatever_it_touched():
@@ -244,7 +244,7 @@ def test_the_home_feed_spreads_some_and_skips_rules_for_all(monkeypatch):
     assert heroes['heroes.vdata:hero_1']['hidden'] == 0              # documented for that hero
 
 
-# ---- one count of "not in patch notes" -------------------------------------------------------------------------
+# ---- one count of "hidden changes" -------------------------------------------------------------------------
 
 def test_not_in_notes_is_hidden_and_every_change_of_an_update_without_notes():
     """Work before release has its own switch; an update with no notes at all (Rat King's build 6736) is not in the
@@ -412,13 +412,13 @@ def test_the_patch_page_list_and_home_say_the_same_number(monkeypatch):
     monkeypatch.setattr(patch_counts, 'for_id', lambda pid: patch_counts.count(p, PAGES))
     monkeypatch.setattr(archive, 'patch', lambda pid: p)          # the build's shared archive (builders/archive.py)
     audit = patches_pages._audit_line(p)
-    assert '<b>3</b> not in patch notes' in audit and '<b>1</b> of them in game rules' in audit
+    assert '<b>3</b> hidden changes' in audit and '<b>1</b> of them in game rules' in audit
     row = patches_pages._index_row({**p, 'has_notes': True, 'builds': 1}, {}, '../', False)
     assert re.search(r'au-hidden">.*?<b>3</b>', row)
     feed = home_page._feed([{'id': 'p1', 'title': p['title'], 'date': p['date']}], {}, frozenset(), {})
     # review 2026-10-05: the count is a way in — the patch page with its eye filter pressed
     # (the entity pages' eye chip, review 2026-10-17)
-    assert re.search(r'<a class="chip eye-link" href="patches/p1.html#hidden">.*?</span>3 not in patch notes</a>', feed)
+    assert re.search(r'<a class="chip eye-link" href="patches/p1.html#hidden">.*?</span>3 hidden changes</a>', feed)
     assert '<a class="au au-hidden" href="#hidden">' in audit
     # review 2026-10-05: a group whose icons hold only changes the notes left out has ONE eye, on its label (the
     # pickup's Game group here); an update with no notes has none below its banner, which says "no patch notes"
@@ -601,9 +601,9 @@ def test_city_never_sleeps_says_one_number_everywhere():
     p = load_json(f'patches/{pid}.json.gz')
     html = patches_pages.patch_page(p, None, None)
     audit = html[html.index('class="sum-audit"'):]
-    assert re.search(rf'<b>{n}</b> not in patch notes', audit)
+    assert re.search(rf'<b>{n}</b> hidden changes', audit)
     assert re.search(rf'hf-hidden"[^>]*>{EYE_MARK}<span class="n">{n}</span>', html)
     row = next(r for r in load_json('patches/index.json') if r['id'] == pid)
     assert re.search(rf'au-hidden">.*?<b>{n}</b>', patches_pages._index_row(row, {}, '../', False))
     feed = home_page._feed([row], {}, frozenset(), {})
-    assert re.search(rf'</span>{n} not in patch notes</a>', feed)          # the entity pages' eye chip (2026-10-17)
+    assert re.search(rf'</span>{n} hidden changes</a>', feed)          # the entity pages' eye chip (2026-10-17)

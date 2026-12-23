@@ -62,7 +62,7 @@ def _collect() -> dict:
     samples    {row key: {pid: [[what, field, old, new, tag, part, hidden], ...]}}
     hidden     {row key: {pid: n}}                          (not in the notes: render.not_in_notes)
     hcells     {row key: {pid: {tag: n}}}                   the cell's rows not in the notes, by tag …
-    hparts     {row key: {pid: {part: {tag: n}}}}           … and by part (heroes): the "Not in patch notes" filter
+    hparts     {row key: {pid: {part: {tag: n}}}}           … and by part (heroes): the "Hidden changes" filter
     hsamples   {row key: {pid: [sample, ...]}}              the biggest of them, picked as `samples` are"""
     from . import archive
     from .render import not_in_notes
@@ -204,14 +204,14 @@ def _collect() -> dict:
         for pid, lst in per.items():
             ranked = _ranked(lst)
             picked = _pick(ranked, limit)
-            # a cell whose card says "N not in patch notes" shows one of them (review 2026-10-05: the biggest by %
+            # a cell whose card says "N hidden changes" shows one of them (review 2026-10-05: the biggest by %
             # were all in the notes)
             if picked and not any(x[6] for x in picked):
                 first = next((x for x in ranked if x[7]), None)
                 if first is not None:
                     picked[-1] = [*first[:6], first[7]]
             samples.setdefault(k, {})[pid] = _by_part(picked)
-            # the card under the "Not in patch notes" filter: the biggest of the rows the notes left out
+            # the card under the "Hidden changes" filter: the biggest of the rows the notes left out
             if any(x[7] for x in ranked):
                 hsamples.setdefault(k, {})[pid] = _by_part(_pick([x for x in ranked if x[7]], limit))
     # the cell's net weighs what the row's page band counts (weights.weighed_rows: no rule for all, no work before
@@ -376,7 +376,7 @@ def year_counts(key: str) -> dict[str, int]:
 
 
 def _hidden_tail(d: dict, key: str, pid: str, counts: dict[str, int], n_hid: int, hero: bool) -> list:
-    """The cell's data for the "Not in patch notes" filter (scripts.js dyn-parts / dyn-tip), after its six fields:
+    """The cell's data for the "Hidden changes" filter (scripts.js dyn-parts / dyn-tip), after its six fields:
     nothing when no row or every row is out of the notes (the filter reads the cell's own counts, parts and samples
     then — most 2026 cells), else [counts by tag, counts by part (heroes; 0 otherwise), samples (0 when they are the
     cell's own samples that carry the eye)] of those rows only."""
@@ -433,7 +433,7 @@ def matrix_html(entries: list[tuple[str, str, str | None, str, str]], kind: str)
         img = (visual(None, ic[6:], 'mx-g') if ic and ic.startswith('glyph:') else
                f'<img src="{esc(ic)}" alt="" loading="lazy">' if ic else '')
         ic = '' if ic and ic.startswith('glyph:') else ic
-        # a row with nothing the notes left out: out of sight under "Not in patch notes" (facts, not a :has()) — `nh`
+        # a row with nothing the notes left out: out of sight under "Hidden changes" (facts, not a :has()) — `nh`
         # none at all, `nhn` none in the columns shown without "Older patches"
         mine_hid = [pid for pid, n in hidden.get(key, {}).items() if n]
         new_hid = any(pid in pdate and pdate[pid] >= cutoff for pid in mine_hid)
@@ -509,14 +509,13 @@ def toolbar(kind: str, n_hidden_rows: int, hidden_label: str, roles: tuple[str, 
     # notes only (scripts.js dyn-parts; "#hidden" presses it, dyn-url). The eye alone, its words in the tooltip
     # (owner 2026-12-23)
     hid_btn = (f'<button class="px-btn hid-btn dyn-hid" data-target="{target}" aria-pressed="false" '
-               f'aria-label="{HIDDEN_WORDS}" data-tooltip="{HIDDEN_WORDS}">{EYE_MARK}</button><span class="sep"></span>')
+               f'aria-label="{HIDDEN_WORDS}" data-tooltip="{HIDDEN_WORDS}">{EYE_MARK}</button>')
     return (f'<div class="toolbar dyn-bar"><input type="search" placeholder="Search…" data-search-target="{target} tbody tr">'
-            + filters_fold(f'<span class="sep"></span>{hid_btn}'
+            + filters_fold(f'<span class="sep"></span>{hid_btn}<span class="dyn-tags">{tags}</span>{parts_filter}<span class="sep"></span>'
                            f'<label class="switch"><input type="checkbox" data-toggle-class="show-old" data-target="{target}">'
                            f'<span class="track"></span>Older patches</label>'
                            f'<label class="switch"><input type="checkbox" data-toggle-class="bvn" data-target="{target}">'
-                           f'<span class="track"></span>Buff vs nerf</label>{rows_switch}{parts_filter}'
-                           f'<span class="sep"></span><span class="dyn-tags">{tags}</span>{clear_button()}')
+                           f'<span class="track"></span>Buff vs nerf</label>{rows_switch}{clear_button()}')
             + '</div>')
 
 

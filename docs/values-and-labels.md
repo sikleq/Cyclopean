@@ -15,10 +15,10 @@ abilities.json `penalties`; `render.penalty_words`, also on an unfolded "Exclude
 corrupted bonus carries its tooltip token, m/s for a speed and the enemy-slow minus (enrich 32).
 
 Change matrices show the eye on patches with changes Valve didn't mention, and their cards list one.
-A tile with changes not in patch notes has the eye (`.dsq.hid`, `dynamics_page._collect`
+A tile with hidden changes has the eye (`.dsq.hid`, `dynamics_page._collect`
 `hidden`; the tile's data `[patch, counts, samples, parts|null, hidden, net]`, plus `_hidden_tail` for a cell
-partly out of the notes, see "Not in patch notes" above; a sample's 7th element its eye);
-scripts.js matrixCard marks those samples and says the count (under "Not in patch notes", of those rows only);
+partly out of the notes, see "Hidden changes" above; a sample's 7th element its eye);
+scripts.js matrixCard marks those samples and says the count (under "Hidden changes", of those rows only);
 redraw keeps the eye then.
 
 Hover cards (strip tile, trail square, home icon, matrix tile) keep one sample slot for a change not in the

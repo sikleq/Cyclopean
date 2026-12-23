@@ -5,8 +5,10 @@
   --nav-h: 64px;              /* 0 on a phone: the bar scrolls away there (12-utilities.css) */
   --tag-w: 80px;              /* every tag badge one width (CHANGED, the longest, fits), so a row's text starts on one line */
   --gutter: 20px;
-  --side-now: 218px;          /* the columns beside a hero's history: the numbers now, the filter */
+  --ctl-h: 28px;              /* every control of a bar: a button, a switch, a search box, a list (owner 2026-12-23) */
+  --side-now: 236px;          /* the columns beside a hero's history: the numbers now, the filter */
   --side-filter: 200px;
+  --now-v: 60px;  --now-g: 56px;      /* the numbers' columns in "Now": the value, what a boon adds */
 
   /* spacing: every padding / margin / gap of 1-39px is one of these (a negative margin: calc(-1 * var(--sp-N))). The
      steps are the ones the pages had; prefer an even one, a new step needs a reason (tests/test_design_tokens.py) */
@@ -31,4 +33,9 @@
   --z-nav: 100;
   --z-tooltip: 200;
 }
-
+/* the pixel button in a colour of its own (`--c`: a tag's filter, the eye): the same frame, tinted; pressed, filled */
+.rl, .hid-btn, .hf-dev {
+  --f: color-mix(in srgb, var(--c) 45%, var(--bg-page));
+  --btn-tint: inset 0 -3px 0 color-mix(in srgb, var(--c) 28%, var(--bg-page)), 0 -2px 0 var(--f), 0 2px 0 var(--f), -2px 0 0 var(--f), 2px 0 0 var(--f);
+  --btn-tint-on: inset 0 -3px 0 color-mix(in srgb, var(--c) 70%, var(--bg-page)), 0 -2px 0 var(--c), 0 2px 0 var(--c), -2px 0 0 var(--c), 2px 0 0 var(--c);
+}

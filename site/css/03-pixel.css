@@ -40,23 +40,29 @@
 .banner.sub { min-height: 36px; margin: var(--sp-16) 0 var(--sp-8); }
 .banner.sub .bt { font-size: var(--fs-xl); }
 
+/* THE button (owner 2026-12-23: "bring all the buttons to one look"): a filter, a tag, a tab, a toggle and a switch are this
+   one box, `--ctl-h` high; pressed = the brass frame */
 .px-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-6);
+  box-sizing: border-box; height: var(--ctl-h); white-space: nowrap;
   font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui);
   color: var(--text-main);
   background: var(--bg-panel-3);
   border: 0;
-  padding: var(--sp-7) var(--sp-12) var(--sp-8);
+  padding: 0 var(--sp-10) var(--sp-2);
   cursor: pointer;
   box-shadow: var(--btn-frame);
   margin: var(--sp-2);
 }
+/* a title in the button (the next and previous update): it takes a second line on a phone */
+.px-btn.long { height: auto; min-height: var(--ctl-h); padding: var(--sp-5) var(--sp-10) var(--sp-7); white-space: normal; line-height: 1.25; }
 .px-btn:hover { background: var(--bg-panel-4); color: var(--text-bright); }
 .px-btn.on, .px-btn[aria-pressed="true"] {
   background: var(--brass-deep);
   color: var(--text-bright);
   box-shadow: var(--btn-frame-on);
 }
-.px-btn .count { font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--text-dim); margin-left: var(--sp-6); }
+.px-btn .count { font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--text-dim); }
 /* a build page's picker of every build (builds_pages.build_page): a pixel button's frame around a native list */
 .build-nav { align-items: center; gap: var(--sp-8); }
 .build-pick { max-width: min(520px, 100%); margin: var(--sp-2); cursor: pointer; }

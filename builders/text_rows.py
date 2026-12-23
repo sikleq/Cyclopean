@@ -8,7 +8,7 @@ beside the entity's changes, and `history_view` adds them to the entity's group 
   one, the words that went struck through and the words that came highlighted.
 
 They are text, not changes the counters count: a neutral TEXT badge (render.note_badge), no eye, never a band's
-counters or its strip tile; a tag or "not in patch notes" filter hides them (scripts.js `hist-filter`: `.st-text`)."""
+counters or its strip tile; a tag or "hidden change" filter hides them (scripts.js `hist-filter`: `.st-text`)."""
 from __future__ import annotations
 
 import difflib

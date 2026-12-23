@@ -1,6 +1,6 @@
   /* ---------- entity history: older patches render when opened; the toolbar filters rows ---------- */
   /* (builders/history_view.py) tags are a multi-select, a part (Stats / Weapon / Abilities) and an
-     ability one at a time (click again to clear); "Not in patch notes" and "Before release" are classes on
+     ability one at a time (click again to clear); "Hidden changes" and "Before release" are classes on
      #history that CSS reads — the filter re-runs after them. Every filter, the eye included, opens the
      bands it matches, folds the empty ones away and recounts each band's counters from its shown rows
      (owner 2026-10-04: the eye left Viscous's 21 bands closed, the counters ignored every filter). */
@@ -37,7 +37,7 @@
       return r.__b;
     }
     // a row of a rule for every hero (builders/shared_rows.py: the "All heroes: N changes" link row) is counted
-    // apart: no band counter and no "Not in patch notes" count holds it
+    // apart: no band counter and no "Hidden changes" count holds it
     function inAll(r) {
       if (r.__all === undefined) r.__all = !!r.closest('.shr-all');
       return r.__all;
@@ -124,7 +124,7 @@
         for (var t in counts) shown += counts[t];
         var none = eye.__t === 'no patch notes';
         var words = none ? eye.__t : (hidden > 1 && hidden === shown && b.classList.contains('all-hidden') ? 'all ' : '') +
-          hidden + ' not in patch notes';
+          hidden + ' hidden change' + (hidden === 1 ? '' : 's');
         if (eye.textContent !== words) { eye.textContent = words; named(eye); }
         eye.parentNode.classList.toggle('n0', !hidden);
       }
@@ -234,7 +234,11 @@
         n.textContent = active || dev ? v : n.__n;
         return +n.textContent;
       }
-      tagBtns.forEach(function (b) { b.classList.toggle('n0', !put(b.querySelector('.n'), tags[b.getAttribute('data-f-tag')] || 0)); });
+      tagBtns.forEach(function (b) {
+        if (b.__n === undefined) b.__n = b.getAttribute('data-n');
+        b.setAttribute('data-n', active || dev ? tags[b.getAttribute('data-f-tag')] || 0 : b.__n);
+        b.classList.toggle('n0', b.getAttribute('data-n') === '0');
+      });
       if (eyeN) put(eyeN, hid);
     }
     // the bar is sticky on a desktop (styles.css): its height lets a jump to a band land below it
@@ -366,13 +370,13 @@
         state.ab = state.ab === ab ? null : ab;
         pressAll('data-f-ab', state.ab);
       }
-      // "Not in patch notes" and "Before release" toggle a class on #history first (the generic toggle)
+      // "Hidden changes" and "Before release" toggle a class on #history first (the generic toggle)
       setTimeout(function () { apply(); underBar(); }, 0);
     });
   });
 
   /* ---------- --stick-h: how tall the toolbar stuck under the site bar is, for the anchored targets' scroll-margin
-     (styles.css: a patch page's cards and tab panels). The home page's "12 not in patch notes" landed Deadman Danny's
+     (styles.css: a patch page's cards and tab panels). The home page's "12 hidden changes" landed Deadman Danny's
      card head under a patch page's filter bar, the rows without their hero (review 2026-10-17). Several bars stick at
      one top (a patch page's tabs and its panel's own bar): the tallest one shown counts. `window.__stickH` re-measures
      at once — the tabs module calls it when it opens a panel, before it scrolls to a card ---------- */

@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections import defaultdict
 
 from .brawl import DRAFT_SUBJECT
-from .common import EYE_MARK, entity_icon, esc, page, plural, write
+from .common import hidden_count, EYE_MARK, entity_icon, esc, page, plural, write
 from .game_systems import (ALL_PREFIX, CONVAR_PREFIX, SECTION, is_template, merged_label, name_of, place,
                            place_all_row, place_entity, shown, system, systems)
 from .shared_rows import is_every
@@ -194,14 +194,14 @@ def index_page(entries: dict, hist: dict) -> str:
             continue
         n, last, hidden = _stats(hist, [k for got in parts.values() for k, _, _ in got])
         # the date in the body font (dates are never in the pixel fonts); the eye with how many of the changes the
-        # notes left out (#44: the cards had none, the system pages say "N not in patch notes")
-        eye = f'<span class="gc-hid">{EYE_MARK}{hidden} not in patch notes</span>' if hidden else ''
+        # notes left out (#44: the cards had none, the system pages say "N hidden changes")
+        eye = f'<span class="gc-hid">{EYE_MARK}{hidden_count(hidden)}</span>' if hidden else ''
         when = f'<span class="last"><span class="d">last {esc(last)}</span>{eye}</span>' if last or eye else ''
         cards.append(f'<a class="card px-frame game-card" href="{esc(s.href)}" data-search="{esc(s.name.lower())}">'
                      f'{icon_html(s, rel)}<span class="nm">{esc(s.name)}</span>'
                      f'<span class="sub">{esc(plural(n, "change"))}</span>{when}</a>')
     body = ('<h1 class="vh">Game</h1>' + section_tabs('index') +
-            '<div class="toolbar"><input type="search" placeholder="System…" data-search-target=".game-card"></div>'
+            '<div class="toolbar bare"><input type="search" placeholder="System…" data-search-target=".game-card"></div>'
             f'<div class="grid units game-grid">{"".join(cards)}</div>')
     return page('Game', body, rel, SECTION, wide=True,            # one width for the section's tabs
                 description='Deadlock: every change to the game rules, map objects, souls, respawn and the Soul Urn, '

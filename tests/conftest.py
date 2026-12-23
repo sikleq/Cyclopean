@@ -6,6 +6,18 @@ import os
 
 import pytest
 
+from builders import common
+
+# WIDE_FONT=1: the pages of the browser tests in a font as wide as the one CI falls back to (DejaVu Sans: a page set
+# from a string has no folder to read our font from). Two pushes of 2026-12-23 went red there on widths that fit here; run it before a push that touches the look
+if os.environ.get('WIDE_FONT'):
+    _source = common.site_source
+    PLEX = b'url("fonts/plex.woff2") format("woff2")'
+    if PLEX not in _source('styles.css'):
+        raise RuntimeError('WIDE_FONT: the font is named another way now, update PLEX in tests/conftest.py')
+    # site_text reads through it too; the family keeps its name, only its letters are the wide ones
+    common.site_source = lambda name: _source(name).replace(PLEX, b'local("Verdana"), local("DejaVu Sans")')
+
 
 def _sync_api():
     if os.environ.get('CI'):

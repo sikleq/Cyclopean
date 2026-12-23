@@ -370,13 +370,13 @@ def _build_heroes(ctx: dict, heroes: list[dict]) -> list[dict]:
     for e in ents.values():
         if pickup_owner(e['file'], e['id']):
             pickups[pickup_owner(e['file'], e['id'])].append(e)
-    # the picker lists the heroes a player can pick (the Heroes index's)
+    # the heroes a player can pick: a page for each one's name too (name_addresses)
     peers = [(slug(h['file'], h['id']).rpartition('/')[2], display_name(h))
              for h in sorted(heroes, key=lambda h: display_name(h).lower())
              if h.get('state') in ('EHeroDevState_Release', 'EHeroDevState_PreRelease') and h.get('alive')]
     for h in heroes:
         write(slug(h['file'], h['id']), hero_page(h, ctx['cards'], trow.get(h['id']), table['columns'], ctx['by_id'],
-                                                  by_ent, by_subject, pickups.get(h['id'], []), peers))
+                                                  by_ent, by_subject, pickups.get(h['id'], [])))
     taken = {slug(h['file'], h['id']).rpartition('/')[2] for h in heroes}
     for alias, (href, name) in name_addresses(peers, taken).items():
         write(f'heroes/{alias}', redirect_page(href, name))
@@ -391,7 +391,7 @@ def _build_heroes(ctx: dict, heroes: list[dict]) -> list[dict]:
     if has_shared:          # jump, dash, parry… live in Game › Movement & combat now; the old address points there
         write(f'heroes/{shared_page.HREF}', shared_page.redirect())
     body = ('<h1 class="vh">Heroes</h1>' + sub_tabs('heroes', 'index') +
-            '<div class="toolbar hg-top"><input type="search" placeholder="Search heroes: haze, ivy, seven" '
+            '<div class="toolbar hg-top' + ('' if pre_release_switch(live) else ' bare') + '"><input type="search" placeholder="Hero…" '
             'aria-label="Search heroes" data-search-target=".hgcard">'
             f'{pre_release_switch(live)}</div>'
             + heroes_grid_html(live, other, trow, rel, {h['id']: year_counts(f'hero:{h["id"]}') for h in live}))
@@ -419,7 +419,7 @@ def _build_items(ctx: dict, items: list[dict]) -> None:
     shop, tips = shop_html(items, cards, rel)
     write('items/shop-tips.json', tips)          # the tooltips, loaded on the first hover
     body = ('<h1 class="vh">Items</h1>' + sub_tabs('items', 'index') +
-            '<div class="toolbar"><input type="search" placeholder="Item…" data-search-target=".gcard"></div>' + shop)
+            '<div class="toolbar bare"><input type="search" placeholder="Item…" data-search-target=".gcard"></div>' + shop)
     entries = item_entries(items, cards, rel)
     n_gone = drawn_extra(entries)
     write('items/changes.html', page('Item changes', '<h1 class="vh">Item changes</h1>' + sub_tabs('items', 'changes')

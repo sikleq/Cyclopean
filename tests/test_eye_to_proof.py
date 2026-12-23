@@ -64,7 +64,7 @@ def test_a_silent_hotfix_is_newer_than_the_notes_own_build(monkeypatch):
         tip = evidence.row_evidence(ch(builds=[101]))[0]
     # before the notes' build, the notes' build, a build after it, a later build that carries an announced change
     assert late == {99: False, 100: False, 101: True, 102: False}
-    assert tip.startswith('Not in patch notes — came in build 101 (2026-03-07), after the patch')
+    assert tip.startswith('Hidden change — came in build 101 (2026-03-07), after the patch')
 
 
 def test_without_an_announced_change_a_hotfix_is_dated_after_the_notes(monkeypatch):
@@ -249,13 +249,13 @@ def test_an_all_hidden_bands_rows_keep_a_dimmed_eye_that_links():
     css = site_css()
     assert '.hblocks .pblock.all-hidden .erow:not(.late) .st .mark { opacity: .7; }' in css
     assert 'visibility: hidden' not in re.search(r'\.pblock\.all-hidden \.erow[^{]*\{[^}]*\}', css).group(0)
-    html = row('hidden', '', 'x', tip='Not in patch notes — build 6440', href='../builds/6440.html#r-1', late=False)
+    html = row('hidden', '', 'x', tip='Hidden change — build 6440', href='../builds/6440.html#r-1', late=False)
     assert '<a class="mark hidden" href="../builds/6440.html#r-1" data-tooltip' in html
 
 
-CHIP = ('<p style="height:200px">x</p><a class="chip eye-chip" href="#b6444" data-tooltip="Not in patch notes — '
-        'in the game files of build 6444 · click to open that build" aria-label="2 not in patch notes — words">'
-        '<span class="mark hidden" aria-hidden="true"></span><span class="ec-n">2 not in patch notes</span></a>')
+CHIP = ('<p style="height:200px">x</p><a class="chip eye-chip" href="#b6444" data-tooltip="Hidden change — '
+        'in the game files of build 6444 · click to open that build" aria-label="2 hidden changes — words">'
+        '<span class="mark hidden" aria-hidden="true"></span><span class="ec-n">2 hidden changes</span></a>')
 
 
 def _chip_page(browser, touch: bool):
@@ -289,11 +289,11 @@ def test_on_a_phone_the_chip_shows_its_words_then_opens_the_build(browser):
 
 def test_a_bands_chip_is_one_link(monkeypatch):
     from builders.history_view import _eye_chip
-    html = _eye_chip('all 2 not in patch notes', 'Not in patch notes — build 6440 · click to open that build',
+    html = _eye_chip('all 2 hidden changes', 'Hidden change — build 6440 · click to open that build',
                      '../builds/6440.html#r-1')
-    assert html.startswith('<a class="chip eye-chip" href="../builds/6440.html#r-1" data-tooltip="Not in patch notes')
-    assert html.count('<a ') == 1 and 'aria-label="all 2 not in patch notes — Not in patch notes' in html
-    assert _eye_chip('1 not in patch notes', 'w', None).startswith('<span class="chip eye-chip"><span class="mark hidden"')
+    assert html.startswith('<a class="chip eye-chip" href="../builds/6440.html#r-1" data-tooltip="Hidden change —')
+    assert html.count('<a ') == 1 and 'aria-label="all 2 hidden changes — Hidden change —' in html
+    assert _eye_chip('1 hidden change', 'w', None).startswith('<span class="chip eye-chip"><span class="mark hidden"')
 
 
 def _token(css: str, name: str) -> tuple[float, ...]:
@@ -346,13 +346,13 @@ def test_a_filter_renames_the_bands_chip_with_its_count(browser, tmp_path, monke
     try:
         pg.goto((tmp_path / 'x' / 'page.html').as_uri())
         name = "() => document.querySelector('a.chip.eye-chip').getAttribute('aria-label')"
-        assert pg.evaluate(name).startswith('all 2 not in patch notes — Not in patch notes — in the game files')
+        assert pg.evaluate(name).startswith('all 2 hidden changes — Hidden changes — in the game files')
         pg.click('[data-f-tag="buff"]')
-        pg.wait_for_function("document.querySelector('.ec-n').textContent === '1 not in patch notes'")
-        assert pg.evaluate(name).startswith('1 not in patch notes — Not in patch notes — in the game files')
+        pg.wait_for_function("document.querySelector('.ec-n').textContent === '1 hidden change'")
+        assert pg.evaluate(name).startswith('1 hidden change — Hidden changes — in the game files')
         pg.click('[data-f-tag="buff"]')
-        pg.wait_for_function("document.querySelector('.ec-n').textContent === 'all 2 not in patch notes'")
-        assert pg.evaluate(name).startswith('all 2 not in patch notes — ')
+        pg.wait_for_function("document.querySelector('.ec-n').textContent === 'all 2 hidden changes'")
+        assert pg.evaluate(name).startswith('all 2 hidden changes — ')
     finally:
         ctx.close()
 
@@ -360,3 +360,13 @@ def test_a_filter_renames_the_bands_chip_with_its_count(browser, tmp_path, monke
 def test_a_row_anchor_is_twelve_hex():
     from builders.evidence import row_anchor
     assert re.fullmatch(r'r-[0-9a-f]{12}', row_anchor('heroes.vdata:hero_haze:x'))
+
+
+def test_a_build_of_technical_fields_only_shows_no_zeros_and_no_search():
+    """Owner 2026-12-23 on build 6950: "why is it empty?" Four boxes of 0 and a search over nothing stood over its one field."""
+    _, html = _build_page(6950)
+    assert '<div class="n">0</div>' not in html and '<div class="n">1</div><div class="l">other data field</div>' in html
+    assert 'data-search-target="#build-body' not in html
+    assert 'px-frame" open><summary>Other data fields' in html and 'No Peeking' in html
+    _, big = _build_page(6871)
+    assert 'data-search-target="#build-body' in big and 'px-frame" open><summary>Other data fields' not in big

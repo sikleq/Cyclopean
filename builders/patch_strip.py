@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 
-from .common import EYE_MARK, esc, patch_name, patch_title_text
+from .common import EYE_MARK, esc, hidden_count, patch_name, patch_title_text
 
 
 # the latest patches in the strip: one row that never scrolls, scripts.js strip-end shows the newest that fit whole
@@ -46,7 +46,7 @@ def tile_card(groups: list[tuple[tuple, list[dict]]]) -> list[list]:
     from .shared_rows import is_every
     # a rule for every hero ranks after the entity's own changes: the card is about what changed on THIS one
     flat = sorted((c for _, cs in groups for c in cs), key=lambda c: (is_every(c), *_rank(c)))
-    # one slot is the eye's: a card that says "2 not in patch notes" lists one of them (review 2026-10-05: Haze
+    # one slot is the eye's: a card that says "2 hidden changes" lists one of them (review 2026-10-05: Haze
     # 2026-04-10's six samples were all in the notes — the biggest by %)
     if flat and not any(not_in_notes(c) for c in flat[:TILE_SAMPLES]):
         i = next((i for i, c in enumerate(flat) if not_in_notes(c)), None)
@@ -113,7 +113,7 @@ def patch_strip(items: list[tuple], curve: bool = False) -> str:
     for k, (pid, hdr, tally, hidden, _card, *rest) in enumerate(shown):
         text = f'{patch_title_text(hdr)}: {plural(sum(tally.values()), "change")}'
         if hidden:
-            text += f', {hidden} not in patch notes'
+            text += f', {hidden_count(hidden)}'
         cls = ' hid' if hidden else ''
         cue = f' data-m="{esc(cues[k])}"' if cues[k] else ''
         tiles.append(f'<a class="ps-tile c-{tile_colour(tally, rest[0] if rest else "")}{cls}" href="#p-{esc(pid)}" '

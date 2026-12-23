@@ -30,17 +30,17 @@ def test_change_matrix_rows_cells_and_switches(monkeypatch):
     assert '<col class="old">' in html and '<td class=old></td>' in html and 'dd named' in html
     assert '--n-all:2;--n-new:1' in html
     # a tile opens the row's own page at that patch, not the patch page (off the bar since 10-03)
-    # (`nh nhn`: nothing of it left out of the notes, out of sight under "Not in patch notes")
+    # (`nh nhn`: nothing of it left out of the notes, out of sight under "Hidden changes")
     assert 'href="hero_atlas.html#p-p2"' in html and 'tr class="extra nh nhn"' in html
     # the hover card's data: the cell's counts and its biggest changes, the number on the tile
     assert 'class="dyn-data"' in html and 'Siphon Life' in html and '<span class="dn">3</span>' in html
     # one tile per cell (no split, owner 10-01); the part counts ride in the data for the filter
     assert 'dsq split' not in html and 'tr class="sub' not in html and '{"abil":{"nerf":1}' in html
-    # a tag button's number: the rows of the columns and rows in sight at first; one only older or extra rows have reads 0
+    # a tag button's number (data-n, not printed): the rows of the columns and rows in sight at first; one only older or extra rows have reads 0
     totals = dynamics_page.tag_totals([('hero:hero_atlas', 'Abrams', None, 'hero_atlas.html', ''), ('hero:hero_x', 'Old', None, 'x.html', 'extra')])
     bar = dynamics_page.toolbar('hero', 1, 'Pre-release', totals=totals)
-    assert totals['buff'] and f'data-dyn-tag="buff" data-target="#dyn-hero" aria-pressed="false">' in bar
-    assert f'BUFF</span><span class="n">{totals["buff"]}</span></button>' in bar and 'class="hf-clear" hidden' in bar
+    assert totals['buff'] and f'data-dyn-tag="buff" data-target="#dyn-hero" data-n="{totals["buff"]}" aria-pressed="false">' in bar
+    assert 'Buff</span></button>' in bar and 'class="px-btn hf-clear" hidden' in bar
     # tag chips select (only these tags), as on an entity page — not "hide this tag"
     assert 'show-old' in bar and 'bvn' in bar and 'data-dyn-tag="buff"' in bar and 'show-extra' in bar
     assert 'data-part="weapon"' in bar and 'data-part="all"' in bar

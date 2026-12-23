@@ -3,6 +3,7 @@ the `browser` fixture (inline or as a file next to the site's assets), and eleme
 from __future__ import annotations
 
 import re
+import shutil
 from pathlib import Path
 
 from builders.common import site_parts, site_source, site_text
@@ -67,6 +68,7 @@ def write_site_assets(folder: Path) -> None:
     """styles.css and scripts.js into `folder`, as a built site has them (unminified)."""
     (folder / 'styles.css').write_bytes(site_source('styles.css'))
     (folder / 'scripts.js').write_bytes(site_source('scripts.js'))
+    shutil.copytree(ROOT / 'site' / 'fonts', folder / 'fonts', dirs_exist_ok=True)
 
 
 # ---- pages in the browser ----------------------------------------------------------------------------------------

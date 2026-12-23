@@ -23,15 +23,14 @@ from functools import lru_cache
 
 from pipeline.tracker import SCRIPTS        # where the data files sit (the same layout in both trackers)
 
-from .common import HIDDEN_WORDS, build_pages, esc, tech_only_files
+from .common import HIDDEN_ONE, HIDDEN_WORDS, build_pages, esc, tech_only_files
 
 # the trackers the builds come from (pipeline.tracker): GameTracking-Deadlock from its first build on, its archived
 # predecessor (Lifeismana/Deadlocked) before it — checked against both clones for all 622 builds on 2026-10-06
 FIRST_MAIN_BUILD = 5044
 MAIN_TRACKER = 'https://github.com/SteamTracking/GameTracking-Deadlock'
 PRE_TRACKER = 'https://github.com/Lifeismana/Deadlocked'
-# the site's one term (review 2026-10-17): "not in patch notes" for what the notes left out, "no patch notes" for an
-# update without any; a change that came in a later build than the notes' own says "after the patch"
+# "hidden change" for what the notes left out (common.HIDDEN_ONE), "no patch notes" for an update without any; a change that came in a later build than the notes' own says "after the patch"
 NO_NOTES_WORDS = 'No patch notes for this update'
 VERSION_DATE = '%b %d %Y %H:%M:%S'       # a record's `version_date`: "Oct 14 2026 20:01:37" (steam.inf)
 
@@ -213,7 +212,7 @@ def _words(builds: list[int], dates: dict[int, str]) -> str:
 def _lead(rows: list[dict]) -> str:
     """An update without notes says so (its eye chip reads "no patch notes"); else the eye's own words."""
     return (NO_NOTES_WORDS if rows and all(c.get('status') == 'unannounced' for c in rows)
-            else HIDDEN_WORDS)
+            else HIDDEN_ONE if len(rows) == 1 else HIDDEN_WORDS)
 
 
 def _row_builds(c: dict, ctx: dict) -> list[int]:
@@ -243,7 +242,7 @@ def row_evidence(c: dict, link: bool = True) -> tuple[str | None, str | None, bo
     open_ = OPEN_WORDS if href else ''
     if c.get('status') == 'hidden' and _late(builds[0], ctx):
         b = builds[0]
-        return f'{HIDDEN_WORDS} — came in build {b} ({ctx["dates"][b]}), after the patch{open_}', href, True
+        return f'{HIDDEN_ONE} — came in build {b} ({ctx["dates"][b]}), after the patch{open_}', href, True
     return f'{_lead([c])} — in the game files of {_words(builds, ctx["dates"])}{open_}', href, False
 
 
@@ -255,8 +254,8 @@ def build_evidence(build: int) -> tuple[str | None, str | None, bool]:
     href = _href(build, ctx, None)
     open_ = OPEN_WORDS if href else ''
     if _late(build, ctx):
-        return f'{HIDDEN_WORDS} — came in build {build} ({ctx["dates"][build]}), after the patch{open_}', href, True
-    return f'{HIDDEN_WORDS} — in the game files of {_words([build], ctx["dates"])}{open_}', href, False
+        return f'{HIDDEN_ONE} — came in build {build} ({ctx["dates"][build]}), after the patch{open_}', href, True
+    return f'{HIDDEN_ONE} — in the game files of {_words([build], ctx["dates"])}{open_}', href, False
 
 
 def band_evidence(rows: list[dict], anchor: str | None = None) -> tuple[str | None, str | None]:

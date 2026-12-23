@@ -33,16 +33,15 @@ def site_text(name: str) -> str:
     """site_source as text, its line ends read the way open() reads a text file (CRLF and CR become LF)."""
     return site_source(name).decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
 
-# Jersey 20: headings, names, big numbers (unambiguous pixel digits); IBM Plex Sans: body text,
-# labels, chips and table numbers (owner 2026-10-22: no small pixel font)
-FONT_FAMILIES = ('Jacquard+24', 'Jersey+20', 'IBM+Plex+Sans:wght@400;500;600;700')
+# Jersey 20: headings, names, big numbers (unambiguous pixel digits); IBM Plex Sans: body text, labels, chips and table numbers
+# (owner 2026-10-22: no small pixel font); Jacquard 24: the wordmark. Our own files (site/fonts, 01-tokens-type.css), asked for
+# before the stylesheet is read
+FONT_FILES = ('plex', 'jersey20', 'jacquard24')
 
 
-def fonts_url(extra: tuple[str, ...] = ()) -> str:
-    """ONE Google Fonts stylesheet for the page: the site's families plus a page's own (the shop's stand-ins
-    came as a second stylesheet, a second round trip before the first paint)."""
-    return ('https://fonts.googleapis.com/css2?' + '&'.join(f'family={f}' for f in (*FONT_FAMILIES, *extra))
-            + '&display=swap')
+def fonts_url(families: tuple[str, ...]) -> str:
+    """ONE Google Fonts stylesheet for a page's own extra families (the shop's stand-ins)."""
+    return 'https://fonts.googleapis.com/css2?' + '&'.join(f'family={f}' for f in families) + '&display=swap'
 
 # the site is about what changed on each hero, item and unit (owner, 2026-10-03: "closer to Sloppy"):
 # three sections; patches, builds, the calendar and Notes vs files are still built but live off the bar
@@ -75,14 +74,13 @@ SECTION_TABS = {
 }
 
 
-def section_tabs(section: str, active: str, rel: str = '../', here: str = '', extra: str = '') -> str:
-    """`here`: the page on screen when it is none of the section's own (a hero), named after the index; `extra`: what
-    ends the row (the hero picker)."""
+def section_tabs(section: str, active: str, rel: str = '../', here: str = '') -> str:
+    """`here`: the page on screen when it is none of the section's own (a hero), named after the index."""
     links = [f'<a class="sec-tab{" on" if k == active else ""}" href="{rel}{href}">{esc(lbl)}</a>'
              for k, lbl, href in SECTION_TABS[section]]
     if here:
         links.insert(1, f'<span class="sec-tab on" aria-current="page">{esc(here)}</span>')
-    return f'<div class="sec-tabs">{"".join(links)}{extra}</div>'
+    return f'<div class="sec-tabs">{"".join(links)}</div>'
 
 # The status marks' pixel shapes (16x16 paths). A page draws them as CSS masks — `.mark.<status>` in
 # styles.css carries the shape (`--mk`), tests/test_perf.py keeps it in sync with these — so a mark is an
@@ -109,8 +107,16 @@ MARK_ART = {
             'M9 2h1v3H9zM8 5h1v3H8zM7 8h1v3H7zM6 11h1v3H6z',
 }
 
-# the site's one term (review 2026-10-17): "not in patch notes" for what the notes left out
-HIDDEN_WORDS = 'Not in patch notes'
+# the site's one term for what the patch notes left out (owner 2026-12-23; "not in patch notes" before): the filter's name,
+# one row's, a count. An update without any notes keeps its own words, "no patch notes"
+HIDDEN_WORDS = 'Hidden changes'
+HIDDEN_ONE = 'Hidden change'
+
+
+def hidden_count(n: int) -> str:
+    """'1 hidden change', '12 hidden changes'."""
+    return f'{n} hidden change{"" if n == 1 else "s"}'
+
 
 # status -> (its shape in MARK_ART, the tooltip)
 STATUS_MARK = {
@@ -120,9 +126,9 @@ STATUS_MARK = {
     'nodata': ('na', 'No game files survive for this date — nothing to compare with'),
     'repeated': ('tilde', 'The post was edited later: this line belongs to a later update'),
     'fix': ('wrench', 'Bug fix in the patch notes'),
-    'hidden': ('eye', f'{HIDDEN_WORDS} — found only in the game files'),
-    'unreleased': ('flask', 'Hero still in development at this build — not in patch notes'),
-    # ONE icon for "not in patch notes" (render.NOT_IN_NOTES): an update without notes has the eye too — its rows wore
+    'hidden': ('eye', f'{HIDDEN_ONE} — found only in the game files'),
+    'unreleased': ('flask', 'Hero still in development at this build — hidden change'),
+    # ONE icon for a hidden change (render.NOT_IN_NOTES): an update without notes has the eye too — its rows wore
     # a document glyph next to the eyes of every other update (review 2026-10-17); the words say which it is
     'unannounced': ('eye', 'No patch notes for this update — found only in the game files'),
     'documented': ('check', 'Patch notes list these exact numbers'),
@@ -478,10 +484,9 @@ def page(title: str, body: str, rel: str = '', active: str = '', build: int | No
     `cls`: one more class on <main> — 'entity' gives a hero / item / unit page its one centred column (owner
     2026-10-04: the history sat pinned left under a full-width head).
 
-    The fonts stylesheet does not block the first paint: it loads as media="print" and scripts.js switches
-    it on (`fonts`), <noscript> keeps it for pages without scripts. Blocking, it held the first paint back
-    by 150-270 ms, and a script at the end of <body> waits for every blocking stylesheet: a cold visit's
-    DOMContentLoaded waited on the Google round trip (index.html ~3 s cold, perf track 2026-10-05)."""
+    The site's fonts are its own files, preloaded, so a reload never shows another font first. `fonts`: families only this
+    page has; their stylesheet does not block the first paint: media="print" until scripts.js switches it on (`fonts`),
+    <noscript> keeps it for pages without scripts."""
     main_cls = 'page' + (' wide' if wide else '') + (f' {cls}' if cls else '')
     tabs = ''.join(
         f'<a class="nav-tab{" active" if key == active else ""}" href="{rel}{href}">{label}</a>'
@@ -489,7 +494,13 @@ def page(title: str, body: str, rel: str = '', active: str = '', build: int | No
     ver = asset_version()
     build_s = build_badge(rel)
     desc = f'<meta name="description" content="{esc(description)}">' if description else ''
-    font_css = esc(fonts_url(fonts))
+    preload = '\n'.join(f'<link rel="preload" href="{rel}fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in FONT_FILES)
+    font_css = esc(fonts_url(fonts)) if fonts else ''
+    extra = (f'''<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{font_css}" media="print" data-fonts>
+<noscript><link rel="stylesheet" href="{font_css}"></noscript>
+''' if fonts else '')
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -498,11 +509,8 @@ def page(title: str, body: str, rel: str = '', active: str = '', build: int | No
 <title>{esc(title)} · Cyclopean</title>
 {desc}
 <link rel="icon" type="image/svg+xml" href="{rel}favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{font_css}" media="print" data-fonts>
-<noscript><link rel="stylesheet" href="{font_css}"></noscript>
-<link rel="stylesheet" href="{rel}styles.css?v={ver}">
+{preload}
+{extra}<link rel="stylesheet" href="{rel}styles.css?v={ver}">
 </head>
 <body>
 <nav class="top-nav"><div class="nav-inner">
@@ -629,7 +637,7 @@ def checks_notes(row: dict) -> bool:
     "released with the hero", the rest of the build is hidden: pipeline.match.release_pass). Its rows not in the post
     carry the eye everywhere — the home icons, the patch list's bar, the patch page; only an update with no post at all
     says so once, "no patch notes" (review 2026-10-17, round 4: Violet's release showed Solomon's silent rework with
-    no eye and 0% "not in patch notes"). `row`: a patch index row (data/patches/index.json)."""
+    no eye and 0% hidden). `row`: a patch index row (data/patches/index.json)."""
     return bool(row.get('has_notes', True) or row.get('release'))
 
 

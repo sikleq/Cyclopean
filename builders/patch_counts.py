@@ -131,7 +131,7 @@ def fold_repeats(ents: list[dict]) -> list[dict]:
 
 def counted_rows(p: dict, pages: frozenset[str] | set[str] | None = None) -> list[tuple[dict | None, dict, bool]]:
     """THE rows `count` counts, in the patch archive's order, as (entity, row, whether a hero / item / unit page
-    shows it); a console variable's row has no entity. The patch page's written notes ("Not in patch notes", "From
+    shows it); a console variable's row has no entity. The patch page's written notes ("Hidden changes", "From
     the files") list exactly these, so a tab says the number it lists (review 2026-10-05: City Never Sleeps' tab
     said 360 over 353 lines — the console variables were counted, not listed)."""
     return [(e, c, place == PAGE) for e, c, place, _ in _placed_rows(p, pages)]

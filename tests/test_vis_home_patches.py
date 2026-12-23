@@ -89,9 +89,9 @@ def test_a_flat_mark_sits_inside_its_unit_card_tile(browser):
         ctx.close()
 
 
-# ---- 2. "Not in patch notes" on the home page: the entity pages' chip ---------------------------------------------
+# ---- 2. "Hidden changes" on the home page: the entity pages' chip ---------------------------------------------
 
-def test_home_says_not_in_patch_notes_with_the_entity_chip(monkeypatch):
+def test_home_says_hidden_changes_with_the_entity_chip(monkeypatch):
     from test_coverage import PAGES, _cat, _patch
     from builders import archive, home_page, patch_counts, shared_rows
     p = _patch()
@@ -102,17 +102,17 @@ def test_home_says_not_in_patch_notes_with_the_entity_chip(monkeypatch):
     feed = home_page._feed([{'id': 'p1', 'title': p['title'], 'date': p['date']}], {}, frozenset(), {})
     # the banner: the chip history_view.hidden_link draws on an entity's head, then each clause after a " · "
     assert re.search(r'<a class="chip eye-link" href="patches/p1.html#hidden"><span class="mark hidden"[^>]*></span>'
-                     r'3 not in patch notes</a>', feed)
+                     r'3 hidden changes</a>', feed)
     assert ('<span class="au-more"><span class="au-dot" aria-hidden="true">·</span><a class="au au-off" '
             'href="game/changes.html"><b>1</b> of them in game rules &amp; map objects</a></span>') in feed
     assert '<span class="au-dot" aria-hidden="true">·</span><span class="au au-shr"><b>5</b>' in feed
     # a group all out of the notes: the eye alone on its label, the words in its tooltip (owner 2026-10-21, q3)
-    assert ('<span class="lu-all" data-tooltip="All not in patch notes"><span class="mark hidden"></span></span>'
+    assert ('<span class="lu-all" data-tooltip="All hidden changes"><span class="mark hidden"></span></span>'
             in feed)
 
 
 def test_home_banner_chip_looks_like_the_entity_chip(browser):
-    head = '<a class="chip eye-link" id="e" href="#hidden"><span class="mark hidden"></span>2 not in patch notes</a>'
+    head = '<a class="chip eye-link" id="e" href="#hidden"><span class="mark hidden"></span>2 hidden changes</a>'
     banner = ('<section class="update px-frame"><div class="banner"><span class="bt"><a href="#">Minor Update</a></span>'
               '<span class="bc"><a class="chip eye-link" id="h" href="#"><span class="mark hidden"></span>46 not in '
               'patch notes</a><span class="au-more"><span class="au-dot" aria-hidden="true">·</span>'
@@ -186,7 +186,7 @@ def test_home_on_a_phone_tiles_two_a_row_and_counts_at_the_left(browser):
     tiles = _tiles({'heroes': 43, 'items': 156, 'units': 22, 'game': 12}, ['a.webp'] * 6, ['u.webp'] * 6,
                    ['i.webp'] * 6, {'heroes': '+1 pre-release'})
     banner = ('<section class="update px-frame"><div class="banner"><span class="bt"><a href="#">Minor Update</a>'
-              '</span><span class="bc"><a class="chip eye-link" id="c" href="#">46 not in patch notes</a></span></div>'
+              '</span><span class="bc"><a class="chip eye-link" id="c" href="#">46 hidden changes</a></span></div>'
               '</section>')
     ctx, page, errors = _open(browser, tiles + banner, width=390, height=844, touch=True)
     boxes = page.evaluate("() => [...document.querySelectorAll('.htile')].map(t => { const r = t.getBoundingClientRect(); "
@@ -242,7 +242,7 @@ def test_every_page_names_the_newest_build_from_one_source():
 
 def test_patch_tabs_are_one_height_with_their_words_on_one_line(browser):
     tabs = ('<div class="tabs toolbar"><button class="px-btn on" id="a">Patch notes<span class="count">27</span></button>'
-            '<button class="px-btn" id="b"><span class="mark hidden" data-tooltip="x"></span>Not in patch notes'
+            '<button class="px-btn" id="b"><span class="mark hidden" data-tooltip="x"></span>Hidden changes'
             '<span class="count">46</span></button></div>')
     ctx, page, errors = _open(browser, tabs)
     got = page.evaluate("""() => ['#a', '#b'].map(s => { const b = document.querySelector(s), r = document.createRange();
@@ -259,7 +259,7 @@ def test_the_newest_patch_names_both_steps():
     rows = archive.index()
     html = patch_page(archive.patch(rows[-1]['id']), rows[-2], None)
     steps = re.search(r'<span class="steps">(.*?)</span></div>', html).group(1)
-    assert '>Older</a>' in steps and '<span class="step off" aria-disabled="true">Newer</span>' in steps
+    assert '>Older</a>' in steps and '<span class="px-btn step off" aria-disabled="true">Newer</span>' in steps
 
 
 def test_the_site_has_no_changelog_page():

@@ -50,7 +50,7 @@ def test_strip_tiles_carry_a_card_of_what_the_patch_changed():
                          ults=frozenset({'abilities.vdata:ab_ult'}))
     strip = html.split('class="patch-strip"')[1].split('</div>')[0]
     assert 'data-tooltip' not in strip                     # no text tooltip stacked on the card
-    assert strip.count('data-k=') == 3 and 'aria-label="2026-03-01 update: 5 changes, 3 not in patch notes"' in strip
+    assert strip.count('data-k=') == 3 and 'aria-label="2026-03-01 update: 5 changes, 3 hidden changes"' in strip
     d = _blob(html)
     assert [t[0] for t in d['t']] == ['p3', 'p2', 'p1'] and d['t'][1][2] is True       # strip order; a named patch
     pid, title, named, counts, hidden, groups, net = d['t'][0]
@@ -100,7 +100,7 @@ def test_band_title_stays_on_the_page_and_groups_have_a_plate(monkeypatch):
     # plain text: a click opens the band; the date leads (common.band_title_html, visual pass 2026-10-17 round 2)
     assert '<span class="bt"><span class="pdate">2026-03-01</span><span class="pkind">Update</span>' in band
     assert 'class="pnotes" href="../patches/p3.html#c-hero_atlas"' in band   # the archive on purpose, at Abrams
-    assert '<span class="ec-n">3 not in patch notes</span>' in band         # the eye count scripts.js recounts
+    assert '<span class="ec-n">3 hidden changes</span>' in band         # the eye count scripts.js recounts
     assert html.count('class="hgroup has-ic') >= 3 and '<div class="hg-b">' in html
     # the gold corner marks the ultimate; no tooltip beside its written name (AGENTS.md, review 2026-10-04)
     assert '<span class="ab-ic ult"><' in html and 'data-tooltip="Ultimate"' not in html
@@ -115,7 +115,7 @@ def test_toolbar_tags_are_aria_pressed_buttons_of_the_one_badge():
     html = history_table(keys, ['Abrams'], by_ent, {}, '../', areas=areas,
                          ults=frozenset({'abilities.vdata:ab_ult'}))
     bar = html.split('class="toolbar hist-bar"')[1]
-    assert re.search(r'<button class="rl" data-f-tag="nerf" aria-pressed="false"><span class="tag nerf">NERF</span><span class="n">\d+</span></button>', bar)
+    assert re.search(r'<button class="px-btn rl t-nerf" data-f-tag="nerf" data-n="\d+" aria-pressed="false"><span class="tag nerf">Nerf</span></button>', bar)
     assert 'class="hf-ab ult txt"' in bar and 'data-tooltip="Seismic Impact"' in bar   # no art: its name
     js = site_js()
     hist = js.split("safe('hist-filter'")[1].split("safe('patch-anchor'")[0]
@@ -181,7 +181,7 @@ def test_trail_squares_open_the_band_on_the_page(monkeypatch):
     local = trail.trail_html('abilities.vdata:ab_x', None, '../', local=True)
     assert 'href="#p-p2" data-p="p2" data-ab="ab_x"' in local and 'data-tooltip' not in local
     # the eye where the notes left something out, as on the strip tiles and the matrices (#44)
-    assert 'aria-label="2026-02-01 update · 1 buff, 2 nerfs, 2 not in patch notes"' in local
+    assert 'aria-label="2026-02-01 update · 1 buff, 2 nerfs, 2 hidden changes"' in local
     assert re.search(r'class="sq t-rework hid"', local) and 'class="sq t-nerf"' in local
     assert 'style="background:linear-gradient(' in local                  # striped, not REWORK purple
     archive = trail.trail_html('abilities.vdata:ab_x', 'p4', '../')
@@ -219,10 +219,11 @@ def test_a_hero_pages_tabs_hold_the_history_the_stats_and_the_abilities(monkeypa
     assert '<main class="page entity">' in html
     assert re.findall(r'data-tab="([\w-]+)" aria-pressed="(\w+)"', html) == [
         ('t-history', 'true'), ('t-stats', 'false'), ('t-abilities', 'false')]
+    assert 'class="ep-tab narrow" data-tab="t-stats"' in html and '<section class="tab-panel" id="t-stats"></section>' in html
     assert '<section class="tab-panel on" id="t-history">' in html
     assert '<details' not in html.split('id="t-stats"')[1].split('<footer')[0]          # nothing folded in the others
-    stats = html.split('<h2>Stats</h2>')[1]
-    assert '>DPS<' in stats and '>Bullet Speed<' in stats                  # the gun's numbers too (no game panels)
+    now = html.split('<h2>Now</h2>')[1].split('</aside>')[0]
+    assert '>Health<' in now and '>Body radius<' in now
     assert 'class="ab-ic ult"' in html and 'href="#p-p9" data-p="p9" data-ab="ult"' in html
     # review 2026-10-05: the alt fire is a line of the weapon block, never an (empty) ability card; a card with
     # nothing to read is not drawn; the grid holds the ability slots only
@@ -283,7 +284,7 @@ def test_page_class_and_one_column_css():
 
 
 def test_home_feed_icons_carry_a_card():
-    """Home: "Graves: 17 changes, 17 not in patch notes" -> the icon's card names the biggest changes and the
+    """Home: "Graves: 17 changes, 17 hidden changes" -> the icon's card names the biggest changes and the
     ability they belong to; the one-line tooltip goes (no two tooltips at once)."""
     from builders.home_page import CHIP_SAMPLES, _chip, chip_card, update_feed
     ents = [{'key': 'abilities.vdata:a1', 'file': 'abilities.vdata', 'id': 'a1', 'kind': 'ability', 'owner': 'hero_atlas',
@@ -298,7 +299,7 @@ def test_home_feed_icons_carry_a_card():
     assert samples[0] == ['Siphon Life', 'Radius', '3m', '2m', 'nerf', 1]
     chip = _chip('heroes.vdata:hero_atlas', s, 'p1', {'heroes.vdata:hero_atlas': 'Abrams'}, k=7)
     assert 'data-k="7"' in chip and 'data-name="Abrams"' in chip and 'data-tooltip' not in chip
-    assert 'aria-label="Abrams: 3 changes, 2 not in patch notes"' in chip
+    assert 'aria-label="Abrams: 3 changes, 2 hidden changes"' in chip
 
 
 def test_colours_only_in_root_and_no_has():
@@ -400,7 +401,7 @@ def test_a_removed_items_card_comes_from_its_last_build(monkeypatch):
 
 
 def test_a_card_that_counts_hidden_changes_shows_one():
-    """Review 2026-10-05: Haze 2026-04-10's tile card said "2 not in patch notes" and listed six changes from the
+    """Review 2026-10-05: Haze 2026-04-10's tile card said "2 hidden changes" and listed six changes from the
     notes (the biggest by %); one slot is the eye's, in the strip card, the trail card and the home card."""
     from builders.history_view import TILE_SAMPLES, tile_card
     from builders.home_page import chip_card

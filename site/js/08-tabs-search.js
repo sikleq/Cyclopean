@@ -9,7 +9,17 @@
       var r = b.getBoundingClientRect(), br = bar.getBoundingClientRect();
       if (r.left < br.left || r.right > br.right) bar.scrollLeft += r.left - br.left - 8;
     }
+    // a hero's Stats tab is for a screen with no room for the "Now" column (.narrow): on a wide one its link opens the first
+    function sight(id) {
+      var b = [].filter.call(buttons, function (x) { return x.getAttribute('data-tab') === id; })[0];
+      return b && b.classList.contains('narrow') && !b.getClientRects().length ? buttons[0].getAttribute('data-tab') : id;
+    }
+    window.addEventListener('resize', function () {
+      var on = document.querySelector('.ep-tab.narrow.on');
+      if (on && sight('t-stats') !== 't-stats') open('t-stats');
+    });
     function open(id) {
+      id = sight(id);
       buttons.forEach(function (b) {
         var on = b.getAttribute('data-tab') === id;
         b.classList.toggle('on', on);
@@ -50,12 +60,6 @@
       open(panel.id);
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-  });
-
-  /* ---------- hero-jump: the hero picker at the end of a hero page's tabs opens the chosen page ---------- */
-  safe('hero-jump', function () {
-    var sel = document.querySelector('select.sec-jump');
-    if (sel) sel.addEventListener('change', function () { location.href = sel.value; });
   });
 
   /* ---------- search: filters elements with data-search ---------- */
@@ -189,7 +193,7 @@
     input.addEventListener('focus', function () { if (list.childNodes.length) shown(true); });
   });
 
-  /* ---------- #hidden: "what Valve did not say" in one link (review 2026-10-05: every "N not in patch notes"
+  /* ---------- #hidden: "what Valve did not say" in one link (review 2026-10-05: every "N hidden changes"
      was plain text, the filter sat in the 4th tab or two screens down). The page's eye button is pressed and
      comes into view — on a patch page its tab opens first; pressing the eye writes #hidden, so the filtered
      view survives a reload and can be shared. ---------- */
@@ -267,10 +271,9 @@
         card.classList.toggle('f-out', !!sel.length && !any);
       });
       btns.forEach(function (b) {
-        var n = b.querySelector('.n');
-        if (n.__n === undefined) n.__n = n.textContent;
-        n.textContent = only ? b.getAttribute('data-h') : n.__n;
-        b.classList.toggle('n0', !+n.textContent);
+        if (b.__n === undefined) b.__n = b.getAttribute('data-n');
+        b.setAttribute('data-n', only ? b.getAttribute('data-h') : b.__n);
+        b.classList.toggle('n0', b.getAttribute('data-n') === '0');
       });
       if (eye) {
         var en = eye.querySelector('.n'), sum = 0;
@@ -308,7 +311,7 @@
   });
 
   /* ---------- a change matrix's filters in its address: "#hidden&old&bvn&extra&part=abil&tags=buff,nerf&role=brawler
-     &cat=w&tier=3&q=haze". A link opens the matrix so filtered — the home page's "N not in patch notes" opens
+     &cat=w&tier=3&q=haze". A link opens the matrix so filtered — the home page's "N hidden changes" opens
      heroes/changes.html#hidden (review 2026-10-17: it opened the plain patch archive) — and every filter chosen here
      is written back, so a reload, "back" from a tile's page and a shared link keep it. The state is set by pressing
      the bar's own controls: their modules (toggles, dyn-parts, dyn-rows, search, tb-fold) do the rest ---------- */

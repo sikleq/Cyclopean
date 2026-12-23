@@ -9,7 +9,7 @@ from .notes_view import notes_table
 from .common import (EYE_MARK, HIDDEN_WORDS, build_href, checks_notes, esc, plural, load_json, mark, names_by_id, page, patch_name,
                      patch_title_html, patch_title_text, pretty_id, write)
 
-HIDDEN_TAB = 'Not in patch notes'   # an update with notes: the tab of what they left out (its eye is the tab's mark)
+HIDDEN_TAB = 'Hidden changes'   # an update with notes: the tab of what they left out (its eye is the tab's mark)
 
 
 SUMMARY_TAGS = (('new', 'New'), ('rework', 'Reworks'), ('buff', 'Buffs'), ('nerf', 'Nerfs'), ('del', 'Removed'), ('changed', 'Changed'))      # render.TAG_ORDER
@@ -77,13 +77,13 @@ def _audit_line(p: dict) -> str:
     from .patch_counts import for_id, off_pages
     c = for_id(p['id'])
     lc = p.get('line_counts', {})
-    # one term a site (review 2026-10-17): "not in patch notes" for what the notes left out, "no patch notes" for an
+    # one term a site: "hidden change" for what the notes left out, "no patch notes" for an
     # update without any ("no official notes", "lines not found in the files" and "1 changes" are gone)
     n_mis, n_fix = lc.get('mismatch', 0), lc.get('fix', 0)
     if p.get('sections'):
         audit = [('documented', c.get('documented', 0), 'exact in the notes'),
                  ('described', c.get('described', 0), 'covered by a general line'),
-                 ('hidden', c.get('not_in_notes', 0), 'not in patch notes'),
+                 ('hidden', c.get('not_in_notes', 0), 'hidden change' if c.get('not_in_notes', 0) == 1 else 'hidden changes'),
                  ('mismatch', n_mis, 'note disagrees with the files' if n_mis == 1 else 'notes disagree with the files'),
                  ('code', lc.get('code', 0), "in the game's code"),
                  ('fix', n_fix, 'bug fix' if n_fix == 1 else 'bug fixes'),
@@ -98,7 +98,7 @@ def _audit_line(p: dict) -> str:
         # ("1 announced in earlier notes" read the release row, review 2026-10-17)
         n = c.get('not_in_notes', 0)
         audit = [('described', c.get('documented', 0) + c.get('described', 0), 'released with the hero'),
-                 ('hidden', n, f'other {"change" if n == 1 else "changes"} not in patch notes')]
+                 ('hidden', n, f'other hidden {"change" if n == 1 else "changes"}')]
     else:
         n = c.get('unannounced', 0)
         audit = [('hidden', n, f'{"change" if n == 1 else "changes"} · no patch notes')]
@@ -112,7 +112,7 @@ def _audit_line(p: dict) -> str:
     html = ''
     for k, n, lbl in audit:
         if n and k == 'hidden':
-            # the count opens the "All changes" tab with its "Not in patch notes" filter on (scripts.js hidden-hash)
+            # the count opens the "All changes" tab with its "Hidden changes" filter on (scripts.js hidden-hash)
             html += f'<a class="au au-{k}" href="#hidden">{mark(k)}<b>{n}</b> {esc(lbl)}</a>'
         elif n:
             html += f'<span class="au au-{k}">{mark(k)}<b>{n}</b> {esc(lbl)}</span>'
@@ -324,7 +324,7 @@ RELEASE_MARKS = {'described': RELEASE_WORDS, 'documented': RELEASE_WORDS}
 def _generated_notes(p: dict, only_hidden: bool = False, pages: frozenset[str] | None = None) -> str:
     """Valve-style notes written from the files (`written_notes`): exactly the rows the patch's counters count
     (`patch_counts.counted_rows`, console variables too), each line with its tag and the values the entity pages
-    print. `only_hidden`: an update with patch notes — only what they left out (the tab "Not in patch notes"; it
+    print. `only_hidden`: an update with patch notes — only what they left out (the tab "Hidden changes"; it
     repeated All changes, 833 and 833, and said "Valve published no numbers" for City Never Sleeps). `pages`: the
     keys with a hero / item / unit page (`patch_counts.page_set`), which decide a line's section."""
     from .patch_counts import counted_rows
@@ -366,8 +366,8 @@ def patch_page(p: dict, prev: dict | None, nxt: dict | None) -> str:
     # patch switcher next to the title (players step through patches): both steps always, named; the one past the end
     # dimmed (the newest patch showed a lone unlabelled ◀, review 2026-10-17)
     step = ''.join(
-        f'<a class="step" href="{esc(r["id"])}.html" data-tooltip="{esc(patch_title_text(r))}">{label}</a>' if r else
-        f'<span class="step off" aria-disabled="true">{label}</span>'
+        f'<a class="px-btn step" href="{esc(r["id"])}.html" data-tooltip="{esc(patch_title_text(r))}">{label}</a>' if r else
+        f'<span class="px-btn step off" aria-disabled="true">{label}</span>'
         for r, label in ((prev, 'Older'), (nxt, 'Newer')))
     named = ' named' if patch_name(p['title']) else ''
     parts = ['<div class="crumbs"><a href="index.html">Patches</a></div>',
@@ -442,9 +442,9 @@ def patch_page(p: dict, prev: dict | None, nxt: dict | None) -> str:
         parts.append(f'<div class="tab-panel{" on" if i == 0 else ""}" id="{k}"{mark_attr}>{panel}</div>')
     nav = []
     if prev:
-        nav.append(f'<a class="px-btn" href="{esc(prev["id"])}.html">← {esc(patch_title_text(prev))}</a>')
+        nav.append(f'<a class="px-btn long" href="{esc(prev["id"])}.html">← {esc(patch_title_text(prev))}</a>')
     if nxt:
-        nav.append(f'<a class="px-btn" href="{esc(nxt["id"])}.html">{esc(patch_title_text(nxt))} →</a>')
+        nav.append(f'<a class="px-btn long" href="{esc(nxt["id"])}.html">{esc(patch_title_text(nxt))} →</a>')
     parts.append('<div class="flex">' + ''.join(nav) + '</div>')
     # one centred column, as an entity page: the cards are one under another (review 2026-10-17: two columns of
     # cards of any height left black holes)

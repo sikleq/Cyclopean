@@ -17,18 +17,18 @@ remove to take it away.
 
 ## Patch pages: written notes (`builders/written_notes.py`)
 
-An update with notes and changes they left out has the tab "Not in patch notes N" (eye on the tab,
+An update with notes and changes they left out has the tab "Hidden changes N" (eye on the tab,
 `patches_pages.HIDDEN_TAB`, `data-hidden-tab`): its biggest changes and readable lines of those rows only
 (`_key_changes(only_hidden=)`, `_generated_notes(only_hidden=)`); "#hidden" opens it (scripts.js
 hidden-hash), while the All changes eye keeps "#changes". An update with no changelog and no hero release says "no patch notes"
 (home banner too: "N changes · no patch notes"; the patch list counts such an update by all its changes).
-"N of them in game rules" opens game/changes.html. The band chips read "N not in patch notes", "all N not in patch
+"N of them in game rules" opens game/changes.html. The band chips read "N hidden changes", "all N not in patch
 notes" or "no patch notes" (`history_view`); scripts.js `hist-filter` keeps "no patch notes" under a filter. The
-notes check under the tiles (`patches_pages._audit_line`) reads "N not in patch notes", "N changes · no patch notes"
-(a hero's release: "N released with the hero" and "M other changes not in patch notes"), "notes we couldn't match", "N on heroes in development"
+notes check under the tiles (`patches_pages._audit_line`) reads "N hidden changes", "N changes · no patch notes"
+(a hero's release: "N released with the hero" and "M other hidden changes"), "notes we couldn't match", "N on heroes in development"
 (a count of changes), and singular "bug fix" / "note disagrees with the files".
 
-`patches_pages` names the tabs "Not in patch notes" (an update with notes; its heading "What the patch notes left
+`patches_pages` names the tabs "Hidden changes" (an update with notes; its heading "What the patch notes left
 out") and "Notes from the files" (an update with no changelog, a hero's release included; its heading "Patch notes written from the files").
 `builders/written_notes.py` writes their lines (`notes_html`). Their lines are exactly the rows the patch's counters
 count (`patch_counts.counted_rows`, which `count` now sums: console variables included, one edit over a family or a
@@ -218,11 +218,11 @@ build's page at the row itself (`builds/<n>.html#r-<hash>`: `row_anchor(key)` = 
 a hero's ability lands on its hero's card; a folded row — REWORK, a re-keyed field, a family head — or a row the
 build page writes without an anchor), else on the page itself (a shared edit with no row of its own there).
 `patch_builds(builds, rel, pid)` (a ContextVar, set by `history_view._patch_block` around a band) gives
-`row_evidence(c)` → (words, href, late): "Not in patch notes — in the game files of build 6444 (2026-04-10) · click to
+`row_evidence(c)` → (words, href, late): "Hidden change — in the game files of build 6444 (2026-04-10) · click to
 open that build"; a window with no changelog and no hero release (its rows are `unannounced`): "No patch notes for this update — …"; several builds by name (at most 3 in
 the data), more as "6 builds, A (…) to B (…)". A build is dated by the game build's own date (`game_date(file)`: the
 record's `version_date`, "Oct 14 2026 20:01:37" → 2026-10-14), not by the tracker's UTC commit time. A change came
-after the patch (`late`: "Not in patch notes — came in build 6444 (2026-04-10), after the patch") only when its build
+after the patch (`late`: "Hidden change — came in build 6444 (2026-04-10), after the patch") only when its build
 is newer than the notes' own build and carries nothing the notes announced: `notes_window(pid)` → (the build an
 announced change came in most often, the earliest of a tie; every build of an announced change — all its builds, not
 only its first; the notes' date); in a window where the notes matched nothing, a game build dated after the notes.
@@ -234,8 +234,8 @@ gameplay rows). `band_evidence(rows, anchor)` gives the band's chip its words an
 
 `common.mark(status, tip, href)`: with `href` the mark is `<a class="mark hidden">` in the tab order (until 2026-10-17
 a row's eye was `tabindex="-1"` and the keyboard reached no row's proof), its words written once as its `aria-label`
-(an empty `data-tooltip`; scripts.js `tooltip` reads the label). The band's "N not in patch notes" chip is ONE link
-(`history_view._eye_chip`: `<a class="chip eye-chip">`, the words as its `data-tooltip`, "N not in patch notes —
+(an empty `data-tooltip`; scripts.js `tooltip` reads the label). The band's "N hidden changes" chip is ONE link
+(`history_view._eye_chip`: `<a class="chip eye-chip">`, the words as its `data-tooltip`, "N hidden changes —
 words" as its name, renamed when a filter recounts it: scripts.js hist-filter `named`); without a build to open it is
 a span with the plain eye. In a band the notes never mentioned (`.all-hidden`) every row keeps a dimmed eye (opacity
 .7: a link icon keeps 3:1 on the row; .45 read 2.6:1), full on hover / focus. A family head's eye sits in a
@@ -330,7 +330,7 @@ Description rows (`text_rows`): a short text opens unless either side holds a va
 `now_fold` escapes its summary (plain text).
 
 A template's edit its heirs carry (trooper_base, neutral_base) counts on the heirs only
-(`patch_counts.counted_rows`, as `home_page._feed_rows`): City Never Sleeps 360 → 335 not in patch notes, Rat King's
+(`patch_counts.counted_rows`, as `home_page._feed_rows`): City Never Sleeps 360 → 335 hidden changes, Rat King's
 "in game rules & map objects" 3 → 2.
 
 A hero with no role in the files yet carries `data-role="*"`; scripts.js dyn-rows lets "*" through every role.
@@ -419,8 +419,8 @@ row sits above its text and rows; an item without sections keeps the left-aligne
 
 Hero page: `div.ep` (`data-open` = the open tab's id, scripts.js tabs) with the grid areas now | head, tabs, body | filter;
 `no-now` / `no-filter` when a hero has no Hero Stats row or no changes. Hero head: a `.hero-head` grid: the portrait is
-column 1 over three rows (150px; 88px from 860px down, where the name and the counts stay beside it), `.hh-id` (name, chips,
-"First seen") column 2, `.hh-n` (counts) column 3, the strip with its curve under both (one column: the whole width).
+column 1 over three rows (150px; 88px from 860px down, where the name and the counts stay beside it), `.hh-id` (name, chips)
+column 2, "First seen" column 3, the strip with its curve under both (one column: the whole width).
 Ability cards stand two a row (one on a phone), T1 | T2 | T3 side by side at the foot. Weapon block:
 one column — `.wb-id` is the header row (kicker, name, last change, History, trail), then the game's panels
 (`hero_panels.panels`).

@@ -12,18 +12,15 @@
 .nchip.pic { padding: var(--sp-2) var(--sp-8) var(--sp-2) var(--sp-2); }
 .nchip img { width: 24px; height: 24px; object-fit: cover; background: var(--bg-panel-4); }
 
-/* a Sloppy-style switch: label + small track (Pre-release, Hide old, Show deleted) */
-.switch { display: inline-flex; align-items: center; gap: var(--sp-8); cursor: pointer; font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--text-main); }
+/* a switch (Pre-release, Older patches, Heatmap) is THE button too (owner 2026-12-23; a track with a knob before). The box
+   stays a checkbox: its state is drawn by the track, a layer under the words */
+.switch { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--sp-6); box-sizing: border-box; height: var(--ctl-h);
+  margin: var(--sp-2); padding: 0 var(--sp-10) var(--sp-2); cursor: pointer; white-space: nowrap; background: var(--bg-panel-3); box-shadow: var(--btn-frame);
+  font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--text-main); }
+.switch:hover { background: var(--bg-panel-4); color: var(--text-bright); }
 .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
-/* off: a dark slot with a bone knob on the left; on: the slot filled brass, the knob dark on the right (a dark
-   30px bar with a tiny grey square read as a broken input, review 2026-10-17) */
-.switch .track { flex: none; position: relative; width: 32px; height: 18px; background: var(--hole);
-  box-shadow: inset var(--ring-2) var(--brass-dim); transition: background-color .12s; }
-.switch .track::after { content: ""; position: absolute; left: 4px; top: 4px; width: 10px; height: 10px; background: var(--text-dim);
-  transition: left .12s; }
-.switch:hover .track { box-shadow: inset var(--ring-2) var(--brass); }
-.switch input:checked + .track { background: var(--brass); box-shadow: none; }
-.switch input:checked + .track::after { left: 18px; background: var(--bg-page); }
+.switch .track { position: absolute; inset: 0; z-index: -1; }
+.switch input:checked + .track { background: var(--brass-deep); box-shadow: var(--btn-frame-on); }
 .switch input:focus-visible + .track { outline: var(--bw-2) solid var(--text-bright); outline-offset: 2px; }
 .switch .n { color: var(--text-dimmer); font-weight: var(--fw-medium); }
 #heroes-grid:not(.show-pre) .hgcard.pre { display: none; }

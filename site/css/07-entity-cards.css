@@ -377,24 +377,17 @@ details.txt[open] > summary .erow .tx::before { content: "\2212"; }
    phone, where it wraps to 3-4 rows, it scrolls away. scripts.js measures it into --hist-bar-h, so a jump to a
    band (#p-…) or a filter's first match lands below it. ONE compact row: every control badge-high (owner
    2026-10-04) */
-.hist-bar { flex-wrap: wrap; gap: var(--sp-5); padding: var(--sp-6); margin: 0 0 var(--sp-14); scroll-margin-top: calc(var(--nav-h) + 8px); }
+.hist-bar { margin: 0 0 var(--sp-14); scroll-margin-top: calc(var(--nav-h) + 8px); }
 @media (max-width: 760px) { .hist-bar { position: static; } }
-.hist-bar .sep { height: 20px; margin: 0; }
-.hist-bar .px-btn { margin: 0; }
 .hist-bar .px-btn .mark, .hist-bar .px-btn .mark::before { width: 14px; height: 14px; }
-.hist-bar .hf-tags, .hist-bar .hf-areas, .hist-bar .hf-abs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
-.hist-bar .hf-tags .tag { min-width: 0; padding: var(--sp-5) var(--sp-4) var(--sp-4) var(--sp-6); letter-spacing: 0; }
-.hist-bar .px-btn { padding: var(--sp-5) var(--sp-8) var(--sp-6); font-size: var(--fs-sm); }
+.hist-bar .hf-tags, .hist-bar .hf-areas, .hist-bar .hf-abs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-2); }
 /* every button of the bar one height (owner 2026-11-13: tags 20px, parts 24px, ability icons 26px, "not one structure"):
-   28px boxes, the label centred, the groups and separators on one middle line */
-.hist-bar { align-items: center; }
-.hist-bar .hf-tags .rl, .hist-bar .px-btn, .hist-bar .hf-ab, .hist-bar .hf-abs .hf-gone-btn { box-sizing: border-box;
-  height: 28px; display: inline-flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; }
-.hist-bar .hf-ab { width: 28px; }
+   `--ctl-h` boxes, the label centred, the groups and separators on one middle line */
+.hist-bar .hf-ab { box-sizing: border-box; width: var(--ctl-h); height: var(--ctl-h); margin: var(--sp-2); }
 .hist-bar .hf-ab.txt { width: auto; }
-.hist-bar .sep { height: 28px; }
-.hist-bar .hf-dev .mark { width: 14px; height: 14px; margin-right: var(--sp-5); vertical-align: -2px; }
-.hist-bar .hf-dev .n { color: var(--dev); margin-left: var(--sp-4); }
+.hist-bar .hf-dev .mark { width: 14px; height: 14px; margin: 0; }
+.hist-bar .hf-dev .n { color: var(--dev); }
+.hist-bar .hf-dev[aria-pressed="true"] .n, .hist-bar .hf-dev[aria-pressed="true"] .mark { color: inherit; }
 /* an ability chip: its icon on the plate (smooth), the ultimate's corner mark */
 .hf-ab { position: relative; width: 26px; height: 26px; padding: var(--sp-3); border: 0; cursor: pointer; background: var(--bg-panel-4);
   box-shadow: var(--ring-2) var(--frame-line), inset var(--ring-1) var(--bg-page); }
@@ -406,7 +399,6 @@ details.txt[open] > summary .erow .tx::before { content: "\2212"; }
 .hf-ab.gone { opacity: .45; filter: grayscale(1); box-shadow: var(--ring-2) var(--frame-line), inset var(--ring-1) var(--arrow); }
 .hf-ab.gone.on { opacity: 1; filter: none; }
 .hf-abs:not(.show-gone) .hf-ab.gone { display: none; }
-.hf-abs .hf-gone-btn { height: 26px; margin-left: var(--sp-6); padding-top: 0; padding-bottom: 0; }
 .hf-abs.show-gone .hf-gone-btn { box-shadow: inset 0 -3px 0 var(--brass); }
 .hf-ab.txt { width: auto; padding: 0 var(--sp-8); }
 .hf-txt { font: var(--fw-semi) var(--fs-sm)/26px var(--font-ui); color: var(--text-main); white-space: nowrap; }
@@ -480,13 +472,9 @@ table.kvt.tier-grid td.v { text-align: center; }
 
 .ptitle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8) var(--sp-16); }
 .ptitle h1 { margin: 0 0 var(--sp-6); }
-.steps { display: flex; gap: var(--sp-8); margin-left: auto; }
+.steps { display: flex; gap: var(--sp-2); margin-left: auto; }
 /* both steps always, named ("◀ Older", "Newer ▶"); the one past the end dimmed (review 2026-10-17: a lone ◀) */
-.step { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: var(--sp-1) var(--sp-10) 0;
-  font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--text-main); background: var(--bg-panel-3); text-transform: uppercase;
-  letter-spacing: .06em; white-space: nowrap; box-shadow: var(--ring-2) var(--frame-line); }
-a.step:hover { color: var(--text-bright); box-shadow: var(--ring-2) var(--patina); }
-.step.off { color: var(--text-dimmer); background: none; box-shadow: var(--ring-2) var(--line-soft); }
+.step.off { color: var(--text-dimmer); background: none; cursor: default; }
 
 /* patch summary: tag counters + bar, heroes hit, one line of the notes check */
 .summary { padding: var(--sp-14) var(--sp-16) var(--sp-12); margin: var(--sp-14) 0 var(--sp-18); }

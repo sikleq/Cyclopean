@@ -162,7 +162,7 @@ def test_a_rule_for_all_heroes_is_counted_apart_by_the_filters(browser, tmp_path
         pg.wait_for_function("document.getElementById('history').classList.contains('filtering')")
         assert pg.evaluate(shown) == 1                                    # Max Health only, the link row out
         assert pg.locator('#p-p1 .erow.shr-all').evaluate('r => r.classList.contains("f-out")')
-        assert pg.evaluate("document.querySelector('#p-p1 summary .ec-n').textContent") == '1 not in patch notes'
+        assert pg.evaluate("document.querySelector('#p-p1 summary .ec-n').textContent") == '1 hidden change'
         assert pg.locator('#p-p1 summary .shr-chip').evaluate('c => c.classList.contains("n0")')
         pg.click('.hist-bar .hf-hidden')
         pg.click('.hist-bar [data-f-tag="nerf"]')                         # the hero's own NERF, and p0's rule
@@ -270,15 +270,15 @@ def test_a_matrix_row_filter_keeps_one_slot_and_clears(browser, tmp_path):
 
 def test_hidden_opens_a_patch_pages_tab_of_what_the_notes_left_out(browser, tmp_path):
     """Review 2026-10-05: on an update with notes, #hidden pressed the raw All changes filter (first rows: engine
-    words); it opens the "Not in patch notes" tab of readable lines; the filter keeps its own tab's hash."""
+    words); it opens the "Hidden changes" tab of readable lines; the filter keeps its own tab's hash."""
     from builders.common import page
     body = ('<div class="tabs toolbar"><button class="px-btn on" data-tab="notes" aria-pressed="true">Patch notes</button>'
-            '<button class="px-btn" data-tab="generated" aria-pressed="false">Not in patch notes</button>'
+            '<button class="px-btn" data-tab="generated" aria-pressed="false">Hidden changes</button>'
             '<button class="px-btn" data-tab="changes" aria-pressed="false">All changes</button></div>'
             '<div class="tab-panel on" id="notes">notes</div>'
             '<div class="tab-panel" id="generated" data-hidden-tab><ul class="gen-notes"><li>line</li></ul></div>'
             '<div class="tab-panel" id="changes"><div class="toolbar"><button class="px-btn hf-hidden" '
-            'data-toggle-class="only-hidden" data-target="#changes" aria-pressed="false">Not in patch notes</button>'
+            'data-toggle-class="only-hidden" data-target="#changes" aria-pressed="false">Hidden changes</button>'
             '</div></div>')
     ctx, pg, errors = _open(browser, tmp_path, page('Patch', body, '../'), 1440, 900)
     try:

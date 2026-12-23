@@ -7,7 +7,7 @@ from functools import lru_cache
 
 from . import archive
 from .cards import gameplay_rows, player_facing
-from .common import esc, patch_title_text
+from .common import hidden_count, esc, patch_title_text
 from .render import counts_text, tag_of
 
 TRAIL_LEN = 12
@@ -118,7 +118,7 @@ def trail_html(key: str, current: str | None = None, rel: str = '../', n: int = 
         pid = esc(r['id'])
         n_hid = hid_of.get(r['id'], 0)
         # the eye, as on the strip tiles and the matrices (#44: the squares had none)
-        text = esc(f'{patch_title_text(r)} · {counts_text(counts)}' + (f', {n_hid} not in patch notes' if n_hid else ''))
+        text = esc(f'{patch_title_text(r)} · {counts_text(counts)}' + (f', {hidden_count(n_hid)}' if n_hid else ''))
         style = f' style="background:{stripes(counts)}"' if len(counts) > 1 else ''
         cls = f'sq t-{dominant_of(counts)}{cur}{" hid" if n_hid else ""}'
         if local:

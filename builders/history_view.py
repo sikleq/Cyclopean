@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import re
 
-from .common import EYE_MARK, HIDDEN_WORDS, band_title_html, esc, glyph_for, mark, patch_name, visual
+from .common import EYE_MARK, HIDDEN_WORDS, band_title_html, esc, glyph_for, hidden_count, mark, patch_name, visual
 from .notes_view import text_tag
 from .render import TAG_ORDER
 from .model_rows import MODEL_PREFIX, model_window
@@ -188,7 +188,7 @@ def history_table(keys: list[tuple[str, str, str | None]], names: list[str], by_
     bar = toolbar(facts, keys, areas, gone, in_dev, rel, area_labels, ults, every_label, chip_of, rail)
     strip = patch_strip(facts.get('strip', []), curve=rail)
     if facts_out is not None:
-        # the page head's "N not in patch notes" link (hidden_link), and the strip: a hero, item or unit page puts
+        # the page head's "N hidden changes" link (hidden_link), and the strip: a hero, item or unit page puts
         # it right under its head (Sloppy's sits in the head row at y=312; ours was under History, 1365-2096 px
         # down — review 2026-10-05)
         facts_out['hidden'] = facts['hidden']
@@ -215,11 +215,11 @@ def head_strip(told: dict) -> str:
 
 
 def hidden_link(n: int) -> str:
-    """The entity head's way to what Valve did not say about it: "N not in patch notes", a link that presses the
+    """The entity head's way to what Valve did not say about it: "N hidden changes", a link that presses the
     history's eye and scrolls there (scripts.js hidden-hash; the button sat 1.8 screens down on Haze)."""
     if not n:
         return ''
-    return f'<a class="chip eye-link" href="#hidden">{mark("hidden")}{n} not in patch notes</a>'
+    return f'<a class="chip eye-link" href="#hidden">{mark("hidden")}{hidden_count(n)}</a>'
 
 
 def now_fold(summary: str, body: str) -> str:
@@ -239,7 +239,7 @@ def toolbar(facts: dict, keys: list[tuple], areas: dict | None, gone: set[str], 
     controls are badge-high (owner 2026-10-04). A chosen tag is aria-pressed, never the class "on" — that
     is the ON tag's colour (a chosen NERF turned green). A tag says how many changes it has over the patches (what the bands'
     counters add up to), under the other filters once one is on (scripts.js hist-filter). `rail`: the same controls as a
-    column beside the history, a tag a line."""
+    column beside the history, the tags and the eye two a line."""
     from .render import clear_button, filter_tag
     parts = []
     tags = [t for t in TAG_FILTERS if t in facts['tags']]
@@ -247,9 +247,13 @@ def toolbar(facts: dict, keys: list[tuple], areas: dict | None, gone: set[str], 
         n_of = facts.get('tally') or {}
         parts.append('<span class="hf-tags">' + ''.join(filter_tag(t, n_of.get(t, 0), 'data-f-tag') for t in tags) + '</span>')
     if facts['hidden']:
-        parts.append(f'<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#history" '
-                     f'aria-pressed="false" aria-label="{HIDDEN_WORDS}" data-tooltip="{HIDDEN_WORDS}">'
-                     f'{EYE_MARK}<span class="n">{facts["hidden"]}</span></button>')
+        eye = (f'<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#history" '
+               f'aria-pressed="false" aria-label="{HIDDEN_WORDS}" data-tooltip="{HIDDEN_WORDS}">'
+               f'{EYE_MARK}<span class="n">{facts["hidden"]}</span></button>')
+        if rail and tags:       # in the column it is a cell beside the tags, not a line of its own (owner 2026-12-23)
+            parts[-1] = parts[-1].removesuffix('</span>') + eye + '</span>'
+        else:
+            parts.append(eye)
     if areas and len(facts['areas']) > 1:
         parts.append('<span class="hf-areas">' + ''.join(
             f'<button class="px-btn" data-f-area="{a}" aria-pressed="false">{esc(lbl)}</button>' for a, lbl in area_labels
@@ -353,7 +357,7 @@ def patch_href(pid: str, rel: str, entity_id: str | None = None, also: tuple[str
 
 
 def _eye_chip(text: str, words: str | None, href: str | None) -> str:
-    """The banner's "N not in patch notes" chip. With a build to open the whole chip is the link (review 2026-10-17: only
+    """The banner's "N hidden changes" chip. With a build to open the whole chip is the link (review 2026-10-17: only
     its 13px eye was, the words beside it folded the band); its words are the tooltip, the count and the words its
     name for a screen reader."""
     if not href:
@@ -385,10 +389,10 @@ def _banner(pid: str, hdr: dict, counted_all: list[dict], rel: str, every: list[
     all_hidden = bool(n_hidden) and n_hidden == len(counted_all)
     # an update that had no patch notes at all (Rat King's build 6736) says so: nothing was left out of notes
     no_notes = all_hidden and all(c.get('status') == 'unannounced' for c in counted_all)
-    # one term a site (review 2026-10-17): "not in patch notes" for what the notes left out, "no patch notes" for an
+    # one term a site: "hidden change" for what the notes left out, "no patch notes" for an
     # update without any (scripts.js hist-filter keeps that one under a filter); the whole chip links the proof
-    text = ('no patch notes' if no_notes else f'all {n_hidden} not in patch notes' if all_hidden and n_hidden > 1
-            else f'{n_hidden} not in patch notes')
+    text = ('no patch notes' if no_notes else f'all {hidden_count(n_hidden)}' if all_hidden and n_hidden > 1
+            else hidden_count(n_hidden))
     chips = _eye_chip(text, *eye) if n_hidden else ''
     # one short chip per kind: they wrap under the title on a phone (one long chip ran 145px off a 390px screen)
     chips += ''.join(f'<span class="chip shr-chip">+{len(rows)} for {esc(name.lower())}</span>'

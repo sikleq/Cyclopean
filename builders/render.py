@@ -90,15 +90,16 @@ def tag_badge(cls: str, text: str, el: str = 'span', attrs: str = '') -> str:
 
 
 def filter_tag(t: str, n: int, attr: str, more: str = '') -> str:
-    """THE tag button of a filter (a page's history, the change matrices, a patch's changes): the badge and how many rows
-    it finds; faded at 0 (`n0`), since another filter or "Older patches" may bring some."""
-    return (f'<button class="rl{"" if n else " n0"}" {attr}="{t}"{more} aria-pressed="false">{tag_badge(t, t.upper())}'
-            f'<span class="n">{n}</span></button>')
+    """THE tag button of a filter (a page's history, the change matrices, a patch's changes): the button every
+    bar has, in the tag's colour (`t-<tag>`), its icon and word. How many rows it finds rides in `data-n`, not printed (owner 2026-12-23: "extra numbers at the tags"); at 0
+    it fades (`n0`), since another filter or "Older patches" may bring some."""
+    return (f'<button class="px-btn rl t-{t}{"" if n else " n0"}" {attr}="{t}"{more} data-n="{n}" aria-pressed="false">'
+            f'{tag_badge(t, t.capitalize())}</button>')
 
 
 def clear_button() -> str:
     """Out of sight until a filter is on (scripts.js)."""
-    return '<button class="hf-clear" hidden>Clear</button>'
+    return '<button class="px-btn hf-clear" hidden>Clear</button>'
 
 
 def tag_html(c: dict) -> str:
@@ -124,7 +125,7 @@ _TIER = re.compile(r'^T(\d): (.+)$')
 _STATUS_WEIGHT = {'mismatch': 0, 'unreleased': 1, 'unannounced': 2, 'hidden': 3, 'described': 4,
                   'rounded': 5, 'documented': 6, 'fix': 7}
 HIDDEN_LIKE = ('hidden', 'unreleased', 'unannounced')
-# "not in patch notes" — the eye — is ONE status everywhere: a row's eye stripe and the "Not in patch notes" /
+# "hidden change" — the eye — is ONE status everywhere: a row's eye stripe and the "Hidden changes" /
 # "Only hidden" filters, every counter of it (bands, strip tiles, the home feed, the patch pages and list:
 # `builders/patch_counts.py`): what Valve did not write down — hidden, and every change of an update that had no
 # notes at all (unannounced: Rat King's release in build 6736 lost its eye and dropped out of the eye filter,

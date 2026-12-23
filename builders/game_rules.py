@@ -123,7 +123,7 @@ def rules_page(raw: list, led: dict | None = None) -> str:
                     f'{esc(s.name)}</a></td></tr>' + ''.join(_row(name, slot) for name, slot in got))
     # one column: the heading, the tabs and a search over the variables above the table, which scrolls with the
     # page (its own 816px scroll box inside the page's was a double scroll over 200 rows; review 2026-10-05)
-    content = (f'<div class="toolbar"><input type="search" placeholder="Variable…" '
+    content = (f'<div class="toolbar bare"><input type="search" placeholder="Variable…" '
                f'data-search-target="table.game-rules tbody tr:not(.sec)"></div>'
                f'<table class="game-rules"><thead><tr><th>Console variable</th><th>Now</th><th class="cn">Changes</th>'
                f'<th class="lc">Last change</th></tr></thead><tbody>{"".join(body)}</tbody></table>'

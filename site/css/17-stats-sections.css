@@ -15,7 +15,6 @@ table.stats td.xcol { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
 .barrow { margin: 0 var(--sp-5) 0 var(--sp-3); color: var(--arrow); vertical-align: middle; }
 table.stats tr.f-out, table.stats .col-off { display: none; }
 table.per-soul th.cat[data-group="Stats"]::after { content: " · souls per point"; color: var(--patina); }
-.it-filter { display: inline-flex; flex-wrap: wrap; gap: var(--sp-4); }
 /* a phone: Item Stats' filter rows scroll sideways, one row each, like the history bar's chips (they took ~280px of
    an 844px screen; review 2026-10-05); the home feed keeps three rows of icons per section, the rest a click away */
 @media (max-width: 760px) {
@@ -27,7 +26,7 @@ table.per-soul th.cat[data-group="Stats"]::after { content: " · souls per point
   .lu-row .lu:nth-child(n+19) { display: none; }
   .lu-row .lu-more { display: inline-block; }
 }
-.it-filter .cat-i { width: 16px; height: 16px; margin-right: var(--sp-6); vertical-align: -3px; }
+.it-filter .cat-i { width: 16px; height: 16px; }
 table.stats td.name .it-act { margin: 0 0 0 var(--sp-6); }
 .tbl-sec .cat-i { width: 20px; height: 20px; margin-right: var(--sp-8); vertical-align: -4px; }
 .tbl-sec.w { box-shadow: inset 4px 0 0 var(--weapon), inset 0 1px 0 var(--bone-08), 0 2px 0 var(--bg-page); }

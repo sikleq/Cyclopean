@@ -250,10 +250,9 @@ def test_a_roles_table_stays_inside_its_column(browser, monkeypatch):
         return {'hp': 880 + i, 'hp_lvl': 68 + i, 'hp_regen': 3.25 + i, 'dps': 142.2 + i, 'dps_max': 264.8 + i, 'clip': 66 + i,
                 'move': 8.2 + i, 'sprint': 3.2 + i}
     rows = {h['id']: {'type': h['name'], 'values': values(int(h['id'][-1]))} for h in heroes}
-    year = {h['id']: {'buff': 52 + int(h['id'][-1]), 'nerf': 73 + int(h['id'][-1])} for h in heroes}
     monkeypatch.setattr('builders.heroes_grid.hero_icon', lambda hid, rel: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'/%3E")
-    ctx, page, errors = _open(browser, heroes_grid_html(heroes, [], rows, '../', year), width=1110, height=900)
-    assert page.locator('.hr-stats').first.locator('tr').count() == 11 and page.locator('.hr-stats img').count() == 5 * 10 * 2
+    ctx, page, errors = _open(browser, heroes_grid_html(heroes, [], rows, '../'), width=1110, height=900)
+    assert page.locator('.hr-stats').first.locator('tr').count() == 9 and page.locator('.hr-stats img').count() == 5 * 8 * 2
     # our font and a wide one: a visitor whose web font did not load (the CI too) had tables 17px over their columns
     for width, font in [(w, f) for f in ('', 'Verdana, "DejaVu Sans", sans-serif') for w in (390, 1110, 1271, 1561, 1600)]:
         page.set_viewport_size({'width': width, 'height': 900})
@@ -273,12 +272,12 @@ def test_a_roles_table_names_a_hero_only_when_the_number_is_theirs(monkeypatch):
     monkeypatch.setattr(heroes_grid, 'hero_icon', lambda hid, rel: f'{hid}.webp')
     heroes = [{'file': 'heroes.vdata', 'id': i, 'name': i, 'state': 'EHeroDevState_Release'} for i in ('a', 'b', 'c')]
     rows = {i: {'values': {'hp': hp, 'hp_regen': r}} for i, hp, r in (('a', 695, 1), ('b', 695, 1.75), ('c', 740, 2.5))}
-    html = heroes_grid._role_table(heroes, rows, '../', {'a': {'buff': 3}, 'b': {'buff': 5, 'nerf': 2}})
+    html = heroes_grid._role_table(heroes, rows, '../')
     lines = dict(re.findall(r'<tr(?: class=g)?><td>([^<]+)</td>(.*?)</tr>', html))
-    assert list(lines) == ['Health', 'Regen', 'Buffs, 1 year', 'Nerfs, 1 year']         # no line for a stat nobody has
+    # no line for a stat nobody has, none for the year's buffs and nerfs (owner 2026-12-23: take them out)
+    assert list(lines) == ['Health', 'Regen']
     assert re.findall(r'src="(\w)|<b>([\d.]+)', lines['Health']) == [('', '695'), ('', '710'), ('c', ''), ('', '740')]
     assert re.findall(r'src="(\w)|<b>([\d.]+)', lines['Regen']) == [('a', ''), ('', '1'), ('', '1.75'), ('c', ''), ('', '2.5')]
-    assert re.findall(r'src="(\w)|<b>([\d.]+)', lines['Nerfs, 1 year']) == [('', '0'), ('', '1'), ('b', ''), ('', '2')]
 
 
 def test_a_long_proof_wraps_inside_its_row(browser):

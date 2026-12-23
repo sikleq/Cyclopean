@@ -61,11 +61,11 @@ engine plumbing (`row_rules.is_engine`, the "Technical" fold) left out. A patch 
 not the hero's "last change" and does not take one of the three open history bands. `row_rules.player_facing`
 is memoised on the identity of the change dicts; it ran 96k times on ~23k inputs.
 
-**One count of "not in patch notes".** "Not in patch notes" — the eye — is ONE status set everywhere
+**One count of "hidden change".** "Hidden changes" — the eye — is ONE status set everywhere
 (`render.NOT_IN_NOTES` = hidden and unannounced; `not_in_notes(c)`): what Valve did not write down, including every
 change of an update with no changelog and no hero release (before this rule, Rat King's build 6736 lost its eye and
 dropped out of the eye filter when only hidden counted). Such a band's eye chip reads "no patch notes"; a hero's
-release is checked against its post (`common.checks_notes`), so its band reads "N not in patch notes". ONE icon too:
+release is checked against its post (`common.checks_notes`), so its band reads "N hidden changes". ONE icon too:
 `unannounced` draws the eye
 (`STATUS_MARK['unannounced'] = ('eye', 'No patch notes for this update — …')`, `.mark.unannounced { --mk:
 var(--mask-eye) }` in the eye's colour; its document glyph sat beside the eyes of every other update, 2026-10-17).
@@ -89,7 +89,7 @@ no Breakables icon, page or cell).
 `patch_counts._placed_rows`: every counted row with where it is shown — PAGE, GAME or ARCHIVE (no hero / item / unit
 page and no Game system: a designers' test object) — and on how many home icons a page row sits (`_icons`: an
 '@shared' block's distinct page routes and the Game systems of its targets no page shows). `count` adds
-`hidden_archive` and `hidden_shared`; `off_pages` = not in patch notes − on pages − archive-only, so
+`hidden_archive` and `hidden_shared`; `off_pages` = hidden changes − on pages − archive-only, so
 "N of them in game rules & map objects" is what the Game icons carry.
 
 An '@shared' block on map objects of several Game systems counts once in each, with the status of its first entry
@@ -99,13 +99,13 @@ on the Pickups icon while the count took the block's "described" once, in Breaka
 
 The home banner says what makes the icons add up to another number: "S of them on several icons" (an edit shared by
 several heroes or units counts once in the banner and on each of their icons) and "K only in the patch archive"
-(links the patch page). City Never Sleeps: 353 not in patch notes, 114 of them in game rules (= the Game icons), 5 of them
+(links the patch page). City Never Sleeps: 353 hidden changes, 114 of them in game rules (= the Game icons), 5 of them
 on several icons (the icons carry 9 more copies). The four updates on the home page: banner = icons + those copies.
 
 **The eye everywhere a change is shown:**
 
 Trail squares: `trail._index` → (patches, tag counts, hidden counts); a square with changes the notes left out gets
-`.hid` and ", N not in patch notes" in its label (72 of 356 squares on hero pages); styles.css draws
+`.hid` and ", N hidden changes" in its label (72 of 356 squares on hero pages); styles.css draws
 the orange corner on it, as on every tile (`18-matrix-tiles.css`).
 
 Value histories (`builders/stat_eyes.py`): a step `[build, date, old, new, dir]` the notes left out carries a sixth
@@ -118,7 +118,7 @@ patch's `extras.convars` status). A hero's steps before its
 release and on its day carry none: a hero just added has all its numbers just added (owner 2026-12-23). Steps with the eye: Hero Stats 764 of 4,630, Item Stats 733 of 2,663, Unit Stats 56
 of 110, Game rules 70 of 96.
 
-Game index cards: "N not in patch notes" with the eye under the date (`game_pages._stats` → (changes, last, hidden), the
+Game index cards: "N hidden changes" with the eye under the date (`game_pages._stats` → (changes, last, hidden), the
 same rows and dedupe as the count).
 
 **What a page lists** starts at `row_rules.gameplay_entities` (gameplay rows only; one object kept under
@@ -444,7 +444,7 @@ Coverage audit (2026-10-05, owner: "I want to see ALL changes to everything in t
   entities is an ordinary row with a chip "shared ×9 heroes" (`cards.shared_chip`). A rule for all heroes or
   abilities (`FOLD_FILES`: the level curve, investment and purchase bonuses, every melee attack) folds into ONE
   row "All heroes: N changes" that opens in place (`cards.every_rows`, `details.fam.shr-all`) and is counted
-  apart (`shared_rows.is_every`): not in the band's counters, its eye count, the toolbar's "Not in patch notes",
+  apart (`shared_rows.is_every`): not in the band's counters, its eye count, the toolbar's "Hidden changes",
   the matrices, the trail squares or the home icons. Units never fold: a kind of unit is a handful of ids, so a
   block on the five troopers (their 44-row rework of 2026-04-30) is the troopers' own change.
 
@@ -472,7 +472,7 @@ Announced features (hidden-story review 2026-10-05):
 - `render.fold_enhanced` (with `fold_corrupted` in `render.fold_versions`): an item's Enhanced
   version that appears or goes whole is ONE row "Enhanced version: Max Ammo +10%, …" and one
   change for every counter (on the item page, inside its "Enhanced version" group, "Bonuses").
-- Not in patch notes, all patches: 6811 → 6000 (City Never Sleeps 596 → ~400, Old Gods 902 → 433,
+- Hidden changes, all patches: 6811 → 6000 (City Never Sleeps 596 → ~400, Old Gods 902 → 433,
   2025-05-08 1107 → 1003). `tools/audit_score.py` prints the eye's precision (TRUE_HIDDEN among
   the audited changes still called hidden: 28% → 32%); `tests/test_audit.py` keeps it ≥ 30%.
   60 verdicts for City Never Sleeps and Old Gods were added (tag `review-2026-10-05`).
@@ -499,7 +499,7 @@ History bands:
   nano 9.5k elements p95 16.8 ms, haze 5.8k 16.8, atlas 5.6k 16.7.
 
 Game section (2026-10-05, part 2; owner: "I want to see ALL changes to everything in the game"):
-- 2,040 gameplay changes (1,340 not in patch notes) were on no hero, item or unit page — the Soul Urn rework of 2026-06-04,
+- 2,040 gameplay changes (1,340 hidden changes) were on no hero, item or unit page — the Soul Urn rework of 2026-06-04,
   crates, powerups, the Rejuvenator, soul sharing, the level curve, respawn times and soul rewards (console variables).
   The fourth section, Game, is everything no hero, item or unit page shows (`builders/game_systems.py`, `game_pages.py`,
   `game_rules.py`; config `data/overrides/game_systems.json`).
@@ -708,7 +708,7 @@ release keeps `unannounced`. Builders ask `common.checks_notes(row)` (index row:
 feed's icons / banner, the patch list's audit + bar and the patch page's check line treat a release like an update with
 notes; the patch page's "From the files" list of a release leads every line with its mark
 (`written_notes.notes_html(marks=…)`, `patches_pages.RELEASE_MARKS`: the kit's tilde says "Released with the hero"). Its
-check line reads "N released with the hero" and "M other changes not in patch notes", and adds `unreleased`
+check line reads "N released with the hero" and "M other hidden changes", and adds `unreleased`
 ("on heroes in development") so the buckets sum to the changes. `match.mark_unreleased` runs in every window,
 also one without notes. `RELEASED_STATES` is Release only: a PreRelease hero is `unreleased` (`LISTED_STATES` keeps both
 for `mark_availability_moves`). The in-development flag that flips together with a release is marked `moved` and folded

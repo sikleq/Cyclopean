@@ -72,7 +72,7 @@ def test_entity_history_rows_marks_filters_and_lazy_blocks():
     assert 'Technical' not in html and 'data-ab="ab_charge" data-area="abil"' in html
     # the toolbar: tags present, the eye, parts; the newest block in the page, the older one lazy
     assert 'data-f-tag="buff"' in html and 'data-f-tag="nerf"' in html and 'data-f-area="stats"' in html
-    assert 'Not in patch notes' in html and html.index('id="p-p2"') < html.index('id="p-p1"')
+    assert 'Hidden changes' in html and html.index('id="p-p2"') < html.index('id="p-p1"')
     assert '<template class="hp-t">' in html.split('id="p-p1"')[1] and 'template' not in html.split('id="p-p1"')[0]
     # the old patch had only work on a hero in development: hidden behind the switch
     assert 'pblock dev-only' in html and 'Before release' in html
@@ -93,7 +93,7 @@ def test_item_history_puts_the_enhanced_version_in_its_own_group():
 
 
 def test_player_terms_and_the_strip_puts_the_newest_on_the_right():
-    """Advisor round 4, 2026-10-03: one wording for the eye ("Not in patch notes"), a date instead of
+    """Advisor round 4, 2026-10-03: one wording for the eye ("Hidden changes"), a date instead of
     "build 6711", the count left out of the notes on a strip tile. Owner 2026-10-05: the newest patch on
     the right everywhere (the strip ran newest-left while the matrices ran newest-right)."""
     from builders.common import first_seen
@@ -106,7 +106,7 @@ def test_player_terms_and_the_strip_puts_the_newest_on_the_right():
     html = history_table([(key, 'X', None)], ['X'], by_ent, {}, '../')
     strip = html.split('class="patch-strip"')[1].split('</div>')[0]
     assert strip.index('#p-p1') < strip.index('#p-p2')
-    assert '2 changes, 2 not in patch notes' in strip and 'all 2 not in patch notes' in html
+    assert '2 changes, 2 hidden changes' in strip and 'all 2 hidden changes' in html
 
 
 def test_an_entity_page_puts_its_strip_under_the_head():
@@ -184,7 +184,7 @@ def test_one_hidden_change_is_never_all_of_one():
     r1 = {'id': 'p1', 'date': '2026-01-01', 'title': '01-01-2026 Update'}
     key = 'abilities.vdata:upgrade_x'
     html = history_table([(key, 'X', None)], ['X'], {key: [(r1, [ch(key='a')])]}, {}, '../')
-    assert '>1 not in patch notes<' in html and 'all 1 not in' not in html
+    assert '>1 hidden change<' in html and 'all 1 not in' not in html
     css = site_css()
     assert '.pblock.all-hidden .erow:not(.late) .st .mark { opacity: .7; }' in css
     # a row that came after the patch in a later build keeps its full eye there: its words are the proof (review 2026-10-05)
@@ -239,5 +239,5 @@ def test_the_not_in_notes_filter_is_an_eye_with_its_count_in_the_row_and_in_the_
     for rail in (False, True):
         bar = toolbar(facts, [('heroes.vdata:h', 'Hero', None)], None, set(), False, '', rail=rail)
         assert ('<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#history" '
-                'aria-pressed="false" aria-label="Not in patch notes" data-tooltip="Not in patch notes">'
+                'aria-pressed="false" aria-label="Hidden changes" data-tooltip="Hidden changes">'
                 '<span class="mark hidden"></span><span class="n">7</span></button>') in bar

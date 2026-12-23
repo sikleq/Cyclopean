@@ -186,8 +186,8 @@ def _cut(v) -> str:
     return s if len(s) <= OTHER_CHARS else s[:OTHER_CHARS] + '…'
 
 
-def other_section(rows: list[tuple[dict, dict]]) -> str:
-    """The "Other data fields" fold: each row as entity › label, its kind and old → new (names, never ids)."""
+def other_section(rows: list[tuple[dict, dict]], opened: bool = False) -> str:
+    """The "Other data fields" fold (`opened`: the build has no gameplay rows above it): each row as entity › label, its kind and old → new (names, never ids)."""
     from .patches_pages import _display_name
     items = []
     for e, c in rows:
@@ -202,7 +202,7 @@ def other_section(rows: list[tuple[dict, dict]]) -> str:
         items.append(f'<li><span class="chip">{esc(OTHER_WORDS.get(c.get("cat"), c.get("cat")))}</span>'
                      f'<span class="lbl">{esc(_display_name(e))} › {esc(c.get("label") or "")}'
                      f'{" " + op if op else ""}</span><span class="vals wrap">{vals}</span></li>')
-    return (f'<details class="collapsible section px-frame"><summary>Other data fields<span class="chip">{len(rows)}'
+    return (f'<details class="collapsible section px-frame"{" open" if opened else ""}><summary>Other data fields<span class="chip">{len(rows)}'
             f'</span></summary><ul class="change-list">{"".join(items)}</ul></details>')
 
 
@@ -239,15 +239,22 @@ def build_page(rec: dict, patch: dict | None, prev_b, next_b) -> str:
             f'{" · part of <a href=" + chr(34) + rel + "patches/" + esc(patch["id"]) + ".html" + chr(34) + ">" + esc(patch_title_text(patch)) + "</a>" if patch else ""}'
             f'{commit}</div></div>']
     boxes = [
-        ('', len(ents), 'entities with gameplay changes'),
-        ('', sum(len(e['changes']) for e in ents), 'gameplay fields'),
-        ('', len(rec.get('loc') or []), 'text changes'),
-        ('', len(rec.get('convars') or []), 'console variables'),
+        (len(ents), 'entity with gameplay changes', 'entities with gameplay changes'),
+        (sum(len(e['changes']) for e in ents), 'gameplay field', 'gameplay fields'),
+        (len(rec.get('loc') or []), 'text change', 'text changes'),
+        (len(rec.get('convars') or []), 'console variable', 'console variables'),
+        (len(other_rows(rec)), 'other data field', 'other data fields'),
+        (sum(sum(kinds.values()) for kinds in ((rec.get('assets') or {}).get('counts') or {}).values()), 'game file', 'game files'),
     ]
-    head.append('<div class="stat-strip">' + ''.join(
-        f'<div class="stat-box px-frame"><div class="n">{n}</div><div class="l">{esc(l)}</div></div>' for _, n, l in boxes) + '</div>')
+    # only what the build has: one of a single technical field opened with four zeros and a search over nothing (6950,
+    # owner 2026-12-23: "why is it empty?")
+    strip = ''.join(f'<div class="stat-box px-frame"><div class="n">{n}</div><div class="l">{one if n == 1 else many}</div></div>'
+                    for n, one, many in boxes if n)
+    if strip:
+        head.append(f'<div class="stat-strip">{strip}</div>')
     body = head
-    body.append('<div class="toolbar"><input type="search" placeholder="Hero, item…" data-search-target="#build-body tr[data-search]"></div>')
+    if ents:
+        body.append('<div class="toolbar bare"><input type="search" placeholder="Hero, item…" data-search-target="#build-body tr[data-search]"></div>')
     body.append('<div id="build-body">')
     if ents:
         body.append('<section class="section"><h2>Gameplay data</h2>')
@@ -262,7 +269,7 @@ def build_page(rec: dict, patch: dict | None, prev_b, next_b) -> str:
         body.append('</section>')
     other = other_rows(rec)
     if other:
-        body.append(other_section(other))
+        body.append(other_section(other, opened=not ents))
     if rec.get('loc'):
         # every text change, folded (they were cut at 500)
         rows = ''.join(_loc_li(x) for x in rec['loc'])
@@ -339,7 +346,7 @@ def index_page(index: list[dict], patch_of: dict[str, dict], stems: dict[str, st
                     f'<span><a class="ttl" href="{esc(stems[r["file"]])}.html">{esc(_row_label(r, stems))}</a>{ptxt}</span>'
                     f'<span class="nums">{"".join(chips)}</span></li>')
     body = ('<h1>Builds</h1>'
-            '<div class="toolbar"><input type="search" placeholder="Build number or date…" data-search-target=".timeline > li"></div>'
+            '<div class="toolbar bare"><input type="search" placeholder="Build number or date…" data-search-target=".timeline > li"></div>'
             f'<ul class="timeline px-frame">{"".join(rows)}</ul>')
     return page('Builds', body, '../', 'builds')
 

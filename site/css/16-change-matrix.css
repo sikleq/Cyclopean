@@ -53,11 +53,10 @@ table.dyn:not(.show-old) .old { display: none; }
 table.dyn.show-old thead th.dm.cont { --ml-c: transparent; color: transparent; border-left-color: transparent; }
 table.dyn:not(.show-extra) tr.extra { display: none; }
 table.dyn tr.f-out { display: none; }          /* a slot / tier / role filter (scripts.js dyn-rows) */
-/* "Not in patch notes" (dynamics_page.toolbar .dyn-hid): a row the notes never left anything out of goes (`nh`, built),
+/* "Hidden changes" (dynamics_page.toolbar .dyn-hid): a row the notes never left anything out of goes (`nh`, built),
    one with nothing of it in the newer columns while the older ones hide (`nhn`) */
 table.dyn.only-hid tr.nh, table.dyn.only-hid:not(.show-old) tr.nhn { display: none; }
-.dyn-rows { display: inline-flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; }
+.dyn-rows, .dyn-parts, .it-filter { display: inline-flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .dyn-bar { flex-wrap: wrap; row-gap: var(--sp-8); }
-.dyn-tags { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
-.dyn-tags .tag, .pc-bar .tag { min-width: 0; }      /* selected (aria-pressed): only these tags — the .rl rules */
+.dyn-tags { display: inline-flex; flex-wrap: wrap; gap: var(--sp-2); }
 

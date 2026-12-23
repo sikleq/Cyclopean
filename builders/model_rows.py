@@ -15,7 +15,7 @@ MODEL_PREFIX = 'model:'
 # the copy of a model the other team sees ("_friendly") is the same model: one row
 _SIDE = re.compile(r'_(?:friendly|enemy)$')
 _REDO = re.compile(r'_v\d+$')
-TIP = 'Not in patch notes'
+TIP = 'Hidden change'
 
 
 def model_name(path: str) -> str:

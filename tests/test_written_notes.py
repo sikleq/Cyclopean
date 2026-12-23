@@ -1,4 +1,4 @@
-"""The patch page's written notes ("Not in patch notes", "From the files": builders/written_notes.py).
+"""The patch page's written notes ("Hidden changes", "From the files": builders/written_notes.py).
 
 Review 2026-10-05: the tab every "N not in patch notes" link lands on printed rows through the old sentence() and raw
 values — 425 of 5,888 lines dumped flag masks, printed the engine's "-1" where the hero page reads "default", engine
@@ -88,7 +88,7 @@ def test_namesakes_and_sections_and_console_variables():
 
 
 def test_the_tab_lists_what_its_number_counts(monkeypatch):
-    """The "Not in patch notes" tab of an update with notes: its lines are exactly the rows patch_counts counts, the
+    """The "Hidden changes" tab of an update with notes: its lines are exactly the rows patch_counts counts, the
     console variables included (City Never Sleeps: 360 on the tab, 353 lines)."""
     from builders import game_systems
     from builders.patch_counts import count

@@ -1,4 +1,4 @@
-"""Round 4 of the visual pass (2026-10-17), the "hidden changes" track: the change matrices' "Not in patch notes" filter
+"""Round 4 of the visual pass (2026-10-17), the "hidden changes" track: the change matrices' "Hidden changes" filter
 and the legend of the tiles' orange top, every matrix filter in the address, the home counter's way to them, anchored
 targets that land below the sticky bars, one wording for "not in patch notes" / "no patch notes", and the month under
 the first tile of each month of an entity's patch strip. Builders are checked on their markup; site/css and
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PHONE = {'width': 390, 'height': 844}
 
 
-# ---- 1. the matrices: "Not in patch notes" and the orange top's legend -------------------------------------------
+# ---- 1. the matrices: "Hidden changes" and the orange top's legend -------------------------------------------
 
 ROWS = [{'id': 'p1', 'date': '2026-01-01', 'title': '01-01-2026 Update'},
         {'id': 'p2', 'date': '2026-03-01', 'title': '03-01-2026 Update'},
@@ -99,7 +99,7 @@ def test_the_bar_has_the_filter_as_an_eye_without_words_or_a_caption():
         bar = dynamics_page.toolbar(kind, 0, '')
         # an icon alone, its words for the tooltip and a screen reader (owner 2026-12-23); no caption beside the bar
         assert (f'<button class="px-btn hid-btn dyn-hid" data-target="#dyn-{kind}" aria-pressed="false" '
-                'aria-label="Not in patch notes" data-tooltip="Not in patch notes">'
+                'aria-label="Hidden changes" data-tooltip="Hidden changes">'
                 '<span class="mark hidden"></span></button>') in bar
         assert 'some changes not in patch notes' not in bar and 'cap-key' not in bar
         assert bar.index('dyn-hid') < bar.index('show-old')             # the first filter after the search
@@ -129,7 +129,7 @@ def test_not_in_patch_notes_redraws_every_tile_from_those_rows(browser, tmp_path
         # the card says what the tile shows: those rows, their count, their biggest change
         pg.hover('tr[data-name=Alpha] a.dsq[href$="p1"]')
         card = pg.inner_text('.dyn-tip')
-        assert '2 not in patch notes' in card and 'Armor' in card and 'Health' not in card
+        assert '2 hidden changes' in card and 'Armor' in card and 'Health' not in card
         pg.mouse.move(5, 5)
         pg.click('.dyn-hid')
         # back as built (a redrawn one-tag tile wears the inline gradient for its `s-<tag>` class, as after any filter)
@@ -288,16 +288,16 @@ def test_a_band_of_an_update_without_notes_keeps_saying_so_under_a_filter(browse
             '<span class="ec-n">{text}</span></span></span></summary><div class="hgroup" data-area="abil">'
             '<div class="hg-b">' + row * 2 + '</div></div></details>')
     body = ('<div class="toolbar hist-bar"><button class="px-btn hf-hidden" data-toggle-class="only-hidden" '
-            'data-target="#history" aria-pressed="false">Not in patch notes</button></div><div id="history" '
+            'data-target="#history" aria-pressed="false">Hidden changes</button></div><div id="history" '
             'class="hblocks">' + band.format(pid='p1', text='no patch notes')
-            + band.format(pid='p2', text='all 2 not in patch notes') + '</div>')
+            + band.format(pid='p2', text='all 2 hidden changes') + '</div>')
     from builders.common import page
     ctx, pg, errors = _open(browser, tmp_path, page('X', body, '../'))
     try:
         pg.click('.hf-hidden')
         pg.wait_for_function("document.getElementById('history').classList.contains('filtering')")
         got = pg.evaluate("[...document.querySelectorAll('.ec-n')].map(e => e.textContent)")
-        assert got == ['no patch notes', 'all 2 not in patch notes'] and not errors
+        assert got == ['no patch notes', 'all 2 hidden changes'] and not errors
     finally:
         ctx.close()
 

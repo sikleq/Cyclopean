@@ -2,7 +2,7 @@
 grid of tall portraits with no role and no counters, his call of 2026-10-01). A tile is the portrait, the name over the
 hero's own colour from the game (m_colorUI), a bar of the last year's changes by tag — the sums of the hero's row in
 Hero changes (dynamics_page.year_counts). The eye's number and a "Buff vs nerf" switch lasted a day (owner). Under a role: the least, the average
-and the most of ten numbers (STATS, YEAR). Inside a role: the game's sort names (The Doorman under D)."""
+and the most of eight numbers (STATS; the year's buffs and nerfs went, owner 2026-12-23). Inside a role: the game's sort names (The Doorman under D)."""
 from __future__ import annotations
 
 from .common import display_name, esc, hero_icon, icon, slug
@@ -17,7 +17,6 @@ OTHER = 'Other'                 # a hero the files give no role yet
 STATS = ((('hp', 'Health', 0), ('hp_lvl', 'HP / boon', 0), ('hp_regen', 'Regen', 2)),
          (('dps', 'DPS', 1), ('dps_max', 'Max DPS', 1), ('clip', 'Ammo', 0)),
          (('move', 'Move speed', 1), ('sprint', 'Sprint', 1)))
-YEAR = (('buff', 'Buffs, 1 year', 0), ('nerf', 'Nerfs, 1 year', 0))      # dynamics_page.year_counts
 
 
 def hero_color(c) -> str | None:
@@ -75,9 +74,9 @@ def _line(label: str, got: list[tuple[float, dict]], digits: int, rel: str, firs
             f'<td><b>{_num(sum(values) / len(values), digits)}</b></td>{_face(max(values), got, digits, rel)}</tr>')
 
 
-def _role_table(heroes: list[dict], rows: dict, rel: str, changes: dict[str, dict[str, int]] | None = None) -> str:
+def _role_table(heroes: list[dict], rows: dict, rel: str) -> str:
     """A role's least, average and most of each stat, over released heroes with the value (a stat none of them has is
-    left out), and of the last year's buffs and nerfs. The role's name stands over the column, not here again (owner
+    left out). The role's name stands over the column, not here again (owner
     2026-12-23)."""
     released = [h for h in heroes if h.get('state') != 'EHeroDevState_PreRelease']
     lines = []
@@ -91,9 +90,6 @@ def _role_table(heroes: list[dict], rows: dict, rel: str, changes: dict[str, dic
                 first = False
     if not lines:
         return ''
-    if changes:
-        for i, (tag, label, d) in enumerate(YEAR):
-            lines.append(_line(label, [((changes.get(h['id']) or {}).get(tag, 0), h) for h in released], d, rel, i == 0))
     return ('<table class="hr-stats"><tr><th></th><th>Min</th><th>Avg</th><th>Max</th></tr>' + ''.join(lines)
             + '</table>')
 
@@ -113,7 +109,7 @@ def heroes_grid_html(live: list[dict], other: list[dict], rows: dict, rel: str,
         hs = by_role[role]
         cards = ''.join(hero_card(h, rows.get(h['id']), rel, (changes or {}).get(h['id'])) for h in hs)
         out.append(f'<section class="hrole" data-search-group><h2>{esc(role)}<span class="n">{len(hs)}</span></h2>'
-                   f'<div class="hgrid-cards">{cards}</div>{_role_table(hs, rows, rel, changes)}</section>')
+                   f'<div class="hgrid-cards">{cards}</div>{_role_table(hs, rows, rel)}</section>')
     out.append('</div>')
     # pre-release heroes (vote candidates) hide behind a switch; unreleased ones fold away
     if other:

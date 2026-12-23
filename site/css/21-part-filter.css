@@ -1,5 +1,4 @@
 /* ---------- 20. hero changes: the part filter (All / Stats / Weapon / Abilities) ---------- */
-.dyn-parts { display: inline-flex; gap: var(--sp-4); }
 .dsq.part-out { visibility: hidden; }
 table.dt-rows tr.dt-part td { padding: var(--sp-6) var(--sp-6) var(--sp-3); text-align: left; font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); text-transform: uppercase;
   letter-spacing: .08em; color: var(--label); border-right: 0; }

@@ -127,7 +127,7 @@
         var firstStep = (h[2] === null || h[2] === undefined);
         var gone = (h[3] === null || h[3] === undefined);
         // a step the patch notes left out (a sixth element 1: builders/stat_eyes.py) carries the site's eye
-        var eye = h[5] ? '<span class="mark hidden" role="img" aria-label="not in patch notes"></span>' : '';
+        var eye = h[5] ? '<span class="mark hidden" role="img" aria-label="hidden change"></span>' : '';
         esc.textContent = h[1];
         return '<li><span class="d">' + esc.innerHTML + '</span>' +
           '<span class="o">' + (firstStep ? '<span class="tag new">NEW</span>' : fmtU(h[2], digits)) + '</span>' +
