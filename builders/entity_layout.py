@@ -39,8 +39,13 @@ def now_aside(body: str, last: list | tuple | None = None) -> str:
     return f'<aside class="ep-now ep-side"><div class="now-main"><h2>{title}</h2>{note}{body}</div></aside>'
 
 
-def entry_head(pic: str, name: str, chips: list[str], seen: str, told: dict) -> str:
-    """The head of a page that is no hero's: the icon, the name with its chips on one line, "First seen", the curve."""
+def facts_line(facts: list[str]) -> str:
+    """What an entity is, on its name's line: words with thin lines between (`.facts`; owner 2026-12-23), a REMOVED badge first."""
+    return f'<div class="facts">{"".join(facts)}</div>' if facts else ''
+
+
+def entry_head(pic: str, name: str, facts: list[str], seen: str, told: dict) -> str:
+    """The head of a page that is no hero's: the icon, the name with its facts on one line,
+    "First seen", the curve."""
     from .history_view import head_strip
-    line = f'<div class="chips">{"".join(chips)}</div>' if chips else ''
-    return f'<div class="hero-head">{pic}<div class="hh-id"><h1>{esc(name)}</h1>{line}</div>{seen}{head_strip(told)}</div>'
+    return f'<div class="hero-head">{pic}<div class="hh-id"><h1>{esc(name)}</h1>{facts_line(facts)}</div>{seen}{head_strip(told)}</div>'

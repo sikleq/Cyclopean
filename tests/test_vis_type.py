@@ -162,7 +162,7 @@ def _components() -> str:
         '</span></a><div class="nav-tabs"><a class="nav-tab active">Heroes</a></div>'
         '<a class="nav-build">game build 6793</a></div></nav><main class="page entity">'
         '<div class="crumbs">Heroes / Haze</div>'
-        '<div class="hero-head"><div class="hh-id"><h1>Haze</h1><div class="chips"><span class="chip">Assassin</span>'
+        '<div class="hero-head"><div class="hh-id"><h1>Haze</h1><div class="facts"><span>Assassin</span>'
         '</div><div class="meta">First seen 2024-06-06</div></div><div class="keystats"><div class="keystat">'
         '<div class="v">8.2<span class="u">m/s</span></div><div class="l">Move speed</div></div></div>'
         '<div class="head-strip"><span class="hs-l">Patches</span></div></div>'

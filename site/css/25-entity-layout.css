@@ -68,6 +68,24 @@
 .ep.entry .hero-head { grid-template-columns: 96px minmax(0, 1fr) auto; }
 .ep.entry .hero-head .portrait { grid-row: 1 / span 2; width: 96px; height: 96px; aspect-ratio: 1; object-fit: contain; }
 
+/* an entity's facts (owner 2026-12-23): words with thin lines between; an item's category and the price in the shop's colours; the
+   shop's glyphs are dark art made for a coloured tab, so each is a mask in its category's colour */
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) 0; font: var(--fw-semi) var(--fs-base)/1 var(--font-ui); color: var(--text-main); }
+.facts > * { display: inline-flex; align-items: center; gap: var(--sp-6); min-height: 22px; }
+.facts > span:not(.tag) { padding: 0 var(--sp-10); }
+.facts > * + span { border-left: var(--bw-1) solid var(--grid-strong); }
+.facts > span:first-child { padding-left: 0; }
+.facts > .tag { min-height: 0; margin-right: var(--sp-10); }
+.facts .cat { color: var(--k); }
+.facts .dev { color: var(--dev); }
+.facts .cat::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.facts .w { --k: var(--gs-tab-w); --m: url(icons/shop/tab_weapon.webp); }
+.facts .s { --k: var(--gs-tab-s-hi); --m: url(icons/shop/tab_spirit.webp); }
+.facts .v { --k: var(--gs-tab-v); --m: url(icons/shop/tab_vitality.webp); }
+.facts .price { font: var(--fs-xl)/1 var(--font-px); color: var(--gs-price); }
+.facts .price:not(.free)::before { content: ""; width: 10px; height: 18px; background: currentColor;
+  -webkit-mask: url(icons/stats/prop/souls.svg) center / contain no-repeat; mask: url(icons/stats/prop/souls.svg) center / contain no-repeat; }
+
 /* the curve: every patch adds its net weight to the last (patch_strip `data-s`; scripts.js strip-end draws it over the
    tiles that fit). A point has the patch's own colour (the orange ring of a hidden change went, owner
    2026-12-23; its tile keeps the corner) */
@@ -161,6 +179,10 @@
   .ep .hero-head > .meta { grid-column: 2; }
   .ep.entry .hero-head { grid-template-columns: 72px minmax(0, 1fr); }
   .ep.entry .hero-head .portrait { width: 72px; height: 72px; }
+  /* the facts wrap: a line at a row's start would stand for nothing */
+  .facts { gap: var(--sp-2) var(--sp-14); }
+  .facts > span:not(.tag) { padding: 0; border: 0; }
+  .facts > .tag { margin: 0; }
 }
 @media (max-width: 700px) {
   .ep .ability-grid { grid-template-columns: minmax(0, 1fr); }

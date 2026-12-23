@@ -229,13 +229,37 @@ def test_a_hover_cards_field_keeps_its_share(browser, tmp_path):
 # ---- 7. a unit variant's title, the skin chip ----------------------------------------------------------------------
 
 
-def test_a_variant_and_the_skin_chip_read_plainly(monkeypatch):
+def test_a_variant_and_the_skin_fact_read_plainly(monkeypatch):
     """A Guardian group was titled just "Alt"; the head chip "skin base in files" was the files' words."""
-    from builders.hero_page import SKIN_CHIP
+    from builders.hero_page import SKIN_FACT
     from builders.unit_families import families, member_label
     fam = families([{'id': i, 'name': 'Guardian', 'alive': True} for i in ('npc_boss_tier1', 'alt_npc_boss_tier1')])
     g = fam['Guardian']
     assert [member_label(m, g) for m in g] == ['Guardian', 'Guardian (Alt)']
     html = _hero_html(monkeypatch, skin=True)
-    assert f'<span class="chip">{SKIN_CHIP}</span>' in html and 'skin base in files' not in html
-    assert 'skin' not in _hero_html(monkeypatch, skin=False).split('<div class="chips">')[1].split('</div>')[0]
+    assert f'<span>{SKIN_FACT}</span>' in html and 'skin base in files' not in html
+    plain = _hero_html(monkeypatch, skin=False)
+    assert SKIN_FACT not in plain and '<div class="facts"></div>' not in plain      # no facts, no empty line
+
+
+def test_an_items_facts_are_words_in_the_shops_colours():
+    """Owner 2026-12-23: four grey chips "can be done far more beautifully"; "A": the category in its colour with the
+    shop's glyph, the tier, the kind, the price by the soul icon."""
+    from builders.entities_pages import item_facts
+    info = {'slot': 'Armor', 'tier': '4', 'activation': 'Active', 'cost': 6400}
+    live = {'alive': True}
+    assert item_facts(live, info) == ['<span class="cat v">Vitality</span>', '<span>Tier IV</span>', '<span>Active</span>',
+                                      '<span class="price">6400</span>']
+    assert item_facts(live, {**info, 'street_brawl': True, 'cost': 9999})[-1] == '<span>Street Brawl only</span>'
+    assert item_facts(live, {**info, 'cost': 0, 'broker': 28.0})[-2:] == ['<span>Christmas Broker from 28:00</span>',
+                                                                         '<span class="price free">Free</span>']
+    assert item_facts(live, {**info, 'cost': None, 'not_sold': True})[-1] == '<span>Not for sale</span>'
+    # said once: a removed item and a Street Brawl one are not in the shop anyway
+    off = {'alive': True, 'disabled': True}
+    assert item_facts(off, info)[0] == '<span>Not in shop</span>'
+    assert 'Not in shop' not in ''.join(item_facts(off, {**info, 'street_brawl': True}))
+    gone = item_facts({'alive': False, 'disabled': True}, None)
+    assert len(gone) == 1 and 'REMOVED' in gone[0]
+    for cat in ('w', 's', 'v'):
+        icon = re.search(r'[.]facts [.]' + cat + r' [{][^}]*url[(](icons/shop/[a-z_]+[.]webp)[)]', CSS)
+        assert icon and (ROOT / icon.group(1)).exists()

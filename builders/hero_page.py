@@ -6,7 +6,7 @@ from functools import lru_cache
 import re
 
 from .common import cosmetics, display_name, entity_icon, esc, first_seen, hero_icon, icon, img, load_json, mark, page
-from .entity_layout import columns
+from .entity_layout import columns, facts_line
 from .history_view import history_table
 from .now_values import Row, flow as now_flow, group as now_group
 from .render import tag_badge
@@ -18,7 +18,7 @@ SLOT_LABEL = {'Weapon_Primary': 'Weapon', 'Weapon_Secondary': 'Alt weapon', 'Sig
               'Signature_2': 'Ability 2', 'Signature_3': 'Ability 3', 'Signature_4': 'Ultimate'}
 ULT_SLOT = 'Signature_4'    # its icon carries the ultimate's corner mark (cards.ability_plate)
 # the head chip of a hero whose skin base body is in the files (pipeline/cosmetics.py)
-SKIN_CHIP = 'skins in the works'
+SKIN_FACT = 'Skins in the works'
 WEAPON_DIGITS = 2
 # in-game stat icons (icons/stats/StatDesc) for the stat cells
 STAT_ICON = {
@@ -556,24 +556,24 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
     name = display_name(h)
     portrait = icon(f'heroes/card:{hid}', rel) or icon(f'heroes/vertical:{hid}', rel) or hero_icon(hid, rel)
     mine = current_cards(cards, hid)
-    chips = []
+    facts = []
     state = h.get('state')
     if not h.get('alive'):
-        chips.append(tag_badge('del', 'REMOVED'))
+        facts.append(tag_badge('del', 'REMOVED'))
     elif state == 'EHeroDevState_PreRelease':
-        chips.append('<span class="chip">pre-release</span>')
+        facts.append('<span>Pre-release</span>')
     elif state != 'EHeroDevState_Release':
-        chips.append(f'<span class="chip dev">{mark("unreleased")}in development</span>')
+        facts.append(f'<span class="dev">{mark("unreleased")}In development</span>')
     if table_row and table_row.get('type'):
-        chips.append(f'<span class="chip">{esc(table_row["type"].rsplit("_", 1)[-1])}</span>')
+        facts.append(f'<span>{esc(table_row["type"].rsplit("_", 1)[-1])}</span>')
     if 'base body' in cosmetics()['heroes'].get(hid, ()):
         # the body a skin is put on is in the files (pipeline/cosmetics.py): skins are being made — said so, not in
         # the files' words ("skin base in files" told a reader nothing; visual pass 2026-10-17, round 2)
-        chips.append(f'<span class="chip">{SKIN_CHIP}</span>')
+        facts.append(f'<span>{SKIN_FACT}</span>')
     from .text_rows import former_names
     was = former_names(by_ent, f'heroes.vdata:{hid}', name)
     if was:          # renamed in development (Slork → Fathom): the names its history uses
-        chips.append(f'<span class="chip">was {esc(" · ".join(was))}</span>')
+        facts.append(f'<span>Was {esc(", ".join(was))}</span>')
     weapon_card = next((c for c in mine if c.get('slot') == 'Weapon_Primary'), None)
     alt_card = next((c for c in mine if c.get('slot') == 'Weapon_Secondary'), None)
     gun = (weapon_card or {}).get('id') or (table_row or {}).get('weapon')
@@ -619,7 +619,7 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
     # portrait and the name block are the head grid's own items: under 980px the portrait keeps the name beside it; a
     # hero in development whose only picture is its name (extract_icons.name_placeholder) shows the hero glyph
     head = (f'<div class="hero-head">{pic}'
-            f'<div class="hh-id"><h1>{esc(name)}</h1><div class="chips">{"".join(chips)}</div>'
+            f'<div class="hh-id"><h1>{esc(name)}</h1>{facts_line(facts)}'
             f'</div>{first_seen(h["first"])}{head_strip(told)}</div>')
     now = now_column(table_row, cols, name)
     body = nav + columns(now, head, told, [('t-history', 'History', hist), ('t-abilities', 'Abilities', abil)])

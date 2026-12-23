@@ -249,9 +249,10 @@ def test_the_role_stands_on_the_names_line(browser):
     """Owner 2026-12-23: the role under the name "stands crooked"."""
     from tests.helpers import open_inline
     ctx, pg, errors = open_inline(browser, '<div class="ep"><div class="hero-head"><i class="portrait"></i><div class="hh-id"><h1>Baba</h1>'
-                                  '<div class="chips"><span class="chip">Mystic</span></div></div></div></div>', 1600, 900)
+                                  '<div class="facts"><span>Mystic</span><span>Was Bookworm</span></div></div></div></div>', 1600, 900)
     try:
-        name, role = box(pg, 'h1'), box(pg, '.chip')
+        name, role = box(pg, 'h1'), box(pg, '.facts span')
+        assert pg.locator('.facts span').nth(1).evaluate('e => getComputedStyle(e).borderLeftWidth') == '1px'      # a line between
         assert role['l'] > name['r'] and abs((role['t'] + role['b']) - (name['t'] + name['b'])) <= 4 and not errors
     finally:
         ctx.close()

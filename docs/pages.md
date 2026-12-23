@@ -98,10 +98,14 @@ base bodies (`models/heroes*/<hero>/…basebody…`), per-hero cosmetic animatio
 (`hero_cosmetic.vnmgraph+<hero>`), cosmetic sound sets, cosmetic item classes
 (`CCitadel_Cosmetic{Item,Ability}_<Name>`; a rename Item → Ability in one build cancels out). Hero
 codes resolve by model folder / file (any `models/heroes*`), id word or game name ("calico", "mo_krill").
-Build pages list the build's events ("Cosmetics"); a hero with a base body gets the head chip "skins in the works"
-(`hero_page.SKIN_CHIP`).
+Build pages list the build's events ("Cosmetics"); a hero with a base body gets the head fact "Skins in the works"
+(`hero_page.SKIN_FACT`).
 
 ## Item page details
+
+The head of every entity page has its facts on the name's line, words with thin lines between (`entity_layout.facts_line`, `.facts`):
+a hero's role, a unit's kind, tiers and variants. An item's (`entities_pages.item_facts`): the category in the shop's colour with its tab's
+glyph as a mask, "Tier IV", Active / Passive, the price by the soul icon (or Free, Not for sale, Street Brawl only, the Broker's time).
 
 The "Now" column: the item's header values (cooldown, duration…) that no section lists (`entities_pages.header_only`) are rows
 of the section `header_host` picks; a removed item's column is "Last values" with the build it was last in.

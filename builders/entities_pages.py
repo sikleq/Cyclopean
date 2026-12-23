@@ -101,31 +101,41 @@ def header_host(sections: list[dict]) -> int | None:
     return next((i for i, k in enumerate(kinds) if k != 'Innate'), 0)
 
 
+ROMAN = {'1': 'I', '2': 'II', '3': 'III', '4': 'IV', '5': 'V'}
+
+
+def item_facts(it: dict, info: dict | None) -> list[str]:
+    """An item's facts on its name's line (owner 2026-12-23, "A" of three looks): the category in the shop's colour with
+    its tab's glyph, the tier, Active or Passive, the price by the soul icon; a removed item's badge before them."""
+    from .game_shop import CATEGORIES, clock
+    out = [] if it.get('alive') else [tag_badge('del', 'REMOVED')]
+    if it.get('disabled') and it.get('alive') and not (info or {}).get('street_brawl'):     # the other two say it themselves
+        out.append('<span>Not in shop</span>')
+    if not info:
+        return out
+    cat = next((key for key, slot, *_ in CATEGORIES if slot == info['slot']), '')
+    label = esc(SLOT_NAMES.get('EItemSlotType_' + info['slot'], info['slot']))
+    out += [f'<span class="cat {cat}">{label}</span>' if cat else f'<span>{label}</span>',
+            f'<span>Tier {ROMAN.get(str(info["tier"]), esc(info["tier"]))}</span>', f'<span>{esc(info["activation"])}</span>']
+    price = f'<span class="price">{esc(info["cost"])}</span>' if info.get('cost') else ''
+    if info.get('street_brawl'):
+        # T5 is Street Brawl's draft only; its "price" 9999 is a placeholder, not souls
+        out.append('<span>Street Brawl only</span>')
+    elif 'broker' in info:
+        # not in the shop: the Broker offers it in a match (abilities.shop_terms)
+        out += [f'<span>Christmas Broker from {clock(info["broker"])}</span>', price or '<span class="price free">Free</span>']
+    elif info.get('not_sold'):
+        out.append('<span>Not for sale</span>')
+    elif price:
+        out.append(price)
+    return out
+
+
 def item_page(it: dict, card: dict | None, by_ent, by_subject) -> str:
     rel = '../'
     name = display_name(it)
     ic = entity_icon(it['file'], it['id'], it['kind'], rel)
     info = card.get('item') if card else None
-    chips = [] if it.get('alive') else [tag_badge('del', 'REMOVED')]
-    if it.get('disabled'):
-        chips.append('<span class="chip">not in shop</span>')
-    if info:
-        chips += [f'<span class="chip">{esc(SLOT_NAMES.get("EItemSlotType_" + info["slot"], info["slot"]))}</span>',
-                  f'<span class="chip">Tier {esc(info["tier"])}</span>',
-                  f'<span class="chip">{esc(info["activation"])}</span>']
-        if info.get('street_brawl'):
-            # T5 is Street Brawl's draft only; its "price" 9999 is a placeholder, not souls
-            chips.append('<span class="chip">Street Brawl only</span>')
-        elif 'broker' in info:
-            # not in the shop: the Broker offers it in a match (abilities.shop_terms)
-            from .game_shop import clock
-            chips.append(f'<span class="chip">Christmas Broker from {clock(info["broker"])}</span>')
-            chips.append(f'<span class="chip">{esc(info["cost"])} souls</span>' if info.get('cost')
-                         else '<span class="chip">Free</span>')
-        elif info.get('not_sold'):
-            chips.append('<span class="chip">Not for sale</span>')
-        elif info.get('cost'):
-            chips.append(f'<span class="chip">{esc(info["cost"])} souls</span>')
     sections = ''
     if card:
         header = prop_values(header_only(card), rel)
@@ -140,7 +150,7 @@ def item_page(it: dict, card: dict | None, by_ent, by_subject) -> str:
     told: dict = {}
     history = history_table([(f'abilities.vdata:{it["id"]}', name, ic)], [name], by_ent, by_subject, rel,
                             enhanced=True, every_label='For all items', facts_out=told, rail=True)
-    head = entry_head(img(ic, '', 'portrait px px-frame', 'unknown'), name, chips, first_seen(it['first']), told)
+    head = entry_head(img(ic, '', 'portrait px px-frame', 'unknown'), name, item_facts(it, info), first_seen(it['first']), told)
     # a removed item shows what it was in the last build that had it (pipeline.abilities.last_cards)
     now = now_aside(sections, (card or {}).get('last'))
     return page(name, section_bar('items', '', rel, here=name) + columns(now, head, told, [('t-history', 'History', history)], 'entry'),
@@ -159,13 +169,13 @@ def unit_page(members: list[dict], urow: dict, cols: list[dict], by_ent, by_subj
     name = family_name(u)
     ic = entity_icon(u['file'], u['id'], u['kind'], rel)
     tiers = list(dict.fromkeys(tier_of(m) for m in members if tier_of(m)))
-    chips = [] if any(m.get('alive') for m in members) else [tag_badge('del', 'REMOVED')]
-    chips.append(f'<span class="chip">{esc(KIND_LABEL.get(u["kind"], u["kind"]))}</span>')
+    facts = [] if any(m.get('alive') for m in members) else [tag_badge('del', 'REMOVED')]
+    facts.append(f'<span>{esc(KIND_LABEL.get(u["kind"], u["kind"]))}</span>')
     if tiers:
-        chips.append(f'<span class="chip">Tier {", ".join(tiers)}</span>')
+        facts.append(f'<span>Tier {", ".join(tiers)}</span>')
     copies = len(members) // max(len(tiers), 1)
     if copies > 1:
-        chips.append(f'<span class="chip">{copies} variants</span>')
+        facts.append(f'<span>{copies} variants</span>')
     # today's stats above the history: a tiered family as ONE table, a stat per row, a tier per column
     # (three stacked panels repeated every label, advisor 10-03); others as before
     by_tier: dict[str, dict] = {}
@@ -209,7 +219,7 @@ def unit_page(members: list[dict], urow: dict, cols: list[dict], by_ent, by_subj
     hist = history_table(keys + own, [name] + [display_name(m) for m in members], by_ent, by_subject, rel,
                          line_names=False, areas=areas, area_labels=UNIT_AREAS,
                          merge=lambda labels: merged_label(labels, len(members)), facts_out=told, rail=True)
-    head = entry_head(img(ic, '', 'portrait px px-frame', 'unknown'), name, chips, first_seen(u['first']), told)
+    head = entry_head(img(ic, '', 'portrait px px-frame', 'unknown'), name, facts, first_seen(u['first']), told)
     return page(name, section_bar('units', '', rel, here=name)
                 + columns(now_aside(stats_html), head, told, [('t-history', 'History', hist)], 'entry'), rel, 'units', cls='entity')
 
