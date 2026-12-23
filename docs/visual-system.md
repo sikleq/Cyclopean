@@ -124,7 +124,8 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - **The curve** (`patch_strip(curve=True)`, `scripts.js` strip-end): each patch adds its net weight (`weights.band_score`, the
   weights behind "net buff") to the last; the dashed line is 0, where the first tile on screen starts, so a narrower screen
   shows a shorter period from its own 0. It counts how much was raised and lowered, not how strong the hero is. At most
-  `CURVE_MAX` patches, tiles of 30px; no "Patches" label and no key for the orange corner (the eye count says it).
+  `CURVE_MAX` patches, tiles 48px high and 30-60px wide (they share the row; 30px decides how many fit), under each its day and, a line lower, the
+  month or year it starts; behind the curve a line per tile and lines across at a round step of the weight; no "Patches" label and no key for the orange corner (the eye count says it).
 - Patch strip (`patch_strip.patch_strip`, Sloppy's entity strip): the entity's latest 80 patches (`STRIP_MAX`) as ONE
   row of tiles in the page head under the name on a hero, item, unit or Game page (`history_view.head_strip`),
   oldest → newest with the newest on the RIGHT, as in the change matrices and the trail squares (owner 2026-10-05:

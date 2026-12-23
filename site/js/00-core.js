@@ -50,7 +50,7 @@
       if (!tiles.length) return;
       cs = getComputedStyle(s);
       gap = parseFloat(cs.columnGap) || 0;
-      step = tiles[0].getBoundingClientRect().width + gap;
+      step = (parseFloat(getComputedStyle(tiles[0]).flexBasis) || tiles[0].offsetWidth) + gap;     // a curve's tiles grow past it
       n = Math.max(1, Math.floor((s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + gap) / step));
       for (i = 0; i < tiles.length - n; i++) tiles[i].classList.add('ps-out');
       if (s.classList.contains('curve')) {
@@ -68,6 +68,11 @@
         lo = Math.min(lo, sum); hi = Math.max(hi, sum);
         return sum;
       });
+      // the first tile on screen says its month even when the label stands on a hidden one before it
+      var all = Array.prototype.slice.call(s.querySelectorAll('.ps-tile')), at = all.indexOf(tiles[0]);
+      all.forEach(function (t) { t.removeAttribute('data-f'); });
+      while (at > 0 && !all[at].getAttribute('data-m')) at--;
+      if (all[at] !== tiles[0]) tiles[0].setAttribute('data-f', all[at].getAttribute('data-m') || '');
       function y(q) { return Math.round((7 + h * (hi - q) / (hi - lo || 1)) * 10) / 10; }
       var line = tiles.map(function (t, i) {
         t.style.setProperty('--y', y(v[i]) + 'px');
@@ -75,6 +80,13 @@
       }).join('');
       var a = tiles[0].offsetLeft + tiles[0].offsetWidth / 2, last = tiles[tiles.length - 1];
       var b = last.offsetLeft + last.offsetWidth / 2, z = y(0);
+      // the scale: a line down to every tile, lines across at a round step of the weight, five at most
+      var step = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500].filter(function (q) { return (hi - lo) / q <= 5; })[0] || hi - lo;
+      var grid = tiles.map(function (t) { return 'M' + (t.offsetLeft + t.offsetWidth / 2) + ' 0V' + svg.clientHeight; }).join('');
+      for (var q = Math.ceil(lo / step); q * step <= hi && hi > lo; q++) {
+        if (q) grid += 'M' + tiles[0].offsetLeft + ' ' + y(q * step) + 'H' + (last.offsetLeft + last.offsetWidth);
+      }
+      svg.querySelector('.g').setAttribute('d', grid);
       svg.querySelector('.l').setAttribute('d', line);
       svg.querySelector('.a').setAttribute('d', line + 'L' + b + ' ' + z + 'L' + a + ' ' + z + 'Z');
       svg.querySelector('.z').setAttribute('d', 'M' + tiles[0].offsetLeft + ' ' + z + 'H' + (last.offsetLeft + last.offsetWidth));

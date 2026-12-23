@@ -108,7 +108,7 @@ def patch_strip(items: list[tuple], curve: bool = False) -> str:
         return ''
     shown = items[:CURVE_MAX if curve else STRIP_MAX] if len(items) > 1 else []
     # the month under the first tile of each month, oldest left (review 2026-10-17: a row of tiles with no date)
-    cues = month_cues([str(hdr.get('date') or '') for _, hdr, *_ in reversed(shown)])[::-1]
+    cues = month_cues([str(hdr.get('date') or '') for _, hdr, *_ in reversed(shown)], 1 if curve else CUE_GAP)[::-1]
     tiles = []
     for k, (pid, hdr, tally, hidden, _card, *rest) in enumerate(shown):
         text = f'{patch_title_text(hdr)}: {plural(sum(tally.values()), "change")}'
@@ -116,13 +116,15 @@ def patch_strip(items: list[tuple], curve: bool = False) -> str:
             text += f', {hidden_count(hidden)}'
         cls = ' hid' if hidden else ''
         cue = f' data-m="{esc(cues[k])}"' if cues[k] else ''
+        day = str(hdr.get('date') or '')[8:10].lstrip('0') if curve else ''      # under a curve every tile has its day
+        cue = (f' data-d="{esc(day)}"' if day else '') + cue
         tiles.append(f'<a class="ps-tile c-{tile_colour(tally, rest[0] if rest else "")}{cls}" href="#p-{esc(pid)}" '
                      f'data-k="{k}"{cue}{f' data-s="{rest[1]:g}"' if curve else ""} aria-label="{esc(text)}" '
                      f'style="--st:{stripes(tally)}">{"<b></b>" if curve else ""}</a>')
     tiles.reverse()                                        # oldest left, newest right
     # JSON inside a script element: "</" would end it early
     blob = json.dumps(strip_data(items), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    line = '<svg class="crv" aria-hidden="true"><path class="a"/><path class="z"/><path class="l"/></svg>' if curve else ''
+    line = '<svg class="crv" aria-hidden="true"><path class="g"/><path class="a"/><path class="z"/><path class="l"/></svg>' if curve else ''
     strip = f'<div class="patch-strip{" curve" if curve else ""}">{line}{"".join(tiles)}</div>' if tiles else ''
     return f'{strip}<script type="application/json" class="strip-data">{blob}</script>'
 
@@ -152,18 +154,18 @@ def tile_colour(tally: dict[str, int], net: str) -> str:
 CUE_GAP = 2               # tiles from one month label to the next at least
 
 
-def month_cues(dates: list[str]) -> list[str]:
+def month_cues(dates: list[str], gap: int = CUE_GAP) -> list[str]:
     """A label per tile, oldest first: "Oct" under the first tile of a month, the year ("2026") under the first of a
-    year, '' elsewhere; labels at least CUE_GAP tiles apart (a year's wins over the month's before it). The hover card
+    year, '' elsewhere; labels at least `gap` tiles apart (a year's wins over the month's before it). The hover card
     and the tile's label carry the whole date."""
     from .dynamics_page import MONTH_ABBR
     out = [''] * len(dates)
-    last, last_year = -CUE_GAP, False
+    last, last_year = -gap, False
     for i, d in enumerate(dates):
         if len(d) < 7 or not d[5:7].isdigit() or (i and d[:7] == dates[i - 1][:7]):
             continue
         year = bool(i) and d[:4] != dates[i - 1][:4]
-        if i - last < CUE_GAP:
+        if i - last < gap:
             if not year or last_year:
                 continue
             out[last] = ''                       # the year's label takes the month's place before it

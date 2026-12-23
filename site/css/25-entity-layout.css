@@ -59,8 +59,8 @@
 .ep .hero-head { grid-area: head; grid-template-columns: 150px minmax(0, 1fr) auto; margin: 0; padding: var(--sp-16);
   background: linear-gradient(110deg, var(--bg-panel-3), var(--bg-panel) 60%); box-shadow: inset var(--ring-2) var(--edge); }
 .ep .hero-head h1 { color: var(--brass); }
-/* the role stands on the name's line, by its middle (owner 2026-12-23: under the name it sat crooked) */
-.ep .hh-id { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-14); align-self: start; }
+/* the role stands on the name's line, on its baseline (owner 2026-12-23: under the name, then by its middle, it sat crooked) */
+.ep .hh-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-6) var(--sp-14); align-self: start; }
 .ep .hero-head > .meta { align-self: start; margin: var(--sp-5) 0 0; white-space: nowrap; }
 .ep .hero-head > .head-strip { grid-column: 2 / -1; align-self: end; }
 
@@ -71,6 +71,8 @@
 /* an entity's facts (owner 2026-12-23): words with thin lines between; an item's category and the price in the shop's colours; the
    shop's glyphs are dark art made for a coloured tab, so each is a mask in its category's colour */
 .facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) 0; font: var(--fw-semi) var(--fs-base)/1 var(--font-ui); color: var(--text-main); }
+/* an empty word first: the line's baseline is its text's, not a badge's or a glyph's */
+.facts::before { content: "\200b"; width: 0; margin-right: calc(-1 * var(--fg, 0px)); }
 .facts > * { display: inline-flex; align-items: center; gap: var(--sp-6); min-height: 22px; }
 .facts > span:not(.tag) { padding: 0 var(--sp-10); }
 .facts > * + span { border-left: var(--bw-1) solid var(--grid-strong); }
@@ -89,15 +91,22 @@
 /* the curve: every patch adds its net weight to the last (patch_strip `data-s`; scripts.js strip-end draws it over the
    tiles that fit). A point has the patch's own colour (the orange ring of a hidden change went, owner
    2026-12-23; its tile keeps the corner) */
-.patch-strip.curve { position: relative; gap: var(--sp-6); padding: 104px var(--sp-6) var(--sp-23); }
+.patch-strip.curve { position: relative; gap: var(--sp-6); padding: 94px var(--sp-6) calc(var(--sp-23) + var(--sp-10)); }
 .patch-strip.curve.full { justify-content: space-between; }
-.patch-strip.curve .ps-tile { flex-basis: 30px; height: 30px; }
-.crv { position: absolute; left: 0; top: 0; width: 100%; height: 96px; pointer-events: none; }
+/* high enough to tell the stripes apart (owner 2026-12-23: at 30px "the coloured layers are barely visible"); as wide as
+   the row gives, never under the basis, which decides how many patches fit (scripts.js strip-end) */
+.patch-strip.curve .ps-tile { flex: 1 0 30px; max-width: 60px; height: 48px; }
+.crv { position: absolute; left: 0; top: 0; width: 100%; height: 86px; pointer-events: none; }
 .crv path { fill: none; stroke: none; }
+/* the scale (owner 2026-12-23: "more divisions"): thin lines behind the curve, the day under every tile, the month or the
+   year a line lower under its first */
+.crv .g { stroke: var(--grid); }
+.curve .ps-tile[data-d]::after { content: attr(data-d) "\a" attr(data-m) attr(data-f); position: absolute; left: 50%; top: 100%; margin-top: var(--sp-4);
+  transform: translateX(-50%); font: var(--fw-medium) var(--fs-xs)/13px var(--font-ui); color: var(--text-dim); text-align: center; white-space: pre; pointer-events: none; }
 .crv .a { fill: color-mix(in srgb, var(--brass) 14%, transparent); }
 .crv .z { stroke: var(--edge); stroke-dasharray: 4 4; }
 .crv .l { stroke: var(--brass); stroke-width: 2; }
-.curve .ps-tile > b { position: absolute; left: 50%; top: calc(var(--y, 48px) - 104px); width: 11px; height: 11px; transform: translate(-50%, -50%);
+.curve .ps-tile > b { position: absolute; left: 50%; top: calc(var(--y, 43px) - 94px); width: 11px; height: 11px; transform: translate(-50%, -50%);
   background: var(--c); box-shadow: var(--ring-2) var(--hole); }
 .curve .ps-tile:hover > b, .curve .ps-tile:focus-visible > b { box-shadow: var(--ring-2) var(--brass); }
 
@@ -180,7 +189,7 @@
   .ep.entry .hero-head { grid-template-columns: 72px minmax(0, 1fr); }
   .ep.entry .hero-head .portrait { width: 72px; height: 72px; }
   /* the facts wrap: a line at a row's start would stand for nothing */
-  .facts { gap: var(--sp-2) var(--sp-14); }
+  .facts { --fg: var(--sp-14); gap: var(--sp-2) var(--fg); }
   .facts > span:not(.tag) { padding: 0; border: 0; }
   .facts > .tag { margin: 0; }
 }

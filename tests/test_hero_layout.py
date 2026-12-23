@@ -245,14 +245,54 @@ def test_the_filters_numbers_follow_each_other(browser, tmp_path, html):
         ctx.close()
 
 
-def test_the_role_stands_on_the_names_line(browser):
-    """Owner 2026-12-23: the role under the name "stands crooked"."""
+def test_the_role_stands_on_the_names_baseline(browser):
+    """Owner 2026-12-23: the role under the name "stands crooked", and so it did by the name's middle. Whatever comes first."""
     from tests.helpers import open_inline
-    ctx, pg, errors = open_inline(browser, '<div class="ep"><div class="hero-head"><i class="portrait"></i><div class="hh-id"><h1>Baba</h1>'
-                                  '<div class="facts"><span>Mystic</span><span>Was Bookworm</span></div></div></div></div>', 1600, 900)
+    # the mark stands in a line of text: a flex item of its own would sit by the middle
+    base = """() => { const at = e => { const w = document.createElement('span'), i = document.createElement('i');
+        i.style.cssText = 'display:inline-block;width:0;height:0'; w.append(...e.childNodes, i); e.append(w); return i.getBoundingClientRect().bottom; };
+      return [at(document.querySelector('h1')), at(document.querySelector('.facts .t'))]; }"""
+    for first in ('', '<span class="tag del">REMOVED</span>', '<span class="cat v">Vitality</span>'):
+        ctx, pg, errors = open_inline(browser, '<div class="ep"><div class="hero-head"><i class="portrait"></i><div class="hh-id"><h1>Baba</h1>'
+                                      f'<div class="facts">{first}<span class="t">Mystic</span><span>Was Bookworm</span></div></div></div></div>', 1600, 900)
+        try:
+            name, role = box(pg, 'h1'), box(pg, '.facts .t')
+            a, b = pg.evaluate(base)
+            assert role['l'] > name['r'] and abs(a - b) <= 1.5 and not errors, (first, a, b)
+            assert pg.locator('.facts span').last.evaluate('e => getComputedStyle(e).borderLeftWidth') == '1px'      # a line between
+        finally:
+            ctx.close()
+
+
+@pytest.mark.parametrize('width', [1600, 390])
+def test_the_curves_tiles_are_high_enough_for_their_stripes(browser, tmp_path, html, width):
+    """Owner 2026-12-23: at 30px the coloured layers were barely visible. The tiles take the row's spare width, and no patch
+    leaves the row for it."""
+    ctx, pg, errors = open_page(browser, tmp_path, html, width, 900, width < 600)
     try:
-        name, role = box(pg, 'h1'), box(pg, '.facts span')
-        assert pg.locator('.facts span').nth(1).evaluate('e => getComputedStyle(e).borderLeftWidth') == '1px'      # a line between
-        assert role['l'] > name['r'] and abs((role['t'] + role['b']) - (name['t'] + name['b'])) <= 4 and not errors
+        tiles = pg.evaluate("""() => [...document.querySelectorAll('.ps-tile:not(.ps-out)')].map(t =>
+          { const b = t.getBoundingClientRect(); return [b.width, b.height, b.left, b.right]; })""")
+        strip = box(pg, '.patch-strip')
+        assert all(h == 48 and 30 <= w <= 60 for w, h, *_ in tiles), tiles[:3]
+        assert len(tiles) == min(26, int((strip['r'] - strip['l'] - 12 + 6) // 36))          # as many as at 30px
+        assert tiles[0][2] >= strip['l'] and tiles[-1][3] <= strip['r'] and not errors
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize('width', [1600, 390])
+def test_every_patch_under_the_curve_has_its_day_and_the_scale_its_lines(browser, tmp_path, html, width):
+    """Owner 2026-12-23: "more divisions, there are too few": three month labels under twelve tiles, no grid."""
+    ctx, pg, errors = open_page(browser, tmp_path, html, width, 900, width < 600)
+    try:
+        got = pg.evaluate("""() => [...document.querySelectorAll('.ps-tile:not(.ps-out)')].map(t => {
+          const s = getComputedStyle(t, '::after'), r = t.getBoundingClientRect();
+          return [t.dataset.d, t.dataset.m || t.dataset.f, parseFloat(s.width), r.width, r.bottom + parseFloat(s.marginTop) + parseFloat(s.height)]; })""")
+        strip = box(pg, '.patch-strip')
+        assert all(d and 1 <= int(d) <= 31 for d, *_ in got) and max(b for *_, b in got) <= strip['b'] + 1, got[:3]
+        assert got[0][1]                                                                    # the first on screen names its month
+        assert all(w <= tile + 6 for _, _, w, tile, _ in got)                                   # neighbours never touch
+        grid = pg.evaluate("() => document.querySelector('.crv .g').getAttribute('d')")
+        assert grid.count('V') == len(got) and 1 <= grid.count('H') <= 6 and not errors
     finally:
         ctx.close()
