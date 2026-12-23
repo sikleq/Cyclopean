@@ -98,6 +98,7 @@ DETAIL = (
         H('burst_cycle', 'Burst|gap', 'Time from one bullet of a burst to the next.', 'm_flIntraBurstCycleTime'),   # F56
         H('g.m_bIsSemiAuto', 'Semi|auto', name='Semi-automatic', kind='flag'),
         H('g.m_flRecycleTime', 'Recycle|time', name='Recycle Time (s)'),
+        H('windup', 'Windup|time', '', 'm_mapAbilityProperties.WindUpTime of the gun’s ability'),
         H('g.m_bSpinsUp', 'Spins|up', 'The gun gets faster the longer it fires.', name='Spins Up', kind='flag'),     # F21
         H('g.m_flMaxSpinCycleTime', 'Full spin|interval', 'Time between shots once the gun is at full spin.',        # F53
           name='Full-Spin Fire Interval (s)'),
@@ -111,6 +112,13 @@ DETAIL = (
         H('g.m_flChargedBulletGravityScale', 'Gravity', name='Charged Bullet Gravity'),
         H('g.m_iChargedAmmoConsumedPerShot', 'Ammo|a shot', name='Charged Ammo per Shot'),
         H('g.m_flFireAtChargePercent', 'Fires at|charge', name='Fires at Charge (%)'))),
+    ('Melee hit', (
+        # melee_parry F37, F78
+        H('light_every', 'Light|interval', 'Time from the start of one light melee hit to the next.',
+          'm_mapAttacks.EAttackType_Light.m_flCooldownOnHit of the melee ability'),
+        # melee_parry F39
+        H('melee_angle', 'Half|angle', 'Half the angle of the cone a melee hit reaches: 30 is a cone of 60°.',
+          'm_mapAbilityProperties.MeleeHalfAngle of the melee ability'))),
     ('Alt fire', (                                     # the gun bound to ESlot_Weapon_Secondary: Shiv, Viscous, Yamato
         H('a.dps', 'DPS', 'DPS of the alternate fire.', f'm_flBulletDamage × m_iBullets × {_RATE}, of the alternate fire’s gun'),
         H('a.bullet_dmg', 'Bullet', 'Damage of one bullet of the alternate fire.', 'm_flBulletDamage of the alternate fire’s gun'),
@@ -208,6 +216,12 @@ DETAIL = (
         H('h.EAirDashDistanceInMeters', 'Air dash|distance', 'How far an air dash goes.', name='Air Dash Distance (m)'),
         H('collision_r', 'Body|radius'),
         H('collision_h', 'Body|height'),
+        # hero_stats_growth F61
+        H('hero_gravity', 'Hero|gravity', 'How much the gravity that pulls the hero is changed: −25 leaves three quarters of it.',
+          'm_flGravityChange of modifier_hero_gravity, on the gun’s ability'),
+        H('jump', 'Jump|speed', '', 'm_mapAbilityProperties.VerticalSpeed of the jump ability, ÷ 39.37'),
+        H('air_control', 'Air|control', '', 'm_mapAbilityProperties.AirControlPercent of the gun’s ability'),
+        H('air_accel', 'Air|accel.', '', 'm_mapAbilityProperties.AirControlAccelPercent of the gun’s ability'),
         H('step_h', 'Step|height'),
         H('tunnels', 'In|tunnels', kind='flag'),
         H('slippery', 'Slip|resist'),

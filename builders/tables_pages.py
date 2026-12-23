@@ -131,6 +131,9 @@ def hero_paths() -> dict[str, str]:
     return {c.key: c.path for c in COLUMNS if c.path}
 
 
+MELEE_KEYS = ('light_every', 'melee_angle')     # columns read from the melee ability
+
+
 def heroes_data() -> dict:
     """data/tables/heroes.json with every history directed and its steps the notes left out marked (stat_eyes), none of
     them up to the hero's arrival, and what Spirit Power adds beside the stat it raises (`with_growth`): the Hero Stats
@@ -146,6 +149,10 @@ def heroes_data() -> dict:
     def one(h: dict) -> dict:
         since = (h.get('released') or [None])[0]
         row = mark_row(directed(h, paths, 'hero'), [f'heroes.vdata:{h["id"]}', _weapon_key(h.get('weapon'))], reads, since)
+        if h.get('melee'):             # the melee ability's own numbers: its rows answer for them, not the gun's
+            own = {k: v for k, v in directed(h, paths, 'hero')['history'].items() if k in MELEE_KEYS}
+            marked = mark_row({'history': own}, [_weapon_key(h['melee'])], reads, since)['history']
+            row = {**row, 'history': {**row['history'], **marked}}
         alt = h.get('alt')
         if alt:                        # the alt fire's own gun
             row = {**row, 'alt': mark_row(alt, [_weapon_key(alt.get('weapon'))], reads, since)}

@@ -83,4 +83,9 @@ Pairs: a spread penalty `[0, most]` is one column, its most; a recoil's `m_Range
 and its growth per boon (`MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE`). `tests/test_tables.py` compares the newest
 build's files with the table: a number that differs between two heroes is in a column or in the test's list with a reason.
 
-Known gaps: curves (`m_BulletSpeedCurve`, `m_flBulletGravityScaleOverDistance`) show as yes / no, not point by point. Full Clip (s) of spin-up weapons (McGinnis, Victor) is at full spin too, so the real clip lasts a little longer.
+Numbers outside the hero and the gun's block (2026-12-23): the melee ability (`light_every`, `melee_angle`), the jump ability
+(`jump`), the gun's ability properties (`windup`, `air_control`, `air_accel`) and the modifier it carries (`hero_gravity`:
+the hero's own gravity, not the bullet's `gravity`). A build whose files lack the ability, or a light melee before the attacks
+had their block (4330), is `MISSING`, bridged like a cut gun.
+
+Known gaps: Graves' aiming cone and Deadman Danny's charge properties; curves (`m_BulletSpeedCurve`, `m_flBulletGravityScaleOverDistance`) show as yes / no, not point by point. Full Clip (s) of spin-up weapons (McGinnis, Victor) is at full spin too, so the real clip lasts a little longer.

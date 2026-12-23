@@ -89,6 +89,49 @@ ALT_GROWTH = 'MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE'
 alt_growth.path = f'm_mapStandardLevelUpUpgrades.{ALT_GROWTH}'
 
 
+def _bound(h: dict, abilities: dict, slot: str):
+    """The ability a hero binds to `slot`; MISSING when the build's files lack it (an unrevealed hero's cut kit)."""
+    ab = (abilities or {}).get((h.get('m_mapBoundAbilities') or {}).get(slot))
+    return ab if isinstance(ab, dict) else MISSING
+
+
+def _prop(slot, name, meters=False):
+    """A number among the properties of the ability bound to `slot` (the melee's angle, the jump's speed)."""
+    def f(h, w, abilities):
+        ab = _bound(h, abilities, slot)
+        if ab == MISSING:
+            return MISSING
+        p = (ab.get('m_mapAbilityProperties') or {}).get(name)
+        v = _num(p.get('m_strValue')) if isinstance(p, dict) else None
+        return v / UNITS_PER_METER if v is not None and meters else v
+    f.path = f'm_mapAbilityProperties.{name}'
+    return f
+
+
+def light_every(h, w, abilities):
+    """Seconds from one light melee hit to the next. The attacks have had their own block since build 4330: no block is
+    no data, not "none" (25 heroes read "added 0.75")."""
+    ab = _bound(h, abilities, MELEE_SLOT)
+    light = (ab.get('m_mapAttacks') or {}).get('EAttackType_Light') if ab != MISSING else None
+    return _num(light.get('m_flCooldownOnHit')) if isinstance(light, dict) else MISSING
+
+
+light_every.path = 'm_mapAttacks.EAttackType_Light.m_flCooldownOnHit'
+
+
+def hero_gravity(h, w, abilities):
+    """What the hero's own gravity is changed by, in percent: a modifier their gun carries (Celeste -25, Ivy -10)."""
+    ab = _bound(h, abilities, PRIMARY_SLOT)
+    if ab == MISSING:
+        return MISSING
+    mods = ab.get('m_AutoIntrinsicModifiers')
+    return next((_num(m.get('m_flGravityChange')) for m in (mods if isinstance(mods, list) else ())
+                 if isinstance(m, dict) and m.get('_class') == 'modifier_hero_gravity'), None)
+
+
+hero_gravity.path = 'm_AutoIntrinsicModifiers.modifier_hero_gravity.m_flGravityChange'
+
+
 def _own(name):
     """A yes / no or a number the hero itself carries."""
     def f(h, w, g):
@@ -154,6 +197,8 @@ MISSING = 'missing'
 
 PRIMARY_SLOT = 'ESlot_Weapon_Primary'
 ALT_SLOT = 'ESlot_Weapon_Secondary'
+MELEE_SLOT = 'ESlot_Weapon_Melee'
+JUMP_SLOT = 'ESlot_Ability_Jump'
 
 
 def weapon_info(hero: dict, abilities: dict, slot: str = PRIMARY_SLOT) -> dict:
@@ -285,6 +330,7 @@ COLUMNS: tuple[Col, ...] = (
     Col('bps', 'Bullets / s', 'Damage', bullets_per_sec, scaling_stat='ERoundsPerSecond'),
     # no hero starts with a bonus; the column holds what Spirit Power adds to it (Warden 0.21, Vindicta until 6359)
     Col('fire_rate', 'Fire Rate Bonus (%)', 'Damage', _stat('EFireRate'), scaling_stat='EFireRate'),
+    Col('windup', 'Windup Time (s)', 'Damage', _prop(PRIMARY_SLOT, 'WindUpTime'), pol=-1),
     Col('pellets', 'Pellets', 'Damage', _wf('m_iBullets'), digits=0),
     Col('burst', 'Burst', 'Damage', _wf('m_iBurstShotCount'), digits=0),
     Col('burst_cycle', 'Burst Interval (s)', 'Damage', burst_cycle, pol=-1, digits=3),
@@ -304,6 +350,10 @@ COLUMNS: tuple[Col, ...] = (
     Col('light_melee', 'Light Melee', 'Melee', _stat('ELightMeleeDamage'), scaling_stat='ELightMeleeDamage'),
     Col('melee_lvl', '+Melee / boon', 'Melee', _lvl('MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL'), digits=3),
     Col('heavy_melee', 'Heavy Melee', 'Melee', _stat('EHeavyMeleeDamage'), scaling_stat='EHeavyMeleeDamage'),
+    # what one hero has differently in the melee and jump abilities and the gun's own (owner 2026-12-23, by way of the
+    # mechanics project): the table read the hero and the gun's numbers only
+    Col('light_every', 'Light Melee Interval (s)', 'Melee', light_every, pol=-1),
+    Col('melee_angle', 'Melee Half Angle (°)', 'Melee', _prop(MELEE_SLOT, 'MeleeHalfAngle'), digits=0),
     # --- Vitality ---
     Col('hp', 'Health', 'Vitality', _stat('EMaxHealth'), digits=0, scaling_stat='EMaxHealth'),
     Col('hp_lvl', '+HP / boon', 'Vitality', _lvl('MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL')),
@@ -328,6 +378,10 @@ COLUMNS: tuple[Col, ...] = (
     Col('collision_r', 'Collision Radius (m)', 'Vitality', _size('m_flCollisionRadius'), pol=-1,
         note='Removed from hero data in later builds; history ends there.'),
     Col('collision_h', 'Collision Height (m)', 'Vitality', _size('m_flCollisionHeight'), pol=-1),
+    Col('hero_gravity', 'Hero Gravity Change (%)', 'Mobility', hero_gravity, pol=0),
+    Col('jump', 'Jump Vertical Speed (m/s)', 'Mobility', _prop(JUMP_SLOT, 'VerticalSpeed', True)),
+    Col('air_control', 'Air Control (%)', 'Mobility', _prop(PRIMARY_SLOT, 'AirControlPercent')),
+    Col('air_accel', 'Air Control Acceleration (%)', 'Mobility', _prop(PRIMARY_SLOT, 'AirControlAccelPercent')),
     Col('step_h', 'Step Height (m)', 'Mobility', _size('m_flStepHeight'), pol=0, digits=3),
     Col('tunnels', 'Allowed in Tunnels', 'Mobility', _own('m_bAllowedInTunnels'), pol=0, digits=0),
     Col('slippery', 'Slippery Acceleration Resistance', 'Mobility', _own('m_flSlipperyAccelResistance'), pol=0),
@@ -394,7 +448,8 @@ def evaluate(hero: dict, abilities: dict, build: int | None = None, borrowed: bo
 
 def _value(c: Col, hero: dict, w: dict, abilities: dict):
     try:
-        return _round(c.fn(hero, w, abilities), c.digits)
+        v = c.fn(hero, w, abilities)
+        return v if v == MISSING else _round(v, c.digits)
     except (TypeError, ValueError, ZeroDivisionError):
         return None
 
@@ -588,6 +643,7 @@ def build() -> dict:
             'new_player': str(hero.get('m_bNewPlayerRecommended')).lower() in ('true', '1'),
             'color': hero.get('m_colorUI'),          # the hero's UI colour: the name plate on the heroes index
             'weapon': wid,
+            'melee': (hero.get('m_mapBoundAbilities') or {}).get(MELEE_SLOT),
             'weapon_name': loc.plain(loc.entity_name(tok, wid, hid)) if wid else None,
             'first_seen': first_seen.get(hid),
             # its arrival: what the files held of it before was a stand-in (stat_eyes puts no eye on those steps)

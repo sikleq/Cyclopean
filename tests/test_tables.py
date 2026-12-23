@@ -688,6 +688,15 @@ NOT_A_COLUMN = {
     'm_iAmmoConsumedPerShot': 'one everywhere; an alternate fire has its column',
     'm_flBulletGravityScaleOverDistance': 'a curve: Gravity curve says yes', 'm_flBulletSpeedScaleOverDistance': 'a curve: Speed curve says yes',
     'm_ShootSpreadPenaltyPerShotNormalization': 'a rule, not a number', 'm_NpcAimingSpread': 'bots', 'm_nRecoilSeed': 'a random seed',
+    # the melee, jump and gun abilities
+    'm_flCooldownOnMiss': 'the same as on a hit', 'm_flAttackStateTime': 'a stage inside the hit', 'm_flReloadPauseDuration': 'Billy, 0',
+    'AbilityUnitTargetLimit': 'Graves aims by cone', 'BreakableConeAngle': 'Graves aims by cone', 'BreakableConeRange': 'Graves aims by cone',
+    'FakeCritDamageVsNPC': 'Graves aims by cone', 'HitsToHeadshot': 'Graves aims by cone', 'MaxRange': 'Graves aims by cone',
+    'RicochetRange': 'Graves aims by cone', 'TargetingConeAngle': 'Graves aims by cone', 'TargetingConeOuterAngle': 'Graves aims by cone',
+    'TargetingConeAngleDuringSplitshot': 'Graves aims by cone', 'TetherMinimumDuration': 'Graves aims by cone',
+    'BulletsPerDegree': 'one template in three guns', 'ChargeTime': 'one template in three guns', 'MaxRotation': 'one template in three guns',
+    'MinRotation': 'one template in three guns', 'ChargeLevel2ExplosionRadius': "Deadman Danny's charge", 'HeatGain': "Deadman Danny's charge",
+    'ProcBuildUpPercent': "Deadman Danny's charge", 'NoWindUpTime': 'Bebop, 0.05', 'WindUpSpread': 'Victor, -1',
     'm_vecScatterOffsets': 'pellet positions', 'm_vecOriginOffsets': 'pellet positions', 'm_mapImpactEffects': 'effects',
 }
 
@@ -698,7 +707,7 @@ def test_every_number_two_heroes_differ_in_has_a_column():
     from builders.tables_pages import hero_columns
     from pipeline import cache, tracker
     from pipeline.hero_panels import COLUMN, _NOT_A_STAT
-    from pipeline.hero_table import COLUMN_FIELDS, WATCH, weapon_info
+    from pipeline.hero_table import COLUMN_FIELDS, COLUMNS, JUMP_SLOT, MELEE_SLOT, PRIMARY_SLOT, WATCH, weapon_info
     if not tracker.TRACKER.exists():
         pytest.skip('no tracker clone')
     t, _ = _heroes()
@@ -713,5 +722,33 @@ def test_every_number_two_heroes_differ_in_has_a_column():
             said = {json.dumps(r[field], sort_keys=True).replace('.0', '') for r in rows if field in r and not isinstance(r[field], str)}
             if len(said) > 1 and field not in have and field not in NOT_A_COLUMN and not _NOT_A_STAT.search(field):
                 missing.append((part, field, sorted(said)[:4]))
+    props = {c.path.split('.')[1] for c in COLUMNS if (c.path or '').startswith('m_mapAbilityProperties.')}
+    for slot in (PRIMARY_SLOT, MELEE_SLOT, JUMP_SLOT):
+        said = {}
+        for h in t['heroes']:
+            ab = abilities[heroes[h['id']]['m_mapBoundAbilities'][slot]]
+            for k, v in (ab.get('m_mapAbilityProperties') or {}).items():
+                said.setdefault(k, []).append(str(v.get('m_strValue')))
+            for attack in (ab.get('m_mapAttacks') or {}).items():
+                for k, v in attack[1].items():
+                    if isinstance(v, (int, float)) and not isinstance(v, bool):
+                        said.setdefault((attack[0], k), []).append(str(float(v)))
+        for k, vals in said.items():
+            name = k if isinstance(k, str) else k[1]
+            if (len(set(vals)) > 1 or len(vals) < len(t['heroes'])) and name not in props | COLUMN_FIELDS and name not in NOT_A_COLUMN:
+                missing.append((slot, k, sorted(set(vals))[:4]))
     assert not missing, missing
     assert {'alt_dmg_lvl', 'tunnels', 'a.dps', 'g.m_AimingShootSpreadPenalty', 'g.m_VerticallRecoil.most'} <= shown <= shown | set(HEADS)
+
+
+def test_the_melee_and_gravity_numbers_of_the_files():
+    """Owner 2026-12-23 (from the mechanics project): Billy's faster light melee, Rat King's wider hit, the lighter heroes."""
+    _, rows = _heroes()
+    got = {k: {n: r['values'].get(k) for n, r in rows.items()} for k in ('light_every', 'melee_angle', 'hero_gravity')}
+    assert got['light_every'].pop('Billy') == 0.65 and set(got['light_every'].values()) == {0.75}
+    assert got['melee_angle'].pop('Rat King') == 40 and set(got['melee_angle'].values()) == {30}
+    assert {n: v for n, v in got['hero_gravity'].items() if v} == {'Celeste': -25, 'Solomon': -25, 'Ivy': -10}
+    # the attacks' block came with build 4330: that is no "added 0.75" on every hero
+    assert not [n for n, r in rows.items() if any(s[2] is None for s in r['history'].get('light_every') or ())]
+    from pipeline.hero_table import MISSING, light_every
+    assert light_every({'m_mapBoundAbilities': {'ESlot_Weapon_Melee': 'm'}}, {}, {'m': {}}) == MISSING
