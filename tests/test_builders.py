@@ -170,15 +170,16 @@ def test_items_index_is_the_game_shop_matrix(monkeypatch):
              'upgrade_brawl': {'item': {'tier': '5', 'slot': 'Armor', 'street_brawl': True, 'cost': 9999}}}
     import json
     html, tips = shop_page.shop_html(items, cards, '../')
-    # tabs in the game's order, a catalog page per category, All Items with the game's three columns
+    # tabs in the game's order, a page per category with a line per tier and its price, All Items in three columns
     assert html.index('data-gs="all"') < html.index('data-gs="w"') < html.index('data-gs="s"') < html.index('data-gs="v"')
     assert 'class="gs-page w"' in html and 'class="gs-page all"' in html
-    assert html.index('ga-col w') < html.index('ga-col s') < html.index('ga-col v') and 'price_t4.webp' in html
+    assert html.count('<b>Tier 2</b><span class=souls>1600</span>') == 4 and html.count('<b>Tier 4</b><span class=souls>6400</span>') == 4
+    assert '<span class="w">Weapon</span><span class="s">Spirit</span><span class="v">Vitality</span>' in html
     # paper of the card's category and tier, round for an active item, the Imbue strip, what it builds from/into
     assert 'class="gcard p-w2 act"' in html and 'class="gcard p-s1 m1"' in html and 'class="gc-imb"' in html
     assert 'data-comp="upgrade_basic"' in html and 'data-up="upgrade_sharp"' in html
     # Street Brawl's T5 on the dark card, removed items last; tooltips are a separate json
-    assert 'Street Brawl legendaries' in html and 'gcard p-v4' in html
+    assert '<b>Tier 5</b><span>Street Brawl draft</span>' in html and 'gcard p-v4' in html
     # a gone item the game never drew is one it never released: its own shelf, the "?" for art (owner 2026-10-21, q12)
     assert 'Never released' in html and 'Removed or disabled' not in html
     assert '<span class="gc-ic"><span class="glyph g-unknown"></span></span><span class="gc-nm">Old</span>' in html
@@ -186,17 +187,6 @@ def test_items_index_is_the_game_shop_matrix(monkeypatch):
     tips = json.loads(tips)
     assert set(tips) == {'upgrade_basic', 'upgrade_sharp', 'upgrade_spell', 'upgrade_brawl', 'upgrade_old'}
     assert 'Upgrades from</b> Basic' in tips['upgrade_sharp'] and 'Upgrades to</b> Sharp' in tips['upgrade_basic']
-
-
-def test_shop_catalog_geometry_is_the_games():
-    """citadel_shop_mods_filtered.css: the cards per row the game shows (Fairfax tier 3 seven wide,
-    tier 4 four; MPS and the Curiosity Catalog five and six), the first card where the art leaves room."""
-    from builders.game_shop import price_at, tier_box
-    per = {cat: [tier_box(cat, t)[2] for t in (1, 2, 3, 4)] for cat in 'wsv'}
-    assert per == {'w': [5, 6, 7, 4], 's': [5, 6, 5, 6], 'v': [5, 6, 5, 6]}
-    assert tier_box('w', 1)[:2] == (66, 185)            # card at 69, 188: under "TIER 1"
-    assert tier_box('v', 4)[:2] == (552, 545)           # tier 2 / 4 rows sit 20px further right
-    assert price_at('w', 4) != price_at('v', 4) and price_at('s', 4) == price_at('v', 4)
 
 
 def test_heroes_grid_sorts_like_the_game():

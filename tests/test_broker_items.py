@@ -1,5 +1,4 @@
-"""The Christmas Broker's items (build 6938) are not the shop's: no souls price, a tab of their own, and the catalog
-pages keep what fits between the game's painted price tapes."""
+"""The Christmas Broker's items (build 6938) are not the shop's: no souls price and a tab of their own."""
 import json
 
 import pytest
@@ -58,21 +57,6 @@ def test_broker_items_stand_on_their_own_tab(monkeypatch):
     # without his items the tab is gone
     html, _ = shop_page.shop_html(items[:1], cards, '../')
     assert 'data-gs="b"' not in html and 'data-page="b"' not in html
-
-
-def test_the_catalog_pages_hold_every_item_on_sale():
-    """The tiers are painted into the page's art: more rows than its box has run over the next tier's price (6938:
-    69 items that are not sold pushed tiers 1 and 2 over the 3200 and 6400 tapes)."""
-    from builders.game_shop import CATEGORIES, PITCH_Y, tier_box
-    from builders.shop_page import on_sale
-    cards = json.loads((ROOT / 'data' / 'abilities.json').read_text(encoding='utf-8'))['abilities']
-    items = [c['item'] for c in cards.values() if c.get('item') and not c.get('last') and on_sale(c['item'])]
-    bottom = {1: 480, 2: 480, 3: 960, 4: 960}        # the lower tiers' row origin, the page's end
-    for key, slot, *_ in CATEGORIES:
-        for t in (1, 2, 3, 4):
-            _, top, per = tier_box(key, t)
-            n = sum(1 for i in items if i['slot'] == slot and i['tier'] == str(t))
-            assert 0 < n <= per * ((bottom[t] - top) // PITCH_Y), (slot, t, n)
 
 
 def test_no_card_text_keeps_a_token_name_of_the_match():

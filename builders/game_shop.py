@@ -1,14 +1,10 @@
-"""The Items page as the game's shop: tabs on the left (All Items, Weapon, Spirit, Vitality), each
-category a catalog page drawn like the game's — Fairfax / MPS / Curiosity Catalog art from the VPK
-(tools/extract_shop_assets.py), four tier boxes where the game puts them, paper cards per category and
-tier, round cards for active items, the price on the tape — and All Items as the game draws it: three
-paper columns under their header strip, a price sticker per tier — and, while the game has them, the
-Christmas Broker's items on their own tab, one line a tier. Hovering a card dims the rest, lights
-up what it builds from and into, shows the item's tooltip and plays the category's hover sound.
+"""The Items page as the game's shop: tabs on the left (All Items, Weapon, Spirit, Vitality and, while the
+game has his items, the Christmas Broker), the game's paper cards per category and tier, round for active
+items. Every tab is one plain board with a line per tier, its price at the left, small enough to see at once
+(owner 2026-12-22/23: the game's full-size catalog pages were "too huge"). Hovering a card dims the rest,
+lights up what it builds from and into, shows the item's tooltip and plays the category's hover sound.
 
-Geometry is the game's own, in its design pixels (a catalog is 1120 x 960):
-panorama/styles/citadel_shop_mods_filtered.css (tier rows) and citadel_shop_mod_view.css (cards);
-see docs/shop.md. The page scales it to its width; narrow screens stack the tiers.
+A card is the game's own (panorama/styles/citadel_shop_mod_view.css), in its design pixels; see docs/shop.md.
 The tooltips are a separate file (items/shop-tips.json) the page loads on the first hover."""
 from __future__ import annotations
 
@@ -17,43 +13,16 @@ import json
 from .common import display_name, entity_icon, esc, icon, slug
 from .hero_page import prop_rows
 
-CARD_W, CARD_H, CARD_GAP = 76, 114, 3          # CitadelShopMod: 76 x 114, margin 3 -> pitch 82 x 120
-PITCH_X, PITCH_Y = CARD_W + 2 * CARD_GAP, CARD_H + 2 * CARD_GAP
 # (css key, slot in the data, tab name, tab icon art, tab click sound ui_shop_panel_<x>), game order
 CATEGORIES = (('w', 'WeaponMod', 'Weapon', 'weapon', 'weapon'), ('s', 'Tech', 'Spirit', 'spirit', 'magic'),
               ('v', 'Armor', 'Vitality', 'vitality', 'vitality'))
 HOVER_SOUNDS = {'w': 11, 's': 11, 'v': 10}      # ui_shop_mod_hover_<cat>_01..NN
-# tier row (x, y, width) per category: .ShowingXOnly .tierRow.EModTier_N
-ROWS = {
-    'w': {1: (44, 120, 500), 2: (510, 10, 540), 3: (44, 480, 600), 4: (674, 480, 400)},
-    's': {1: (44, 120, 500), 2: (510, 10, 540), 3: (44, 480, 500), 4: (510, 480, 560)},
-    'v': {1: (44, 120, 500), 2: (510, 10, 540), 3: (44, 480, 500), 4: (510, 480, 550)},
-}
-SHIFTED = (2, 4)            # .ShowingXOnly .tierRow.EModTier_2, .EModTier_4 { margin-left: 20px }
-ROW_PAD_X, ROW_PAD_Y = 22, 65    # row origin -> first card's margin box (padding, cost label above)
-# the price sits on the black tape painted into each page's art (centre, design px)
-PRICE_AT = {1: (75, 166), 2: (576, 38), 3: (94, 508), 4: (595, 502)}
-PRICE_AT_WEAPON_T4 = (776, 503)
-PRICE_SIZE = {1: 24, 2: 26, 3: 28, 4: 28}       # CostLabel font-size per tier
 PRICES = {1: 800, 2: 1600, 3: 3200, 4: 6400}    # generic_data m_nItemPricePerTier
-# All Items: the tier's price sticker (CostSticker: size, tilt) and the band it takes above the cards
-STICKERS = {1: (100, 45, -2), 2: (100, 45, 5), 3: (100, 55, -3), 4: (110, 110, 0)}
 # the game's fonts (VALVEOracle for names, VALVEPulp for prices) are not in the VPK: close free ones
 FONTS = ('Archivo+Narrow:wght@600;700', 'Fredoka:wght@600')      # families, joined to the site's request
 TIPS_FILE = 'shop-tips.json'
 # the line the game writes over that tab (Citadel_Shop_ChristmasBrokerItems_Note)
 BROKER_NOTE = 'These items are offered by the Broker during the match and cannot be bought in the shop.'
-
-
-def tier_box(cat: str, tier: int) -> tuple[int, int, int]:
-    """Where a tier's cards go on its page: (left, top, cards per row), design px of the margin box."""
-    x, y, w = ROWS[cat][tier]
-    left = x + (20 if tier in SHIFTED else 0) + ROW_PAD_X
-    return left, y + ROW_PAD_Y, (w - 22) // PITCH_X
-
-
-def price_at(cat: str, tier: int) -> tuple[int, int]:
-    return PRICE_AT_WEAPON_T4 if (cat, tier) == ('w', 4) else PRICE_AT[tier]
 
 
 def clock(minutes: float) -> str:
@@ -161,73 +130,65 @@ class Shop:
                                  self.cat(e), tier or self.tier_of(e) or 1) for i, e in enumerate(items))
 
 
+def board(rows: list[tuple[str, str, str]], cls: str, head: str = '') -> str:
+    """One board of the shop: (tier, what stands under it, the cards' html) per line, `head` over them."""
+    body = ''.join(f'<div class="gs-row"><div class="gs-tier"><b>{tier}</b><span{" class=souls" if under.isdigit() else ""}>{under}</span></div>{cols}</div>'
+                   for tier, under, cols in rows)
+    return f'<div class="gs-board {cls}">{head}{body}</div>'
+
+
+def _head() -> str:
+    names = ''.join(f'<span class="{c[0]}">{c[2]}</span>' for c in CATEGORIES)
+    return f'<div class="gs-row gs-head"><span></span>{names}</div>'
+
+
+def _cols(s: Shop, tier: int, items: list[dict] | None = None, paper: int | None = None) -> str:
+    """The three categories side by side: their cards of a tier (0 = any), on `paper`'s tier when given."""
+    return ''.join(f'<div class="gs-col">{s.cards_html(s.group(c[0], tier, items), paper)}</div>' for c in CATEGORIES)
+
+
 def catalog_page(s: Shop, cat: str) -> str:
-    boxes = []
-    for t in (1, 2, 3, 4):
-        left, top, per = tier_box(cat, t)
-        px, py = price_at(cat, t)
-        boxes.append(
-            f'<span class="gs-price" style="--x:{px};--y:{py};--fs:{PRICE_SIZE[t]}">{PRICES[t]}</span>'
-            f'<div class="gs-tier" style="--x:{left};--y:{top};--n:{per}">{s.cards_html(s.group(cat, t))}</div>')
-    return (f'<section class="gs-page {cat}" data-page="{cat}" hidden>'
-            f'<div class="gs-board cat">{"".join(boxes)}</div></section>')
+    rows = [(f'Tier {t}', str(PRICES[t]), f'<div class="gs-col">{s.cards_html(s.group(cat, t))}</div>')
+            for t in (1, 2, 3, 4)]
+    return f'<section class="gs-page {cat}" data-page="{cat}" hidden>{board(rows, "one")}</section>'
 
 
 def broker_page(s: Shop, broker: list[dict]) -> str:
-    """The Christmas Broker's tab: his stock on one screen, a line per tier ("Tier N" and the match time he stocks it
-    at, the game's ShowBrokerStockTime) with the three categories side by side. The game puts it on All Items' paper
-    at full size; ours is plain and small (owner 2026-12-22: "simplify, everything is too huge")."""
-    head = ''.join(f'<span class="{c[0]}">{c[2]}</span>' for c in CATEGORIES)
-    rows = [f'<div class="gbk-row gbk-head"><span></span>{head}</div>']
+    """The Christmas Broker's stock: the match time he stocks a tier at (the game's ShowBrokerStockTime) in place of
+    the price, under the game's note."""
+    rows = []
     for t in (1, 2, 3, 4):
         mine = [e for e in broker if s.tier_of(e) == t]
-        if not mine:
-            continue
-        cols = ''.join(f'<div class="gbk-col">{s.cards_html(s.group(c[0], t, mine))}</div>' for c in CATEGORIES)
-        at = clock(s.cards[mine[0]['id']]['item']['broker'])
-        rows.append(f'<div class="gbk-row"><div class="gbk-tier"><b>Tier {t}</b><span>{at}</span></div>{cols}</div>')
-    return (f'<section class="gs-page b" data-page="b" hidden><p class="gbk-note">{esc(BROKER_NOTE)}</p>'
-            f'<div class="gs-board brk">{"".join(rows)}</div></section>')
+        if mine:
+            rows.append((f'Tier {t}', clock(s.cards[mine[0]['id']]['item']['broker']), _cols(s, t, mine)))
+    return (f'<section class="gs-page b" data-page="b" hidden><p class="gs-note">{esc(BROKER_NOTE)}</p>'
+            f'{board(rows, "three", _head())}</section>')
 
 
 def all_page(s: Shop, brawl: list[dict], gone: list[dict], unsold: list[dict] = ()) -> str:
-    """All Items (the game's showingAllItems): the header strip over three paper columns Weapon / Spirit /
-    Vitality, a row per tier under its price sticker. Then ours: Street Brawl's draft-only T5 and the
+    """All Items: the three categories side by side, then Street Brawl's draft-only T5, what is not for sale and the
     items no longer sold."""
-    rows = []
-    for t in (1, 2, 3, 4):
-        w, h, tilt = STICKERS[t]
-        cols = ''.join(f'<div class="ga-col {c[0]}" data-label="{c[2]}">{s.cards_html(s.group(c[0], t))}</div>'
-                       for c in CATEGORIES)
-        rows.append(f'<div class="ga-row" style="--band:{h + 12};--pw:{w};--rot:{tilt}deg">'
-                    f'<img class="ga-price" src="{s.rel}icons/shop/price_t{t}.webp" alt="{PRICES[t]} souls" '
-                    f'loading="lazy">{cols}</div>')
-    out = [f'<div class="gs-board all"><div class="ga-head" role="presentation"></div>{"".join(rows)}</div>']
+    rows = [(f'Tier {t}', str(PRICES[t]), _cols(s, t)) for t in (1, 2, 3, 4)]
     if brawl:
-        cols = ''.join(f'<div class="ga-col {c[0]}" data-label="{c[2]}">{s.cards_html(s.group(c[0], 0, brawl), 4)}</div>'
-                       for c in CATEGORIES)
-        out.append('<h2 class="ga-title">Street Brawl legendaries <small>T5 · draft only</small></h2>'
-                   f'<div class="gs-board extra"><div class="ga-row">{cols}</div></div>')
-    if unsold:                  # what another item leaves in the slot (m_bNotPurchasable)
-        out.append('<h2 class="ga-title">Not for sale</h2>'
-                   f'<div class="gs-board extra"><div class="ga-flow">{s.cards_html(sorted(unsold, key=_name))}</div></div>')
+        rows.append(('Tier 5', 'Street Brawl draft', _cols(s, 0, brawl, 4)))
+    out = [board(rows, 'three', _head())]
     # an item the game never drew is one it never released (Stabilizing Tripod: disabled since the first build we
     # have, no art): a shelf of its own, apart from what was sold and removed (owner 2026-10-21, question 12)
     unreleased = [e for e in gone if not entity_icon(e['file'], e['id'], 'item', s.rel)]
     removed = [e for e in gone if e not in unreleased]
-    if removed:
-        out.append('<h2 class="ga-title">Removed or disabled</h2>'
-                   f'<div class="gs-board extra gone"><div class="ga-flow">{s.cards_html(sorted(removed, key=_name), 1)}</div></div>')
-    if unreleased:
-        out.append('<h2 class="ga-title">Never released</h2>'
-                   f'<div class="gs-board extra gone"><div class="ga-flow">{s.cards_html(sorted(unreleased, key=_name), 1)}</div></div>')
+    # "Not for sale": what another item leaves in the slot (m_bNotPurchasable)
+    for title, items, tier, cls in (('Not for sale', unsold, None, ''), ('Removed or disabled', removed, 1, ' gone'),
+                                    ('Never released', unreleased, 1, ' gone')):
+        if items:
+            out.append(f'<h2 class="gs-shelf">{title}</h2><div class="gs-board extra{cls}"><div class="gs-col">'
+                       f'{s.cards_html(sorted(items, key=_name), tier)}</div></div>')
     return f'<section class="gs-page all" data-page="all" hidden>{"".join(out)}</section>'
 
 
 def game_shop_html(shop: list[dict], brawl: list[dict], gone: list[dict], cards: dict, rel: str,
                    used_in: dict[str, list[str]], tier_of, slot_of, broker: list[dict] = (),
                    unsold: list[dict] = ()) -> tuple[str, str]:
-    """The whole shop: (page html, tooltips json). Tabs + three catalog pages + All Items + the Broker's."""
+    """The whole shop: (page html, tooltips json). Tabs, a page per category, All Items, the Broker's."""
     s = Shop(shop, cards, rel, used_in, tier_of, slot_of)
     every = [*shop, *brawl, *broker, *unsold, *gone]
     names = {e['id']: _name(e) for e in every}

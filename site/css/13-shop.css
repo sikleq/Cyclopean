@@ -1,8 +1,8 @@
-/* ---------- 12. Items index: the game's shop — tabs, Fairfax / Curiosity / MPS catalogs, All Items ----------
-   Geometry in the game's design px (a catalog is 1120 x 960, builders/game_shop.py); --u turns one into
-   css px at the board's width, so the shop fills the page like the game's UI fills the screen. Narrow
-   boards stack the tiers at the cards' real size. Performance: hover changes the classes of a few cards
-   only; the rest dim under ONE overlay (not a filter on every card), cards are layout-contained. */
+/* ---------- 12. Items index: the game's shop - tabs and the game's cards, a line per tier ----------
+   --u turns one of the game's design px into css px (builders/game_shop.py): a card is 76 x 114 of them. A board's
+   width holds 19 cards in a line (the longest tier, Weapon's third), so a category stands on one screen.
+   Performance: hover changes the classes of a few cards only; the rest dim under ONE overlay (not a filter on every
+   card), cards are layout-contained. */
 .gshop { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; }
 .gs-tabs { flex: 0 0 66px; display: flex; flex-direction: column; gap: 8px; padding-top: 6px;
   position: sticky; top: calc(var(--nav-h) + 8px); z-index: 2; }
@@ -30,45 +30,26 @@
 .gs-page[hidden] { display: none; }
 @keyframes gs-in { from { opacity: 0; transform: translateY(-20px); } }
 /* a board: the page's art in our frame; ::after is the one dimming layer of a hover */
-.gs-board { --u: calc(100cqw / 1120); position: relative; isolation: isolate; background: var(--bg-panel) 0 0 / 100% 100% no-repeat;
-  box-shadow: 0 0 0 var(--px) var(--frame-line), 0 10px 24px var(--shadow-deep); }
+.gs-board { --u: clamp(.8px, 100cqw / 1790, 1px); position: relative; isolation: isolate; padding: 0 12px; background: var(--bg-panel);
+  box-shadow: 0 0 0 var(--px) var(--frame-line); }
 .gs-board::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--gs-dim);
   opacity: 0; transition: opacity .1s; }
 .gs-board.hovering::after { opacity: 1; }
-.gs-board.cat { aspect-ratio: 1120 / 960; }
-.gs-page.w .gs-board { background-image: url(icons/shop/bg_w.webp); }
-.gs-page.s .gs-board { background-image: url(icons/shop/bg_s.webp); }
-.gs-page.v .gs-board { background-image: url(icons/shop/bg_v.webp); }
-.gs-tier { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
-  width: calc(var(--n) * 82 * var(--u)); display: flex; flex-wrap: wrap; }
-/* the price on the black tape painted into the page (CostLabel: VALVEPulp in shardColor) */
-.gs-price { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); transform: translate(-50%, -50%);
-  font: 600 calc(var(--fs) * var(--u)) / 1 "Fredoka", var(--font-ui); color: var(--gs-price); pointer-events: none; }
-/* All Items (showingAllItems): header strip, three paper columns, a row per tier under its price sticker */
-.gs-board.all { background-image: url(icons/shop/bg_all.webp); padding: calc(8 * var(--u)) 0 calc(16 * var(--u)); }
-.ga-head { height: calc(90 * var(--u)); background: var(--gs-head-bg) url(icons/shop/all_head.webp) center / 98% 100% no-repeat; }
-.ga-row { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 calc(12 * var(--u));
-  padding-top: calc(var(--band, 0) * var(--u)); border-top: calc(2 * var(--u)) solid var(--gs-row-line); }
-.ga-head + .ga-row, .gs-board.extra .ga-row { border-top: 0; }
-.ga-price { position: absolute; left: calc(8 * var(--u)); top: calc(6 * var(--u)); width: calc(var(--pw) * var(--u)); height: auto;
-  transform: rotate(var(--rot)); pointer-events: none; }
-/* the Broker's tab: a plain panel, a line per tier with the categories side by side; 19 cards (6 + 6 + 7) and the
-   tier's cell fill the width, so his whole stock stands on one screen */
-.gbk-note { margin: 0 0 8px; font: var(--fs-sm)/1.4 var(--font-ui); color: var(--label); }
-.gs-board.brk { --u: clamp(.8px, 100cqw / 1790, 1px); padding: 0 12px; }
-.gbk-row { display: grid; grid-template-columns: 64px 6fr 6fr 7fr; column-gap: 12px; padding: 6px 0; border-top: 1px solid var(--grid); }
-.gbk-head { border-top: 0; padding: 10px 0 6px; font: 600 var(--fs-sm)/1 var(--font-ui); }
-.gbk-head span { padding-left: 3px; }
-.gbk-head .w { color: var(--gs-tab-w); } .gbk-head .s { color: var(--gs-tab-s); } .gbk-head .v { color: var(--gs-tab-v); }
-.gbk-tier { align-self: center; display: flex; flex-direction: column; gap: 5px; font: var(--fs-sm)/1 var(--font-ui); color: var(--label); }
-.gbk-tier b { font-size: var(--fs-base); color: var(--text-bright); }
-.gbk-col { display: flex; flex-wrap: wrap; align-content: flex-start; }
-.ga-col { display: flex; flex-wrap: wrap; align-content: flex-start; padding: calc(6 * var(--u)) calc(11 * var(--u)); }
-.ga-flow { display: flex; flex-wrap: wrap; padding: calc(8 * var(--u)) calc(23 * var(--u)); }
-/* ours, below the game's page: Street Brawl's T5 and the items no longer sold */
-.ga-title { margin: 22px 0 10px; font-size: var(--fs-xl); }
-.ga-title small { font: 500 var(--fs-sm)/1 var(--font-ui); color: var(--label); margin-left: 8px; }
-.gs-board.extra { background: var(--bg-panel); content-visibility: auto; contain-intrinsic-size: auto 400px; }
+.gs-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; padding: 6px 0; border-top: 1px solid var(--grid); }
+.gs-board.three .gs-row { grid-template-columns: 64px 7fr 6fr 6fr; }
+.gs-page.b .gs-row { grid-template-columns: 64px 6fr 6fr 7fr; }      /* his longest lines: 6, 6 and 7 cards */
+.gs-row:first-child { border-top: 0; }
+.gs-head { padding: 10px 0 6px; font: 600 var(--fs-sm)/1 var(--font-ui); }
+.gs-head span { padding-left: 3px; }
+.gs-head .w { color: var(--gs-tab-w); } .gs-head .s { color: var(--gs-tab-s); } .gs-head .v { color: var(--gs-tab-v); }
+.gs-tier { align-self: center; display: flex; flex-direction: column; gap: 5px; font: var(--fs-sm)/1.1 var(--font-ui); color: var(--label); }
+.gs-tier b { font-size: var(--fs-base); color: var(--text-bright); }
+.gs-tier .souls { color: var(--gs-price); }
+.gs-col { display: flex; flex-wrap: wrap; align-content: flex-start; }
+.gs-note { margin: 0 0 8px; font: var(--fs-sm)/1.4 var(--font-ui); color: var(--label); }
+/* below All Items: not for sale, no longer sold, never released */
+.gs-shelf { margin: 22px 0 10px; font-size: var(--fs-xl); }
+.gs-board.extra { padding: 6px 12px; content-visibility: auto; contain-intrinsic-size: auto 400px; }
 .gs-board.gone .gcard { opacity: .7; }
 /* a card (CitadelShopMod 76 x 114): paper of its category and tier cut to the torn silhouette, the item's
    art on top (passive: square, torn edge; active: round under an arched card), the name below */
@@ -133,33 +114,15 @@
 .gt-stats { margin-top: 8px; }
 .gt-comp, .gt-last { margin-top: 8px; font-size: var(--fs-sm); }
 .gt-comp b, .gt-last b { margin-right: 4px; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--label); }
-/* a narrow board (phones): no page art scaling, the tiers stack at the game's real card size */
-@container gshop (max-width: 820px) {     /* below this the names would drop under 11px */
-  .gs-board { --u: 1px; }
-  .gs-board.cat { aspect-ratio: auto; display: flex; flex-direction: column; padding: 6px 0 14px; }
-  .gs-page.w .gs-board { background: var(--gs-paper-w); }
-  .gs-page.s .gs-board { background: var(--gs-paper-s); }
-  .gs-page.v .gs-board { background: var(--gs-paper-v); }
-  .gs-price { position: static; transform: none; align-self: flex-start; margin: 12px 0 2px 10px; padding: 4px 12px;
-    font-size: 22px; background: var(--gs-ink); }
-  .gs-tier { position: static; width: auto; padding: 0 6px; }
-  .gs-tier:last-child { margin: 0 6px; padding: 6px 0; background: var(--gs-ink); }
-  .ga-head { display: none; }
-  /* one flow of cards under the tier's line: their paper tells the category, the head is its colour key */
-  .gbk-row { display: flex; flex-wrap: wrap; column-gap: 0; }
-  .gbk-head { column-gap: 12px; }
-  .gbk-head span:first-child { display: none; }
-  .gbk-row:nth-child(2) { border-top: 0; }
-  .gbk-tier { flex: 0 0 100%; flex-direction: row; align-items: baseline; gap: 8px; margin: 4px 3px 6px; }
-  .gbk-col { display: contents; }
-  .gs-board.all { background: var(--bg-panel); }
-  .ga-row { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--band, 0) * 1px); }
-  .gs-board.all .ga-col.w { background: var(--gs-paper-w); }
-  .gs-board.all .ga-col.s { background: var(--gs-paper-s); }
-  .gs-board.all .ga-col.v { background: var(--gs-paper-v); }
-  .ga-col::before { content: attr(data-label); flex: 0 0 100%; margin: 2px 3px 4px; font: 600 var(--fs-xs)/1 var(--font-ui);
-    text-transform: uppercase; letter-spacing: .08em; color: var(--gs-ink); }
-  .gs-board.extra .ga-col::before { color: var(--label); }     /* no paper under Street Brawl */
+/* a narrow board (phones): one flow of cards under the tier's line; their paper tells the category, the head is its
+   colour key */
+@container gshop (max-width: 820px) {
+  .gs-board .gs-row, .gs-board.three .gs-row { display: flex; flex-wrap: wrap; column-gap: 0; }
+  .gs-board .gs-head { column-gap: 12px; }
+  .gs-head span:first-child { display: none; }
+  .gs-head + .gs-row { border-top: 0; }
+  .gs-tier { flex: 0 0 100%; flex-direction: row; align-items: baseline; gap: 8px; margin: 4px 3px 6px; }
+  .gs-row .gs-col { display: contents; }
 }
 @media (max-width: 760px) {
   .gshop { flex-direction: column; }

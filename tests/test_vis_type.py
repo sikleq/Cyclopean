@@ -28,7 +28,6 @@ BRAND_STEPS = {'brand'}
 # The only sizes that are not steps: the shop draws the game's own panel at the game's sizes in its design px
 # (docs/shop.md: CostLabel, card names, the imbue strip, the tooltip's head in its stand-in fonts).
 NOT_A_STEP = {
-    '.gs-price': "the price on the painted tape: the game's CostLabel size per tier (game_shop.PRICE_SIZE), in design px",
     '.gc-nm': "a shop card's name: the game's 15 design px, shrunk to fit by scripts.js like the game's text-overflow",
     '.gc-imb': "the imbue strip on a card: the game's 12 design px",
     '.gt-name': "the item tooltip's name: the game's size in its stand-in font (Archivo Narrow)",

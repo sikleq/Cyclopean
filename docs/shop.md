@@ -1,10 +1,13 @@
 # Items page = the game's shop
 
-`items/index.html` is drawn like Deadlock's in-game shop: tabs on the left (All Items, Weapon, Spirit,
-Vitality, the game's order), each category a catalog page — Weapon "Fairfax · Artillery bought and
-sold", Vitality "MPS · Mystic Pharmaceutical Stores", Spirit "Curiosity Catalog № 777". Code:
-`builders/game_shop.py` (tabs, catalogs, tooltips), `builders/shop_page.py` (the All Items tab),
+`items/index.html` has the game's shop tabs on the left (All Items, Weapon, Spirit, Vitality, the game's order; the
+Christmas Broker while the game has his items) and the game's cards, a line per tier with its price at the left. Code:
+`builders/game_shop.py` (tabs, boards, tooltips), `builders/shop_page.py` (which item goes where),
 `site/css/13-shop.css`, `site/js/05-shop.js` (`gshop`).
+
+Until 2026-12-23 every category was the game's full catalog page ("Fairfax", "MPS", "Curiosity Catalog" with painted
+price tapes) as wide as the window, All Items a paper board two screens long. The owner: "simplify it, everything is
+too huge". The page art (`icons/shop/bg_*`, `all_head`, `price_t*`) is no longer drawn; the files are still there.
 
 ## Where it comes from (tracker, `game/citadel/pak01_dir/panorama/`)
 
@@ -21,32 +24,14 @@ sold", Vitality "MPS · Mystic Pharmaceutical Stores", Spirit "Curiosity Catalog
 There is no shop JavaScript in the game: order, states and tooltips are native code. Cards in a tier
 are in name order (checked against the game, 2026-10-03).
 
-## Geometry (the game's design px; the catalog is 1120 x 960)
+## Boards
 
-The page art (`catalog_shop_bg_*`) already holds the logo, the tier frames, "TIER N" and the dark
-"Experts only" box; the cards are laid over it.
-
-| Tier row (x, y, width) | Weapon | Spirit | Vitality |
-|---|---|---|---|
-| T1 | 44, 120, 500 | same | same |
-| T2 | 510, 10, 540 | same | same |
-| T3 | 44, 480, **600** | 44, 480, 500 | 44, 480, 500 |
-| T4 | **674**, 480, 400 | 510, 480, 560 | 510, 480, 550 |
-
-- T2 and T4 rows sit 20px further right; the first card is 25px right of the row and 68px below it.
-- A card is 76 x 114 with a 3px margin (pitch 82 x 120): 5 / 6 / 7 / 4 per row on Fairfax, 5 / 6 / 5 / 6
-  on the other two — the same as the game.
-- The price sits on the black tape painted into the art (`game_shop.PRICE_AT`, measured on the art).
-- The board fills the page's width (`--u` = 1 design px = board width / 1120, in our frame); below 820px
-  the tiers stack at the game's real card size on the page's paper colour.
-
-## All Items
-
-The game's `showingAllItems`: `catalog_shop_filter_bg` (three paper columns), the header strip
-`shop_filtered_tree_header_full` ("WEAPON Stock up! · Spirit Big deal! · Vitality Feel good!"), a row per
-tier with its price sticker (`pricetag_tier1..4`: §800, §1600, §3200 and the "Premium Quality §6400"
-star; 100 x 45 tilted -2°, 5°, -3°, the star upright) and three columns of the same cards, 4 a row.
-Ours below it: Street Brawl's draft-only T5 (dark cards) and the items no longer sold.
+- `--u` is one of the game's design px in css px: 0.8 to 1, so that 19 cards (Weapon's tier 3, the longest line) fill the
+  board's width. A card is 76 x 114 with a 3px margin.
+- A category: a line per tier, all four on one screen. All Items: the same lines with the three categories side by side
+  (7 + 6 + 6 cards), then Street Brawl's draft-only T5 on the dark cards. Below it "Not for sale", "Removed or disabled",
+  "Never released".
+- Below 820px a tier is one flow of cards under its line, four in a row on a phone; the card's paper tells the category.
 
 ## Christmas Broker (a tab while the game has his items, build 6938)
 
@@ -55,12 +40,10 @@ Items with `m_eChristmasBrokerTier` "are offered by the Broker during the match 
 `m_nChristmasBrokerItemPricePerTier` (0) and come at `m_flChristmasBrokerStockMinutesPerTier` (7 / 14 / 21 / 28 min),
 both in `generic_data.vdata`; `pipeline/abilities.shop_terms` writes `broker` (the minute) and `cost` into the card.
 The game shows them on their own tab (`EShopTab_ChristmasBroker`, `.showingChristmasBroker`): All Items' paper and
-columns, "Tier N - time" instead of the price sticker. Ours (`game_shop.broker_page`, `#broker`) is a plain small panel
-with a line per tier, the whole stock on one screen (owner 2026-12-22: the game's size was "too huge"). It goes when
+columns, "Tier N - time" instead of the price sticker. Ours (`game_shop.broker_page`, `#broker`) is a board like the
+others with that time in place of the price. It goes when
 no live item has a Broker tier. Items with `m_bNotPurchasable` (White Elephant's gift, the hatched Six Geese) are "Not
 for sale" under All Items. Neither kind is in the catalogs, Item Stats or the home count (`shop_page.on_sale`).
-
-`tests/test_broker_items.py` also holds that every catalog tier fits its painted box.
 
 ## A card and hover
 
