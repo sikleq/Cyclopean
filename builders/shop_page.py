@@ -1,9 +1,16 @@
 """Items index = the game's shop. This module sorts the items the way the shop does — on sale (tiers 1-4),
-Street Brawl's draft-only T5, no longer sold — and hands them to builders/game_shop.py, which draws the
+the Christmas Broker's, Street Brawl's draft-only T5, not for sale, no longer sold — and hands them to builders/game_shop.py, which draws the
 tabs, the three category catalogs and All Items."""
 from __future__ import annotations
 
 SHOP_TIERS = (1, 2, 3, 4)
+
+
+def on_sale(info: dict) -> bool:
+    """The shop sells the item now (`info`: its card's `item`): tiers 1-4, not disabled, not Street Brawl's draft, not
+    the Broker's, not what another item leaves in the slot (pipeline/abilities.shop_terms)."""
+    return (str(info.get('tier')) in map(str, SHOP_TIERS) and not info.get('disabled') and not info.get('street_brawl')
+            and 'broker' not in info and not info.get('not_sold'))
 
 
 def _used_in(items: list[dict], cards: dict) -> dict[str, list[str]]:
@@ -29,7 +36,10 @@ def shop_html(items: list[dict], cards: dict, rel: str) -> tuple[str, str]:
 
     live = [e for e in items if e.get('alive') and not e.get('disabled') and not info(e).get('disabled')]
     brawl = [e for e in live if info(e).get('street_brawl') or tier(e) == 5]
-    shop = [e for e in live if e not in brawl and tier(e) in SHOP_TIERS]
-    gone = [e for e in items if e not in shop and e not in brawl]
+    broker = [e for e in live if 'broker' in info(e)]
+    unsold = [e for e in live if info(e).get('not_sold')]
+    apart = brawl + broker + unsold
+    shop = [e for e in live if e not in apart and tier(e) in SHOP_TIERS]
+    gone = [e for e in items if e not in shop and e not in apart]
     from .game_shop import game_shop_html
-    return game_shop_html(shop, brawl, gone, cards, rel, _used_in(shop + brawl, cards), tier, slot)
+    return game_shop_html(shop, brawl, gone, cards, rel, _used_in(shop + apart, cards), tier, slot, broker, unsold)

@@ -140,12 +140,20 @@ def fmt_prop(tok, prop, value, aid, bonus=False, magnitude=False) -> str:
     return f'{pre}{v}{post}'
 
 
+# What the game writes into a text during a match only: "{s:ability_status}" is the item's own `<id>_status` line ("On
+# your Naughty List: Haze"), empty outside one. No value of the item, so it reads as nothing (6938: five Christmas
+# items ended in the word "ability_status")
+MATCH_STATE = frozenset({'ability_status'})
+
+
 def fill_values(text: str, values: dict[str, str], missing=None) -> str:
     """`text` with each {s:Prop} replaced by its value as the tooltip prints it, markup kept. `missing(name)`: what a
     token with no value reads (default: its name). The text's unit is written once: "+{s:Radius}m" with "2m" is
     "+2m", "{s:BonusMoveSpeed} m/s" with "1.2m" is "1.2 m/s"."""
     def value(m: re.Match) -> str:
         v = values.get(m.group(1))
+        if v is None and m.group(1) in MATCH_STATE:
+            return ''
         if v is None:
             return m.group(1) if missing is None else missing(m.group(1))
         # "+{s:Radius}m" with a value that already ends in m: the unit once ("+2m", not "+2mm")
@@ -336,6 +344,43 @@ def card(aid: str, a: dict, tok: dict[str, str], kind: str, owner: str | None, f
     }
 
 
+def is_true(v) -> bool:
+    return str(v).lower() in ('true', '1')
+
+
+def broker_tier(a: dict) -> int | None:
+    """The tier the Christmas Broker offers this item at (m_eChristmasBrokerTier), None for any other item."""
+    t = str(a.get('m_eChristmasBrokerTier') or '').rsplit('_', 1)[-1]
+    return int(t) if t.isdigit() and int(t) else None
+
+
+def sold_in_shop(a: dict) -> bool:
+    """The item has a shop price. The Broker's items "are offered by the Broker during the match and cannot be bought in
+    the shop" (Citadel_Shop_ChristmasBrokerItems_Note), and m_bNotPurchasable is what another item leaves in the slot
+    (White Elephant's gift, the hatched Six Geese): their m_iItemTier is no price (6938: 69 items stood in the shop
+    for 800-6400 souls)."""
+    return broker_tier(a) is None and not is_true(a.get('m_bNotPurchasable'))
+
+
+def shop_terms(a: dict, generic: dict) -> dict:
+    """How a player gets the item, from its record and the same build's generic_data: {'cost'} in the shop, {'broker':
+    the minute the Broker stocks its tier, 'cost': his price} or {'not_sold': True}."""
+    def at(field: str, i: int):
+        row = generic.get(field) or []
+        return row[i] if i < len(row) else None
+    bt = broker_tier(a)
+    if bt is not None:
+        minute = at('m_flChristmasBrokerStockMinutesPerTier', bt)
+        if minute is None:
+            raise ValueError(f'Broker tier {bt} has no stock time in generic_data')
+        return {'broker': float(minute), 'cost': at('m_nChristmasBrokerItemPricePerTier', bt) or 0}
+    if not sold_in_shop(a):
+        return {'not_sold': True}
+    tier = str(a.get('m_iItemTier') or '').replace('EModTier_', '')
+    cost = at('m_nItemPricePerTier', int(tier)) if tier.isdigit() else None
+    return {} if cost is None else {'cost': cost}
+
+
 def corrupted_penalties(generic: dict, tok: dict[str, str]) -> dict[str, str]:
     """The game's name of each Corrupted penalty (generic_data m_vecCorruptedPenaltyDefs: m_strName -> its first
     shown effect's m_strLocTokenOverride -> that token's label): an item's "Excluded Penalties TechDuration" is
@@ -374,14 +419,12 @@ def last_cards(have: set[str], fmap: dict) -> dict[str, dict]:
         abilities = cache.vdata(b.commit, tracker.SCRIPTS + 'abilities.vdata')
         tok = loc.tokens(b.commit)
         generic = cache.vdata(b.commit, tracker.SCRIPTS + 'generic_data.vdata')
-        prices = generic.get('m_nItemPricePerTier') or []
         for e in group:
             a = abilities.get(e['id'])
             if not isinstance(a, dict):
                 continue
             c = card(e['id'], a, tok, 'item', None, fmap)
-            if c['item'] and c['item']['tier'].isdigit() and int(c['item']['tier']) < len(prices):
-                c['item']['cost'] = prices[int(c['item']['tier'])]
+            c['item'].update(shop_terms(a, generic))
             c['last'] = [build, b.date[:10]]
             out[e['id']] = c
     return out
@@ -393,7 +436,6 @@ def build() -> dict:
     heroes = cache.vdata(head.commit, tracker.SCRIPTS + 'heroes.vdata')
     abilities = cache.vdata(head.commit, tracker.SCRIPTS + 'abilities.vdata')
     generic = cache.vdata(head.commit, tracker.SCRIPTS + 'generic_data.vdata')
-    prices = generic.get('m_nItemPricePerTier') or []
     owners = hero_bound_abilities(heroes, abilities)
     shared = shared_abilities(heroes)
     fmap = labels.field_map()
@@ -411,8 +453,8 @@ def build() -> dict:
             continue
         c = card(aid, a, tok, kind, owners.get(aid), fmap)
         c['slot'] = slots.get(aid, '').replace('ESlot_', '')
-        if c['item'] and c['item']['tier'].isdigit() and int(c['item']['tier']) < len(prices):
-            c['item']['cost'] = prices[int(c['item']['tier'])]
+        if c['item']:
+            c['item'].update(shop_terms(a, generic))
         out[aid] = c
     out.update(last_cards(set(out), fmap))
     OUT.write_text(json.dumps({'build': head.build, 'abilities': out,

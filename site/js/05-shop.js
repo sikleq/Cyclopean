@@ -4,7 +4,7 @@
     var root = document.querySelector('.gshop');
     if (!root) return;
     var tabs = root.querySelectorAll('.gs-tab'), pages = root.querySelectorAll('.gs-page');
-    var HASH = { all: 'all', w: 'weapon', s: 'spirit', v: 'vitality' }, TAB_KEY = 'cyclopean.shopTab', SND_KEY = 'cyclopean.shopSound';
+    var HASH = { all: 'all', w: 'weapon', s: 'spirit', v: 'vitality', b: 'broker' }, TAB_KEY = 'cyclopean.shopTab', SND_KEY = 'cyclopean.shopSound';
     function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode: not remembered */ } }
     function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
@@ -95,7 +95,8 @@
     // fallback font fit again in the real one
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
     function show(key, byUser) {
-      if (!HASH[key]) key = 'w';
+      // a remembered tab may be gone (the Broker's, once the game drops his items)
+      if (!HASH[key] || !root.querySelector('.gs-page[data-page="' + key + '"]')) key = 'w';
       pages.forEach(function (p) { p.hidden = p.getAttribute('data-page') !== key; });
       var page = root.querySelector('.gs-page[data-page="' + key + '"]');
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(page); });

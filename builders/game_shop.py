@@ -2,7 +2,8 @@
 category a catalog page drawn like the game's — Fairfax / MPS / Curiosity Catalog art from the VPK
 (tools/extract_shop_assets.py), four tier boxes where the game puts them, paper cards per category and
 tier, round cards for active items, the price on the tape — and All Items as the game draws it: three
-paper columns under their header strip, a price sticker per tier. Hovering a card dims the rest, lights
+paper columns under their header strip, a price sticker per tier — and, while the game has them, the
+Christmas Broker's items on their own tab, one line a tier. Hovering a card dims the rest, lights
 up what it builds from and into, shows the item's tooltip and plays the category's hover sound.
 
 Geometry is the game's own, in its design pixels (a catalog is 1120 x 960):
@@ -40,6 +41,8 @@ STICKERS = {1: (100, 45, -2), 2: (100, 45, 5), 3: (100, 55, -3), 4: (110, 110, 0
 # the game's fonts (VALVEOracle for names, VALVEPulp for prices) are not in the VPK: close free ones
 FONTS = ('Archivo+Narrow:wght@600;700', 'Fredoka:wght@600')      # families, joined to the site's request
 TIPS_FILE = 'shop-tips.json'
+# the line the game writes over that tab (Citadel_Shop_ChristmasBrokerItems_Note)
+BROKER_NOTE = 'These items are offered by the Broker during the match and cannot be bought in the shop.'
 
 
 def tier_box(cat: str, tier: int) -> tuple[int, int, int]:
@@ -51,6 +54,12 @@ def tier_box(cat: str, tier: int) -> tuple[int, int, int]:
 
 def price_at(cat: str, tier: int) -> tuple[int, int]:
     return PRICE_AT_WEAPON_T4 if (cat, tier) == ('w', 4) else PRICE_AT[tier]
+
+
+def clock(minutes: float) -> str:
+    """A match time: 7.0 -> '7:00'."""
+    sec = round(minutes * 60)
+    return f'{sec // 60}:{sec % 60:02d}'
 
 
 def _name(e: dict) -> str:
@@ -104,6 +113,8 @@ def tooltip_html(e: dict, card: dict | None, cat: str, rel: str, names: dict[str
     souls = icon('prop:souls', rel)
     price = (f'<span class="gt-cost"><img src="{esc(souls)}" alt="">{esc(cost)}</span>' if cost and souls
              else f'<span class="gt-cost">{esc(cost)}</span>' if cost else '')
+    if 'broker' in info:         # the game's ModBrokerTierLabel stands where the price does
+        price = f'<span class="gt-cost">Tier {esc(info.get("tier"))}</span>'
     links = []
     for label, ids in (('Upgrades from', info.get('components') or []), ('Upgrades to', up)):
         named = [names[i] for i in ids if i in names]
@@ -116,13 +127,15 @@ def tooltip_html(e: dict, card: dict | None, cat: str, rel: str, names: dict[str
             f'<div class="gt-body">{_section_rows(card, rel)}{"".join(links)}</div></div>')
 
 
-def tabs_html(rel: str) -> str:
+def tabs_html(rel: str, broker: bool = False) -> str:
     def tab(key: str, img: str, label: str, panel: str) -> str:
         return (f'<button class="gs-tab {key}" data-gs="{key}" data-panel="{panel}" data-tooltip="{label}" '
                 f'aria-label="{label}"><img src="{rel}icons/shop/tab_{img}.webp" alt=""></button>')
     # All Items plays the starred click, like the game's Builds / Popular / All Items tabs
     tabs = [tab('all', 'all', 'All Items', 'starred')] + [tab(k, art, f'{nm} Items', panel)
                                                          for k, _, nm, art, panel in CATEGORIES]
+    if broker:                  # below the categories, as in the game (#ChristmasBrokerNav)
+        tabs.append(tab('b', 'broker', 'Christmas Broker Items', 'starred'))
     sound = ('<button class="gs-sound on" data-tooltip="Shop sounds" aria-label="Shop sounds" aria-pressed="true">'
              '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/>'
              '<path class="w" d="M11 5.5c1 .8 1 4.2 0 5M12.8 4c1.9 1.6 1.9 6.4 0 8"/></svg></button>')
@@ -160,7 +173,24 @@ def catalog_page(s: Shop, cat: str) -> str:
             f'<div class="gs-board cat">{"".join(boxes)}</div></section>')
 
 
-def all_page(s: Shop, brawl: list[dict], gone: list[dict]) -> str:
+def broker_page(s: Shop, broker: list[dict]) -> str:
+    """The Christmas Broker's tab: his stock on one screen, a line per tier ("Tier N" and the match time he stocks it
+    at, the game's ShowBrokerStockTime) with the three categories side by side. The game puts it on All Items' paper
+    at full size; ours is plain and small (owner 2026-12-22: "simplify, everything is too huge")."""
+    head = ''.join(f'<span class="{c[0]}">{c[2]}</span>' for c in CATEGORIES)
+    rows = [f'<div class="gbk-row gbk-head"><span></span>{head}</div>']
+    for t in (1, 2, 3, 4):
+        mine = [e for e in broker if s.tier_of(e) == t]
+        if not mine:
+            continue
+        cols = ''.join(f'<div class="gbk-col">{s.cards_html(s.group(c[0], t, mine))}</div>' for c in CATEGORIES)
+        at = clock(s.cards[mine[0]['id']]['item']['broker'])
+        rows.append(f'<div class="gbk-row"><div class="gbk-tier"><b>Tier {t}</b><span>{at}</span></div>{cols}</div>')
+    return (f'<section class="gs-page b" data-page="b" hidden><p class="gbk-note">{esc(BROKER_NOTE)}</p>'
+            f'<div class="gs-board brk">{"".join(rows)}</div></section>')
+
+
+def all_page(s: Shop, brawl: list[dict], gone: list[dict], unsold: list[dict] = ()) -> str:
     """All Items (the game's showingAllItems): the header strip over three paper columns Weapon / Spirit /
     Vitality, a row per tier under its price sticker. Then ours: Street Brawl's draft-only T5 and the
     items no longer sold."""
@@ -178,6 +208,9 @@ def all_page(s: Shop, brawl: list[dict], gone: list[dict]) -> str:
                        for c in CATEGORIES)
         out.append('<h2 class="ga-title">Street Brawl legendaries <small>T5 · draft only</small></h2>'
                    f'<div class="gs-board extra"><div class="ga-row">{cols}</div></div>')
+    if unsold:                  # what another item leaves in the slot (m_bNotPurchasable)
+        out.append('<h2 class="ga-title">Not for sale</h2>'
+                   f'<div class="gs-board extra"><div class="ga-flow">{s.cards_html(sorted(unsold, key=_name))}</div></div>')
     # an item the game never drew is one it never released (Stabilizing Tripod: disabled since the first build we
     # have, no art): a shelf of its own, apart from what was sold and removed (owner 2026-10-21, question 12)
     unreleased = [e for e in gone if not entity_icon(e['file'], e['id'], 'item', s.rel)]
@@ -192,17 +225,20 @@ def all_page(s: Shop, brawl: list[dict], gone: list[dict]) -> str:
 
 
 def game_shop_html(shop: list[dict], brawl: list[dict], gone: list[dict], cards: dict, rel: str,
-                   used_in: dict[str, list[str]], tier_of, slot_of) -> tuple[str, str]:
-    """The whole shop: (page html, tooltips json). Tabs + three catalog pages + All Items."""
+                   used_in: dict[str, list[str]], tier_of, slot_of, broker: list[dict] = (),
+                   unsold: list[dict] = ()) -> tuple[str, str]:
+    """The whole shop: (page html, tooltips json). Tabs + three catalog pages + All Items + the Broker's."""
     s = Shop(shop, cards, rel, used_in, tier_of, slot_of)
-    every = shop + brawl + gone
+    every = [*shop, *brawl, *broker, *unsold, *gone]
     names = {e['id']: _name(e) for e in every}
     tips = {e['id']: tooltip_html(e, cards.get(e['id']), s.cat(e), rel, names, used_in.get(e['id'], []))
             for e in every}
-    pages = ''.join(catalog_page(s, c[0]) for c in CATEGORIES) + all_page(s, brawl, gone)
+    pages = ''.join(catalog_page(s, c[0]) for c in CATEGORIES) + all_page(s, brawl, gone, unsold)
+    if broker:
+        pages += broker_page(s, broker)
     sounds = ' '.join(f'{k}:{n}' for k, n in HOVER_SOUNDS.items())
     # pages start hidden and the script opens one; without the script they all show
     noscript = '<noscript><style>.gs-page[hidden] { display: block; }</style></noscript>'
     html = (f'{noscript}<div class="gshop" data-sfx="{rel}sounds/shop/" data-tips="{TIPS_FILE}" '
-            f'data-hover="{sounds}">{tabs_html(rel)}<div class="gs-pages">{pages}</div></div>')
+            f'data-hover="{sounds}">{tabs_html(rel, bool(broker))}<div class="gs-pages">{pages}</div></div>')
     return html, json.dumps(tips, ensure_ascii=False, separators=(',', ':'))

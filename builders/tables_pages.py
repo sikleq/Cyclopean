@@ -659,9 +659,11 @@ def items_table() -> str:
         return (f'<td class="name" data-col="name" data-sort="{esc(it["name"])}"><a href="{rel}items/'
                 f'{esc(it["id"].removeprefix("upgrade_"))}.html">{img_html}<span class="nm">{esc(it["name"])}</span>{act}</a></td>')
 
+    from .shop_page import on_sale
+
     def in_shop(it) -> bool:
         info = (cards.get(it['id']) or {}).get('item') or {}
-        return not info.get('street_brawl') and not info.get('disabled') and (it['values'].get('tier') or 0) <= 4
+        return on_sale(info)
 
     # ONE table of the shop (owner, 2026-10-03; Sloppy's Mana Items): Weapon → Spirit → Vitality, each by
     # tier; chips filter by category, tier and kind, the columns no shown row fills hide (scripts.js

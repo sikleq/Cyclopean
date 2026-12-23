@@ -115,6 +115,7 @@
   --gs-tab-w: #e4b20c;    --gs-tab-w-2: #a37406;   --gs-tab-w-hi: #fdde6f;
   --gs-tab-s: #b866de;    --gs-tab-s-2: #762f97;   --gs-tab-s-hi: #e59dff;
   --gs-tab-v: #a5ce3c;    --gs-tab-v-2: #5e7b12;   --gs-tab-v-hi: #cbf85b;
+  --gs-tab-b: #c43a3a;    --gs-tab-b-2: #801e1e;   --gs-tab-b-hi: #f06e6e;    /* #ChristmasBrokerNav */
   --gs-card-shadow: rgba(0, 0, 0, 0.44);     /* box-shadow 2px 2px 12px #0007 */
   --gs-imbue-bg: rgba(16, 19, 13, 0.72);
   --gs-tip-bg: #1d1c1a;

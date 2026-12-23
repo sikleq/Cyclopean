@@ -30,7 +30,7 @@ import time
 from collections import Counter
 from difflib import SequenceMatcher
 
-from .abilities import css_class, is_speed
+from .abilities import css_class, is_speed, sold_in_shop
 from .hero_table import history_changes
 from .semantics import direction, humanize, polarity
 from . import cache, loc, tracker
@@ -91,6 +91,11 @@ def _num(v):
 def _tier(item: dict) -> int | None:
     t = str(item.get('m_iItemTier') or '')
     return int(t.rsplit('_', 1)[-1]) if t.rsplit('_', 1)[-1].isdigit() else None
+
+
+def _cost(item: dict, tier: int | None, prices: list) -> float | None:
+    """The shop's price of the item's tier; None for one the shop does not sell (the Broker's, abilities.sold_in_shop)."""
+    return float(prices[tier]) if tier is not None and tier < len(prices) and sold_in_shop(item) else None
 
 
 def _conditional(d: dict) -> bool:
@@ -168,7 +173,7 @@ def evaluate(item: dict, prices: list) -> dict:
     """Every number the item's card shows in this build, by column key (an absent one is not listed).
     A build whose item has no tooltip sections yet reads all its properties."""
     tier = _tier(item)
-    out = {'tier': tier, 'cost': float(prices[tier]) if tier is not None and tier < len(prices) else None}
+    out = {'tier': tier, 'cost': _cost(item, tier, prices)}
     props = item.get('m_mapAbilityProperties') or {}
     order = shown_props(item) if item.get('m_vecTooltipSectionInfo') else [(p, '') for p in props]
     for prop, section in order:
@@ -186,7 +191,7 @@ def snapshot(item: dict, prices: list) -> dict:
     """What history tracks of one build: tier, cost and EVERY number of the item by property name, on the
     card or not — a property later listed on the card, or later feeding another stat key, keeps its past."""
     tier = _tier(item)
-    out = {'tier': tier, 'cost': float(prices[tier]) if tier is not None and tier < len(prices) else None}
+    out = {'tier': tier, 'cost': _cost(item, tier, prices)}
     for prop, d in (item.get('m_mapAbilityProperties') or {}).items():
         if isinstance(d, dict):
             v = _num(d.get('m_strValue'))
@@ -461,8 +466,8 @@ def _is_shop_item(iid: str, item: dict) -> bool:
 
 
 def in_shop(item: dict) -> bool:
-    """Sold in the shop now: tier I-IV, not Street Brawl's draft-only tier V, not disabled."""
-    return ((_tier(item) or 9) <= 4 and 'StreetBrawl' not in str(item.get('m_eAbilityRequirements') or '')
+    """Sold in the shop now: tier I-IV, not Street Brawl's draft-only tier V, not the Broker's, not disabled."""
+    return (sold_in_shop(item) and (_tier(item) or 9) <= 4 and 'StreetBrawl' not in str(item.get('m_eAbilityRequirements') or '')
             and str(item.get('m_bDisabled')).lower() not in ('true', '1'))
 
 

@@ -11,12 +11,13 @@
   background: linear-gradient(90deg, var(--t2), var(--t));
   -webkit-mask: url(icons/shop/tab_shape.webp) 0 0 / 60px 185px no-repeat; mask: url(icons/shop/tab_shape.webp) 0 0 / 60px 185px no-repeat;
   transition: height .2s ease-in-out, width .2s ease-in-out; }
-.gs-tab img { width: 46px; height: 46px; }
+.gs-tab img { width: 46px; height: 46px; object-fit: contain; }
 .gs-tab:hover { background: linear-gradient(90deg, var(--t), var(--th)); }
 .gs-tab.on { width: 66px; height: 200px; background: var(--t); }
 .gs-tab.w { --t: var(--gs-tab-w); --t2: var(--gs-tab-w-2); --th: var(--gs-tab-w-hi); }
 .gs-tab.s { --t: var(--gs-tab-s); --t2: var(--gs-tab-s-2); --th: var(--gs-tab-s-hi); }
 .gs-tab.v { --t: var(--gs-tab-v); --t2: var(--gs-tab-v-2); --th: var(--gs-tab-v-hi); }
+.gs-tab.b { --t: var(--gs-tab-b); --t2: var(--gs-tab-b-2); --th: var(--gs-tab-b-hi); }
 .gs-sound { width: 40px; height: 40px; margin: 4px 0 0 10px; padding: 9px; border: 0; cursor: pointer;
   background: var(--bg-panel-2); color: var(--text-dim); box-shadow: 0 0 0 2px var(--frame-line); }
 .gs-sound svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 0; }
@@ -51,6 +52,17 @@
 .ga-head + .ga-row, .gs-board.extra .ga-row { border-top: 0; }
 .ga-price { position: absolute; left: calc(8 * var(--u)); top: calc(6 * var(--u)); width: calc(var(--pw) * var(--u)); height: auto;
   transform: rotate(var(--rot)); pointer-events: none; }
+/* the Broker's tab: a plain panel, a line per tier with the categories side by side; 19 cards (6 + 6 + 7) and the
+   tier's cell fill the width, so his whole stock stands on one screen */
+.gbk-note { margin: 0 0 8px; font: var(--fs-sm)/1.4 var(--font-ui); color: var(--label); }
+.gs-board.brk { --u: clamp(.8px, 100cqw / 1790, 1px); padding: 0 12px; }
+.gbk-row { display: grid; grid-template-columns: 64px 6fr 6fr 7fr; column-gap: 12px; padding: 6px 0; border-top: 1px solid var(--grid); }
+.gbk-head { border-top: 0; padding: 10px 0 6px; font: 600 var(--fs-sm)/1 var(--font-ui); }
+.gbk-head span { padding-left: 3px; }
+.gbk-head .w { color: var(--gs-tab-w); } .gbk-head .s { color: var(--gs-tab-s); } .gbk-head .v { color: var(--gs-tab-v); }
+.gbk-tier { align-self: center; display: flex; flex-direction: column; gap: 5px; font: var(--fs-sm)/1 var(--font-ui); color: var(--label); }
+.gbk-tier b { font-size: var(--fs-base); color: var(--text-bright); }
+.gbk-col { display: flex; flex-wrap: wrap; align-content: flex-start; }
 .ga-col { display: flex; flex-wrap: wrap; align-content: flex-start; padding: calc(6 * var(--u)) calc(11 * var(--u)); }
 .ga-flow { display: flex; flex-wrap: wrap; padding: calc(8 * var(--u)) calc(23 * var(--u)); }
 /* ours, below the game's page: Street Brawl's T5 and the items no longer sold */
@@ -133,6 +145,13 @@
   .gs-tier { position: static; width: auto; padding: 0 6px; }
   .gs-tier:last-child { margin: 0 6px; padding: 6px 0; background: var(--gs-ink); }
   .ga-head { display: none; }
+  /* one flow of cards under the tier's line: their paper tells the category, the head is its colour key */
+  .gbk-row { display: flex; flex-wrap: wrap; column-gap: 0; }
+  .gbk-head { column-gap: 12px; }
+  .gbk-head span:first-child { display: none; }
+  .gbk-row:nth-child(2) { border-top: 0; }
+  .gbk-tier { flex: 0 0 100%; flex-direction: row; align-items: baseline; gap: 8px; margin: 4px 3px 6px; }
+  .gbk-col { display: contents; }
   .gs-board.all { background: var(--bg-panel); }
   .ga-row { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--band, 0) * 1px); }
   .gs-board.all .ga-col.w { background: var(--gs-paper-w); }
@@ -144,10 +163,12 @@
 }
 @media (max-width: 760px) {
   .gshop { flex-direction: column; }
-  .gs-tabs { position: static; flex-direction: row; flex-basis: auto; align-items: flex-start; padding: 0 0 6px; }
-  .gs-tab { height: 56px; }
+  .gs-tabs { position: static; width: 100%; flex-direction: row; flex-basis: auto; align-items: flex-start; padding: 0 0 6px; }
+  /* five tabs with the Broker's: they share the row, the shape narrows with them */
+  .gs-tab { height: 56px; flex: 0 1 60px; min-width: 0; -webkit-mask-size: 100% 185px; mask-size: 100% 185px; }
+  .gs-tab img { max-width: 80%; }
   .gs-tab.on { width: 60px; height: 66px; }
-  .gs-sound { margin: 8px 0 0 4px; }
+  .gs-sound { flex: none; margin: 8px 0 0 4px; }
 }
 /* the "Active" chip of the items table (tables_pages.py) */
 /* the UI font's small caps (the tags' type) */

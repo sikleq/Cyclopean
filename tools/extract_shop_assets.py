@@ -64,6 +64,7 @@ def extract() -> None:
     sounds += [f'sounds/ui/ui_shop_panel_{p}' for p in PANELS]
     sounds += [f'sounds/ui/ui_shop_panel_page_{i:02d}' for i in range(1, PAGES + 1)]
     _vrf('panorama/images/shop/')
+    _vrf('panorama/images/seasonal/2026/xmas_broker_icon')
     _vrf('panorama/images/hud/ap_icon,panorama/images/hud/unlock_icon')
     _vrf(','.join(sounds))
 
@@ -114,6 +115,12 @@ def convert() -> list[str]:
         src = CATALOG / f'catalog_shop_tab_icon_{tab}_psd.png'
         if need(src):
             _webp(src, OUT / f'tab_{tab}.webp')
+    # the Christmas Broker's tab (#ChristmasBrokerNav); the last picture stays when the game drops it after the event
+    src = RAW / 'panorama' / 'images' / 'seasonal' / '2026' / 'xmas_broker_icon_blk_psd.png'
+    if src.exists():
+        _webp(src, OUT / 'tab_broker.webp')
+    elif not (OUT / 'tab_broker.webp').exists():
+        missing.append(str(src.relative_to(RAW)))
     # the hero page's stat panels (citadel_hero_stats_panels_shared.css #BackgroundContainer): the paper behind
     # Weapon / Vitality / Spirit Stats, the spirit arrow of a stat that grows with Spirit Power
     # (citadel_stat_scaling_label.css)

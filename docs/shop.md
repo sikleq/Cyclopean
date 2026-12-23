@@ -15,6 +15,7 @@ sold", Vitality "MPS · Mystic Pharmaceutical Stores", Spirit "Curiosity Catalog
 | a card | `layout/citadel_shop_mod_view.xml` + `.css` |
 | the tooltip | `layout/tooltips/citadel_tooltip_mod_details.xml` + `.css` |
 | sounds | `soundevents/ui.vsndevts` (`UI.Shop.Mod.Hover.*`, `UI.Shop.Mod.*.Click`) |
+| the Broker's tab icon | `images/seasonal/2026/xmas_broker_icon_blk` (`tab_broker.webp`; kept when the game drops it) |
 | prices | `scripts/generic_data.vdata` `m_nItemPricePerTier` = 800 / 1600 / 3200 / 6400 |
 
 There is no shop JavaScript in the game: order, states and tooltips are native code. Cards in a tier
@@ -46,6 +47,20 @@ The game's `showingAllItems`: `catalog_shop_filter_bg` (three paper columns), th
 tier with its price sticker (`pricetag_tier1..4`: §800, §1600, §3200 and the "Premium Quality §6400"
 star; 100 x 45 tilted -2°, 5°, -3°, the star upright) and three columns of the same cards, 4 a row.
 Ours below it: Street Brawl's draft-only T5 (dark cards) and the items no longer sold.
+
+## Christmas Broker (a tab while the game has his items, build 6938)
+
+Items with `m_eChristmasBrokerTier` "are offered by the Broker during the match and cannot be bought in the shop"
+(`Citadel_Shop_ChristmasBrokerItems_Note`, the line over the tab). Their `m_iItemTier` is no price: they cost
+`m_nChristmasBrokerItemPricePerTier` (0) and come at `m_flChristmasBrokerStockMinutesPerTier` (7 / 14 / 21 / 28 min),
+both in `generic_data.vdata`; `pipeline/abilities.shop_terms` writes `broker` (the minute) and `cost` into the card.
+The game shows them on their own tab (`EShopTab_ChristmasBroker`, `.showingChristmasBroker`): All Items' paper and
+columns, "Tier N - time" instead of the price sticker. Ours (`game_shop.broker_page`, `#broker`) is a plain small panel
+with a line per tier, the whole stock on one screen (owner 2026-12-22: the game's size was "too huge"). It goes when
+no live item has a Broker tier. Items with `m_bNotPurchasable` (White Elephant's gift, the hatched Six Geese) are "Not
+for sale" under All Items. Neither kind is in the catalogs, Item Stats or the home count (`shop_page.on_sale`).
+
+`tests/test_broker_items.py` also holds that every catalog tier fits its painted box.
 
 ## A card and hover
 

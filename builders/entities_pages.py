@@ -115,6 +115,14 @@ def item_page(it: dict, card: dict | None, by_ent, by_subject) -> str:
         if info.get('street_brawl'):
             # T5 is Street Brawl's draft only; its "price" 9999 is a placeholder, not souls
             chips.append('<span class="chip">Street Brawl only</span>')
+        elif 'broker' in info:
+            # not in the shop: the Broker offers it in a match (abilities.shop_terms)
+            from .game_shop import clock
+            chips.append(f'<span class="chip">Christmas Broker from {clock(info["broker"])}</span>')
+            chips.append(f'<span class="chip">{esc(info["cost"])} souls</span>' if info.get('cost')
+                         else '<span class="chip">Free</span>')
+        elif info.get('not_sold'):
+            chips.append('<span class="chip">Not for sale</span>')
         elif info.get('cost'):
             chips.append(f'<span class="chip">{esc(info["cost"])} souls</span>')
     sections = ''
