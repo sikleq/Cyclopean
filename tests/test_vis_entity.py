@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CSS = site_css()
 
 
-# ---- 1. the "now" panels fill the width ------------------------------------------------------------------------
+# ---- 1. what an item is now, in the page's left column ----------------------------------------------------------
 
 
 def _item(card: dict) -> str:
@@ -42,88 +42,34 @@ def test_an_items_header_values_sit_in_the_card_they_belong_to():
     """Silencer's "Duration 4s" floated centred over its cards, belonging to none: it is its Active's."""
     from builders.entities_pages import header_host
     html = _item(SILENCER)
-    # (round 2: a section is a group of the one "today" component, builders/now_values.py)
     active = html.split('<h3>Active</h3>')[1].split('</section>')[0]
-    assert '<div class="chips vg-hdr">' in active and 'Duration <b>4s</b>' in active
-    assert 'Cooldown <b>' not in active                                 # listed in the card already: not repeated
-    assert 'item-hdr' not in html
+    assert re.search(r'Duration</span><span class="v">4s</span>', active)
+    assert active.count('>Cooldown<') == 1                              # listed in the card already: not repeated
     assert [header_host([{'type': t} for t in kinds]) for kinds in (
         ('Innate', 'Active'), ('Innate', 'Passive'), ('Innate',), ('Innate', ''), ('Passive', 'Active'))] == [1, 1, 0, 1, 1]
     assert header_host([]) is None
-    # an item without sections keeps its values as a row of chips (left, not centred)
+    # an item without sections keeps its values as one group without a name
     bare = _item({'header': [{'prop': 'AbilityCooldown', 'label': 'Cooldown', 'value': '12s', 'css': None}], 'sections': []})
-    assert '<div class="chips item-hdr">' in bare
-    assert re.search(r'\.item-hdr \{[^}]*\}', CSS) and 'justify-content: center' not in re.search(
-        r'\.item-hdr \{[^}]*\}', CSS).group()
+    assert '<section class="stat-panel untitled"><div class="sc-row' in bare
 
 
-def test_a_lone_item_card_fills_the_panel_with_each_label_near_its_value(browser, tmp_path):
-    """Warp Stone's one card sat mid-panel with ~300px of nothing each side (max-width 580px, centred)."""
-    card = {'header': [], 'sections': [{'type': 'Active', 'desc': 'Teleport ahead.', 'props': [
-        _prop('A', 'Teleport Range', '11m'), _prop('B', 'Bullet Resist', '+30%'), _prop('C', 'Buff Duration', '6s'),
-        _prop('D', 'Cooldown', '16s')]}]}
-    # (round 2: the sections are groups of the "today" component flowing in columns, builders/now_values.py)
-    ctx, pg, errors = _open(browser, tmp_path, _item(card), 1440)
+def test_an_items_values_stand_left_of_its_history(browser, tmp_path):
+    """Owner 2026-12-23, "variant A": the values stood in a box as wide as the page, two thirds of it empty, and the
+    history began at the foot of the screen. They are a table at the left, each value in one line of cells; a narrow
+    screen has them under a Stats tab, and no row of tabs is drawn for History alone."""
+    ctx, pg, errors = _open(browser, tmp_path, _item(SILENCER), 1600, 900)
     try:
-        grid, head = _box(pg, '.stat-flow'), _box(pg, '.stat-flow > .stat-panel > h3')
-        assert abs(head['l'] - grid['l']) < 4 and abs(head['r'] - grid['r']) < 4           # the heading spans the box
-        rows = _boxes(pg, '.stat-flow .sc-row')
-        assert len({round(r['l']) for r in rows}) >= 2                    # the rows flow in columns
-        for tr in pg.query_selector_all('.stat-flow .sc-row'):
-            lab, val = tr.query_selector('.k').bounding_box(), tr.query_selector('.v').bounding_box()
-            # a label stays near its value: one column of a wide page (owner 2026-10-21: entity pages 1680px), not the
-            # 1100px of a panel without columns
-            assert val['x'] + val['width'] - lab['x'] < 450
-        assert not errors
-    finally:
-        ctx.close()
-    ctx, pg, errors = _open(browser, tmp_path, _item(SILENCER), 1440)
-    try:
-        cards, grid = _boxes(pg, '.stat-flow > .stat-panel'), _box(pg, '.stat-flow')
-        assert abs(cards[0]['l'] - grid['l']) < 4 and cards[1]['l'] > cards[0]['r']      # side by side from the left
-        assert cards[0]['h'] < cards[1]['h']                                # a one-row Innate is not stretched
-    finally:
-        ctx.close()
-
-
-def _stat_page(groups: dict[str, int]) -> str:
-    from builders.common import page
-    from builders.hero_page import stat_tables
-    cols, values = [], {}
-    for g, n in groups.items():
-        for i in range(n):
-            k = f'{g}{i}'
-            cols.append({'key': k, 'label': f'{g} stat {i}', 'group': g, 'digits': 1, 'pol': 1})
-            values[k] = i + 1.5
-    row = {'values': values, 'history': {}, 'spirit_scaled': []}
-    return page('Unit', '<details class="now px-frame" open><summary>Current stats</summary><div class="now-body">'
-                + stat_tables(row, cols, 'Unit') + '</div></details>', '../', cls='entity')
-
-
-def test_stat_panels_share_the_width_left_to_right(browser, tmp_path):
-    """Three 280px panels sat centred with dead gutters (units, Game systems): they fill the box, a row's panels as
-    tall as its tallest; a lone panel lays its rows in columns (its value 1100px from its label otherwise)."""
-    ctx, pg, errors = _open(browser, tmp_path, _stat_page({'Vitality': 3, 'Attack': 7, 'Movement': 2}), 1440)
-    try:
-        flow, panels = _box(pg, '.stat-flow'), _boxes(pg, '.stat-panel')
-        assert abs(panels[0]['l'] - flow['l']) < 2 and abs(panels[-1]['r'] - flow['r']) < 2
-        # round 2: each group as tall as its own rows, in columns (equal-height boxes left one row in a box for six)
-        assert len({round(p['l']) for p in panels}) == 3 and panels[2]['h'] < panels[1]['h']
-        assert not errors
-    finally:
-        ctx.close()
-    ctx, pg, errors = _open(browser, tmp_path, _stat_page({'Vitality': 9}), 1440)
-    try:
-        flow, panel = _box(pg, '.stat-flow'), _box(pg, '.stat-panel')
-        assert abs(panel['w'] - flow['w']) < 2
-        assert len({round(r['l']) for r in _boxes(pg, '.sc-row')}) >= 2     # in columns
-        for r in _boxes(pg, '.sc-row'):
-            assert r['w'] < 600
-    finally:
-        ctx.close()
-    ctx, pg, errors = _open(browser, tmp_path, _stat_page({'Vitality': 3, 'Attack': 7, 'Movement': 2}), 390, 844, True)
-    try:
+        now, body = _box(pg, '.ep-now'), _box(pg, '.ep-body')
+        assert now['r'] < body['l'] and body['t'] < 400 and not pg.is_visible('.ep-tabs')
+        assert len({round(v['l']) for v in _boxes(pg, '.ep-now .sc-row .v')}) == 1      # one column of values
         assert _no_side_scroll(pg) and not errors
+    finally:
+        ctx.close()
+    ctx, pg, errors = _open(browser, tmp_path, _item(SILENCER), 390, 844, True)
+    try:
+        assert not pg.is_visible('.ep-now') and pg.is_visible('[data-tab="t-stats"]')
+        pg.click('[data-tab="t-stats"]')
+        assert pg.is_visible('.ep-now') and _no_side_scroll(pg) and not errors
     finally:
         ctx.close()
 
@@ -170,7 +116,7 @@ def test_ability_cards_share_one_height_with_tiers_at_the_foot(browser, tmp_path
 def _weapon_page() -> str:
     from builders import hero_page
     from builders.common import page
-    block = hero_page.weapon_block({'name': 'Censure & Penance', 'id': 'w'}, None, [], 'Haze', '../')
+    block = hero_page.weapon_block({'name': 'Censure & Penance', 'id': 'w'}, None, '../')
     return page('Haze', f'<section class="now-open">{block}</section>', '../', cls='entity')
 
 

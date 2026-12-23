@@ -103,9 +103,8 @@ Build pages list the build's events ("Cosmetics"); a hero with a base body gets 
 
 ## Item page details
 
-Current values: the header chips list only what no section lists (`entities_pages.header_only`); the sections are
-groups of the one "today" component (see Hero / unit stats), and those header values sit on the section
-`header_host` picks (`.chips.vg-hdr`).
+The "Now" column: the item's header values (cooldown, duration…) that no section lists (`entities_pages.header_only`) are rows
+of the section `header_host` picks; a removed item's column is "Last values" with the build it was last in.
 
 Item Stats history is exact: a value Valve only renamed or newly showed no longer reads "added", and the older history before it is back.
 What an item's active does is marked "Active" (Spirit Sap's -30 Spirit Power is the target's debuff, not the item's stat). Drawbacks show red in the history.
@@ -182,20 +181,18 @@ a hover card is `contain` as well.
 
 `hero_page.says_nothing`: a stat at its neutral value (`NEUTRAL`: +range / resists per boon 0, headshot taken
 ×1) or a pellet / burst detail of a one-pellet / no-burst gun (`NEEDS`) is not drawn unless its history has a
-real step (`_real_steps`). Units ride on the numbers everywhere (`_split_unit`). `NOT_ON_HERO`: crouch speed. Hero Stats: reloads 2 decimals, intervals 3,
+real step (`_real_steps`). Units ride on the numbers everywhere (`_split_unit`). Hero Stats: reloads 2 decimals, intervals 3,
 the newest build (`unchanged_since` keeps the last build that changed a hero).
 
 The values of today are ONE component, `builders/now_values.py` (`Row`, `group`, `flow`): a unit's single-tier stats
-(`hero_page.stat_tables`), a hero's stats when it has none of the game's panels (`hero_page.more_stats`), an item's sections (`entities_pages.item_page`
-→ `hero_page.prop_values`) and a Game system's entries (`game_now.now_block`). `flow` is `.stat-flow`, CSS columns
-(`columns: 330px auto`, 24px gap, a rule between). A `group` is `section.stat-panel`: an `h3` (none for an item's
-untitled section, class `untitled`), an optional `.vg-top` (an item section's header chips `.chips.vg-hdr` and its text
-`.vg-desc`), then `.sc-row`s (`.k` label, `.v` value at the column's right edge; `p-<css>` colours an item's value as
-the game does). A group stays whole (`break-inside: avoid`); a group of more than `LONG_GROUP` (8) rows (`.long`) and a
-lone group may break, and a lone group's heading and top span the columns (`:only-child`, a structural pseudo, no
-`:has()`). In a group every row has an icon slot (`.si`, empty where the game has no icon) or none does. A Game system's console variables stay a panel after
-the groups (`.now-flow > .stat-panel.now-cv`), their rows in their own columns (`.cv-rows`, the same 24px gap). The
-tiered unit table (`table.kvt.tier-grid`) is unchanged. Every table box hugs its table at the page's left edge
+(`hero_page.stat_tables`), an item's sections (`entities_pages.item_page`
+→ `hero_page.prop_values`) and a Game system's entries (`game_now.now_block`): the table of the page's left column
+(`entity_layout.now_aside`; until 2026-12-23 CSS columns in a box as wide as the page). A `group` is `section.stat-panel`: an `h3`
+(none for an item's untitled section, class `untitled`), an optional `.vg-top` (an item section's text `.vg-desc`), then `.sc-row`s
+(`.k` label, `.v` value; `p-<css>` colours an item's value as the game does). In a group every row has an icon slot (`.si`, empty where
+the game has no icon) or none does. A Game system's console variables are a tab beside History (`game_now.convar_block`,
+`.now-cv`, their rows in columns `.cv-rows`). The
+tiered unit table (`table.kvt.tier-grid`) stands in the same column. Every table box hugs its table at the page's left edge
 (no auto margins; `.table-fade.center` and `render_table(center=)` are gone), under its title, bar and band.
 
 ## Entity page head and history updates
@@ -303,15 +300,14 @@ build like the gun (`hero_table.evaluate_alt`) over `ALT_COLUMNS`: the gun's col
 per-boon growth — plus Ammo / Shot (`m_iAmmoConsumedPerShot`, Viscous 5, Yamato 3, Shiv 4). A hero row gets `alt` =
 `{weapon, values, history}`, heroes.json `alt_columns`; a build without an alt fire after one reads as removed
 (Viscous' five-pellet alt fire went 2024-08-01, the goo ball came 2024-08-30), an alt fire cut from abilities.vdata
-is MISSING and bridged like the gun. `hero_page.alt_cells` draws DPS, Bullet dmg, Pellets, Bullets/s, Ammo, Ammo/shot,
-Reload, Bullet speed, Range as one compact row under the weapon block's "Alt fire" line (`.wb-alt-cells`: one row on a
-desktop, three to a row under 600px), each with its history on hover; a default (one pellet, one ammo a shot) is left
+is MISSING and bridged like the gun. `hero_page._alt_section` draws DPS, Bullet damage, Pellets, Shots per second,
+Ammo, Ammo per shot, Reload, Bullet speed, Max range as a panel of "More stats", each with its history on hover; a default (one pellet, one ammo a shot) is left
 out even if an older alt fire's steps moved it (`at_default`).
 
 **Game pages — the "now" block:**
 
-A system page opens on its values today (from `builders/game_now.py` via `now_block`, displayed with `history_view.now_fold('Current values', …)` between the head and
-the history, like a unit's "Current stats"): its entries' numbers, then every console variable it reads. An entry's
+A system page has its values today at the left (`builders/game_now.py`: `now_block`, its entries' numbers) and every console
+variable it reads in a tab (`convar_block`). An entry's
 number today is the newest value of a field in its history (`entry_values`: the history holds every move; a field
 removed since, a switch or a name and work before release are left out), its most recently moved six (`NOW_ROWS`);
 entries with the same numbers share a panel (`merged_label`), the six most recently tuned panels are shown
@@ -326,8 +322,6 @@ Game pages; no variable's side changed).
 
 Description rows (`text_rows`): a short text opens unless either side holds a value the game fills in
 (the hero's own name and key bindings "{s:iv_attack}" are not).
-
-`now_fold` escapes its summary (plain text).
 
 A template's edit its heirs carry (trooper_base, neutral_base) counts on the heirs only
 (`patch_counts.counted_rows`, as `home_page._feed_rows`): City Never Sleeps 360 → 335 hidden changes, Rat King's
@@ -414,16 +408,16 @@ Buff vs nerf in the change matrices weighs how big each change was.
 
 Visual pass 2026-10-17 (entity track). The "today" panels are one component, `builders/now_values.py` (see Hero /
 unit stats). `entities_pages.header_host(sections)` picks the section that carries the header values no section lists
-(`header_only`): the Active section, else the Passive, else the first non-Innate, else the first. Its `.chips.vg-hdr`
-row sits above its text and rows; an item without sections keeps the left-aligned `.chips.item-hdr` row.
+(`header_only`): the Active section, else the Passive, else the first non-Innate, else the first. They are rows of it,
+after its text; an item without sections has them as one group without a name.
 
-Hero page: `div.ep` (`data-open` = the open tab's id, scripts.js tabs) with the grid areas now | head, tabs, body | filter;
+Every entity page (`builders/entity_layout.py`: `columns`, `now_aside`, `entry_head`; a hero's, and since 2026-12-23 an item's,
+a unit's and a Game system's as `.ep.entry`): `div.ep` (`data-open` = the open tab's id, scripts.js tabs) with the grid areas now | head, tabs, body | filter;
 `no-now` / `no-filter` when a hero has no Hero Stats row or no changes. Hero head: a `.hero-head` grid: the portrait is
 column 1 over three rows (150px; 88px from 860px down, where the name and the counts stay beside it), `.hh-id` (name, chips)
 column 2, "First seen" column 3, the strip with its curve under both (one column: the whole width).
-Ability cards stand two a row (one on a phone), T1 | T2 | T3 side by side at the foot. Weapon block:
-one column — `.wb-id` is the header row (kicker, name, last change, History, trail), then the game's panels
-(`hero_panels.panels`).
+Ability cards stand two a row (one on a phone), T1 | T2 | T3 side by side at the foot. Weapon block
+(a hero in development): one column, `.wb-id` is the header row (kicker, name, last change, History, trail).
 
 Trail (`trail.trail_html`): on the entity's own page (`local=True`) a trail with fewer than `TRAIL_MIN_LOCAL` (2)
 changes in its span is not drawn; an empty slot (`span.sq`) is a 2px dot; a hidden square has the eye-coloured
@@ -450,15 +444,11 @@ their +/− before the words (`::before`). scripts.js `rework-lines`: a REWORK r
 on the values toggles it.
 
 Visual pass 2026-10-17, round 2 (entity track). The head's key stats and the weapon's number grid of that pass gave way
-to the game's panels (owner 2026-10-22) and were removed on 2026-11-13. An alt fire's tile (`.wcell`) keeps the icon's
-corner slot: `_stat_icon` writes an empty `.si` where the game has no StatDesc icon (radius, spread, gravity, lifetime).
+to the game's panels (owner 2026-10-22) and were removed on 2026-11-13.
 
 The patch strip is in the head: `history_view.head_strip(told)` gives `.head-strip` = `.hs-l` "Patches" + the strip (and
 the hover cards' blob); with one patch (`told['strip_tiles']` is false, set by `history_table` with `facts_out`) only
-the blob comes. A hero's strip has the curve and no label. An item's, a unit's and a
-Game system's is the last child of `.page-head`: `flex-wrap` puts it on a row of its own at the name's edge
-(`margin-left: 96px + 2 × --px + 18px`; on a phone at the icon's edge), and the name block keeps `flex: 1 1 0` beside
-the icon. Game system pages pass `facts_out` as well.
+the blob comes. The strip has the curve and no label (every entity page passes `rail=True`).
 
 `.head-strip` is a grid: `.hs-l` ("Patches") | the strip, and `.hs-l` has `margin-bottom: 13px` to sit level with the
 tiles. The orange corner has no caption (owner 2026-12-23).

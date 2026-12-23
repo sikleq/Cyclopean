@@ -58,25 +58,25 @@ of its own build, and a row's `values.boons` / `history.boons` is that count (no
 → 15 → 19 → 20 → 32 → 33 → 35 (2025-11-21). A Max DPS step on a build where neither the bullet nor its per-boon gain
 moved is a change of the boon count.
 
-Game panels (`pipeline/hero_panels.py`, the hero page's Weapon / Vitality / Spirit Stats and Boon Rewards): a row also
+The game's panels (`pipeline/hero_panels.py`; no page draws them since 2026-12-23, the Now column reads whether a hero has them): a row also
 carries `panels` (each panel's stat lists from `m_ShopStatDisplay`), `gun` (`m_eWeaponAttributes` tags; the game's
 `m_strWeaponImage` picture is not used) and `panel_values` (today's value of every listed stat no column holds, read from
 `m_mapStartingStats` the game's way: a 1.0 scale is 0%, Stamina Cooldown = 1 / `EStaminaRegenPerSecond`); the data
 has `panel_labels` (stat names `StatDesc_*`, tags `Attribute_EWeaponAttribute_*`, the cards' words, one build's
 localization).
 
-Advanced switch (`pipeline/hero_panels.advanced`): every build also records the hero's starting stats (`values.h.<EStat>`)
+The files' numbers (`pipeline/hero_panels.advanced`): every build also records the hero's starting stats (`values.h.<EStat>`)
 and the gun's numeric fields (`values.g.<field>`, engine distances ÷ 39.37) that no column reads and no panel lists, with
 their history like a column's; the Hero Stats table shows them in the Details groups (`builders/hero_panels.adv_columns`,
-`builders/stat_heads.py`); a hero page's "Advanced" links there.
+`builders/stat_heads.py`).
 
 Heroes shown: `m_eHeroDevelopmentState` = Release or PreRelease (the latter marked PRE).
 
 Alt fire (`ESlot_Weapon_Secondary`: Viscous, Shiv, Yamato): a hero row's `alt` = `{weapon, values, history}`
 over `alt_columns` — the gun's columns that read the weapon alone (no Max DPS, +Bullet DMG / boon,
 +Range / boon) plus Ammo / Shot (`m_iAmmoConsumedPerShot`, what one alt shot takes of the clip); a build without
-an alt fire after one reads as removed. The hero page shows it as a compact row under the weapon block's
-"Alt fire" line (`hero_page.alt_cells`); the Hero Stats table has its main numbers under Details, Alt fire.
+an alt fire after one reads as removed. The hero page shows it as the Alt fire panel of "More stats"
+(`hero_page._alt_section`); the Hero Stats table has its main numbers under Details, Alt fire.
 
 Pairs: a spread penalty `[0, most]` is one column, its most; a recoil's `m_Range` two, least and most
 (`hero_panels.pair_fields`). The alternate fire has its own Details group (`tables_pages.with_alt`: the hero row's `alt`)

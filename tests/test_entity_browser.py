@@ -22,6 +22,7 @@ def test_a_tier_table_fits_a_phone(browser, tmp_path):
                                  'grow': 12.7 + i}} for i, m in enumerate(members)}
     ctx, pg, errors = _open(browser, tmp_path, unit_page(members, urow, cols, {}, {}, {}), 390, 844)
     try:
+        pg.click('[data-tab="t-stats"]')
         assert pg.locator('table.tier-grid').is_visible()
         sw, cw = pg.evaluate('[document.documentElement.scrollWidth, document.documentElement.clientWidth]')
         assert sw <= cw, f'{sw}px of page in a {cw}px window'

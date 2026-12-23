@@ -75,9 +75,6 @@ ul.gen-notes .gn-t { min-width: 0; overflow-wrap: anywhere; }
 .flag.bad { color: var(--tag-nerf); }
 .flag.even { color: var(--tag-changed); }
 table.hist td.ov { white-space: nowrap; min-width: 150px; }
-/* an item's sections are groups of the "today" component (09b .stat-flow, builders/now_values.py); an item without
-   sections keeps its values as a row of chips */
-.item-hdr { margin-bottom: var(--sp-10); }
 @media (max-width: 860px) {
   table.hist, table.kvt { display: block; max-width: 100%; overflow-x: auto; }
   /* an ability card's table fits a phone: its rows and lines run the card's whole width */

@@ -10,11 +10,6 @@
 .hero-head h1 { font-size: var(--fs-4xl); margin: 0; }
 .hero-head .meta { color: var(--text-dim); font-size: var(--fs-sm); margin: var(--sp-4) 0 var(--sp-10); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-6); }
-/* a weapon tile's label (the alt fire's row); "changed lately" is a corner notch */
-.wcell .l { font: var(--fw-semi) var(--fs-xs)/1.1 var(--font-ui); color: var(--label); text-transform: uppercase; letter-spacing: .04em; }
-.wcell.has-hist { cursor: help; }
-.wcell.has-hist.recent::after { content: ""; position: absolute; right: 0; top: 0; width: 0; height: 0;
-  border-top: 7px solid var(--patina); border-left: 7px solid transparent; }
 .si { display: inline-block; width: 16px; height: 16px; object-fit: contain; flex: none; }
 
 /* weapon: not an ability card — a wide band, first after the head. Its name, last change, History and trail are ONE
@@ -34,18 +29,6 @@
 .wb-name.unnamed { font: var(--fs-base)/1.15 var(--font-ui); color: var(--text-dimmer); }
 .wb-desc { flex-basis: 100%; font-size: var(--fs-sm); color: var(--text-dim); }
 .wb-nums { display: flex; flex-direction: column; gap: var(--sp-8); min-width: 0; }
-/* weapon tiles: the value on top, its label under it in the tile label every tile uses (key stats, the six headline
-   tiles, the rest: two fonts in two cases sat in one block — visual pass 2026-10-17, round 2); top-aligned, so a row's
-   values share a line when a label wraps on a phone. Every tile keeps the icon's corner slot: the game has no stat
-   icon for radius, spread, gravity or lifetime, and none is invented (AGENTS.md: icons only from the game's files) */
-.wcell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--sp-5);
-  min-height: 52px; padding: var(--sp-8) var(--sp-8) var(--sp-7); background: var(--bg-panel); outline: var(--bw-1) solid var(--line-soft); text-align: center; }
-.wcell .si { position: absolute; left: 6px; top: 6px; width: 14px; height: 14px; opacity: .85; }
-.wcell .v { font: var(--fs-xl)/1 var(--font-px); color: var(--text-bright); font-variant-numeric: tabular-nums; }
-.wcell .l { max-width: 100%; overflow-wrap: break-word; }
-.wcell.spirit .v { color: var(--tag-rework); }
-.wcell .v .u { margin-left: var(--sp-2); font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--label); }
-.wcell:hover { background: var(--bg-hover); }
 /* the gun's (and its alt fire's) last change, History link and trail — an ability card's head line */
 .wb-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-10); margin: var(--sp-2) 0 var(--sp-6); font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); }
 .wb-links .ac-last { color: var(--text-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -57,41 +40,22 @@
 .wb-links .trail { flex-basis: 100%; }
 .wb-id .wb-links { margin: 0; }
 .wb-id .wb-links .trail { flex-basis: auto; }
-/* the alt fire: the files give it no name — a line under the gun's numbers, its own numbers as a compact row below */
+/* the alt fire: the files give it no name — a line of its own in the gun's block */
 .wb-alt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-14); padding: var(--sp-6) var(--sp-10); background: var(--bg-panel);
   outline: var(--bw-1) solid var(--line-soft); }
 .wb-alt-l { font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); color: var(--patina); text-transform: uppercase; letter-spacing: .08em; }
 .wb-alt .wb-links { margin: 0; }
 .wb-alt .wb-links .trail { flex-basis: auto; }
-/* one row on a desktop, however many numbers (Shiv's pellets make nine); three to a row on a phone, like the gun's */
-.wb-alt-cells { flex-basis: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-6);
-  margin: var(--sp-2) 0; }
-@media (max-width: 1100px) { .wb-alt-cells { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } }
-@media (max-width: 600px) { .wb-alt-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.wb-alt-cells .wcell { min-height: 44px; padding: var(--sp-6) var(--sp-6) var(--sp-5); gap: var(--sp-3); background: var(--bg-panel-2); }
-.wb-alt-cells .wcell .v { font-size: var(--fs-xl); }
 .wb-none { padding: var(--sp-10) var(--sp-12); font-size: var(--fs-sm); color: var(--text-dimmer); background: var(--bg-panel); outline: var(--bw-1) solid var(--line-soft); }
 
-/* what an entity is today (builders/now_values.py): a unit's stats, an item's sections, a Game system's entries and a
-   hero's other stats are ONE component — groups (a heading bar, maybe chips and a text, then label · value rows) flow
-   down columns like the console variables, 330px at least. A group stays whole where it fits; a long one (`.long`) and
-   a lone group's rows flow on. No box per group, so a short group leaves no empty frame, and each value sits at its
-   column's right edge (visual pass 2026-10-17, round 2: equal-height boxes with one row in a box made for six, values
-   floating mid-card, three-column lists leaving empty boxes) */
-.stat-flow { columns: 330px auto; column-gap: var(--sp-24); column-rule: 1px solid var(--line-soft); margin-bottom: var(--sp-12); }
-.stat-panel { min-width: 0; margin: 0 0 var(--sp-14); break-inside: avoid; }
-.stat-flow > .stat-panel:last-child { margin-bottom: 0; }
-.stat-flow > .stat-panel.long, .stat-flow > .stat-panel:only-child { break-inside: auto; }
-/* a lone group: its heading and text across the width, its rows in the columns under them */
-.stat-flow > .stat-panel:only-child > h3, .stat-flow > .stat-panel:only-child > .vg-top { column-span: all; }
+/* what an entity is today (builders/now_values.py): groups of label | value rows, a heading each, in the "Now" column
+   (25-entity-layout.css) */
+.stat-panel { min-width: 0; }
 .sc-row .v .u, table.kvt td.v .u { margin-left: var(--sp-2); font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--label); }
 .stat-panel h3 { margin: 0; padding: var(--sp-7) var(--sp-10) var(--sp-6); font-size: var(--fs-xl); background: var(--bg-panel-3); break-after: avoid; }
-/* a hero's other stats sit on the page, not in a fold's frame: the component's ground of its own */
 .tab-panel > .weapon-block:first-child { margin-top: 0; }
-/* an item section's header values (cooldown, duration…) and its text, between its heading and its rows */
-.stat-panel .vg-top { padding: var(--sp-7) var(--sp-10) var(--sp-3); break-inside: avoid; break-after: avoid; }
-.stat-panel .vg-hdr { gap: var(--sp-4); margin-bottom: var(--sp-5); }
-.stat-panel .vg-desc { margin-bottom: var(--sp-4); font-size: var(--fs-sm); color: var(--text-dim); }
+/* an item section's text, between its heading and its rows */
+.stat-panel .vg-desc { padding: var(--sp-8) var(--sp-12) var(--sp-9); font-size: var(--fs-sm); line-height: 1.45; color: var(--text-dim); }
 .sc-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-10); padding: var(--sp-4) var(--sp-10); border-top: var(--bw-1) solid var(--line-soft);
   font-size: var(--fs-sm); break-inside: avoid; }
 .stat-panel > h3 + .sc-row, .stat-panel > .vg-top + .sc-row { border-top-color: transparent; }
@@ -103,10 +67,8 @@
 .sc-row .v.spirit { color: var(--tag-rework); }
 .sc-row .v.has-hist { cursor: help; }
 .sc-row .v.has-hist.recent::after { content: ""; display: inline-block; width: 4px; height: 4px; margin-left: var(--sp-5); vertical-align: 3px; background: var(--patina-dim); }
-/* a Game system's values today (builders/game_now.py): its entries' groups, then its console variables across the
-   width, their rows in columns of their own (61 of Souls' in one 280px panel was a 1,500px column) */
-.now-flow { margin-bottom: 0; }
-.now-flow > .stat-panel.now-cv { margin-bottom: 0; }
+/* the console variables a Game system reads (builders/game_now.py): a tab, their rows in columns */
+.now-cv + .now-cv { margin-top: var(--sp-16); }
 .cv-rows { columns: 330px auto; column-gap: var(--sp-24); column-rule: 1px solid var(--line-soft); }
 .cv-rows .sc-row { break-inside: avoid; }
 .cv-rows .sc-row .k code { min-width: 0; font-size: var(--fs-sm); color: var(--text-main); overflow-wrap: anywhere; }
@@ -146,9 +108,9 @@ table.kvt td.spirit { color: var(--tag-rework); }
 /* compact enough that the usual pair ("Cooldown 30s", "Cast time 0.2s") shares one line in a 270px card */
 /* label small and dim in the UI face, the value in the same face, bright: the pixel face's "COOLDOWN 30s" read
    blurry and loud (owner 2026-10-21, question 5) */
-.ability-card .ac-hdr .chip, .stat-panel .vg-hdr .chip { gap: var(--sp-5); padding: var(--sp-4) var(--sp-7); font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui);
+.ability-card .ac-hdr .chip { gap: var(--sp-5); padding: var(--sp-4) var(--sp-7); font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui);
   letter-spacing: .05em; color: var(--text-dim); }
-.ability-card .ac-hdr .chip b, .stat-panel .vg-hdr .chip b { font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); letter-spacing: 0;
+.ability-card .ac-hdr .chip b { font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); letter-spacing: 0;
   text-transform: none; font-variant-numeric: tabular-nums; color: var(--text-bright); }
 .ability-card .ac-desc { padding: var(--sp-6) var(--sp-10); font-size: var(--fs-sm); color: var(--text-dim); }
 .ability-card table.kvt td { padding: var(--sp-3) var(--sp-10); }

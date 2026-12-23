@@ -214,13 +214,9 @@ def test_strip_tiles_are_striped_squares_and_whole_ones_show():
     assert 'class="ps-tile c-buff"' in html and 'style="--st:linear-gradient(var(' in html and 'class="dn"' not in html
 
 
-def test_current_fold_is_open_and_events_carry_no_value():
-    """Advisor round 4: Slum Shroom's page was one "Added to the game files · —" row under a closed
-    "Current stats"; owner 2026-10-04: nothing folded by default, whatever the history's length."""
-    from builders.history_view import now_fold
+def test_events_carry_no_value():
+    """Advisor round 4: Slum Shroom's page was one "Added to the game files · —" row."""
     from builders.render import vals_html
-    assert '<details class="now px-frame" open>' in now_fold('Current stats', '<table></table>')
-    assert now_fold('Current stats', '') == ''
     assert vals_html({'op': 'add', 'path': '@add', 'cat': 'balance', 'label': 'Added to the game files'}) == ''
 
 

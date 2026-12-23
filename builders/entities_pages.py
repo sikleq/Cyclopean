@@ -7,8 +7,8 @@ from collections import defaultdict
 from .common import section_tabs as section_bar, display_name, entity_icon, esc, first_seen, glyph_for, img, load_json, page, slug, write
 from .brawl import DRAFT_SUBJECT, draft_row
 from .cards import gameplay_rows
-from .hero_page import _split_unit, _unit_html, hero_page, history_table, prop_icon, prop_values, stat_tables
-from .history_view import head_strip, hidden_link, now_fold
+from .hero_page import _split_unit, _unit_html, hero_page, history_table, prop_values, stat_tables
+from .entity_layout import columns, entry_head, now_aside
 from .now_values import flow as now_flow, group as now_group
 from .render import KIND_LABEL, tag_badge
 from pipeline.game_map import pickup_owner
@@ -105,10 +105,10 @@ def item_page(it: dict, card: dict | None, by_ent, by_subject) -> str:
     rel = '../'
     name = display_name(it)
     ic = entity_icon(it['file'], it['id'], it['kind'], rel)
-    gone = '' if it.get('alive') else ' ' + tag_badge('del', 'REMOVED')
-    disabled = ' <span class="chip">not in shop</span>' if it.get('disabled') else ''
     info = card.get('item') if card else None
-    chips = []
+    chips = [] if it.get('alive') else [tag_badge('del', 'REMOVED')]
+    if it.get('disabled'):
+        chips.append('<span class="chip">not in shop</span>')
     if info:
         chips += [f'<span class="chip">{esc(SLOT_NAMES.get("EItemSlotType_" + info["slot"], info["slot"]))}</span>',
                   f'<span class="chip">Tier {esc(info["tier"])}</span>',
@@ -128,37 +128,23 @@ def item_page(it: dict, card: dict | None, by_ent, by_subject) -> str:
             chips.append(f'<span class="chip">{esc(info["cost"])} souls</span>')
     sections = ''
     if card:
-        header = header_only(card)
-        chips_html = ''.join(
-            f'<span class="chip p-{esc(h.get("css") or "")}">{prop_icon(h.get("css"), rel)}{esc(h["label"])} '
-            f'<b>{esc(h["value"])}</b></span>' for h in header)
+        header = prop_values(header_only(card), rel)
         host = header_host(card.get('sections', [])) if header else None
-        groups = []
+        # a section: its text, the header values that are its own (header_host), its rows; an item without sections keeps
+        # its values as one group without a name
+        groups = [] if host is not None else [now_group('', header)]
         for i, s in enumerate(card.get('sections', [])):
-            # the section's header values (header_host), then its text, then its rows
-            top = ((f'<div class="chips vg-hdr">{chips_html}</div>' if i == host else '')
-                   + (f'<div class="vg-desc">{esc(s["desc"])}</div>' if s.get('desc') else ''))
-            groups.append(now_group(str(s.get('type') or ''), prop_values(s['props'], rel), top))
-        # an item without sections keeps its values as a row of chips over nothing else
-        hdr = f'<div class="chips item-hdr">{chips_html}</div>' if header and host is None else ''
-        # the sections are groups of the one "today" component (now_values), flowing in columns like a unit's stats:
-        # side-by-side cards left values mid-card and row lines stopping half-way (visual pass 2026-10-17, round 2)
-        sections = hdr + now_flow(groups)
+            text = f'<div class="vg-desc">{esc(s["desc"])}</div>' if s.get('desc') else ''
+            groups.append(now_group(str(s.get('type') or ''), (header if i == host else []) + prop_values(s['props'], rel), text))
+        sections = now_flow(groups)
     told: dict = {}
     history = history_table([(f'abilities.vdata:{it["id"]}', name, ic)], [name], by_ent, by_subject, rel,
-                            enhanced=True, every_label='For all items', facts_out=told)
-    chips.append(hidden_link(told.get('hidden', 0)))
-    # the patch strip is the head's last row, under the name and its chips (history_view.head_strip)
-    head = (f'{section_bar("items", "", rel, here=name)}'
-            f'<div class="page-head">{img(ic, "", "head-icon px px-frame", "unknown")}<div><h1>{esc(name)}{gone}{disabled}</h1>'
-            f'<div class="chips">{"".join(chips)}</div>'
-            f'{first_seen(it["first"])}</div>{head_strip(told)}</div>')
-    # the page is the history (owner, 2026-10-03); what the item does today sits open above it (owner
-    # 2026-10-04: nothing folded by default)
+                            enhanced=True, every_label='For all items', facts_out=told, rail=True)
+    head = entry_head(img(ic, '', 'portrait px px-frame', 'unknown'), name, chips, first_seen(it['first']), told)
     # a removed item shows what it was in the last build that had it (pipeline.abilities.last_cards)
-    last = (card or {}).get('last')
-    title = f'Last values (build {last[0]}, {last[1]})' if last else 'Current values'
-    return page(name, head + now_fold(title, sections) + history, rel, 'items', cls='entity')
+    now = now_aside(sections, (card or {}).get('last'))
+    return page(name, section_bar('items', '', rel, here=name) + columns(now, head, told, [('t-history', 'History', history)], 'entry'),
+                rel, 'items', cls='entity')
 
 
 UNIT_AREAS = (('stats', 'Stats'), ('t1', 'Tier I'), ('t2', 'Tier II'), ('t3', 'Tier III'), ('abil', 'Abilities'))
@@ -172,11 +158,11 @@ def unit_page(members: list[dict], urow: dict, cols: list[dict], by_ent, by_subj
     u = members[0]
     name = family_name(u)
     ic = entity_icon(u['file'], u['id'], u['kind'], rel)
-    gone = '' if any(m.get('alive') for m in members) else ' ' + tag_badge('del', 'REMOVED')
     tiers = list(dict.fromkeys(tier_of(m) for m in members if tier_of(m)))
-    chips = [f'<span class="chip">{esc(KIND_LABEL.get(u["kind"], u["kind"]))}</span>']
+    chips = [] if any(m.get('alive') for m in members) else [tag_badge('del', 'REMOVED')]
+    chips.append(f'<span class="chip">{esc(KIND_LABEL.get(u["kind"], u["kind"]))}</span>')
     if tiers:
-        chips.append(f'<span class="chip">Tier {" · ".join(tiers)}</span>')
+        chips.append(f'<span class="chip">Tier {", ".join(tiers)}</span>')
     copies = len(members) // max(len(tiers), 1)
     if copies > 1:
         chips.append(f'<span class="chip">{copies} variants</span>')
@@ -222,13 +208,10 @@ def unit_page(members: list[dict], urow: dict, cols: list[dict], by_ent, by_subj
     told: dict = {}
     hist = history_table(keys + own, [name] + [display_name(m) for m in members], by_ent, by_subject, rel,
                          line_names=False, areas=areas, area_labels=UNIT_AREAS,
-                         merge=lambda labels: merged_label(labels, len(members)), facts_out=told)
-    chips.append(hidden_link(told.get('hidden', 0)))
-    head = (f'{section_bar("units", "", rel, here=name)}'
-            f'<div class="page-head">{img(ic, "", "head-icon px px-frame", "unknown")}<div><h1>{esc(name)}{gone}</h1>'
-            f'<div class="chips">{"".join(chips)}</div>'
-            f'{first_seen(u["first"])}</div>{head_strip(told)}</div>')
-    return page(name, head + now_fold('Current stats', stats_html) + hist, rel, 'units', cls='entity')
+                         merge=lambda labels: merged_label(labels, len(members)), facts_out=told, rail=True)
+    head = entry_head(img(ic, '', 'portrait px px-frame', 'unknown'), name, chips, first_seen(u['first']), told)
+    return page(name, section_bar('units', '', rel, here=name)
+                + columns(now_aside(stats_html), head, told, [('t-history', 'History', hist)], 'entry'), rel, 'units', cls='entity')
 
 
 def unit_attack_name(e: dict) -> str:

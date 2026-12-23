@@ -357,9 +357,6 @@ details.txt[open] > summary .erow .tx::before { content: "\2212"; }
 /* level with the tiles, not with the strip's box (its bottom padding holds the month labels) */
 .head-strip .hs-l { margin-bottom: var(--sp-13); font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); color: var(--label); text-transform: uppercase; letter-spacing: .08em; }
 .head-strip .patch-strip { grid-column: 2; min-width: 0; margin: 0; }
-/* at the name's edge: the icon, its frame's margins, the gap */
-.page-head > .head-strip { flex: 1 1 100%; margin-left: calc(96px + var(--sp-18)); }
-@media (max-width: 600px) { .page-head > .head-strip { margin-left: 0; } }
 /* the entity page's history (builders/history_view.py, owner 2026-10-03): one mark only — the eye on
    what the notes left out; work on a hero in development behind "In development"; filters (scripts.js) */
 .hblocks .erow:not(.is-hidden):not(.st-unreleased):not(.st-unannounced) .st .mark { visibility: hidden; }
@@ -408,15 +405,6 @@ details.txt[open] > summary .erow .tx::before { content: "\2212"; }
   /* the tags (11 at most) wrap to a second row: scrolling cut one in half with no sign there was more */
   .hist-bar .hf-tags { flex-wrap: wrap; max-width: 100%; padding: var(--sp-2); }
 }
-/* an item's / a unit's values today: open, the summary line folds them away */
-.now { margin: 0 0 var(--sp-16); }
-.now > summary { padding: var(--sp-10) var(--sp-14); cursor: pointer; font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--label);
-  text-transform: uppercase; letter-spacing: .06em; list-style: none; }
-.now > summary::-webkit-details-marker { display: none; }
-.now > summary::before { content: "+"; display: inline-block; width: 18px; color: var(--patina); }
-.now[open] > summary::before { content: "-"; }
-.now > summary:hover { color: var(--text-bright); }
-.now-body { padding: 0 var(--sp-14) var(--sp-14); }
 /* a unit family's stats today: a stat per row, a tier per column */
 table.tier-grid { width: 100%; min-width: 420px; border-collapse: collapse; }
 table.tier-grid th, table.tier-grid td { padding: var(--sp-5) var(--sp-14); text-align: center; border: var(--bw-1) solid var(--grid); }

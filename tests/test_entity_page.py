@@ -261,11 +261,14 @@ def test_alt_fire_rows_join_their_gun_and_sub_abilities_their_parent():
     assert kept['abilities.vdata:ability_nano_pounce_instant'] == []
 
 
-def test_item_and_unit_values_are_open():
-    from builders.history_view import now_fold
-    assert now_fold('Current values', '<div></div>').startswith('<details class="now px-frame" open>')
-    src = (ROOT / 'builders' / 'entities_pages.py').read_text(encoding='utf-8')
-    assert src.count("cls='entity'") == 2
+def test_item_unit_and_system_pages_share_the_heros_columns():
+    """Owner 2026-12-23: what an entity is now stands open beside its history on every entity page."""
+    from builders.entity_layout import columns, now_aside
+    assert now_aside('') == ''
+    html = columns(now_aside('<b>1</b>'), '<i></i>', {}, [('t-history', 'History', 'x')], 'entry')
+    assert html.startswith('<div class="ep entry no-filter" data-open="t-history"><aside class="ep-now ep-side">')
+    for f, n in (('entities_pages.py', 2), ('game_pages.py', 1), ('hero_page.py', 1)):
+        assert (ROOT / 'builders' / f).read_text(encoding='utf-8').count(' columns(') == n, f
 
 
 def test_page_class_and_one_column_css():
@@ -374,13 +377,12 @@ def test_an_item_page_lists_each_value_once_and_a_removed_item_its_last_ones():
             'sections': [{'type': 'Passive', 'props': [{'prop': 'AbilityCooldown', 'label': 'Cooldown', 'value': '12s'}]}],
             'last': [5554, '2025-05-08']}
     html = item_page(it, card, {}, {})
-    assert 'Last values (build 5554, 2025-05-08)' in html and 'Current values' not in html
-    # the header values a section does not list sit in that card (visual pass 2026-10-17: entities_pages.header_host),
-    # a group of the "today" component (round 2: builders/now_values.py)
-    hdr = html.split('class="chips vg-hdr"')[1].split('</div>')[0]
-    assert 'Cast Time' in hdr and 'Cooldown' not in hdr
+    assert '<h2>Last values</h2><p class="now-note">Build 5554, 2025-05-08</p>' in html and '<h2>Now</h2>' not in html
+    # the header values a section does not list are rows of that section (entities_pages.header_host)
+    now = html.split('<h2>Last values</h2>')[1].split('</aside>')[0]
+    assert now.count('>Cast Time<') == 1 and now.count('>Cooldown<') == 1
     html = item_page({**it, 'alive': True}, {k: v for k, v in card.items() if k != 'last'}, {}, {})
-    assert 'Current values' in html
+    assert '<h2>Now</h2>' in html
 
 
 def test_a_removed_items_card_comes_from_its_last_build(monkeypatch):
@@ -426,10 +428,6 @@ def test_phone_tier_table_matrices_and_item_cards_css():
     phone = [b for b in css.split('@media (max-width: 700px) {')[1:] if 'table.tier-grid' in b.split('\n}')[0]]
     assert phone and 'table.tier-grid { width: 100%; min-width: 0; }' in phone[0]
     assert '.page.wide .table-fade' not in css
-    # review 2026-10-05: a one-row card is not stretched; visual pass 2026-10-17: the sections share the width from the
-    # left, their rows in columns — round 2: as groups of the one "today" component flowing in columns, no box each
-    # (tests/test_vis_entity_grids.py)
-    assert '.stat-flow { columns: 330px auto;' in css and 'item-secs' not in css
     assert 'details.more' not in css and '.hist-bar .switch' not in css
     js = site_js()
     anchor = js.split("safe('patch-anchor'")[1].split("safe('tabs'")[0]

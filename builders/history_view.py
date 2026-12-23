@@ -98,7 +98,7 @@ def history_table(keys: list[tuple[str, str, str | None]], names: list[str], by_
     own group under "Enhanced version", the parts Base / Enhanced. `ults`: keys of the hero's ultimate (its
     icon gets the corner mark). `every_label`: the toolbar button that shows the bands holding only rules for
     every hero / item ("For all heroes"); None: the kind those bands hold. `chip_of`: a sub-ability's key -> its
-    parent's, whose toolbar chip holds it too (Ava's chip shows "Ava · trigger"). `rail` (a hero's page): the
+    parent's, whose toolbar chip holds it too (Ava's chip shows "Ava · trigger"). `rail` (every entity page): the
     filter goes to `facts_out['bar']` as a column of its own and the strip gets its curve; the heading is the tab's."""
     order = {k: i for i, (k, _, _) in enumerate(keys)}
     meta = {k: (nm, ic) for k, nm, ic in keys}
@@ -188,9 +188,7 @@ def history_table(keys: list[tuple[str, str, str | None]], names: list[str], by_
     bar = toolbar(facts, keys, areas, gone, in_dev, rel, area_labels, ults, every_label, chip_of, rail)
     strip = patch_strip(facts.get('strip', []), curve=rail)
     if facts_out is not None:
-        # the page head's "N hidden changes" link (hidden_link), and the strip: a hero, item or unit page puts
-        # it right under its head (Sloppy's sits in the head row at y=312; ours was under History, 1365-2096 px
-        # down — review 2026-10-05)
+        # the page's head draws the strip and its filter column the bar (entity_layout)
         facts_out['hidden'] = facts['hidden']
         facts_out['tally'] = facts.get('tally') or {}
         if rail:
@@ -212,23 +210,6 @@ def head_strip(told: dict) -> str:
     # under a curve the row needs no name of its own
     label = '' if 'patch-strip curve' in strip else '<span class="hs-l">Patches</span>'
     return f'<div class="head-strip">{label}{strip}</div>'
-
-
-def hidden_link(n: int) -> str:
-    """The entity head's way to what Valve did not say about it: "N hidden changes", a link that presses the
-    history's eye and scrolls there (scripts.js hidden-hash; the button sat 1.8 screens down on Haze)."""
-    if not n:
-        return ''
-    return f'<a class="chip eye-link" href="#hidden">{mark("hidden")}{hidden_count(n)}</a>'
-
-
-def now_fold(summary: str, body: str) -> str:
-    """What an item or unit is today, above its history: open (owner 2026-10-04: nothing folded by default —
-    a closed fold hid the best block of the page); the summary line still folds it away. `summary`: plain text."""
-    if not body:
-        return ''
-    return (f'<details class="now px-frame" open><summary>{esc(summary)}</summary>'
-            f'<div class="now-body">{body}</div></details>')
 
 
 def toolbar(facts: dict, keys: list[tuple], areas: dict | None, gone: set[str], in_dev: bool, rel: str,

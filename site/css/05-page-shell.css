@@ -3,10 +3,8 @@
    centred left 134px empty at both sides of a 1920 screen beside a table that did not fit). The site bar, the title, the
    toolbar and the content all start at the gutter; `wide`, `entity`, `column` (common.page) only name the kind of page */
 .page { padding: var(--sp-18) var(--gutter) 60px; }
-/* an entity's patch strip wraps to the head's own row (.page-head > .head-strip, 07a) */
 .page-head { display: flex; flex-wrap: wrap; gap: var(--sp-8) var(--sp-18); align-items: center; margin-bottom: var(--sp-18); }
-.page-head > div:not(.head-strip) { flex: 1 1 0; min-width: 0; }     /* the name block stays beside the icon */
-.page-head .head-icon { width: 96px; height: 96px; object-fit: contain; background: var(--bg-panel-2); }
+.page-head > div { flex: 1 1 0; min-width: 0; }
 .page-head .meta { color: var(--text-dim); font-size: var(--fs-sm); }
 .page-head .meta b { color: var(--text-main); font-weight: var(--fw-semi); }
 .crumbs { font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); color: var(--text-dimmer); margin-bottom: var(--sp-10); text-transform: uppercase; letter-spacing: .08em; }

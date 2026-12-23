@@ -93,29 +93,30 @@ def test_an_item_head_holds_its_strip_at_the_names_edge(browser, tmp_path):
     it = {'id': 'upgrade_x', 'file': 'abilities.vdata', 'kind': 'item', 'alive': True, 'first': [1, '2024-06-06'],
           'name': 'Ablative Coat'}
     html = item_page(it, None, by_ent, {})
-    assert html.index('<div class="page-head">') < html.index(
-        '<div class="head-strip"><span class="hs-l">Patches</span>') < html.index('<h2>History')
+    assert html.index('<div class="hero-head">') < html.index('<div class="head-strip">') < html.index('id="history"')
     for width, phone in ((1440, False), (390, True)):
         ctx, pg, errors = _open(browser, tmp_path, html, width, 844, phone)
         try:
-            icon, name, strip = _box(pg, '.page-head .head-icon'), _box(pg, '.page-head h1'), _box(pg, '.head-strip')
+            icon, name, strip = _box(pg, '.hero-head .portrait'), _box(pg, '.hero-head h1'), _box(pg, '.head-strip')
+            assert abs(icon['w'] - icon['h']) < 1                                    # an icon is square
             assert name['l'] > icon['r'] and name['t'] < icon['b']                  # the name beside its icon
-            assert abs(strip['l'] - (icon['l'] if phone else name['l'])) < 3 and strip['t'] > name['b']
+            assert abs(strip['l'] - (icon['l'] if phone else name['l'])) < 3 and strip['t'] >= name['b']
             assert _no_side_scroll(pg) and not errors
         finally:
             ctx.close()
     # one patch: no strip, no label — only the hover cards' data
     one = item_page(it, None, {key: by_ent[key][:1]}, {})
-    assert 'hs-l' not in one and 'class="strip-data"' in one
+    assert 'head-strip' not in one and 'class="strip-data"' in one
 
 
-# ---- 3. the values today: one component flowing in columns ----------------------------------------------------------
+# ---- 3. the values today: one component, a table in the left column ---------------------------------------------------
 
 
 def test_values_today_are_one_component(browser, tmp_path):
     """A unit's stats were equal-height boxes (Movement's one row in a box made for six), an item's values floated
-    mid-card, a Game system's lists left empty boxes: groups now flow in columns, each value at its column's edge."""
+    mid-card, a Game system's lists left empty boxes: groups one under another, a line a value, the values in one column."""
     from builders.common import page
+    from builders.entity_layout import columns, now_aside
     from builders.now_values import LONG_GROUP, Row, flow, group
     assert group('Empty', []) == '' and flow(['', '']) == ''
     rows = [Row('Health', '300', 'h.svg'), Row('Resist', '25')]
@@ -126,16 +127,13 @@ def test_values_today_are_one_component(browser, tmp_path):
     assert ' long' in group('X', [Row(f'r{i}', '1') for i in range(LONG_GROUP + 1)])
     groups = [group(t, [Row(f'{t} {i}', f'{i}.5') for i in range(n)]) for t, n in
               (('Vitality', 3), ('Attack', 7), ('Movement', 1))]
-    html = page('Unit', '<details class="now px-frame" open><summary>Current stats</summary><div class="now-body">'
-                + flow(groups) + '</div></details>', '../', cls='entity')
+    html = page('Unit', columns(now_aside(flow(groups)), '', {}, [('t-history', 'History', '<p>x</p>')], 'entry'), '../', cls='entity')
     ctx, pg, errors = _open(browser, tmp_path, html, 1440)
     try:
         panels = _boxes(pg, '.stat-panel')
-        assert len({round(p['l']) for p in panels}) == 3                         # three columns
+        assert len({round(p['l']) for p in panels}) == 1                         # one under another
         assert panels[2]['h'] < panels[1]['h'] / 3                              # Movement as tall as its one row
-        for r in pg.query_selector_all('.sc-row'):
-            row, v = r.bounding_box(), r.query_selector('.v').bounding_box()
-            assert abs((row['x'] + row['width']) - (v['x'] + v['width'])) <= 11   # the value at the column's edge
+        assert len({(round(v['l']), round(v['r'])) for v in _boxes(pg, '.sc-row .v')}) == 1
         style = pg.evaluate("getComputedStyle(document.querySelector('.stat-panel')).boxShadow")
         assert style == 'none'                                                    # no box per group
         assert not errors
@@ -143,6 +141,7 @@ def test_values_today_are_one_component(browser, tmp_path):
         ctx.close()
     ctx, pg, errors = _open(browser, tmp_path, html, 390, 844, True)
     try:
+        pg.click('[data-tab="t-stats"]')
         assert len({round(p['l']) for p in _boxes(pg, '.stat-panel')}) == 1 and _no_side_scroll(pg) and not errors
     finally:
         ctx.close()
@@ -158,10 +157,11 @@ def test_items_and_game_systems_use_the_component():
     it = {'id': 'upgrade_x', 'file': 'abilities.vdata', 'kind': 'item', 'alive': True, 'first': [1, '2024-06-06'],
           'name': 'Silencer'}
     html = item_page(it, card, {}, {})
-    body = html.split('<div class="now-body">')[1]
+    body = html.split('<h2>Now</h2>')[1].split('</aside>')[0]
     assert body.startswith('<div class="stat-flow">') and body.count('class="stat-panel') == 3
-    assert 'ability-card' not in body and '<table' not in body.split('</details>')[0]
-    assert '<div class="sc-row p-bullet_damage">' in body and '<h3>Active</h3><div class="vg-top"><div class="chips vg-hdr">' in body
+    assert 'ability-card' not in body and '<table' not in body
+    assert '<div class="sc-row p-bullet_damage">' in body
+    assert '<h3>Active</h3><div class="vg-top"><div class="vg-desc">Silence.</div></div><div class="sc-row' in body
     assert '<section class="stat-panel untitled"><div class="vg-top"><div class="vg-desc">Your bullets bleed.' in body
     assert re.search(r'\.sc-row\.p-bullet_damage \.v', CSS)
     from builders import game_now

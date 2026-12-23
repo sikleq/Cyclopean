@@ -20,7 +20,7 @@ def test_gun_numbers_carry_their_units_on_the_number():
             for k, lbl in [('dps', 'DPS'), ('dps_max', 'Max DPS'), ('bullet_dmg', 'Bullet DMG'), ('bps', 'Bullets / s'),
                            ('clip', 'Ammo'), ('reload', 'Reload (s)'), ('bullet_speed', 'Bullet Speed (m/s)')]]
     row = {'values': {c['key']: 1.5 for c in cols}, 'history': {}, 'spirit_scaled': []}
-    html = hero_page.more_stats(row, cols, 'Abrams', '../')        # a hero without the game's panels
+    html = hero_page.stat_tables(row, cols, 'Abrams', '../')
     # review 2026-10-05: every unit rides on its number ("RELOAD S" beside "Full Reload 3.88 s")
     assert '>Reload<' in html and '<span class="u">s</span>' in html
     assert '<span class="u">m/s</span>' in html and '>Bullet Speed<' in html
@@ -36,14 +36,13 @@ def test_a_borrowed_stand_in_gun_is_no_gun(monkeypatch):
     assert not hero_page.borrowed_gun('hero_inferno', 'citadel_weapon_inferno_set', ents)
     assert not hero_page.borrowed_gun('hero_nurse', 'citadel_weapon_nurse', ents)
     assert not hero_page.borrowed_gun('hero_nurse', None, ents)
-    html = hero_page.weapon_block(None, None, [], 'Nurse', '../')
+    html = hero_page.weapon_block(None, None, '../')
     assert 'No gun of its own yet' in html and 'ac-hist' not in html and 'ac-last' not in html
 
 
-def test_the_alt_fire_shows_its_numbers_under_its_line(monkeypatch):
-    """Review 2026-10-05: the weapon block had only a slim "Alt fire" line. Its numbers (Hero Stats' `alt`) are a
-    compact row of cells under it, each with its history on hover; a default (1 pellet, 1 ammo a shot) says nothing;
-    no row for an alt fire Hero Stats does not describe."""
+def test_the_alt_fire_has_a_panel_of_its_own_numbers(monkeypatch):
+    """Review 2026-10-05: only a slim "Alt fire" line. Its numbers (Hero Stats' `alt`) are a panel of "More stats", each with
+    its history on hover; a default (1 pellet) says nothing, and a hero without an alt fire has no panel."""
     from builders import hero_page
     alt_cols = {k: {'key': k, 'label': lbl, 'group': 'Damage', 'digits': d, 'pol': p} for k, lbl, d, p in [
         ('dps', 'DPS', 1, 1), ('bullet_dmg', 'Bullet DMG', 2, 1), ('pellets', 'Pellets', 0, 1),
@@ -57,16 +56,12 @@ def test_the_alt_fire_shows_its_numbers_under_its_line(monkeypatch):
                    # the old five-pellet alt fire's steps do not make "Pellets 1" news
                    'history': {'bullet_dmg': [[5920, '2025-10-02', 48.0, 42.0]],
                                'pellets': [[5017, '2024-08-01', 5.0, None], [5100, '2024-08-30', None, 1.0]]}}}
-    cols = [{'key': 'dps', 'label': 'DPS', 'group': 'Damage', 'digits': 1, 'pol': 1}]
-    html = hero_page.weapon_block({'name': 'Gun', 'id': 'gun'}, row, cols, 'Viscous', '../', {'id': 'gun_alt'})
-    cells = html[html.index('wb-alt-cells'):]
-    text = re.sub(r'<[^>]+>', ' ', cells)
-    assert re.search(r'42\s+Bullet dmg', text) and re.search(r'5\s+Ammo/shot', text) and re.search(r'38\s+m/s', text)
-    assert 'Pellets' not in text and cells.count('class="wcell') == 8
-    assert 'data-title="Viscous · Alt fire · Bullet DMG"' in cells
-    # another alt fire than the one Hero Stats describes: the line alone
-    other = hero_page.weapon_block({'name': 'Gun', 'id': 'gun'}, row, cols, 'Viscous', '../', {'id': 'other_alt'})
-    assert 'wb-alt-cells' not in other and 'Alt fire' in other
+    html = hero_page._alt_section(row, 'Viscous')
+    text = re.sub(r'<[^>]+>', ' ', html)
+    assert re.search(r'Bullet damage\s+42\s', text) and re.search(r'Ammo per shot\s+5\s', text) and re.search(r'38\s+m/s', text)
+    assert 'Pellets' not in text and html.count('class="nw one"') == 8
+    assert 'data-title="Viscous · Alt fire · Bullet DMG"' in html
+    assert hero_page._alt_section({**row, 'alt': None}, 'Haze') == ''
 
 
 def test_a_stat_at_its_default_says_nothing_unless_it_moved():
@@ -79,7 +74,7 @@ def test_a_stat_at_its_default_says_nothing_unless_it_moved():
     row = {'values': {'dps': 50, 'range_lvl': 0, 'pellets': 1, 'pellet_spread': 0, 'burst': 1, 'burst_cycle': 0,
                       'gravity': 0}, 'history': {'burst': [[1, '2025-01-01', 3, 1]], 'range_lvl': [[1, '2025-01-01', None, 0]]},
            'spirit_scaled': []}
-    html = hero_page.more_stats(row, cols, 'X', '../')
+    html = hero_page.stat_tables(row, cols, 'X', '../')
     assert '+Range' not in html and 'Pellet' not in html and 'Burst Interval' not in html
     assert '>Burst<' in html                     # it went 3 -> 1: a real step keeps it
     assert 'Bullet Gravity' in html              # a real property: its zero means something

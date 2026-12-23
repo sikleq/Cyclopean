@@ -1,4 +1,4 @@
-"""A Game system's values today, open above its history (review 2026-10-05: a hero, item or unit page opens on what
+"""A Game system's values today, beside its history (review 2026-10-05: a hero, item or unit page opens on what
 it is now, a system page went straight into its history).
 
 Two sources, both from data/ (no tracker at build time):
@@ -150,19 +150,18 @@ def _event_groups(sys_id: str) -> list:
     return out
 
 
-def now_block(sys_id: str, parts: dict, hist: dict, cat: dict, convars: dict) -> str:
-    """The system's "now" panels (a stat flow like a unit's "Current stats"): its entries' numbers, then its console
-    variables per part. `parts`: game_pages.collect's entries of the system; `convars`: `game_rules.convar_parts` of it. '' when
-    the data has no value of it today."""
-    sys_ = system(sys_id)
-    order = [p.id for p in sys_.parts]
-    # the entries' numbers: groups of the one "today" component (now_values), flowing in columns — three columns of
-    # boxes as tall as their tallest left empty frames (visual pass 2026-10-17, round 2)
-    groups = now_flow(_event_groups(sys_id) +
-                      [now_group(merged_label(names), _value_rows(vals))
-                       for names, vals in entry_panels([parts[p] for p in order if p in parts], hist, cat)])
-    # the console variables after them, across the width, their rows in columns of their own
-    with_cvs = [p for p in sys_.parts if convars.get(p.id)]
-    cvs = ''.join(_panel('Console variables' + (f', {p.name}' if len(with_cvs) > 1 else ''),
-                         _convar_rows(convars[p.id]), ' now-cv') for p in with_cvs)
-    return f'<div class="now-flow">{groups}{cvs}</div>' if groups or cvs else ''
+def now_block(sys_id: str, parts: dict, hist: dict, cat: dict) -> str:
+    """The system's "Now" column: its entries' numbers (and the events' dates). `parts`: game_pages.collect's entries of the
+    system. '' when the data has no value of them today."""
+    order = [p.id for p in system(sys_id).parts]
+    return now_flow(_event_groups(sys_id) +
+                    [now_group(merged_label(names), _value_rows(vals))
+                     for names, vals in entry_panels([parts[p] for p in order if p in parts], hist, cat)])
+
+
+def convar_block(sys_id: str, convars: dict) -> str:
+    """The console variables a system reads, a panel per part, their rows in columns: a tab beside the history (61 of
+    Souls' are no side column). `convars`: `game_rules.convar_parts` of it."""
+    with_cvs = [p for p in system(sys_id).parts if convars.get(p.id)]
+    return ''.join(_panel(p.name if len(with_cvs) > 1 else 'Console variables', _convar_rows(convars[p.id]), ' now-cv')
+                   for p in with_cvs)

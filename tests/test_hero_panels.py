@@ -1,4 +1,4 @@
-"""The hero page's game panels (pipeline/hero_panels.py, builders/hero_panels.py; owner 2026-10-22): the stats each
+"""The stats of the game's hero panels (pipeline/hero_panels.py) and the files' columns of Hero Stats: the stats each
 panel lists come from the hero's m_ShopStatDisplay, values read the game's way (checked against the game's own Warden
 panels), and every per-boon number is of its own build's boon count."""
 from __future__ import annotations
@@ -58,15 +58,6 @@ def test_values_read_the_games_way():
     assert 'EHeroSpiritLifestealEffectiveness' not in v                          # a column since 2026-12-23
 
 
-def test_a_stat_the_hero_does_not_start_with_is_the_panels_zero():
-    """The resists, debuff resist and bullet lifesteal are columns now (Mina -8, Graves 8): a hero without one still has
-    its tile, 0%, as in the game."""
-    from builders import hero_panels as bp
-    row = {'values': {'debuff_resist': None, 'bullet_lifesteal': 8.0}}
-    assert bp.value_of(row, 'EDebuffResist') == 0 and bp.value_of(row, 'EMeleeResist') == 0
-    assert bp.value_of(row, 'EBulletLifesteal') == 8 and bp.value_of(row, 'EMaxHealth') is None
-
-
 def test_a_scale_stat_the_hero_lacks_reads_neutral():
     assert hp.start_value('ECritDamageBonusScale', {}) == 0          # missing 1.0 scale: no bonus
     assert hp.start_value('EHeroSpiritLifestealEffectiveness', {}) == 100
@@ -97,38 +88,6 @@ def test_boons_are_counted_per_build_in_the_history():
     assert 5648 not in lvl and 5648 in {s[0] for s in haze['history']['bullet_dmg_max']}
 
 
-def _warden_row() -> dict:
-    t = json.loads((ROOT / 'data' / 'tables' / 'heroes.json').read_text(encoding='utf-8'))
-    return next(h for h in t['heroes'] if h['id'] == 'hero_warden'), t['columns']
-
-
-def test_a_tile_is_dim_at_zero_and_framed_when_spirit_raises_it():
-    from builders import hero_panels as bp
-    row, cols = _warden_row()
-    by_key = {c['key']: c for c in cols}
-    fire = bp.tile(row, 'EFireRate', by_key, 'Warden', '../')
-    assert 'zero' in fire and 'spirit' in fire and '× 0.21' in fire and '>Fire Rate<' in fire
-    bps = bp.tile(row, 'ERoundsPerSecond', by_key, 'Warden', '../')
-    assert 'zero' not in bps and '× 0.008' in bps and 'data-hist' in bps         # the column's history stays
-    life = bp.tile(row, 'EHeroSpiritLifestealEffectiveness', by_key, 'Warden', '../')
-    assert '100<span class="u">%</span>' in life and 'zero' not in life
-
-
-def test_spirit_power_impact_lists_the_gun_then_the_abilities():
-    from builders import hero_panels as bp
-    row, _ = _warden_row()
-    cards = [{'slot': 'Signature_2', 'important': [{'label': 'Barrier', 'value': '125', 'scale': 0.8, 'scale_by': None,
-                                                     'css': 'combat_barrier'}]},
-             {'slot': 'Signature_1', 'important': [{'label': 'Damage', 'value': '60', 'scale': 0.63, 'scale_by': None,
-                                                     'css': 'tech_damage'},
-                                                    {'label': 'Heal', 'value': '75%', 'scale': 1, 'scale_by': 'Healing',
-                                                     'css': 'healing'}]},
-             {'slot': 'Weapon_Primary', 'important': [{'label': 'X', 'value': '1', 'scale': 1, 'scale_by': None}]}]
-    rows = bp.impact_rows(row, cards, '../')
-    names = [r.split('class="l">')[1].split('<')[0] for r in rows]
-    assert names == ['Bullets per sec', 'Fire Rate', 'Damage', 'Barrier']
-
-
 def test_advanced_keeps_the_files_numbers_no_column_or_panel_shows():
     """Owner 2026-10-22: an Advanced switch with more of the files' stats than the Hero Stats table — every numeric
     starting stat and gun field no column or panel shows; sounds, particles and seeds are not stats; engine distances
@@ -154,8 +113,7 @@ def test_advanced_names_read_as_words_and_have_history():
     assert bp.adv_label('g.m_flCritBonusAgainstNPCs') == 'Crit Bonus Against NPCs'
     assert bp.adv_label('g.m_flZoomFOV') == 'Zoom FOV' and bp.adv_label('g.m_bCanZoom') == 'Can Zoom'
     assert bp.adv_label('h.EAirDashDistanceInMeters') == 'Air Dash Distance'
-    # owner 2026-10-22: every characteristic is in the Hero Stats tab, the files' ones hidden with Details; the hero
-    # page's "Advanced" is a link there (Details open, the hero's row in view)
+    # owner 2026-10-22: every characteristic is in the Hero Stats tab, the files' ones hidden with Details
     t = json.loads((ROOT / 'data' / 'tables' / 'heroes.json').read_text(encoding='utf-8'))
     cols = {c['key']: c for c in bp.adv_columns(t['heroes'])}
     assert cols['g.m_flBulletWhizDistance']['label'] == 'Bullet Whiz Distance (m)'
@@ -164,13 +122,3 @@ def test_advanced_names_read_as_words_and_have_history():
     from builders.tables_pages import heroes_table
     html = heroes_table()
     assert 'data-col="g.m_flShootMoveSpeedPercent"' in html and 'm_fl' not in html.split('data-col=')[0]
-    row, _ = _warden_row()
-    assert 'tables/heroes.html#details&amp;hero=warden' in bp.adv_link(row, '../')
-
-
-def test_boon_card_says_its_own_builds_count():
-    from builders import hero_panels as bp
-    row, cols = _warden_row()
-    html = bp.boon_card(row, {c['key']: c for c in cols}, 'Warden', '../')
-    assert 'At each threshold, Warden gains:' in html and '>35</b>' in html
-    assert 'Base Bullet Damage' in html and 'Base Health' in html and 'Weapon Range' not in html   # 0 gains left out

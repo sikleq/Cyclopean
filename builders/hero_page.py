@@ -1,11 +1,12 @@
-"""Hero page: portrait, the weapon block (the game's own panels), ability cards (the in-game
-tooltip rebuilt from data), and the full history grouped by patch and by ability."""
+"""Hero page: portrait, the numbers now, ability cards (the in-game tooltip rebuilt from data), and the full history
+grouped by patch and by ability."""
 from __future__ import annotations
 
 from functools import lru_cache
 import re
 
 from .common import cosmetics, display_name, entity_icon, esc, first_seen, hero_icon, icon, img, load_json, mark, page
+from .entity_layout import columns
 from .history_view import history_table
 from .now_values import Row, flow as now_flow, group as now_group
 from .render import tag_badge
@@ -16,13 +17,8 @@ SLOT_ORDER = ('Weapon_Primary', 'Weapon_Secondary', 'Signature_1', 'Signature_2'
 SLOT_LABEL = {'Weapon_Primary': 'Weapon', 'Weapon_Secondary': 'Alt weapon', 'Signature_1': 'Ability 1',
               'Signature_2': 'Ability 2', 'Signature_3': 'Ability 3', 'Signature_4': 'Ultimate'}
 ULT_SLOT = 'Signature_4'    # its icon carries the ultimate's corner mark (cards.ability_plate)
-# the same for every hero (Crouch Speed 4.75 on all 44): no hero's own number; its one step is in the history
-NOT_ON_HERO = ('crouch',)
 # the head chip of a hero whose skin base body is in the files (pipeline/cosmetics.py)
 SKIN_CHIP = 'skins in the works'
-# the short labels of a gun's headline numbers (the alt fire's row, ALT_LABEL)
-WEAPON_TOP = {'dps': 'DPS', 'dps_max': 'Max DPS', 'bullet_dmg': 'Bullet dmg', 'bps': 'Bullets/s',
-              'clip': 'Ammo', 'reload': 'Reload'}
 WEAPON_DIGITS = 2
 # in-game stat icons (icons/stats/StatDesc) for the stat cells
 STAT_ICON = {
@@ -100,21 +96,6 @@ def _stat_src(key: str, rel: str) -> str | None:
     return icon(f'StatDesc:{STAT_ICON[key]}', rel) if key in STAT_ICON else None
 
 
-def _stat_icon(key: str, rel: str) -> str:
-    src = _stat_src(key, rel)
-    return f'<img class="si" src="{esc(src)}" alt="" loading="lazy">' if src else '<span class="si"></span>'
-
-
-def more_stats(row: dict, cols: list[dict], name: str, rel: str) -> str:
-    """A hero with a stats row but none of the game's panels (no hero today): every stat, the gun's included, as open
-    panels below the abilities (owner 2026-10-04: nothing folded by default); a hero with the game's panels has them
-    there and behind their Advanced switch (hero_panels.advanced)."""
-    panels = stat_tables(row, cols, name, rel, skip_keys=NOT_ON_HERO)
-    if not panels:
-        return ''
-    return f'<h2>Stats</h2>{panels}'
-
-
 def _cells(row: dict, cs: list[dict], name: str, rel: str) -> list[Row]:
     out = []
     for c in cs:
@@ -129,14 +110,11 @@ def _cells(row: dict, cs: list[dict], name: str, rel: str) -> list[Row]:
     return out
 
 
-def stat_tables(row: dict, cols: list[dict], name: str, rel: str = '../', skip: tuple[str, ...] = (),
-                skip_keys: tuple[str, ...] = ()) -> str:
-    """Stat groups flowing in columns (now_values: the one "today" component of units, items and Game systems);
-    skip_keys are already on screen (the head strip) and are not repeated."""
+def stat_tables(row: dict, cols: list[dict], name: str, rel: str = '../') -> str:
+    """Stat groups flowing in columns (now_values: the one "today" component of units, items and Game systems)."""
     groups: dict[str, list[dict]] = {}
     for c in cols:
-        if c['group'] not in skip and c['key'] not in skip_keys:
-            groups.setdefault(c['group'], []).append(c)
+        groups.setdefault(c['group'], []).append(c)
     return now_flow([now_group(g, _cells(row, cs, name, rel)) for g, cs in groups.items()])
 
 
@@ -154,14 +132,10 @@ def _unit_html(unit: str) -> str:
     return f'<span class="u">{esc(unit)}</span>' if unit else ''
 
 
-def weapon_block(card: dict | None, row: dict | None, cols: list[dict], name: str, rel: str,
-                 alt: dict | None = None, cards: list[dict] = ()) -> str:
-    """The gun is not an ability: its own block, first — the game's Weapon / Vitality / Spirit panels when the stats
-    row has them (`hero_panels.panels`). `alt`: the gun's alt fire (a Weapon_Secondary card: the files give it no text)
-    as a line in the block — what changed it lately, its trail, its history (its rows are in the gun's group:
-    hero_page.fold_alt) — over a compact row of its own numbers (`alt_cells`, Hero Stats' `alt`). Without a stats row
-    (a hero in development) the block is the gun's name and that line, never an empty ability card; with one but no
-    panels the gun's numbers are in the Stats panels (`more_stats`)."""
+def weapon_block(card: dict | None, row: dict | None, rel: str, alt: dict | None = None) -> str:
+    """The gun of a hero in development, over its abilities: its name, last change, trail and history, never an empty
+    ability card (a playable hero's gun is in the "Now" column). `alt`: the gun's alt fire (a Weapon_Secondary card: the
+    files give it no text) as a line of the block; its rows are in the gun's group (hero_page.fold_alt)."""
     wname = (card or {}).get('name') or (row or {}).get('weapon_name') or ''
     wid = (card or {}).get('id') or (row or {}).get('weapon')
     if not wid:
@@ -172,20 +146,13 @@ def weapon_block(card: dict | None, row: dict | None, cols: list[dict], name: st
     # heroes in development often have no localized gun name yet: never show the internal id
     name_html = (f'<div class="wb-name">{esc(wname)}</div>' if wname and not wname.startswith('citadel_weapon_')
                  else '<div class="wb-name unnamed">No in-game name yet</div>')
-    ic = entity_icon('abilities.vdata', wid, 'weapon', rel) if wid else None
+    ic = entity_icon('abilities.vdata', wid, 'weapon', rel)
     desc = f'<div class="wb-desc">{esc(card["desc"])}</div>' if card and card.get('desc') else ''
-    game_panels = bool(row and row.get('panels'))
-    # the game-style weapon panel carries no "History" link (owner 2026-10-22); the old block keeps it
-    links = _gun_links(wid, wid, rel, history=not game_panels) if wid else ''
+    links = _gun_links(wid, wid, rel)
     lines = ''
     if alt:
         lines += (f'<div class="wb-alt"><span class="wb-alt-l">Alt fire</span>'
-                  f'{_gun_links(alt["id"], wid or alt["id"], rel, history=not game_panels)}'
-                  f'{alt_cells(row, alt["id"], name, rel)}</div>')
-    if game_panels:
-        # the game's own Weapon / Vitality / Spirit Stats panels and its Boon Rewards card (owner 2026-10-22)
-        from .hero_panels import panels
-        return panels(row, cols, name, rel, list(cards), name_html, links + desc, lines)
+                  f'{_gun_links(alt["id"], wid, rel)}</div>')
     # Hero Stats lists playable heroes only (hero_table.PLAYABLE_STATES; a borrowed stand-in gun is no gun)
     nums = '' if row else '<div class="wb-none">Gun numbers come with Hero Stats once the hero is playable</div>'
     return (f'<section class="weapon-block px-frame" id="weapon"><div class="wb-id">{img(ic, "", "px", "abilities")}'
@@ -193,46 +160,16 @@ def weapon_block(card: dict | None, row: dict | None, cols: list[dict], name: st
             f'<div class="wb-nums">{nums}{lines}</div></section>')
 
 
-# the alt fire's compact row: what it hits for, how fast, what it costs of the clip, how far (pipeline.hero_table
-# ALT_COLUMNS; Viscous' goo ball 42 a shot, 5 ammo a shot, 38 m/s)
-ALT_SHOWN = ('dps', 'bullet_dmg', 'pellets', 'bps', 'clip', 'ammo_shot', 'reload', 'bullet_speed', 'range')
-ALT_LABEL = {**WEAPON_TOP, 'ammo_shot': 'Ammo/shot'}
-
-
 @lru_cache(maxsize=1)
 def _alt_columns() -> dict[str, dict]:
     return {c['key']: c for c in load_json('tables/heroes.json').get('alt_columns') or []}
 
 
-def alt_cells(row: dict | None, aid: str, name: str, rel: str) -> str:
-    """The alt fire's numbers today as one compact row of cells under its "Alt fire" line, each with its history on
-    hover like the gun's; '' when Hero Stats has none for this alt fire. A default (one pellet) is left out even when
-    its history moved: the steps were an older alt fire's (Viscous' five-pellet one, removed 2024-08-01)."""
-    alt = (row or {}).get('alt') or {}
-    if alt.get('weapon') != aid:
-        return ''
-    cols = _alt_columns()
-    sub = {'values': alt.get('values') or {}, 'history': alt.get('history') or {}}
-    out = []
-    for k in ALT_SHOWN:
-        c, v = cols.get(k), sub['values'].get(k)
-        if not c or v is None or at_default(sub, k):
-            continue
-        cls, attrs = _hist_attrs(sub, c, f'{name} · Alt fire')
-        label, unit = _split_unit(c['label'])
-        out.append(f'<div class="wcell {cls}"{attrs}>{_stat_icon(k, rel)}'
-                   f'<span class="v">{_fmt(v, min(c["digits"], WEAPON_DIGITS))}{_unit_html(unit)}</span>'
-                   f'<span class="l">{esc(ALT_LABEL.get(k, label))}</span></div>')
-    return f'<div class="wb-alt-cells">{"".join(out)}</div>' if out else ''
-
-
-def _gun_links(aid: str, group: str, rel: str, history: bool = True) -> str:
+def _gun_links(aid: str, group: str, rel: str) -> str:
     """A gun's (or its alt fire's) last change, trail squares and "History" — the ability card's head line.
-    `group`: the gun whose history group holds the rows (an alt fire's are in its gun's); `history=False`: no
-    "History" link (the game-style weapon panel, owner 2026-10-22)."""
+    `group`: the gun whose history group holds the rows (an alt fire's are in its gun's)."""
     from .trail import trail_html
-    hist = f'<a class="ac-hist" href="#ab-{esc(group)}">History</a>' if history else ''
-    return (f'<div class="wb-links">{last_change(aid, group)}{hist}'
+    return (f'<div class="wb-links">{last_change(aid, group)}<a class="ac-hist" href="#ab-{esc(group)}">History</a>'
             f'{trail_html("abilities.vdata:" + aid, None, rel, local=True)}</div>')
 
 
@@ -525,7 +462,7 @@ MORE = (
                   ('air_control', 'Air control', 0, None), ('air_accel', 'Air acceleration', 0, None),
                   ('collision_r', 'Body radius', 2, None), ('step_h', 'Step height', 2, None))),
 )
-# the alt fire's own numbers (`alt_cells`' set), a panel of "More stats"
+# the alt fire's own numbers (Hero Stats' `alt`), a panel of "More stats"
 ALT_NOW = (('dps', 'DPS'), ('bullet_dmg', 'Bullet damage'), ('pellets', 'Pellets'), ('bps', 'Shots per second'), ('clip', 'Ammo'),
            ('ammo_shot', 'Ammo per shot'), ('reload', 'Reload'), ('bullet_speed', 'Bullet speed'), ('range', 'Max range'))
 
@@ -608,19 +545,6 @@ def _now_has(row: dict, key: str) -> bool:
     return bool(row['values'].get(key)) or grow is not None or bool(row['values'].get(f'{key}_lvl'))
 
 
-def page_tabs(panels: list[tuple[str, str, str]], numbers: bool = False) -> str:
-    """History | Abilities (scripts.js tabs): the first with something in it is open; one alone needs no row. `numbers`: a
-    screen with no room for the "Now" column gets a third tab, Stats, which shows that column (styles.css .narrow)."""
-    got = [p for p in panels if p[2]]
-    if numbers:
-        got.insert(1, ('t-stats', 'Stats', ''))
-    row = ''.join(f'<button class="ep-tab{" on" if i == 0 else ""}{" narrow" if k == "t-stats" else ""}" data-tab="{k}" '
-                  f'aria-pressed="{"false" if i else "true"}">{esc(lbl)}</button>' for i, (k, lbl, _) in enumerate(got))
-    return ((f'<div class="ep-tabs">{row}</div>' if len(got) > 1 else '') + '<div class="ep-body">' + ''.join(
-        f'<section class="tab-panel{" on" if i == 0 else ""}" id="{k}">{html}</section>'
-        for i, (k, _, html) in enumerate(got)) + '</div>')
-
-
 def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], ents_by_id: dict,
               by_ent, by_subject, pickups: list[dict] = ()) -> str:
     """`pickups`: what the hero's abilities drop (game_map.pickup_owner: Violet's sketches), after its abilities in
@@ -659,17 +583,13 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
         weapon_card, alt_card, gun = None, None, None
         table_row = {**table_row, 'weapon': None, 'weapon_name': None} if table_row else None
     alts = alt_guns(hid, gun, ents_by_id) if gun else []
-    # the guns are the weapon block (with a stats row its numbers, else its name): the ability grid holds the four
-    # ability slots only, so the ultimate never sits alone on a second row (Viscous' empty "Alt weapon" card)
-    weapon = (weapon_block(weapon_card, table_row if gun else None, cols, name, rel,
-                           alt_card if alt_card and alt_card['id'] in alts else None, mine)
-              if weapon_card or table_row else '')
     abil_cards = [ability_card(c, rel, SLOT_LABEL.get(c.get('slot', ''), c.get('slot', '')))
                   for c in mine if str(c.get('slot', '')).startswith('Signature_') and has_content(c)]
     abil = ('<h2 class="vh">Abilities</h2><div class="ability-grid">' + ''.join(abil_cards) + '</div>') if abil_cards else ''
-    game_panels = bool(gun and table_row and table_row.get('panels'))
-    if not game_panels:         # a hero in development: its gun's name, or that it has none yet, over its abilities
-        abil = weapon + abil
+    # a hero in development: its gun's name, or that it has none yet, over its abilities; a playable one's is in "Now"
+    if not (gun and table_row and table_row.get('panels')) and (weapon_card or table_row):
+        abil = weapon_block(weapon_card, table_row if gun else None, rel,
+                            alt_card if alt_card and alt_card['id'] in alts else None) + abil
     parents = sub_parents(hid, mine, ents_by_id)
     templates = gun_templates(hid, ents_by_id)
     keys = _owned_keys(hid, mine, ents_by_id, rel, skip=(set(alts) if gun else set()) | set(templates),
@@ -702,10 +622,6 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
             f'<div class="hh-id"><h1>{esc(name)}</h1><div class="chips">{"".join(chips)}</div>'
             f'</div>{first_seen(h["first"])}{head_strip(told)}</div>')
     now = now_column(table_row, cols, name)
-    bar = told.get('bar') or ''
-    side = f'<aside class="ep-filter ep-side"><h2>Filter</h2>{bar}</aside>' if bar else ''
-    cls = 'ep' + ('' if now else ' no-now') + ('' if side else ' no-filter')
-    tabs = page_tabs([('t-history', 'History', hist), ('t-abilities', 'Abilities', abil)], numbers=bool(now))
-    body = f'{nav}<div class="{cls}" data-open="t-history">{now}{head}{side}{tabs}</div>'
+    body = nav + columns(now, head, told, [('t-history', 'History', hist), ('t-abilities', 'Abilities', abil)])
     return page(name, body, rel, 'heroes', description=f'Deadlock {name}: every change to its stats and abilities',
                 cls='entity')

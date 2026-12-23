@@ -220,7 +220,9 @@
       if (eye.closest('.rail') && window.__openTab) window.__openTab(document.getElementById('history'));
       if (eye.getAttribute('aria-pressed') !== 'true') eye.click();
       try { history.replaceState(null, '', '#hidden'); } catch (e) { /* file:// */ }
-      (eye.closest('.rail') ? document.querySelector('.ep-tabs') || eye : eye.closest('.toolbar') || eye).scrollIntoView({ block: 'start' });
+      var row = document.querySelector('.ep-tabs');
+      if (!row || !row.getClientRects().length) row = document.querySelector('.ep-body');     // one tab: no row to go to
+      (eye.closest('.rail') ? row || eye : eye.closest('.toolbar') || eye).scrollIntoView({ block: 'start' });
     }
     if (eye) eye.addEventListener('click', function () {
       setTimeout(function () {
@@ -392,36 +394,5 @@
     bar.addEventListener('change', write);
     if (search) search.addEventListener('searched', write);
     window.addEventListener('hashchange', function () { apply(parse()); });
-  });
-
-  /* ---------- Hero Stats opened from a hero page's "Advanced" (builders/hero_panels.adv_link):
-     "#details&hero=warden" presses Details (the files' columns live there) and brings that hero's row into view ---- */
-  safe('stats-link', function () {
-    var table = document.getElementById('hero-stats');
-    if (!table || location.hash.length < 2) return;
-    var s = {};
-    location.hash.slice(1).split('&').forEach(function (kv) {
-      var i = kv.indexOf('=');
-      s[i < 0 ? kv : kv.slice(0, i)] = i < 0 ? '' : kv.slice(i + 1);
-    });
-    var box = table.closest('.table-scroll');
-    var btn = document.querySelector('[data-toggle-class="show-details"]');
-    if ('details' in s && btn && box && !box.classList.contains('show-details')) btn.click();
-    if (!s.hero || !/^[a-z0-9_]+$/.test(s.hero)) return;
-    var a = table.querySelector('td.name a[href$="heroes/' + s.hero + '.html"]');
-    var tr = a && a.closest('tr');
-    if (!tr) return;
-    tr.classList.add('hl');
-    // after the table's own setup (its sticky widths settle a frame later and moved an early scroll): the page to
-    // the table, the table's box to the row, centred
-    setTimeout(function () {
-      if (box) {
-        box.scrollIntoView({ block: 'start' });
-        var r = tr.getBoundingClientRect(), b = box.getBoundingClientRect();
-        box.scrollTop += r.top - b.top - (b.height - r.height) / 2;
-      } else {
-        tr.scrollIntoView({ block: 'center' });
-      }
-    }, 120);
   });
 })();

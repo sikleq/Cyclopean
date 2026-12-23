@@ -94,6 +94,6 @@ masks and `fetch` there, so the tabs and cards lose their shapes and the sounds 
 `tools/extract_icons.py`) writes `icons/shop/*.webp` and `sounds/shop/*.mp3`. Re-run it when the shop's
 look changes; the fonts (VALVEOracle, VALVEPulp) are not in the VPK — Archivo Narrow and Fredoka stand in.
 It also writes the hero page's stat-panel art: `icons/shop/panel_{w,v,s}.webp` (catalog_tooltip_bg_modifies_*),
-`icons/shop/scale_spirit.webp` (keystat_spirit_arrow) and the Boon Rewards card's icons `icons/shop/boon_*.svg`
+`icons/shop/scale_spirit.webp` (keystat_spirit_arrow; not drawn since 2026-12-23) and the Boon Rewards card's icons `icons/shop/boon_*.svg`
 (hud/unlock_icon, hud/ap_icon and the property icons of ability_property_icons.css; docs/pages.md, Hero / unit
 stats).

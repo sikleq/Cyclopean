@@ -329,9 +329,9 @@ def test_the_seasonal_events_page_has_the_events_dates(monkeypatch):
     monkeypatch.setattr(game_now, 'load_json', lambda rel: [{
         'id': 'E', 'name': 'Halloween 2026', 'start': '2026-10-30 16:00', 'test_start': None, 'end': None,
         'must_be_owned': False}])
-    html = game_now.now_block('events', {}, {}, {}, {})
+    html = game_now.now_block('events', {}, {}, {})
     assert 'Halloween 2026' in html and '2026-10-30 16:00 UTC' in html and 'not set in the files' in html
-    assert 'Halloween 2026' not in game_now.now_block('urn', {}, {}, {}, {})
+    assert 'Halloween 2026' not in game_now.now_block('urn', {}, {}, {})
 
 
 def test_an_entry_that_never_moved_shows_the_numbers_it_came_with(monkeypatch):
@@ -373,7 +373,7 @@ def test_a_system_opens_on_its_values_today(monkeypatch):
     its entries' numbers (entries with the same numbers in one panel) and every console variable it reads with its
     value today in the game's unit and its history on hover."""
     import builders.game_systems as gs
-    from builders.game_now import now_block
+    from builders.game_now import convar_block, now_block
     from builders.game_pages import collect, system_page
     from builders.game_rules import convar_parts, ledger, rules_rows
     monkeypatch.setattr(gs, 'convar_start', lambda: 6395)
@@ -387,7 +387,7 @@ def test_a_system_opens_on_its_values_today(monkeypatch):
                                                                           'citadel_koth_warning_time']
     assert [n for n, _ in rules_rows(raw)['urn']] == [n for n, _ in cvs['urn']['rift']]     # the rules table's rows
     entries, hist = collect(_game_by_ent(), {})
-    block = now_block('urn', entries['urn'], hist, {}, cvs['urn'])
+    block = now_block('urn', entries['urn'], hist, {}) + convar_block('urn', cvs['urn'])
     text = re.sub(r'<[^>]+>', ' ', block)
     assert 'Soul Urn delivery' in text and re.search(r'Bounty\s+800', text)
     # (a long name breaks after its underscores: common.wbr_ids)
@@ -395,12 +395,14 @@ def test_a_system_opens_on_its_values_today(monkeypatch):
     # (a step the patch notes left out carries the eye: a sixth element 1, builders/stat_eyes.py)
     assert re.search(r'data-hist=.*?\[6601,"2026-06-04",25,20(?:,null,1)?\]', block)
     page = system_page('urn', entries['urn'], hist, {}, {}, cvs['urn'])
-    assert page.index('<details class="now px-frame" open><summary>Current values') < page.index('id="history"')
+    # the entries' numbers beside the history, the variables a tab of their own (owner 2026-12-23)
+    assert page.index('<h2>Now</h2>') < page.index('id="history"') < page.index('id="t-convars"')
+    assert 'koth_' in page.replace('<wbr>', '').split('id="t-convars"')[1]
     # an entry removed from the game shows no numbers of today
-    gone = now_block('urn', entries['urn'], hist, {'misc.vdata:citadel_idol_cashin': {'alive': False}}, {})
+    gone = now_block('urn', entries['urn'], hist, {'misc.vdata:citadel_idol_cashin': {'alive': False}})
     assert gone == ''
     # twelve breakables with one edit: one panel naming them (the merged label of the history)
-    crates = now_block('breakables', entries['breakables'], hist, {}, {})
+    crates = now_block('breakables', entries['breakables'], hist, {})
     assert crates.count('class="stat-panel') == 1 and 'Primary Drop Chance' in crates
 
 

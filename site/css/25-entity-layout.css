@@ -1,4 +1,4 @@
-/* ---------- 25. A hero's page in three columns (builders/hero_page.py; the redesign of 2026-12-23) ----------
+/* ---------- 25. An entity's page in three columns (builders/entity_layout.py; the redesign of 2026-12-23) ----------
    every number now | the head with its curve, the tabs, the open tab | the filter. The side columns stick under the
    site bar. Up to 1180px the column stands under a Stats tab of its own, up to 860px (a phone) everything is one column and
    the filter shows with the history alone */
@@ -35,6 +35,26 @@
 .nw .grow { margin-left: var(--sp-1); font-size: var(--fs-2xs); line-height: 0; vertical-align: super; font-weight: var(--fw-medium); color: var(--spirit); }
 .ep-now section { break-inside: avoid; }
 
+/* an item's, a unit's and a Game system's column: the same table, wider (their labels are longer, their rows have icons) */
+.ep.entry { --side-now: 296px; --now-v: 84px; }
+.ep.entry .now-main { padding-bottom: var(--sp-2); }
+.ep.system { --side-now: 320px; --now-v: 104px; }
+.ep-now .now-note { margin: 0 var(--sp-2); padding: 0 var(--sp-12) var(--sp-9); font-size: var(--fs-sm); color: var(--text-dimmer); background: var(--bg-panel-3); }
+.ep-now .stat-panel h3 { display: block; }
+.ep-now .untitled { border-top: var(--bw-1) solid var(--grid-strong); }
+.ep-now .sc-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--now-v); gap: 0; align-items: stretch; margin: 0 var(--sp-2); padding: 0; line-height: 1.4;
+  border-top: var(--bw-1) solid var(--grid); }
+.ep-now .stat-panel > h3 + .sc-row, .ep-now .stat-panel > .vg-top + .sc-row { border-top-color: var(--grid); }
+.ep-now .sc-row .k { padding: var(--sp-3) var(--sp-6) var(--sp-3) var(--sp-12); overflow-wrap: anywhere; }
+.ep-now .sc-row .v, .ep-now .sc-row .v.has-hist { margin: 0; padding: var(--sp-3) var(--sp-4); align-content: center; text-align: center; white-space: normal;
+  overflow-wrap: anywhere; font-weight: var(--fw-semi); border-left: var(--bw-1) solid var(--grid); }
+/* a unit family: a column a tier */
+.ep-now table.tier-grid { display: table; width: calc(100% - var(--sp-4)); min-width: 0; margin: 0 var(--sp-2); }
+.ep-now table.tier-grid th, .ep-now table.tier-grid td { padding: var(--sp-4) var(--sp-3); border-width: var(--bw-1) 0 0 var(--bw-1); }
+.ep-now table.tier-grid td.v .u { margin-left: 0; font-size: var(--fs-xs); }
+.ep-now table.tier-grid tr > :first-child { padding-left: var(--sp-12); border-left: 0; color: var(--text-main); }
+.ep-now table.tier-grid thead th { font-size: var(--fs-xs); color: var(--brass); text-transform: none; background: var(--bg-panel-2); }
+
 /* the head: one panel, the portrait at its left, the curve and the patches under the name */
 .ep .hero-head { grid-area: head; grid-template-columns: 150px minmax(0, 1fr) auto; margin: 0; padding: var(--sp-16);
   background: linear-gradient(110deg, var(--bg-panel-3), var(--bg-panel) 60%); box-shadow: inset var(--ring-2) var(--edge); }
@@ -43,6 +63,10 @@
 .ep .hh-id { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-14); align-self: start; }
 .ep .hero-head > .meta { align-self: start; margin: var(--sp-5) 0 0; white-space: nowrap; }
 .ep .hero-head > .head-strip { grid-column: 2 / -1; align-self: end; }
+
+/* an icon is square, not a portrait */
+.ep.entry .hero-head { grid-template-columns: 96px minmax(0, 1fr) auto; }
+.ep.entry .hero-head .portrait { grid-row: 1 / span 2; width: 96px; height: 96px; aspect-ratio: 1; object-fit: contain; }
 
 /* the curve: every patch adds its net weight to the last (patch_strip `data-s`; scripts.js strip-end draws it over the
    tiles that fit). A point has the patch's own colour (the orange ring of a hidden change went, owner
@@ -63,7 +87,7 @@
 .ep-tabs { display: flex; margin-top: var(--sp-16); border-bottom: var(--bw-2) solid var(--brass-dim); }
 .ep-tab { padding: var(--sp-9) var(--sp-20) var(--sp-8); border: var(--bw-2) solid transparent; border-bottom: 0; cursor: pointer; background: none;
   font: var(--fs-xl)/1 var(--font-px); color: var(--text-dim); }
-.ep-tab.narrow { display: none; }
+.ep-tab.narrow, .ep-tabs.lone { display: none; }
 .ep-tab:hover { color: var(--text-bright); }
 .ep-tab.on { color: var(--brass); background: var(--bg-panel-3); border-color: var(--brass-dim); }
 .ep-tab:focus-visible { outline-offset: -2px; }
@@ -82,13 +106,17 @@
 .rail > .px-btn { align-self: flex-start; }
 .hist-bar.rail .hf-areas { display: grid; grid-template-columns: auto auto auto; gap: var(--sp-6); }
 .hist-bar.rail .hf-areas .px-btn { justify-content: center; padding-left: 0; padding-right: 0; }
+/* the parts of an item, unit or system are words of any length */
+.entry .hist-bar.rail .hf-areas { display: flex; flex-wrap: wrap; }
+.entry .hist-bar.rail .hf-areas .px-btn { padding: 0 var(--sp-10) var(--sp-2); }
 .hist-bar.rail .hf-abs { gap: var(--sp-7); padding: var(--sp-2); }
+/* an ability without an icon is its name: two lines rather than out of the column */
+.hist-bar.rail .hf-ab.txt { height: auto; min-height: var(--ctl-h); max-width: 100%; padding: var(--sp-5) var(--sp-8); }
+.hist-bar.rail .hf-txt { display: block; line-height: 1.3; text-align: left; white-space: normal; }
 .hist-bar.rail .hf-abs .hf-gone-btn .n { margin-left: var(--sp-6); color: var(--text-dimmer); }
 .hist-bar.rail > .px-btn .mark { flex: none; }
 
-/* Stats and Abilities in the middle column: a number over its name, two abilities a row, the upgrades side by side */
-.ep .gp-tile { flex-direction: column; align-items: flex-start; gap: var(--sp-4); min-height: 48px; padding: var(--sp-9) var(--sp-10) var(--sp-7); }
-.ep .gpanels, .ep .gp-bar { margin-top: 0; }
+/* Abilities in the middle column: two a row, the upgrades side by side */
 .ep .ability-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-16); }
 .ep .ability-card .ac-head { background: linear-gradient(90deg, color-mix(in srgb, var(--patina) 30%, var(--bg-panel-2)), var(--bg-panel-2)); }
 .ep .tiers { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: var(--bw-1) solid var(--brass-dim); }
@@ -96,17 +124,11 @@
 .ep .tier + .tier { border-left: var(--bw-1) solid var(--line-soft); }
 .ep .tier .tn { display: block; margin-bottom: var(--sp-4); padding: 0; text-align: left; font-weight: var(--fw-semi); color: var(--brass); background: none; }
 
-@media (max-width: 1480px) {      /* the middle column is under ~1000px: the gun over the other two */
-  .ep .gpanels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ep .gpanel.w { grid-column: 1 / -1; }
-}
 @media (max-width: 1350px) {
   .ep { --side-filter: 188px; column-gap: var(--sp-14); }
   .hist-bar.rail { padding-left: var(--sp-9); padding-right: var(--sp-9); }
   .hist-bar.rail .px-btn { padding-left: var(--sp-6); padding-right: var(--sp-6); }
   .hist-bar.rail > .px-btn .mark { margin-right: var(--sp-4); }
-  .ep .gboons .gb-gains { flex-wrap: wrap; }
-  .ep .gboons .gb-gain { flex-basis: 40%; }
 }
 @media (max-width: 1180px) {
   .ep, .ep.no-now { grid-template-columns: minmax(0, 1fr) var(--side-filter); grid-template-rows: auto auto auto 1fr;
@@ -114,6 +136,7 @@
   .ep.no-filter, .ep.no-now.no-filter { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "tabs" "body" "now"; }
   .ep .ep-now { display: none; }
   .ep-tab.narrow { display: block; }
+  .ep-tabs.lone { display: flex; }
   .ep[data-open="t-stats"] .ep-now { display: block; columns: 210px; column-gap: 0; position: static;
     max-height: none; margin-top: var(--sp-14); padding-bottom: var(--sp-2); }
   .ep .ep-now h2 { column-span: all; margin: 0; }
@@ -136,7 +159,9 @@
   .ep .hero-head .portrait { grid-row: 1 / span 2; width: 88px; }
   .ep .hero-head > .head-strip { grid-column: 1 / -1; margin-top: var(--sp-8); }
   .ep .hero-head > .meta { grid-column: 2; }
+  .ep.entry .hero-head { grid-template-columns: 72px minmax(0, 1fr); }
+  .ep.entry .hero-head .portrait { width: 72px; height: 72px; }
 }
 @media (max-width: 700px) {
-  .ep .gpanels, .ep .ability-grid { grid-template-columns: minmax(0, 1fr); }
+  .ep .ability-grid { grid-template-columns: minmax(0, 1fr); }
 }

@@ -142,26 +142,24 @@ def _keys(sys_id: str, parts: dict, rel: str) -> tuple[list, dict]:
 
 def system_page(sys_id: str, parts: dict, hist: dict, by_subject: dict, cat: dict | None = None,
                 convars: dict | None = None) -> str:
-    """A system's page: its head, what it is today (game_now: its entries' numbers and its console variables, open,
-    like a unit's "Current stats") and its history. `convars`: game_rules.convar_parts of this system."""
-    from .history_view import head_strip, history_table, now_fold
-    from .game_now import now_block
+    """A system's page: what its entries are today, its head, its history and the console variables it reads (a tab).
+    `convars`: game_rules.convar_parts of this system."""
+    from .entity_layout import columns, entry_head, now_aside
+    from .history_view import history_table
+    from .game_now import convar_block, now_block
     from .game_systems import icon_html
     rel = '../'
     sys_ = system(sys_id)
     keys, areas = _keys(sys_id, parts, rel)
     # the parts are the toolbar's filters (Soul Urn / Unstable Rift)
     labels = tuple((p.id, p.name) for p in sys_.parts if p.id in parts)
-    now = now_fold('Current values', now_block(sys_id, parts, hist, cat or {}, convars or {}))
     told: dict = {}
     body = history_table(keys, list(sys_.subjects), hist, by_subject, rel, line_names=False, areas=areas,
-                         area_labels=labels, merge=merged_label, facts_out=told)
-    # the head: the icon, the name and the patch strip under it, as a hero's, item's or unit's (history_view.head_strip;
-    # the strip sat under "History", below the values)
-    head = (f'{section_tabs("", here=sys_.name)}'
-            f'<div class="page-head">{icon_html(sys_, rel, "head-icon px px-frame")}<div><h1>{esc(sys_.name)}</h1>'
-            f'</div>{head_strip(told)}</div>')
-    return page(sys_.name, head + now + body, rel, SECTION, cls='entity',
+                         area_labels=labels, merge=merged_label, facts_out=told, rail=True)
+    head = entry_head(icon_html(sys_, rel, 'portrait px px-frame'), sys_.name, [], '', told)
+    tabs = [('t-history', 'History', body), ('t-convars', 'Console variables', convar_block(sys_id, convars or {}))]
+    return page(sys_.name, section_tabs('', here=sys_.name)
+                + columns(now_aside(now_block(sys_id, parts, hist, cat or {})), head, told, tabs, 'entry system'), rel, SECTION, cls='entity',
                 description=f'Deadlock: every change to {sys_.name.lower()}, from the game files')
 
 

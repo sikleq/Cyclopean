@@ -44,13 +44,11 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - Patch page first screen: tag tiles + proportion bar, released heroes hit (portrait, its two biggest
   counters of any tag below, all of them in the chip tooltip), one line of the notes check (zero items
   hidden), Older / Newer patch switcher.
-- Hero / item / unit pages ARE their history (owner, 2026-10-03: "closer to Sloppy"), in ONE centred
-  column (`common.page(cls='entity')` → `<main class="page entity">`, as wide as the window). Head,
-  today's values, strip, toolbar and bands share the same left and right edges. Before this, the history
-  sat in 1120px pinned left under a 1640px head. Order: head (icon, name, chips) → what it is today, OPEN
-  (owner 2026-10-04: nothing folded by default). A hero's page has three columns and tabs instead (next item).
-  An item's "Current values" and a unit's "Current stats" are `history_view.now_fold`, always `open`, and
-  can still be folded; an item's sections are groups of the same component (see Hero / unit stats). Then History.
+- Hero / item / unit pages ARE their history (owner, 2026-10-03: "closer to Sloppy"), in three columns
+  (`common.page(cls='entity')` → `<main class="page entity">`, as wide as the window; `builders/entity_layout.py`): what it is
+  today, OPEN (owner 2026-10-04: nothing folded by default) | head, History | the filter. Items, units and Game systems took the
+  hero page's columns on 2026-12-23 (owner, "variant A"): their values stood in a box as wide as the page, two thirds of it
+  empty, and the history began at the foot of the screen. Below 1180px the values are the Stats tab.
   One function for all
   three (`history_view.history_table`): bands are managed as described in the History bands section above, over ONE panel.
   Each part (base stats, gun, each ability) is an `.hgroup.has-ic`: its icon on a framed plate in a
@@ -204,27 +202,15 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - Weight: only the newest `EAGER_PATCHES` (6) bands are in the DOM; older panels are a
   `<template class="hp-t">` stamped when opened, filtered or named by `#p-<patch>` (Nano: 12k → 1.5k
   elements at load).
-- Hero page stats = the game's own panels (owner 2026-10-22, `builders/hero_panels.py`, data from
-  `pipeline/hero_panels.py`): Weapon / Vitality / Spirit Stats side by side under the head (one under another below
-  1180px / 700px) and the Boon Rewards card under them. Each panel lists the hero's `m_ShopStatDisplay` stats in its
-  order, named by the game's `StatDesc_*` words, two tiles a row on the category's paper (`icons/shop/panel_{w,v,s}`);
-  a stat at 0 is at half opacity, one that grows with Spirit Power is framed with the game's "× 0.008" badge. The weapon
-  head: the gun's name, last change, History, tags, DPS, falloff range (no gun picture: owner 2026-10-22); the alt fire's row under
-  the gun's tiles. Spirit Power Impact: the gun's spirit-scaled stats, then every ability property scaling with Spirit
-  (`scale` without `scale_by`). Boon Rewards: the non-zero per-boon gains and "Stat Rewards max at Boon N" — that
-  build's boon count, with its history. A tile a Hero Stats column holds keeps its history on hover. The hero page shows only what the
-  game's panels show (owner 2026-10-22: extra tiles made them too tall); its "Advanced" button is a link to Hero Stats
-  (`hero_panels.adv_link` → `tables/heroes.html#details&hero=<slug>`; scripts.js `stats-link` presses Details and
-  centres that hero's row). Hero Stats holds every characteristic: its columns, then, hidden with Details
-  in groups (`builders/stat_heads.py`: Fire rate, Charged shot, Bullet, Hit…), the files' numbers no column holds
+- Hero page stats: the "Now" column with "More stats" under it (the game-style panels and the Boon Rewards card of
+  2026-10-22 went on 2026-12-23). Hero Stats holds every characteristic: its columns, then, hidden with Details in groups
+  (`builders/stat_heads.py`: Fire rate, Charged shot, Bullet, Hit…), the files' numbers no column holds
   (`hero_panels.adv_columns`; values `g.*` / `h.*` from `pipeline/hero_panels.advanced`, with history; no sounds,
-  particles, seeds; engine distances in metres). The weapon panel has no "History" link (`_gun_links(history=False)`);
-  Boon Rewards is a band as wide as the panels. A hero with a stats row but none of these panels (none today) shows
-  every stat, the gun's included, in the Stats panels under the abilities (`hero_page.more_stats`).
+  particles, seeds; engine distances in metres).
 - Hero page guns and sub-abilities: the ability grid holds the four Signature slots only and skips a card with nothing to read
-  (`hero_page.has_content`). The gun is always the weapon block (`hero_page.weapon_block`): with a
-  stats row the game's panels, without one its name, last change, History link and trail plus "Gun numbers
-  come with Hero Stats once the hero is playable". The alt fire (a Weapon_Secondary card) is a slim
+  (`hero_page.has_content`). A playable hero's gun is in "Now"; a hero in
+  development has the weapon block (`hero_page.weapon_block`) over its abilities: name, last change, History link and trail
+  plus "Gun numbers come with Hero Stats once the hero is playable". The alt fire (a Weapon_Secondary card) is a slim
   line "Alt fire" in the block (`_gun_links`); its history rows join the gun's group as "Alt fire: …"
   and a row the gun has in the same band is said once (`hero_page.alt_guns`, `fold_alt`).
   A nameless sub-ability no slot binds is named and drawn after the owned ability whose id it extends
@@ -399,8 +385,8 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   Units with no game art (`entity_icon` None) are not drawn as the unit glyph: `home_page.fold_bare` splits them off
   and `_fold_tile` draws one `a.lu.lu-fold` "+N" tile after the drawn icons (tooltip lists their names, link to the
   patch page's changes, no hover card / data-k). The phone's "+N more" link counts the units the fold tile stands for.
-  An update's banner: the count of hidden changes is the entity pages' eye chip (`a.chip.eye-link`, as
-  `history_view.hidden_link`), linking to the patch page's `#hidden`. The clauses that explain it (`au-off`, `au-shr`,
+  An update's banner: the count of hidden changes is an eye chip (`a.chip.eye-link`),
+  linking to the patch page's `#hidden`. The clauses that explain it (`au-off`, `au-shr`,
   `au-arch`) each sit in a `span.au-more` after a `span.au-dot` " · ", in 13px UI type. At most 700px they go one a
   line, without the dot, starting at the left (`.update > .banner .bc` flex-basis 100%). A group whose icons are all
   out of the notes gets `span.lu-all`, the eye alone beside its count, the words in its `data-tooltip` (owner
