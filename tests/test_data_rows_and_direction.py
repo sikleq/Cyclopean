@@ -331,3 +331,32 @@ def test_a_fix_line_with_both_numbers_covers_its_row():
                         {'heroes.vdata:hero_gigawatt': [regen]}, idx, cat, {})
     assert res['status'] == 'fix' and res['changes'] == [regen.key]
     assert regen.status == 'documented'
+
+
+def test_a_side_the_numbers_prove():
+    """Tag audit 2026-12-23: rows that read CHANGED / MECH / UP though better or worse was plain."""
+    from pipeline.semantics import direction, shown_direction, span_direction
+    gun = 'm_mapWeaponInfos.primary.'
+    # Paradox 2025-08-18: recoil 0.3 -> 0.2; Viscous 2024-08-29: a kick to either side gone; Drifter: a wider spread
+    assert span_direction(gun + 'm_VerticallRecoil.m_Range', [0.3, 0.3], [0.2, 0.2]) == 'buff'
+    assert span_direction(gun + 'm_HorizontalRecoil.m_Range', [-0.1, 0.1], [0, 0]) == 'buff'
+    assert span_direction(gun + 'm_AimingShootSpreadPenalty', None, [0, 1]) == 'nerf'
+    assert span_direction(gun + 'm_AimingShootSpreadPenalty', [0, 1], [0.5, 1]) is None and span_direction('m_flX', 1, 2) is None
+    # another unit in the files, the same one on the page: Burrow T3 2026-03-06; other printed units do not compare
+    path = 'm_vecAbilityUpgrades[2].m_vecPropertyUpgrades{BonusMoveSpeed}.m_strBonus'
+    assert shown_direction(path, '2m/s', '4m/s') == ('buff', 100.0) and shown_direction(path, '30%', '2') == ('changed', None)
+    assert shown_direction('m_mapAbilityProperties.ChannelMoveSpeed.m_strValue', '2m/s', '4m/s') == ('changed', None)
+    # the resist under a threshold is no threshold; an objective's souls and a pickup's bonus have a taker
+    assert direction('m_mapAbilityProperties.BulletResistBelowThreshold.m_strValue', 30, 22, 'item')[0] == 'nerf'
+    assert direction('m_nTier1GoldKill', 1000, 1500, 'global')[0] == 'buff'
+    assert direction('m_sModifer.m_vecScriptValues{MODIFIER_VALUE_HEALTH_MAX}.m_value', 20, 15, 'global')[0] == 'nerf'
+    assert direction('m_flPickupRadius.m_flBase', 1.27, 3.51, 'global')[0] == 'buff'
+
+
+def test_the_archive_has_those_sides():
+    import gzip
+    import json
+    from pathlib import Path
+    rec = json.loads(gzip.open(Path(__file__).parents[1] / 'data/patches/2025-08-18.json.gz').read())
+    got = [c['dir'] for e in rec['entities'] if e['id'] == 'citadel_weapon_chrono_set' for c in e['changes'] if c['path'].endswith('m_VerticallRecoil.m_Range')]
+    assert got == ['buff']

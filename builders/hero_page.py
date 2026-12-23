@@ -496,33 +496,100 @@ def current_cards(cards: dict, hid: str) -> list[dict]:
     return sorted(mine, key=lambda c: SLOT_ORDER.index(c['slot']))
 
 
-# the "Now" column: a hero's main numbers (a Hero Stats column, the word for it, digits; True: the gun's)
-NOW = (('dps', 'DPS', 1, True), ('bullet_dmg', 'Bullet damage', 2, True), ('bps', 'Bullets per second', 2, True),
-       ('clip', 'Ammo', 0, True), ('reload', 'Reload', 2, True), ('hp', 'Health', 0, False),
-       ('hp_lvl', 'Health per boon', 0, False), ('hp_regen', 'Health regen', 1, False), ('move', 'Move speed', 1, False),
-       ('sprint', 'Sprint', 1, False), ('stamina', 'Stamina', 0, False), ('spirit_lvl', 'Spirit per boon', 2, False))
+# the "Now" column: every stat heroes differ in, by the panels of the game (owner 2026-12-23: twelve of them, a date under
+# each, read as "not all of it" and took the whole screen). (Hero Stats column, its word, digits, the column of its gain
+# per boon); the gun's, gun's alt fire's and handling details stay in the Stats tab
+NOW = (
+    ('Weapon', (('dps', 'DPS', 1, None), ('dps_max', 'Max DPS', 1, None), ('bullet_dmg', 'Bullet damage', 2, 'bullet_dmg_lvl'),
+                ('pellets', 'Pellets', 0, None), ('bps', 'Shots per second', 2, None), ('fire_rate', 'Fire rate', 1, None),
+                ('clip', 'Ammo', 0, None), ('reload', 'Reload', 2, None), ('headshot', 'Headshot', 2, None),
+                ('bullet_speed', 'Bullet speed', 0, None), ('falloff_start', 'Falloff from', 1, None), ('falloff_end', 'Falloff to', 1, None))),
+    ('Melee', (('light_melee', 'Light', 0, 'melee_lvl'), ('heavy_melee', 'Heavy', 0, None))),
+    ('Vitality', (('hp', 'Health', 0, 'hp_lvl'), ('hp_regen', 'Health regen', 2, None), ('bullet_resist', 'Bullet resist', 1, 'bullet_resist_lvl'),
+                  ('spirit_resist', 'Spirit resist', 1, 'spirit_resist_lvl'), ('melee_resist', 'Melee resist', 1, None),
+                  ('debuff_resist', 'Debuff resist', 1, None), ('headshot_taken', 'Headshot taken', 2, None),
+                  ('bullet_lifesteal', 'Bullet lifesteal', 1, None))),
+    ('Mobility', (('move', 'Move speed', 1, None), ('sprint', 'Sprint', 1, None), ('stamina', 'Stamina', 0, None),
+                  ('stamina_regen', 'Stamina regen', 2, None), ('ground_dash', 'Ground dash', 2, None), ('air_dash', 'Air dash', 2, None))),
+    ('Spirit', (('spirit_lvl', 'Spirit power', 0, 'spirit_lvl'),)),
+)
+# beside the open Stats tab the column would repeat the game's panels (owner 2026-12-23): there it holds the numbers they lack.
+# `None` digits: only what a boon adds (the panel has the value). The gun's engine fields stay in Hero Stats ("Advanced")
+MORE = (
+    ('Weapon', (('dps', 'DPS', None, None), ('dps_max', 'Max DPS', 1, None), ('bullet_dmg_max', 'Max bullet damage', 2, None),
+                ('headshot', 'Headshot', 2, None), ('pellets', 'Pellets', 0, None), ('reload_full', 'Full reload', 2, None),
+                ('full_clip', 'Full clip', 2, None), ('windup', 'Windup', 2, None), ('spread', 'Spread', 2, None),
+                ('bullet_radius', 'Bullet radius', 2, None), ('gravity', 'Bullet gravity', 2, None), ('range', 'Max range', 0, None))),
+    ('Melee', (('heavy_melee', 'Heavy', None, None), ('light_every', 'Light interval', 2, None), ('melee_angle', 'Half angle', 0, None))),
+    ('Vitality', (('bullet_resist_lvl', 'Bullet resist', 0, 'bullet_resist_lvl'), ('spirit_resist_lvl', 'Spirit resist', 0, 'spirit_resist_lvl'),
+                  ('bullet_ls_eff', 'Bullet lifesteal eff.', 0, None))),
+    ('Mobility', (('crouch', 'Crouch', 2, None), ('ground_dash', 'Ground dash', 2, None), ('air_dash', 'Air dash', 2, None),
+                  ('jump', 'Jump speed', 2, None), ('hero_gravity', 'Hero gravity', 0, None), ('air_control', 'Air control', 0, None),
+                  ('air_accel', 'Air acceleration', 0, None), ('collision_r', 'Body radius', 2, None), ('step_h', 'Step height', 2, None))),
+)
 
 
-def now_column(row: dict | None, cols: list[dict], name: str) -> str:
-    """The hero's main numbers today and what each was before its last change; '' without a Hero Stats row. A borrowed
-    gun's numbers (`borrowed_gun`: no weapon in the row) are not the hero's."""
+def _now_cell(tag: str, row: dict, col: dict | None, name: str, digits: int, plus: bool = False) -> str:
+    """One number of the "Now" column with its own history card, as its Hero Stats cell has; the raised gain from Spirit
+    Power after it (`tables_pages._growth`)."""
+    from .tables_pages import _growth
+    v = row['values'].get(col['key']) if col else None
+    if v is None or (plus and not v):
+        return ''
+    cls, attrs = _hist_attrs(row, col, name)
+    grown, hcls, attrs = _growth(None if plus else (row.get('grow') or {}).get(col['key']), f'{name} · {col["label"]}',
+                                 _recent_cutoff(), cls.split(), attrs)
+    unit = '' if plus else _unit_html(_split_unit(col['label'])[1])
+    text = f'{"+" if plus and v > 0 else ""}{_fmt(v, digits)}{unit}{grown}'
+    at = f' class="{" ".join(hcls)}"' if hcls else ''
+    return f'<{tag}{at}{attrs}>{text}</{tag}>'
+
+
+def now_column(row: dict | None, cols: list[dict], name: str, panels: bool = False) -> str:
+    """The hero's numbers today by panel, a line each: the stat, its value, what a boon adds; what each was before is in
+    its card (hover, tap), as in Hero Stats. '' without a Hero Stats row. A stat the hero does not have, or that prints
+    only a default, has no line. A borrowed gun's numbers (`borrowed_gun`: no weapon in the row) are not the hero's.
+    `panels`: the Stats tab has the game's panels, so beside it the column shows `MORE`, what they lack."""
     if not row:
         return ''
-    from .archive import patch_dates
+    now = _now_sections(row, cols, name, NOW)
+    more = _now_sections(row, cols, name, MORE, every=True) if panels else ''
+    if not now:
+        return ''
+    two = f'<div class="now-more"><h2>More stats</h2>{more}</div>' if more else ''
+    return f'<aside class="ep-now ep-side{" two" if two else ""}"><div class="now-main"><h2>Now</h2>{now}</div>{two}</aside>'
+
+
+def _now_sections(row: dict, cols: list[dict], name: str, groups: tuple, every: bool = False) -> str:
+    """The panels of `groups`, a line a stat. `every`: a default prints too (a number no other place on the tab has)."""
+    from .tables_pages import boon_attrs
     by_key = {c['key']: c for c in cols}
     out = []
-    for key, label, digits, gun in NOW:
-        v, c = row['values'].get(key), by_key.get(key)
-        if v is None or not c or (gun and not row.get('weapon')):
+    for group, stats in groups:
+        if group == 'Weapon' and not row.get('weapon'):
             continue
-        cls, attrs = _hist_attrs(row, c, name)
-        steps = _real_steps(row, key, digits)
-        # the patch's date, as the history beside it names the change (the step carries its build's)
-        day = patch_dates().get(steps[-1][0]) or steps[-1][1] if steps else ''
-        was = f'<small>{_fmt(steps[-1][2], digits)} before {esc(day)}</small>' if steps else ''
-        out.append(f'<div class="nw {cls}"{attrs}><span>{esc(label)}</span>'
-                   f'<b>{_fmt(v, digits)}{_unit_html(_split_unit(c["label"])[1])}</b>{was}</div>')
-    return f'<aside class="ep-now ep-side"><h2>Now</h2>{"".join(out)}</aside>' if out else ''
+        lines, gains = [], False
+        for key, label, digits, per in stats:
+            c = by_key.get(key)
+            if not c or (key != per and not every and (says_nothing(row, c) or not _now_has(row, key))):
+                continue
+            value = '' if key == per or digits is None else _now_cell('b', row, c, name, digits)
+            gain = _now_cell('i', row, by_key.get(per), name, 3, plus=True) if per else ''
+            if not per and (m := re.search(r'data-per="([^"]+)"', boon_attrs(row, c))):
+                gain = f'<i>+{_fmt(float(m.group(1)), 2)}</i>'        # DPS and the heavy melee: worked out, no field
+            if not value and not gain:
+                continue
+            gains = gains or bool(gain)
+            lines.append(f'<div class="nw"><span>{esc(label)}</span>{value or "<b></b>"}{gain or "<i></i>"}</div>')
+        if lines:
+            out.append(f'<h3>{group}{"<i>per boon</i>" if gains else ""}</h3>{"".join(lines)}')
+    return ''.join(f'<section>{g}</section>' for g in out)
+
+
+def _now_has(row: dict, key: str) -> bool:
+    """A resist or lifesteal at 0 with nothing raising it is no stat of the hero; one Spirit Power or a boon raises is."""
+    grow = ((row.get('grow') or {}).get(key) or {}).get('now')
+    return bool(row['values'].get(key)) or grow is not None or bool(row['values'].get(f'{key}_lvl'))
 
 
 def hero_picker(name: str, own: str, peers: list[tuple[str, str]]) -> str:
@@ -642,7 +709,7 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
     head = (f'<div class="hero-head">{pic}'
             f'<div class="hh-id"><h1>{esc(name)}</h1><div class="chips">{"".join(chips)}</div>'
             f'{first_seen(h["first"])}</div>{head_counts(told)}{head_strip(told)}</div>')
-    now = now_column(table_row, cols, name)
+    now = now_column(table_row, cols, name, game_panels)
     bar = told.get('bar') or ''
     side = f'<aside class="ep-filter ep-side"><h2>Filter</h2>{bar}</aside>' if bar else ''
     cls = 'ep' + ('' if now else ' no-now') + ('' if side else ' no-filter')

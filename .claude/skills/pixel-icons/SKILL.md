@@ -1,6 +1,6 @@
 ---
 name: pixel-icons
-description: Draw or change Cyclopean's own pixel icons (tag icons BUFF/NERF/NEW/DEL/REWORK/MECH/CHANGED/ON/OFF, category glyphs) as ASCII grids that become crisp SVG. Use when a tag or UI marker needs an icon, an icon reads badly at small size, or a font glyph (▲ ✦ ⟳ ◆) shows up in the site's HTML.
+description: Draw or change Cyclopean's own pixel icons (tag icons NEW/REWORK/BUFF/NERF/DEL/CHANGED, category glyphs) as ASCII grids that become crisp SVG. Use when a tag or UI marker needs an icon, an icon reads badly at small size, or a font glyph (▲ ✦ ⟳ ◆) shows up in the site's HTML.
 ---
 
 # Pixel icons for Cyclopean
@@ -40,8 +40,8 @@ The site never uses font glyphs for meaning-bearing symbols: fallback fonts diff
 4. **No lone pixels** (an isolated `#` with no neighbour) — they blur or vanish at 10–12px.
 5. **Same visual weight** across the set: compare ink area; a much lighter icon looks disabled.
 6. Shapes, by meaning: up arrow = higher is better and went up (BUFF); down arrow = NERF; four-point
-   star = NEW; X = DEL; two opposed arrows = REWORK (replaced); gear = MECH (behaviour switch);
-   two-headed arrow = CHANGED (moved, no better/worse); checked box = ON; crossed box = OFF.
+   star = NEW; X = DEL; two opposed arrows = REWORK (replaced);
+   two-headed arrow = CHANGED (moved, no better/worse).
 
 ## Review loop (always)
 

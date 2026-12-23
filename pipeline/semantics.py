@@ -92,6 +92,9 @@ POLARITY_RULES = (
     # Improved Burst / Tankbuster's damage threshold ("Threshold damage increased from 125 to 200" is a
     # nerf, "Damage threshold requirement reduced from 200 to 175" a buff)
     (re.compile(r'MinimumDamage'), -1),
+    # Bullet / Spirit Resilience: the resist it gives under a health threshold, not the threshold ("Bullet Resist below
+    # threshold reduced from 30% to 22%", 2026-02-04)
+    (re.compile(r'(Bullet|Tech)ResistBelowThreshold'), 1),
     # Goo Ball's lockout before it can stun the same target again ("stun frequency cooldown improved from
     # 1.5s to 1.25s", 2024-09-12)
     (re.compile(r'^m_DamagePreventionModifier\.m_flDuration$'), -1),
@@ -199,6 +202,39 @@ def direction(path: str, old, new, kind: str = '', drawback: bool = False,
     return ('buff' if better else 'nerf'), pct
 
 
+_SPAN = re.compile(r'(Recoil\.m_Range|SpreadPenalty)$')
+
+
+def span_direction(path: str, old, new) -> str | None:
+    """'buff' / 'nerf' for a gun's recoil range or firing spread penalty, two numbers [0, 0.5]: the larger kick
+    or spread is the worse one, an absent field is none. None for any other field, or when the largest stays."""
+    if not _SPAN.search(path):
+        return None
+    def largest(v) -> float:
+        return max((abs(float(x)) for x in (v if isinstance(v, (list, tuple)) else [v or 0])), default=0.0)
+    try:
+        a, b = largest(old), largest(new)
+    except (TypeError, ValueError):
+        return None
+    return None if a == b else 'nerf' if b > a else 'buff'
+
+
+_SHOWN = re.compile(r'^([-+−]?\d*\.?\d+)(\D*)$')
+# a cast's walking speed says "-1 = the default", a hit speed is a cap: their numbers have no side across a unit switch
+_NO_SWITCH_SIDE = re.compile(r'ChannelMoveSpeed|m_flHitSpeed')
+
+
+def shown_direction(path: str, old_s: str, new_s: str, kind: str = '', drawback: bool = False,
+                    negative_base: bool = False) -> tuple[str, float | None]:
+    """`direction` of two printed values, for a field Valve moved to another unit: the raw numbers do not compare, but
+    "2m/s -> 4m/s" does (15 speeds of 2026-03-06 read CHANGED next to Valve's "increased"). Other units: no side."""
+    a, b = (_SHOWN.match(str(v or '').strip()) for v in (old_s, new_s))
+    if not a or not b or a.group(2) != b.group(2) or _NO_SWITCH_SIDE.search(path):
+        return 'changed', None
+    x, y = (float(m.group(1).replace('−', '-')) for m in (a, b))
+    return direction(path, x, y, kind, drawback, negative_base)
+
+
 UPGRADE_BONUS = re.compile(r'm_vecAbilityUpgrades.*\.m_strBonus$')
 _ARMOR_INVEST = re.compile(r'^m_MapModCostBonuses\.EItemSlotType_Armor\W.*\.flBonus$')
 # a property that hits the enemy, written as a negative: a bigger (more negative) tier bonus is a stronger
@@ -209,10 +245,12 @@ _ENEMY_DEBUFF = re.compile(r'(enemy|slow|shred|debuff|armordamagereduction|resis
 SHARED_KINDS = ('trooper', 'building', 'neutral', 'unit', 'global', 'helper')
 # fields of shared objects with a side after all: the player who takes the camp / pickup / respawn
 PLAYER_SIDE = (
-    (re.compile(r'GoldReward|SoulReward|Bounty', re.I), 1),
+    (re.compile(r'GoldReward|SoulReward|Bounty|GoldKill$', re.I), 1),       # …and what an objective pays its killer
     (re.compile(r'SpawnInterval|InitialSpawnDelay|InitialSpawnTime|MatchTimeMinsForLevel|RespawnTime', re.I), -1),
     (re.compile(r'^m_sModifer\.(m_flDuration$|m_vecModifierValues.*m_value(Min|Max)$)'), 1),
     (re.compile(r'MissingPctRegen'), 1),
+    # a permanent pickup's bonus to who took it, and from how far a pickup is taken
+    (re.compile(r'^m_sModifer\.m_vecScriptValues.*\.m_value$|^m_flPickupRadius'), 1),
 )
 
 

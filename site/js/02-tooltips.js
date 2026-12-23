@@ -193,7 +193,9 @@
       var r = el.getBoundingClientRect();
       var tw = tip.offsetWidth, th = tip.offsetHeight, gap = 8, edge = 8;
       var x = Math.min(Math.max(edge, r.left + r.width / 2 - tw / 2), document.documentElement.clientWidth - tw - edge);   // the page width without its scrollbar
-      var y = r.top - th - gap;
+      // a column header's card stands over the whole head: on the group's row it read as one with the names (owner 2026-12-23)
+      var head = tip.classList.contains('card') && el.closest('thead'), row = head && head.querySelector('th');
+      var y = (row ? Math.min(row.getBoundingClientRect().top, r.top) : r.top) - th - gap;
       if (y < edge) y = r.bottom + gap;                       // no room above: below the marker
       if (y + th > window.innerHeight - edge) y = Math.max(edge, window.innerHeight - th - edge);
       tip.style.left = Math.round(x) + 'px';

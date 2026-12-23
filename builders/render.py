@@ -9,11 +9,10 @@ from pipeline.semantics import SHOP_SLOT
 
 from .common import esc, glyph_for, ids_to_names, visual
 
-# The tag set, chosen from what the data actually contains (all patches, 2026-10-01):
-# NEW 20k, DEL 11k, NERF 5.2k, BUFF 4k, CHANGED 2.5k, MECH 0.9k, availability 92.
+# THE tag set, the same six on every page and in every filter (owner 2026-12-23, variant A of two: eleven tags mixed
+# four questions, and MECH / CHANGED / UP / DOWN all said "it moved, no side"). The order of a list and of a filter.
 # The percentage is NOT in the badge: the value cell already shows it.
-TAG_ORDER = {'new': 0, 'rework': 1, 'buff': 2, 'nerf': 3, 'del': 4, 'on': 5, 'off': 5, 'up': 6, 'down': 6, 'mech': 7,
-             'changed': 8}
+TAG_ORDER = {'new': 0, 'rework': 1, 'buff': 2, 'nerf': 3, 'del': 4, 'changed': 5}
 KIND_LABEL = {
     'hero': 'Hero', 'ability': 'Ability', 'weapon': 'Weapon', 'melee': 'Melee', 'item': 'Item',
     'ability_other': 'Ability', 'trooper': 'Trooper', 'building': 'Building', 'neutral': 'Neutral',
@@ -24,38 +23,62 @@ KIND_LABEL = {
 _OFF_WHEN_TRUE = re.compile(r'disabled|in development|prerelease|pre-release', re.I)
 _TRUE = ('true', '1', 'yes')
 _FALSE = ('false', '0', 'no')
+_GONE = ('', 'none', '—')
+
+
+def _switched_on(c: dict) -> bool | None:
+    """An availability change: True = open to players now, False = closed, None = neither."""
+    new = str(c.get('new_s', c.get('new'))).lower()
+    if 'release' in new:              # EHeroDevState_Release / _PreRelease
+        return 'pre' not in new
+    off_when_true = _OFF_WHEN_TRUE.search(str(c.get('label', '')) + str(c.get('path', '')))
+    truthy = True if new in _TRUE else False if new in _FALSE else None
+    if truthy is None:                # a field that went away: "Disabled: yes -> (nothing)" is open again
+        old = str(c.get('old_s', c.get('old'))).lower()
+        if new not in _GONE or old not in _TRUE + _FALSE:
+            return None
+        truthy = False
+    return not truthy if off_when_true else truthy
+
+
+def _availability_tag(c: dict) -> str:
+    """NEW = players got it, DEL = it was taken from them, CHANGED = closed for some heroes only, or a switch on
+    something nobody can play yet."""
+    where = str(c.get('label', '')) + str(c.get('path', ''))
+    if 'DisabledOnHeroes' in where or 'Disabled On Heroes' in where or c.get('status') == 'unreleased':
+        return 'changed'
+    on = _switched_on(c)
+    if on is None:
+        return 'changed'
+    if not on and re.search(r'prerelease|pre-release', where + str(c.get('new_s', c.get('new'))), re.I):
+        return 'new'                  # announced: "coming soon" is the hero's first sight (The Doorman 2025-08-18)
+    return 'new' if on else 'del'
+
+
+def _tag(c: dict) -> str:
+    op, d = c.get('op'), c.get('dir')
+    if op == 'rework':
+        return 'rework'
+    if c.get('cat') == 'availability':
+        return _availability_tag(c)
+    if c.get('flag') and d in ('buff', 'nerf'):
+        # a bit set gaining its first bit is not a new field: "Can target: + neutrals" is a BUFF
+        return d
+    if op == 'add':
+        return 'new'
+    if op == 'remove':
+        return 'del'
+    if d in ('buff', 'nerf'):
+        return d
+    if str(c.get('path') or '').startswith('m_mapBoundAbilities.'):
+        return 'rework'               # another ability in the hero's slot
+    return 'changed'                  # moved, no side provable (a unit's `dir` still says up / down for its % sign)
 
 
 def tag_of(c: dict) -> tuple[str, str]:
-    """(css class, badge text) for one change dict (from data/patches or build pages)."""
-    op, cat = c.get('op'), c.get('cat')
-    if op == 'rework':
-        return 'rework', 'REWORK'
-    if cat == 'availability':
-        new = str(c.get('new_s', c.get('new'))).lower()
-        if 'release' in new:          # EHeroDevState_Release / _PreRelease
-            return ('off', 'OFF') if 'pre' in new else ('on', 'ON')
-        truthy = True if new in _TRUE else False if new in _FALSE else None
-        if truthy is None:
-            # "Disabled On Heroes: — -> hero_kelvin, hero_mirage": a list that grew disables more
-            old_n, new_n = (len([x for x in str(v or '').split(', ') if x.strip() and x != '—'])
-                            for v in (c.get('old_s', c.get('old')), c.get('new_s', c.get('new'))))
-            if old_n != new_n and _OFF_WHEN_TRUE.search(str(c.get('label', '')) + str(c.get('path', ''))):
-                return ('off', 'OFF') if new_n > old_n else ('on', 'ON')
-            return 'changed', 'CHANGED'
-        off = truthy if _OFF_WHEN_TRUE.search(str(c.get('label', '')) + str(c.get('path', ''))) else not truthy
-        return ('off', 'OFF') if off else ('on', 'ON')
-    d = c.get('dir')
-    if c.get('flag') and d in ('buff', 'nerf'):
-        # a bit set gaining its first bit is not a new field: "Can target: + neutrals" is a BUFF
-        return d, d.upper()
-    if op == 'add':
-        return 'new', 'NEW'
-    if op == 'remove':
-        return 'del', 'DEL'
-    if d in ('buff', 'nerf', 'up', 'down'):
-        return d, d.upper()
-    return ('mech', 'MECH') if cat == 'mechanic' else ('changed', 'CHANGED')
+    """(css class, badge text) for one change dict (from data/patches or build pages): one of TAG_ORDER."""
+    t = _tag(c)
+    return t, t.upper()
 
 
 def tag_badge(cls: str, text: str, el: str = 'span', attrs: str = '') -> str:
@@ -64,6 +87,18 @@ def tag_badge(cls: str, text: str, el: str = 'span', attrs: str = '') -> str:
     by size, and nine hand-made badges without the icon). The tag's pixel icon is the badge's CSS ::before
     (pixel_icons.tag_mask): an inline SVG per badge was ~600 copies of ten shapes on a hero page."""
     return f'<{el} class="tag {esc(cls)}"{attrs}>{esc(text)}</{el}>'
+
+
+def filter_tag(t: str, n: int, attr: str, more: str = '') -> str:
+    """THE tag button of a filter (a page's history, the change matrices, a patch's changes): the badge and how many rows
+    it finds; faded at 0 (`n0`), since another filter or "Older patches" may bring some."""
+    return (f'<button class="rl{"" if n else " n0"}" {attr}="{t}"{more} aria-pressed="false">{tag_badge(t, t.upper())}'
+            f'<span class="n">{n}</span></button>')
+
+
+def clear_button() -> str:
+    """Out of sight until a filter is on (scripts.js)."""
+    return '<button class="hf-clear" hidden>Clear</button>'
 
 
 def tag_html(c: dict) -> str:
@@ -263,9 +298,8 @@ def fold_versions(changes: list[dict]) -> list[dict]:
 
 # the counters' icons are the site's own pixel art (builders/pixel_icons.py), not font glyphs;
 # tooltips (plain text) use words
-TAG_WORDS = {'buff': 'buffs', 'nerf': 'nerfs', 'new': 'new', 'del': 'removed', 'rework': 'reworked', 'up': 'up', 'down': 'down',
-             'mech': 'mechanics', 'changed': 'changed', 'on': 'enabled', 'off': 'disabled'}
-TAG_WORD_ONE = {'buff': 'buff', 'nerf': 'nerf', 'mech': 'mechanic'}      # "1 buff", not "1 buffs"
+TAG_WORDS = {'new': 'new', 'rework': 'reworked', 'buff': 'buffs', 'nerf': 'nerfs', 'del': 'removed', 'changed': 'changed'}
+TAG_WORD_ONE = {'buff': 'buff', 'nerf': 'nerf'}      # "1 buff", not "1 buffs"
 
 
 def tag_word(tag: str, n: int) -> str:

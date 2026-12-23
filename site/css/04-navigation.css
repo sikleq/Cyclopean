@@ -8,7 +8,7 @@
 }
 /* brand left, the three sections centred on the page, the build badge right (Sloppy's bar: the tabs
    started right after the logo, owner 2026-10-04) */
-.nav-inner { max-width: var(--content-w); margin: 0 auto; height: 100%; display: grid; grid-template-columns: 1fr auto 1fr;
+.nav-inner { height: 100%; display: grid; grid-template-columns: 1fr auto 1fr;
   align-items: center; gap: var(--sp-26); padding: 0 var(--gutter); }
 .nav-inner > .nav-brand { justify-self: start; }
 .nav-brand { display: flex; align-items: center; gap: var(--sp-10); color: var(--text-bright); }

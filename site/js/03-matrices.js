@@ -17,7 +17,7 @@
   safe('dyn-tip', function () {
     var SEL = 'table.dyn .dsq, .patch-strip .ps-tile[data-k], .trail a.sq[data-p], a.ac-last[data-p], a.lu[data-k]';
     if (!document.querySelector(SEL)) return;
-    var ORDER = ['new', 'rework', 'buff', 'nerf', 'del', 'on', 'off', 'up', 'down', 'mech', 'changed'];
+    var ORDER = ['new', 'rework', 'buff', 'nerf', 'del', 'changed'];
     var tip = null, current = null, strip, feed;
     function txt(s) { var e = document.createElement('span'); e.textContent = s == null ? '' : String(s); return e.innerHTML; }
     // a value inside an attribute: its quotes too (innerHTML escapes & < > only)
@@ -314,9 +314,8 @@
   safe('dyn-parts', function () {
     var tables = document.querySelectorAll('table.dyn');
     if (!tables.length) return;
-    var order = ['new', 'rework', 'buff', 'nerf', 'del', 'on', 'off', 'up', 'down', 'mech', 'changed'];
+    var order = ['new', 'rework', 'buff', 'nerf', 'del', 'changed'];
     // the same gradient builders/dynamics_page.stripes draws: a stripe per tag, none thinner than 12%
-    var COLOUR = { up: 'changed', down: 'changed' };
     function stripes(counts, tags) {
       var total = 0, norm = 0, acc = 0;
       tags.forEach(function (t) { total += counts[t]; });
@@ -324,7 +323,7 @@
       return 'linear-gradient(' + tags.map(function (t, i) {
         var a = acc;
         acc += shares[i] / norm * 100;
-        return 'var(--tag-' + (COLOUR[t] || t) + ') ' + a.toFixed(1) + '% ' + acc.toFixed(1) + '%';
+        return 'var(--tag-' + t + ') ' + a.toFixed(1) + '% ' + acc.toFixed(1) + '%';
       }).join(',') + ')';
     }
     // tiles out of sight (old columns, hidden rows) wait, marked dirty, until they show (2k tiles took 130 ms each
@@ -361,8 +360,8 @@
         var h = dynHidden(c), hc = pick(h.counts, h.parts);
         var counts = only ? hc : pick(c[1], c[3]);
         var tags = order.filter(function (t) { return counts[t] && hidden.indexOf(t) < 0; }), total = sum(counts);
-        var good = (counts.buff || 0) + (counts['new'] || 0) + (counts.on || 0);
-        var bad = (counts.nerf || 0) + (counts.del || 0) + (counts.off || 0);
+        var good = (counts.buff || 0) + (counts['new'] || 0);
+        var bad = (counts.nerf || 0) + (counts.del || 0);
         // unfiltered, the cell's weighed net as the build marked it (builders/weights.net_of: c[5] = 'buff' / 'nerf' /
         // 'mix' / '' — the rule lives there only); a filter falls back to which side has more rows
         var whole = part === 'all' && !sel.length && !only, w = c[5];
@@ -377,6 +376,39 @@
         if (a.firstChild.textContent !== String(total)) a.firstChild.textContent = total;
       });
     }
+    // a tag button's number: its rows in the tiles in sight under the other filters (the part, the eye, the role or shop
+    // row, the search, older patches). The built numbers are the same count with none on (dynamics_page.tag_totals)
+    function totals(table) {
+      var blob = document.querySelector('script.dyn-data[data-for="' + table.id + '"]');
+      if (!blob) return;
+      if (!tiles[table.id]) redraw(table);
+      var d = window.__dyn[table.id], part = table.getAttribute('data-part') || 'all', only = table.classList.contains('only-hid');
+      var showOld = table.classList.contains('show-old'), showExtra = table.classList.contains('show-extra'), sum = {}, out = {};
+      tiles[table.id].forEach(function (pair) {
+        if (pair[2] && !showOld) return;
+        var tr = pair[0].parentNode.parentNode, i = tr.rowIndex;
+        if (out[i] === undefined) {
+          out[i] = tr.classList.contains('f-out') || tr.classList.contains('hidden-el') || (pair[3] && !showExtra);
+        }
+        if (out[i]) return;
+        var c = pair[1], h = only ? dynHidden(c) : null, counts = only ? h.counts : c[1], parts = only ? h.parts : c[3];
+        if (part !== 'all') counts = (parts || {})[part] || {};
+        for (var t in counts) sum[t] = (sum[t] || 0) + counts[t];
+      });
+      document.querySelectorAll('.dyn-tags [data-dyn-tag][data-target="#' + table.id + '"]').forEach(function (b) {
+        var v = sum[b.getAttribute('data-dyn-tag')] || 0;
+        b.querySelector('.n').textContent = v;
+        b.classList.toggle('n0', !v);
+      });
+    }
+    tables.forEach(function (table) {
+      var bar = document.querySelector('.dyn-bar'), t = 0;
+      if (!bar) return;
+      function later() { clearTimeout(t); t = setTimeout(function () { totals(table); }, 0); }
+      ['click', 'change'].forEach(function (ev) { bar.addEventListener(ev, later); });
+      var q = bar.querySelector('input[type=search]');
+      if (q) q.addEventListener('searched', later);
+    });
     // the part buttons of one toolbar (the table itself carries data-part once a part is chosen: a page-wide
     // [data-part] query toggled the class "on" on the table too)
     document.querySelectorAll('.dyn-parts button[data-part]').forEach(function (btn) {

@@ -132,9 +132,10 @@ def test_the_curve_adds_up_the_patches_on_screen(browser, tmp_path, html, width)
         ctx.close()
 
 
-def test_a_number_now_says_what_it_was_under_the_patchs_date(html):
+def test_the_numbers_now_keep_their_history_in_the_card(html):
+    """Owner 2026-12-23: twelve stats with a date under each read as "not all of it" and took the whole screen."""
     now = html.split('class="ep-now')[1].split('</aside>')[0]
-    assert '<span>Health</span><b>695</b><small>670 before 2026-01-04</small>' in now       # the build came a day later
+    assert re.search(r'<span>Health</span><b class="has-hist[^>]* data-hist=[^>]*670[^>]*>695</b><i></i>', now) and '<small>' not in now
     assert 'DPS' not in now                                    # no gun of its own in the row: a borrowed gun's number
 
 
@@ -152,5 +153,59 @@ def test_a_narrow_screen_keeps_the_numbers_in_stats_and_the_filter_in_history(br
         assert pg.evaluate(shown) == [False, True]
         pg.click('[data-tab="t-stats"]')
         assert pg.evaluate(shown) == [True, False] and not errors
+    finally:
+        ctx.close()
+
+
+def test_the_numbers_now_leave_no_stat_of_the_hero_out():
+    """Every main column of Hero Stats is in the column, or is named here with its reason (owner 2026-12-23)."""
+    from builders.hero_page import MORE, NOW, now_column
+    from builders.stat_heads import DETAIL_GROUPS
+    from builders.tables_pages import hero_columns, heroes_data
+    t = heroes_data()
+    said = {k for _, stats in NOW for key, _, _, per in stats for k in (key, per)}
+    elsewhere = {'bullet_dmg_max': 'Max DPS says it', 'reload_full': 'the whole clip shell by shell: Stats', 'crouch': 'one number for every hero',
+                 'bullet_ls_eff': '100 but for Rat King: Stats', 'spirit_ls_eff': '100 but for Rat King: Stats'}
+    main = {c['key'] for c in hero_columns(t) if c['group'] not in DETAIL_GROUPS}
+    assert main - said - set(elsewhere) == set()
+    # beside the Stats tab: the game's panels, the boon card and the column together hold every main stat, none of them twice
+    from pipeline.hero_panels import COLUMN
+    more = {key for _, stats in MORE for key, _, digits, _ in stats if digits is not None}
+    panels = set(COLUMN.values()) | {'falloff_start', 'falloff_end', 'bullet_dmg_lvl', 'melee_lvl', 'spirit_lvl', 'hp_lvl', 'boons'}
+    same = {'stamina_regen': '1 / Stamina Cooldown', 'headshot_taken': 'Crit Reduction', 'fire_rate': 'Fire Rate'}
+    assert main - panels - more - set(same) == set() and not more & panels
+    both = now_column(t['heroes'][0], t['columns'], 'X', panels=True)
+    assert both.count('<h2>') == 2 and 'Max bullet damage' in both.split('now-more')[1] and 'Reload</span>' not in both.split('now-more')[1]
+    html = {h['name']: now_column(h, t['columns'], h['name']) for h in t['heroes']}
+    # the resist Spirit Power gives Venator, the light melee's gain per boon and the heavy one's worked out of it
+    assert re.search(r'Bullet resist</span><b[^>]*>.*?<span class="grow">\.122</span></b>', html['Venator'])
+    assert re.search(r'Light</span><b.*?</b><i[^>]*>\+1.58</i>.*?Heavy</span><b.*?</b><i>\+3.67</i>', html['Victor'])
+    assert 'Bullet resist' not in html['Victor'] and 'Fire rate' in html['Warden'] and 'Fire rate' not in html['Victor']
+
+
+def test_the_filters_numbers_follow_each_other(browser, tmp_path, html):
+    """Owner 2026-12-23: a tag said its number for the whole page whatever part was chosen. Now what it would find; Clear and
+    Esc let every filter go."""
+    ctx, pg, errors = open_page(browser, tmp_path, html, 1600, 900)
+    n = "() => [...document.querySelectorAll('.rl')].map(b => [b.dataset.fTag, +b.querySelector('.n').textContent, b.classList.contains('n0')])"
+    try:
+        built = pg.evaluate(n)
+        assert built == [['buff', 35, False], ['nerf', 10, False]] and not pg.is_visible('.hf-clear')
+        def after(what):      # the filter runs right after the click (setTimeout 0)
+            what()
+            pg.wait_for_timeout(50)
+        after(lambda: pg.click('[data-f-area="stats"]'))
+        assert pg.evaluate(n) == [['buff', 20, False], ['nerf', 10, False]] and pg.is_visible('.hf-clear')
+        after(lambda: pg.click('.hf-hidden'))
+        got = pg.evaluate(n)
+        assert sum(x[1] for x in got) == 6 == int(pg.inner_text('.hf-hidden .n'))
+        after(lambda: pg.click('[data-f-tag="nerf"]'))
+        assert pg.evaluate(n) == got and int(pg.inner_text('.hf-hidden .n')) == got[1][1]      # its own choice moves no tag's number
+        after(lambda: pg.keyboard.press('Escape'))
+        assert pg.evaluate(n) == built and not pg.is_visible('.hf-clear')
+        after(lambda: pg.click('[data-f-area="abil"]'))
+        assert pg.evaluate(n)[1] == ['nerf', 0, True]                                          # none there: faded, still in place
+        after(lambda: pg.click('.hf-clear'))
+        assert pg.evaluate(n) == built and pg.locator('.pblock.f-out').count() == 0 and not errors
     finally:
         ctx.close()

@@ -54,7 +54,8 @@
       n = Math.max(1, Math.floor((s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + gap) / step));
       for (i = 0; i < tiles.length - n; i++) tiles[i].classList.add('ps-out');
       if (s.classList.contains('curve')) {
-        s.classList.toggle('full', tiles.length >= n);     // tiles to spare: the row reaches both edges
+        // tiles to spare, or a hero's curve of a dozen patches and more: the row reaches both edges
+        s.classList.toggle('full', tiles.length >= n || (s.classList.contains('curve') && tiles.length >= 12));
         curve(s, Array.prototype.slice.call(tiles, Math.max(0, tiles.length - n)));
       }
     }

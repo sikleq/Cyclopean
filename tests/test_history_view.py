@@ -209,7 +209,6 @@ def test_strip_tiles_are_striped_squares_and_whole_ones_show():
     # the colour: the patch's net mark, else its most counted tag
     assert tile_colour({'buff': 1, 'nerf': 5}, 'mix') == 'changed' and tile_colour({'buff': 1}, 'nerf') == 'nerf'
     assert tile_colour({'new': 3, 'rework': 3, 'buff': 1}, '') == 'new'
-    assert tile_colour({'up': 2}, '') == 'changed'
     hdr = [{'id': f'p{i}', 'date': f'2026-0{i}-01', 'title': f'0{i}-01-2026 Update'} for i in (1, 2)]
     html = patch_strip([(h['id'], h, {'buff': 2}, 0, [], 'buff') for h in hdr])
     assert 'class="ps-tile c-buff"' in html and 'style="--st:linear-gradient(var(' in html and 'class="dn"' not in html

@@ -115,7 +115,7 @@ def test_toolbar_tags_are_aria_pressed_buttons_of_the_one_badge():
     html = history_table(keys, ['Abrams'], by_ent, {}, '../', areas=areas,
                          ults=frozenset({'abilities.vdata:ab_ult'}))
     bar = html.split('class="toolbar hist-bar"')[1]
-    assert '<button class="tag nerf" data-f-tag="nerf" aria-pressed="false">NERF</button>' in bar
+    assert re.search(r'<button class="rl" data-f-tag="nerf" aria-pressed="false"><span class="tag nerf">NERF</span><span class="n">\d+</span></button>', bar)
     assert 'class="hf-ab ult txt"' in bar and 'data-tooltip="Seismic Impact"' in bar   # no art: its name
     js = site_js()
     hist = js.split("safe('hist-filter'")[1].split("safe('patch-anchor'")[0]
@@ -267,12 +267,11 @@ def test_item_and_unit_values_are_open():
     assert src.count("cls='entity'") == 2
 
 
-def test_page_class_and_centred_column_css():
+def test_page_class_and_one_column_css():
     from builders.common import page
     assert '<main class="page entity">' in page('X', '', '../', cls='entity')
     assert '<main class="page wide">' in page('X', '', '../', wide=True)
     css = site_css()
-    assert '.page.entity { max-width: calc(var(--entity-w)' in css
     assert 'max-width: 1120px' not in css
     tag = css.split('\n.tag {')[1].split('}')[0]
     assert 'clip-path' not in tag and 'var(--font-ui)' in tag and 'min-width: var(--tag-w)' in tag
@@ -334,7 +333,7 @@ def test_a_new_units_head_row_says_what_it_stands_for():
     head = re.search(r'<div class="erow [^"]*" data-n="([^"]*)">', html)
     assert head and 'Added to the game' in html.split('data-n=')[1].split('</div>')[0]
     behind = {t: (int(n), int(h)) for t, n, h in (e.split(':') for e in head.group(1).split())}
-    assert behind == {'new': (12, 6), 'on': (1, 1)}
+    assert behind == {'new': (13, 7)}                 # …and the hero opened to players: NEW too
     # the shown rows plus what the head stands for = what the band's counters count
     shown = html.count('<div class="erow') - 1
     built: dict[str, int] = {}

@@ -331,11 +331,11 @@ def build_all() -> dict[str, int]:
     n_game, game_rows = game_pages.build_all(by_ent, ctx['by_subject'], ents, page_keys(ents, heroes, items, units))
     found = sorted(found + game_rows, key=lambda r: (r[0].lower(), r[2]))
     write(INDEX_FILE, search_json(found))
-    from .dynamics_page import matrix_html, toolbar, unit_entries
+    from .dynamics_page import matrix_html, tag_totals, toolbar, unit_entries
     entries = unit_entries(units, UNIT_GROUPS, rel)
     n_gone = drawn_extra(entries)
     write('units/changes.html', page('Unit changes', '<h1 class="vh">Unit changes</h1>' + sub_tabs('units', 'changes')
-                                     + toolbar('unit', n_gone, 'Removed & helpers') + matrix_html(entries, 'unit'),
+                                     + toolbar('unit', n_gone, 'Removed & helpers', totals=tag_totals(entries)) + matrix_html(entries, 'unit'),
                                      rel, 'units', wide=True))
     return {'heroes': len(heroes), 'items': len(items), 'units': len(fams), 'game': n_game}
 
@@ -383,7 +383,7 @@ def _build_heroes(ctx: dict, heroes: list[dict]) -> list[dict]:
     live = sorted((h for h in heroes if h.get('state') in ('EHeroDevState_Release', 'EHeroDevState_PreRelease')),
                   key=lambda h: h.get('name') or '')
     other = sorted((h for h in heroes if h not in live), key=lambda h: h.get('name') or '')
-    from .dynamics_page import hero_entries, matrix_html, toolbar, year_counts
+    from .dynamics_page import hero_entries, matrix_html, tag_totals, toolbar, year_counts
     from .heroes_grid import heroes_grid_html, pre_release_switch
     from . import shared_page
     shared = shared_page.shared_entities(list(ents.values()))
@@ -399,11 +399,12 @@ def _build_heroes(ctx: dict, heroes: list[dict]) -> list[dict]:
     # tabs no longer jump when a tab is changed (low items, review 2026-10-06)
     write('heroes/index.html', page('Heroes', body, rel, 'heroes', wide=True))
     n_pre = sum(1 for h in live if h.get('state') != 'EHeroDevState_Release')
-    dyn = matrix_html(hero_entries(live, rel, trow), 'hero')
+    entries = hero_entries(live, rel, trow)
+    dyn = matrix_html(entries, 'hero')
     # the roles Hero Stats filters by, as the matrix's row filter too (review 2026-10-05: it had none)
     roles = tuple(sorted({str(r.get('type') or '').rsplit('_', 1)[-1] for r in trow.values()} - {''}))
     write('heroes/changes.html', page('Hero changes', '<h1 class="vh">Hero changes</h1>' + sub_tabs('heroes', 'changes')
-                                      + toolbar('hero', n_pre, 'Pre-release', roles) + dyn, rel, 'heroes', wide=True))
+                                      + toolbar('hero', n_pre, 'Pre-release', roles, tag_totals(entries)) + dyn, rel, 'heroes', wide=True))
     return live
 
 
@@ -413,7 +414,7 @@ def _build_items(ctx: dict, items: list[dict]) -> None:
     for it in items:
         write(slug(it['file'], it['id']), item_page(it, cards.get(it['id']), by_ent, ctx['by_subject']))
     # laid out like the game's shop: tiers x Weapon / Spirit / Vitality (builders/shop_page.py)
-    from .dynamics_page import item_entries, matrix_html, toolbar
+    from .dynamics_page import item_entries, matrix_html, tag_totals, toolbar
     from .shop_page import shop_html
     shop, tips = shop_html(items, cards, rel)
     write('items/shop-tips.json', tips)          # the tooltips, loaded on the first hover
@@ -422,7 +423,7 @@ def _build_items(ctx: dict, items: list[dict]) -> None:
     entries = item_entries(items, cards, rel)
     n_gone = drawn_extra(entries)
     write('items/changes.html', page('Item changes', '<h1 class="vh">Item changes</h1>' + sub_tabs('items', 'changes')
-                                     + toolbar('item', n_gone, 'Removed') + matrix_html(entries, 'item'),
+                                     + toolbar('item', n_gone, 'Removed', totals=tag_totals(entries)) + matrix_html(entries, 'item'),
                                      rel, 'items', wide=True))
     from .game_shop import FONTS as SHOP_FONTS
     write('items/index.html', page('Items', body, rel, 'items', fonts=SHOP_FONTS, wide=True))

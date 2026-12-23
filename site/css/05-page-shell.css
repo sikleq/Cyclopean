@@ -1,13 +1,8 @@
 /* ---------- 05. Page shell ---------- */
-.page { max-width: var(--content-w); margin: 0 auto; padding: var(--sp-18) var(--gutter) 60px; }
-/* a wide page (an index, a table, a matrix) shares the site bar's width: its title, toolbar and table start where the
-   brand does (at 1920 they sat at x=20 under a brand at x=140, the matrix centred between; review 2026-10-17) */
-.page.wide { max-width: var(--content-w); }
-/* a hero / item / unit page: head, today's stats, strip, toolbar and every band share ONE centred column
-   (the history sat in 1120px pinned left under a 1640px head: 134px of margin left, 666px right at 1920); a patch or
-   build page's cards are the same one column (`column`, common.page) */
-.page.entity { max-width: calc(var(--entity-w) + 2 * var(--gutter)); }
-.page.column { max-width: calc(var(--entity-w) + 2 * var(--gutter)); }
+/* every page is as wide as the window, `--gutter` at each side (owner 2026-12-23: "use the whole width everywhere"; 1680px
+   centred left 134px empty at both sides of a 1920 screen beside a table that did not fit). The site bar, the title, the
+   toolbar and the content all start at the gutter; `wide`, `entity`, `column` (common.page) only name the kind of page */
+.page { padding: var(--sp-18) var(--gutter) 60px; }
 /* an entity's patch strip wraps to the head's own row (.page-head > .head-strip, 07a) */
 .page-head { display: flex; flex-wrap: wrap; gap: var(--sp-8) var(--sp-18); align-items: center; margin-bottom: var(--sp-18); }
 .page-head > div:not(.head-strip) { flex: 1 1 0; min-width: 0; }     /* the name block stays beside the icon */

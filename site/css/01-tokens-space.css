@@ -3,9 +3,6 @@
   /* rhythm */
   --px: 2px;                  /* pixel unit for frames */
   --nav-h: 64px;              /* 0 on a phone: the bar scrolls away there (12-utilities.css) */
-  --content-w: 1680px;
-  --entity-w: 1680px;         /* a hero / item / unit page: ONE centred column (owner 2026-10-04), as wide as the
-                                 others (owner 2026-10-21: 1180px left half of a 1920 screen empty) */
   --tag-w: 80px;              /* every tag badge one width (CHANGED, the longest, fits), so a row's text starts on one line */
   --gutter: 20px;
   --side-now: 218px;          /* the columns beside a hero's history: the numbers now, the filter */

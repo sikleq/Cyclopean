@@ -80,8 +80,7 @@ def test_a_patch_pages_cards_are_one_under_another(browser):
                           " return [r.left, r.width, r.top, r.bottom]; })")
     assert len({round(b[0]) for b in boxes}) == 1 and len({round(b[1]) for b in boxes}) == 1
     assert all(a[3] <= b[2] for a, b in zip(boxes, boxes[1:]))             # each below the one before
-    width = page.evaluate("() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--entity-w'))")
-    assert boxes[0][1] <= width and not errors
+    assert boxes[0][1] >= page.evaluate('() => document.body.clientWidth') - 44 and not errors      # the whole window
     ctx.close()
 
 

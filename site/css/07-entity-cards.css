@@ -196,9 +196,7 @@ details.src:target > .src-b { box-shadow: inset var(--ring-1) var(--eye-53); }
 .trail .sq.t-rework { background: var(--tag-rework); }
 .trail .sq.t-new { background: var(--tag-new); }
 .trail .sq.t-del { background: var(--tag-del); }
-.trail .sq.t-mech, .trail .sq.t-changed { background: var(--tag-changed); }
-.trail .sq.t-on { background: var(--tag-on); }
-.trail .sq.t-off { background: var(--tag-off); }
+.trail .sq.t-changed { background: var(--tag-changed); }
 .trail a.sq:hover { outline: var(--bw-1) solid var(--brass); }
 .trail a.sq { cursor: pointer; }
 
@@ -349,9 +347,6 @@ details.txt[open] > summary .erow .tx::before { content: "\2212"; }
 .ps-tile.c-del { --c: var(--tag-del); }
 .ps-tile.c-rework { --c: var(--tag-rework); }
 .ps-tile.c-changed { --c: var(--tag-changed); }
-.ps-tile.c-mech { --c: var(--tag-mech); }
-.ps-tile.c-on { --c: var(--tag-on); }
-.ps-tile.c-off { --c: var(--tag-off); }
 .ps-tile:hover, .ps-tile:focus-visible { z-index: 2; outline: var(--bw-2) solid var(--brass); }
 @media (max-width: 760px) { .ps-tile { flex-basis: 36px; height: 36px; } }      /* a phone keeps more patches in sight */
 /* on a hero, item, unit or Game page the strip is the head's last row, under the name and its chips, after a small
@@ -376,7 +371,7 @@ details.txt[open] > summary .erow .tx::before { content: "\2212"; }
 .hblocks .pblock.all-hidden .erow .st a.mark:hover, .hblocks .pblock.all-hidden .erow .st a.mark:focus-visible { opacity: 1; }
 .hblocks:not(.show-dev) .erow.st-unreleased, .hblocks:not(.show-dev) .hgroup.dev-only,
 .hblocks:not(.show-dev) .pblock.dev-only { display: none; }
-.hblocks .f-out { display: none !important; }
+.hblocks .f-out, .ecards .f-out { display: none !important; }
 /* the history toolbar stays under the site bar like Sloppy's (its entity toolbar IS sticky: top 44px, z 80;
    review 2026-10-05 — every filter change meant scrolling back up ~1500px). It is sticky from `.toolbar`; on a
    phone, where it wraps to 3-4 rows, it scrolls away. scripts.js measures it into --hist-bar-h, so a jump to a
@@ -393,7 +388,7 @@ details.txt[open] > summary .erow .tx::before { content: "\2212"; }
 /* every button of the bar one height (owner 2026-11-13: tags 20px, parts 24px, ability icons 26px, "not one structure"):
    28px boxes, the label centred, the groups and separators on one middle line */
 .hist-bar { align-items: center; }
-.hist-bar .hf-tags .tag, .hist-bar .px-btn, .hist-bar .hf-ab, .hist-bar .hf-abs .hf-gone-btn { box-sizing: border-box;
+.hist-bar .hf-tags .rl, .hist-bar .px-btn, .hist-bar .hf-ab, .hist-bar .hf-abs .hf-gone-btn { box-sizing: border-box;
   height: 28px; display: inline-flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; }
 .hist-bar .hf-ab { width: 28px; }
 .hist-bar .hf-ab.txt { width: auto; }
@@ -505,7 +500,7 @@ a.step:hover { color: var(--text-bright); box-shadow: var(--ring-2) var(--patina
 .sum-tile.t-new, .sum-bar .b-new { --c: var(--tag-new); }
 .sum-tile.t-del, .sum-bar .b-del { --c: var(--tag-del); }
 .sum-tile.t-rework, .sum-bar .b-rework { --c: var(--tag-rework); }
-.sum-tile.t-other, .sum-bar .b-other { --c: var(--tag-changed); }
+.sum-tile.t-changed, .sum-bar .b-changed { --c: var(--tag-changed); }
 .sum-bar { display: flex; height: 8px; margin: var(--sp-12) 0 var(--sp-2); background: var(--empty-sq); }
 .sum-bar > span { display: block; height: 100%; background: var(--c); box-shadow: inset -1px 0 0 var(--bg-page); }
 .sum-heroes { display: flex; flex-wrap: wrap; gap: var(--sp-6); margin-top: var(--sp-12); }

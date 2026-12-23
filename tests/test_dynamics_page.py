@@ -1,4 +1,6 @@
 """The change matrices (builders/dynamics_page.py) and the buff / nerf weighing they share with the bands."""
+from builders.render import TAG_ORDER
+
 from tests.helpers import ch, site_css
 
 
@@ -22,7 +24,7 @@ def test_change_matrix_rows_cells_and_switches(monkeypatch):
     # a tile of one tag is a class (.dsq.s-new), no inline gradient
     assert '<a class="dsq net-buff s-new" href="hero_x.html#p-p1" data-k="1">' in html
     css = site_css()
-    for t in ('new', 'rework', 'buff', 'nerf', 'del', 'on', 'off', 'mech', 'changed'):
+    for t in TAG_ORDER:
         assert f'.dsq.s-{t} {{ background: var(--tag-{t}); }}' in css, t
     # >1 year old column: hidden with its colgroup column; a run of empty cells is one cell
     assert '<col class="old">' in html and '<td class=old></td>' in html and 'dd named' in html
@@ -34,7 +36,11 @@ def test_change_matrix_rows_cells_and_switches(monkeypatch):
     assert 'class="dyn-data"' in html and 'Siphon Life' in html and '<span class="dn">3</span>' in html
     # one tile per cell (no split, owner 10-01); the part counts ride in the data for the filter
     assert 'dsq split' not in html and 'tr class="sub' not in html and '{"abil":{"nerf":1}' in html
-    bar = dynamics_page.toolbar('hero', 1, 'Pre-release')
+    # a tag button's number: the rows of the columns and rows in sight at first; one only older or extra rows have reads 0
+    totals = dynamics_page.tag_totals([('hero:hero_atlas', 'Abrams', None, 'hero_atlas.html', ''), ('hero:hero_x', 'Old', None, 'x.html', 'extra')])
+    bar = dynamics_page.toolbar('hero', 1, 'Pre-release', totals=totals)
+    assert totals['buff'] and f'data-dyn-tag="buff" data-target="#dyn-hero" aria-pressed="false">' in bar
+    assert f'BUFF</span><span class="n">{totals["buff"]}</span></button>' in bar and 'class="hf-clear" hidden' in bar
     # tag chips select (only these tags), as on an entity page — not "hide this tag"
     assert 'show-old' in bar and 'bvn' in bar and 'data-dyn-tag="buff"' in bar and 'show-extra' in bar
     assert 'data-part="weapon"' in bar and 'data-part="all"' in bar
@@ -69,7 +75,7 @@ def test_matrix_merges_empty_runs_but_not_across_the_old_line():
     assert _gap(1, False) == '<td></td>' and _gap(5, True) == '<td class=old colspan=5></td>'
     # a lone tag fills the tile; a tiny share still shows (12% minimum)
     assert stripes({'new': 1}) == 'linear-gradient(var(--tag-new) 0% 100%)'
-    assert 'var(--tag-changed)' in stripes({'up': 1, 'buff': 30})
+    assert 'var(--tag-changed)' in stripes({'changed': 1, 'buff': 30})
 
 
 def test_buff_vs_nerf_weighs_the_changes():

@@ -24,18 +24,19 @@ How patch-note lines meet the files: statuses and tags. Split out of `architectu
 
 ## Tags (badges)
 
-Chosen from what the data contains (all patches, 2026-10-01): NEW 20k, DEL 11k, NERF 5.2k, BUFF 4k,
-CHANGED 2.5k, MECH 0.9k, availability 92. The badge never repeats the percentage (the value cell has it).
+Six, the same on every page and in every filter (owner 2026-12-23; eleven before: MECH, UP, DOWN, ON and OFF went into them),
+in the order of a list: `render.TAG_ORDER`. The badge never repeats the percentage (the value cell has it).
 
 | Tag | When |
 |---|---|
-| NEW / DEL | field or entity added / removed |
-| BUFF / NERF | numeric change, direction by the polarity of the PROPERTY's own name (`field_units.property_name`, not its container: "Cost" in `m_MapModCostBonuses` flipped 110 investment bonuses); "Reduction / Refund / Decay" after a lower-is-better word turns it around (Cooldown Reduction); lower-is-better values compare with their sign (an enemy healing penalty −65 → −70 is stronger) |
-| UP / DOWN | numeric change on an object both teams have (troopers, guardians, walkers, camps, pickups, game rules): the number went up / down, no better/worse — except `semantics.PLAYER_SIDE` (camp bounty, powerup strength, shorter respawn / spawn timers), which are BUFF / NERF for whoever takes them |
-| REWORK | an upgrade tier whose bonuses were removed and added in one patch (`render.fold_tier_swaps`) |
-| MECH | mechanic field (behaviour flags, dependencies) without a direction |
-| CHANGED | value without a known direction |
-| ON / OFF | availability: `Disabled`/`In Development` truthy = OFF, `Player Selectable`/release state = ON; a "Disabled On Heroes" list that grew = OFF, shrank = ON |
+| NEW | field or entity added; a hero or item opened to players, or a hero announced ("Prerelease Only") |
+| REWORK | an upgrade tier whose bonuses were removed and added in one patch (`render.fold_tier_swaps`); another ability in a hero's slot (`m_mapBoundAbilities`) |
+| BUFF / NERF | numeric change, direction by the polarity of the PROPERTY's own name (`field_units.property_name`, not its container: "Cost" in `m_MapModCostBonuses` flipped 110 investment bonuses); "Reduction / Refund / Decay" after a lower-is-better word turns it around (Cooldown Reduction); lower-is-better values compare with their sign (an enemy healing penalty −65 → −70 is stronger). A gun's recoil and spread, two numbers a field, go by the larger one (`semantics.span_direction`); a field Valve moved to another unit by the printed values when both sides print one unit (`shown_direction`) |
+| DEL | field or entity removed; a hero or item closed to players |
+| CHANGED | moved, and no side can be proved: words, angles, thresholds; a "Disabled On Heroes" list; a switch on something unreleased; a number of an object both teams have (troopers, guardians, walkers, camps, game rules), except `semantics.PLAYER_SIDE` (camp bounty, an objective's souls, a pickup's bonus and radius, powerup strength, shorter respawn / spawn timers), which are BUFF / NERF for whoever takes them |
+
+The data keeps finer words: a row's `dir` is still `up` / `down` on a shared object (its percent goes with the sign) and its `cat`
+`mechanic` / `availability`; only `render.tag_of` turns them into a tag.
 
 On hero and patch pages changes are grouped: patch or hero → one header per ability (icon, name, tag
 counters) → its rows without the name repeated. Abilities re-created under a new id borrow the icon of
@@ -720,7 +721,7 @@ wins over the nearest (2026-11-15).
 
 Fixes in the code with no note line (2026-12-20): `data/overrides/code_fixes.json`, by patch id, one entry per fix with
 the entity, the fix in plain words, the build, the day players first reported the bug and the proof (the code and a
-check in the game; no entry without both). `pipeline/code_fixes.fix_events` gives each a hidden MECH row on its entity
+check in the game; no entry without both). `pipeline/code_fixes.fix_events` gives each a hidden CHANGED row on its entity
 (path `@fix`, counted with the patch's hidden changes); the row carries "was first reported N days before"
 (`reported_days`, no link or thread, as `builders/fix_reports`). First entry: Siphon Bullets' hidden stacks after a
 Rejuvenator revive, fixed in 6915.

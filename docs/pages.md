@@ -45,8 +45,7 @@ All changes: a shared edit's card carries an anchor (`<span class="anc" id="c-<i
 card of its own, a hero's ability by its hero (`patches_pages.shared_anchor_ids`); `change_anchors` /
 `archive.change_anchors(pid)` list every `c-` place.
 
-A patch page and a build page are one centred column like an entity page (`common.page(cls='column')`, `.page.column`
-= `--entity-w` + gutters); their cards (`.ecards`) stand one under another (two CSS columns of cards of any height left
+A patch page and a build page are one column as wide as the window (`common.page(cls='column')`); their cards (`.ecards`) stand one under another (two CSS columns of cards of any height left
 black holes, review 2026-10-17). Below 760px the sticky tab bar (`.tabs.toolbar`) is one row that scrolls sideways
 (scripts.js `tabs` scrolls the open tab into sight). The patch list (`patches_pages._index_row`, `.ix`): above 1100px
 five columns; 761–1100px date | title | faces over counts | notes (`grid-area`); ≤760px faces, counts and notes stack

@@ -22,6 +22,7 @@ import re
 
 from .common import EYE_MARK, HIDDEN_WORDS, band_title_html, esc, glyph_for, mark, patch_name, visual
 from .notes_view import text_tag
+from .render import TAG_ORDER
 from .model_rows import MODEL_PREFIX, model_window
 from .text_rows import TEXT_PREFIX
 
@@ -38,7 +39,7 @@ YEAR_BANNERS_MIN = 8      # a history longer than this gets a year banner where 
 # hitboxes): the concept audit of 2026-11-13 found 400 such lines naming a hero, item or unit on no page but the
 # patch's ("Mid-Boss: Bounty reduced from 3000 to 1500")
 TEXT_STATUSES = ('code', 'fix', 'unmatched', 'nodata', 'untracked')
-TAG_FILTERS = ('new', 'rework', 'buff', 'nerf', 'del', 'mech', 'up', 'down')
+TAG_FILTERS = tuple(TAG_ORDER)
 AREAS = (('stats', 'Stats'), ('weapon', 'Weapon'), ('abil', 'Abilities'))
 _ENHANCED = 'Enhanced: '
 
@@ -236,19 +237,15 @@ def toolbar(facts: dict, keys: list[tuple], areas: dict | None, gone: set[str], 
     """Tags present (multi-select), the eye (only hidden), parts of a hero, its abilities as icons (the
     current ones in slot order, removed ones grey after a divider), "Before release". One compact row: the
     controls are badge-high (owner 2026-10-04). A chosen tag is aria-pressed, never the class "on" — that
-    is the ON tag's colour (a chosen NERF turned green). `rail`: the same controls as a column beside the history, a tag
-    a line with how many changes it has over the patches (what the bands' counters add up to)."""
-    from .render import tag_badge
+    is the ON tag's colour (a chosen NERF turned green). A tag says how many changes it has over the patches (what the bands'
+    counters add up to), under the other filters once one is on (scripts.js hist-filter). `rail`: the same controls as a
+    column beside the history, a tag a line."""
+    from .render import clear_button, filter_tag
     parts = []
     tags = [t for t in TAG_FILTERS if t in facts['tags']]
-    if tags and rail:
+    if tags:
         n_of = facts.get('tally') or {}
-        parts.append('<span class="hf-tags">' + ''.join(
-            f'<button class="rl" data-f-tag="{t}" aria-pressed="false">{tag_badge(t, t.upper())}'
-            f'<span class="n">{n_of.get(t) or ""}</span></button>' for t in tags) + '</span>')
-    elif tags:
-        parts.append('<span class="hf-tags">' + ''.join(
-            tag_badge(t, t.upper(), 'button', f' data-f-tag="{t}" aria-pressed="false"') for t in tags) + '</span>')
+        parts.append('<span class="hf-tags">' + ''.join(filter_tag(t, n_of.get(t, 0), 'data-f-tag') for t in tags) + '</span>')
     if facts['hidden']:
         parts.append(f'<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#history" '
                      f'aria-pressed="false" aria-label="{HIDDEN_WORDS}" data-tooltip="{HIDDEN_WORDS}">'
@@ -302,8 +299,8 @@ def toolbar(facts: dict, keys: list[tuple], areas: dict | None, gone: set[str], 
     if not parts:
         return ''
     if rail:            # no .toolbar: that one sticks and is measured (scripts.js sticky-h); here the column sticks
-        return '<div class="hist-bar rail">' + '<span class="sep"></span>'.join(parts) + '</div>'
-    return '<div class="toolbar hist-bar">' + '<span class="sep"></span>'.join(parts) + '</div>'
+        return '<div class="hist-bar rail">' + '<span class="sep"></span>'.join(parts) + clear_button() + '</div>'
+    return '<div class="toolbar hist-bar">' + '<span class="sep"></span>'.join(parts) + clear_button() + '</div>'
 
 
 NOTED_LOOSELY = ('described', 'mismatch')  # rows a patch-note line covers without its exact numbers

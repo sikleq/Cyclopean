@@ -139,14 +139,14 @@ def tile_colour(tally: dict[str, int], net: str) -> str:
     """A strip tile's one colour at rest (owner 2026-10-21, question 2: Sloppy's cells — a colour, the details on
     hover): what the patch did on balance (weights.net_of), else its most counted tag (the first by TAG_ORDER on a
     tie). Hover shows the tag stripes and the count."""
-    from .dynamics_page import STRIPE_COLOUR, TAG_ORDER
+    from .render import TAG_ORDER
     if net in _NET_COLOUR:
         return _NET_COLOUR[net]
     tags = [t for t in tally if tally[t]]
     if not tags:
         return 'changed'
     top = min(tags, key=lambda t: (-tally[t], TAG_ORDER.get(t, 9)))
-    return STRIPE_COLOUR.get(top, top)
+    return top
 
 
 CUE_GAP = 2               # tiles from one month label to the next at least

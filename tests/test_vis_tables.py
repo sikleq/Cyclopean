@@ -446,6 +446,30 @@ def test_a_details_column_is_narrow_and_its_header_two_lines_at_most(browser, tm
         ctx.close()
 
 
+def test_header_names_are_centred_and_details_moves_no_row(browser, tmp_path):
+    """Owner 2026-12-23: the sort arrow pushed the last line left; "Details" made the head two lines and the rows jumped;
+    the header's card lay on the group's row."""
+    ctx, pg, errors = _hero_stats(browser, tmp_path, WIDE)
+    top = "() => document.querySelector('#hero-stats tbody tr').getBoundingClientRect().top"
+    try:
+        before = pg.evaluate(top)
+        pg.click('text=Details')
+        assert pg.evaluate(top) == before
+        off = pg.evaluate("""() => [...document.querySelectorAll('tr.cols th[aria-sort]')].flatMap(t => {
+          const c = t.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(t);
+          const box = r.getBoundingClientRect(), mid = (c.top + c.bottom) / 2;
+          return [...[...r.getClientRects()].filter(l => l.width).map(l => Math.abs((l.left + l.right) / 2 - (c.left + c.right) / 2)),
+                  Math.abs((box.top + box.bottom) / 2 - mid)]; })""")
+        assert len(off) > 200 and max(off) <= 1.5, max(off)
+        pg.evaluate("document.querySelector('th[data-col=windup]').scrollIntoView({inline: 'center', block: 'center'})")
+        pg.hover('th[data-col="windup"]')
+        gap = pg.evaluate("""() => document.querySelector('#hero-stats tr.cats th').getBoundingClientRect().top
+          - document.querySelector('.tip.card.on').getBoundingClientRect().bottom""")
+        assert 6 <= gap <= 10 and not errors
+    finally:
+        ctx.close()
+
+
 def test_a_header_card_by_mouse_and_keyboard_beside_the_sort(browser, tmp_path):
     ctx, pg, errors = _hero_stats(browser, tmp_path, DESK)
     try:

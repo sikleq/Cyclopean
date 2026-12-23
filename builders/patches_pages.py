@@ -12,8 +12,7 @@ from .common import (EYE_MARK, HIDDEN_WORDS, build_href, checks_notes, esc, plur
 HIDDEN_TAB = 'Not in patch notes'   # an update with notes: the tab of what they left out (its eye is the tab's mark)
 
 
-SUMMARY_TAGS = (('buff', 'Buffs'), ('nerf', 'Nerfs'), ('new', 'New'), ('del', 'Removed'), ('rework', 'Reworks'),
-                ('other', 'Other'))
+SUMMARY_TAGS = (('new', 'New'), ('rework', 'Reworks'), ('buff', 'Buffs'), ('nerf', 'Nerfs'), ('del', 'Removed'), ('changed', 'Changed'))      # render.TAG_ORDER
 
 
 def _summary(p: dict, rel: str, link_base: str = '') -> str:
@@ -30,7 +29,7 @@ def _summary(p: dict, rel: str, link_base: str = '') -> str:
         e = e or {}
         owner = e['id'] if e.get('file') == 'heroes.vdata' and e.get('id') != '@shared' else e.get('owner')
         cls = tag_of(c)[0]
-        counts[cls if cls in counts else 'other'] += 1
+        counts[cls] += 1
         if owner and owner != 'hero_base':
             tags = per_hero.setdefault(owner, {})
             tags[cls] = tags.get(cls, 0) + 1
@@ -52,6 +51,23 @@ def _summary(p: dict, rel: str, link_base: str = '') -> str:
     return (f'<section class="summary px-frame"><div class="sum-tiles">{tiles}</div><div class="sum-bar">{bar}</div>'
             f'{"<div class=sum-heroes>" + strip + "</div>" if strip else ""}'
             f'<div class="sum-audit">{audit_html}</div></section>')
+
+
+def _tag_filter(p: dict) -> str:
+    """The tags of "All changes" with how many of its rows each has, and how many of those the notes left out (`data-h`:
+    the number while the eye is on; scripts.js patch-tags). The rows are the tab's own count (patch_counts)."""
+    from .patch_counts import counted_rows
+    from .render import TAG_ORDER, filter_tag, not_in_notes, tag_of
+    n: dict[str, list[int]] = {}
+    for _, c, _ in counted_rows(p):
+        slot = n.setdefault(tag_of(c)[0], [0, 0])
+        slot[0] += 1
+        slot[1] += not_in_notes(c)
+    if len(n) < 2:
+        return ''
+    return ('<span class="hf-tags">' + ''.join(
+        filter_tag(t, n[t][0], 'data-p-tag', f' data-h="{n[t][1]}"') for t in TAG_ORDER if t in n)
+        + '</span><span class="sep"></span>')
 
 
 def _audit_line(p: dict) -> str:
@@ -404,13 +420,15 @@ def patch_page(p: dict, prev: dict | None, nxt: dict | None) -> str:
         # list of files; review 2026-10-17)
         tabs.append(('notes', 'Notes from the files', n_changes,
                      _key_changes(p, rel) + _generated_notes(p)))
+    from .render import clear_button
     # the eye filter keeps exactly the rows its number counts (patch_counts; it kept 1024 rows under 776)
     eye_btn = (f'<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#changes" '
                f'aria-pressed="false" aria-label="{HIDDEN_WORDS}" data-tooltip="{HIDDEN_WORDS}">{EYE_MARK}'
                f'<span class="n">{pc["not_in_notes"]}</span></button>'
                f'<span class="sep"></span>' if pc['not_in_notes'] else '')
-    changes_panel = (f'<div class="toolbar">{eye_btn}<input type="search" placeholder="Hero, item…" '
-                     'data-search-target="#changes .ecard[data-search]"></div>' + _changes_table(gameplay, rel, p['id']))
+    tags_html = _tag_filter(p)
+    changes_panel = (f'<div class="toolbar pc-bar">{tags_html}{eye_btn}<input type="search" placeholder="Hero, item…" '
+                     'data-search-target="#changes .ecard[data-search]">' + clear_button() + '</div>' + _changes_table(gameplay, rel, p['id']))
     tabs.append(('changes', 'All changes', n_changes, changes_panel))
     extra_parts = _extras_parts(p, rel)
     tabs += extra_parts

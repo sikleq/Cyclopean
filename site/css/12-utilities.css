@@ -35,7 +35,7 @@
   .nav-inner > .nav-tabs { gap: 0; }
   .sec-tabs { column-gap: var(--sp-18); }
 }
-footer.site-foot { max-width: var(--content-w); margin: 0 auto; padding: var(--sp-24) var(--gutter) 40px; color: var(--text-dimmer); font-size: var(--fs-sm); border-top: var(--px) solid var(--line-soft); }
+footer.site-foot { padding: var(--sp-24) var(--gutter) 40px; color: var(--text-dimmer); font-size: var(--fs-sm); border-top: var(--px) solid var(--line-soft); }
 
 /* notes written from the files (written_notes): Valve's sections, one line per change with its tag badge */
 h3.gn-h { margin: var(--sp-22) 0 var(--sp-8); }

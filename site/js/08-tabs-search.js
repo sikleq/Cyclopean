@@ -230,6 +230,83 @@
     show();
   });
 
+  /* ---------- a patch's "All changes" by tag (builders/patches_pages._tag_filter): only the rows of the chosen tags, with
+     the eye and the search as they are. A card, an ability's head and a fold with no such row go; a tag's number is its
+     rows, or the ones the notes left out while the eye is on (`data-h`) ---------- */
+  safe('patch-tags', function () {
+    var bar = document.querySelector('.pc-bar'), box = document.getElementById('changes');
+    if (!bar || !box) return;
+    var btns = [].slice.call(bar.querySelectorAll('[data-p-tag]')), eye = bar.querySelector('.hf-hidden');
+    var clear = bar.querySelector('.hf-clear'), search = bar.querySelector('input[type=search]'), sel = [];
+    if (!btns.length) return;
+    function rowOk(r) {
+      if (!sel.length) return true;
+      var n = r.getAttribute('data-n'), t = r.querySelector('.tg .tag');
+      return n ? n.split(' ').some(function (e) { return sel.indexOf(e.split(':')[0]) >= 0; })
+        : !!t && sel.some(function (s) { return t.classList.contains(s); });
+    }
+    function draw() {
+      var only = box.classList.contains('only-hidden');
+      function shown(r) { return !r.classList.contains('f-out') && (!only || r.classList.contains('is-hidden')); }
+      box.querySelectorAll('.erow').forEach(function (r) {
+        if (r.parentNode.tagName !== 'SUMMARY') r.classList.toggle('f-out', !rowOk(r));
+      });
+      var folds = box.querySelectorAll('.ecard details');
+      for (var i = folds.length - 1; i >= 0; i--) {             // innermost first
+        folds[i].classList.toggle('f-out', !!sel.length &&
+          ![].some.call(folds[i].querySelectorAll('.erow'), function (r) { return r.parentNode.tagName !== 'SUMMARY' && shown(r); }));
+      }
+      box.querySelectorAll('.ecard').forEach(function (card) {
+        var head = null, any = false, some = false;
+        function close() { if (head) head.classList.toggle('f-out', !!sel.length && !some); any = any || some; some = false; }
+        [].forEach.call(card.querySelector('.eb').children, function (el) {
+          if (el.classList.contains('esub')) { close(); head = el; return; }
+          some = some || (el.classList.contains('erow') ? shown(el) : !el.classList.contains('f-out') && !!el.querySelector('.erow'));
+        });
+        close();
+        card.classList.toggle('f-out', !!sel.length && !any);
+      });
+      btns.forEach(function (b) {
+        var n = b.querySelector('.n');
+        if (n.__n === undefined) n.__n = n.textContent;
+        n.textContent = only ? b.getAttribute('data-h') : n.__n;
+        b.classList.toggle('n0', !+n.textContent);
+      });
+      if (eye) {
+        var en = eye.querySelector('.n'), sum = 0;
+        if (en.__n === undefined) en.__n = en.textContent;
+        btns.forEach(function (b) { if (sel.indexOf(b.getAttribute('data-p-tag')) >= 0) sum += +b.getAttribute('data-h'); });
+        en.textContent = sel.length ? sum : en.__n;
+      }
+      if (clear) clear.hidden = !(sel.length || only || (search && search.value));
+    }
+    function reset() {
+      sel = [];
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      if (eye && eye.getAttribute('aria-pressed') === 'true') eye.click();
+      if (search && search.value) { search.value = ''; search.dispatchEvent(new Event('input')); }
+      draw();
+    }
+    bar.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button');
+      if (!b) return;
+      if (b === clear) { reset(); btns[0].focus({ preventScroll: true }); return; }
+      var t = b.getAttribute('data-p-tag');
+      if (t) {
+        var i = sel.indexOf(t);
+        if (i >= 0) sel.splice(i, 1); else sel.push(t);
+        b.setAttribute('aria-pressed', i < 0 ? 'true' : 'false');
+      }
+      setTimeout(draw, 0);                                      // after the eye's own class (toggles)
+    });
+    if (search) search.addEventListener('searched', draw);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' || ev.defaultPrevented || !clear || clear.hidden || !box.getClientRects().length) return;
+      if (ev.target.closest && ev.target.closest('input, select, dialog')) return;
+      reset();
+    });
+  });
+
   /* ---------- a change matrix's filters in its address: "#hidden&old&bvn&extra&part=abil&tags=buff,nerf&role=brawler
      &cat=w&tier=3&q=haze". A link opens the matrix so filtered — the home page's "N not in patch notes" opens
      heroes/changes.html#hidden (review 2026-10-17: it opened the plain patch archive) — and every filter chosen here
@@ -239,7 +316,15 @@
     var bar = document.querySelector('.dyn-bar'), table = document.querySelector('table.dyn');
     if (!bar || !table) return;
     var SWITCHES = { old: 'show-old', bvn: 'bvn', extra: 'show-extra' };
-    var search = bar.querySelector('input[type=search]');
+    var search = bar.querySelector('input[type=search]'), clear = bar.querySelector('.hf-clear');
+    // "Clear" and Esc: the matrix as it opens
+    if (clear) {
+      clear.addEventListener('click', function () { apply({}); if (search) search.focus({ preventScroll: true }); });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Escape' || ev.defaultPrevented || clear.hidden || (ev.target.closest && ev.target.closest('input, select, dialog'))) return;
+        apply({});
+      });
+    }
     function parse() {
       var s = {};
       location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
@@ -293,6 +378,7 @@
       clearTimeout(writing);
       writing = setTimeout(function () {
         var h = state();
+        if (clear) clear.hidden = !h;
         if (location.hash.replace(/^#/, '') === h) return;
         try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); }
         catch (e) { /* file:// in some browsers */ }

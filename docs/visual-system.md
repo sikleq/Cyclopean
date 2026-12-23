@@ -45,7 +45,7 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   counters of any tag below, all of them in the chip tooltip), one line of the notes check (zero items
   hidden), Older / Newer patch switcher.
 - Hero / item / unit pages ARE their history (owner, 2026-10-03: "closer to Sloppy"), in ONE centred
-  column (`common.page(cls='entity')` → `<main class="page entity">`, max `--entity-w` 1180px). Head,
+  column (`common.page(cls='entity')` → `<main class="page entity">`, as wide as the window). Head,
   today's values, strip, toolbar and bands share the same left and right edges. Before this, the history
   sat in 1120px pinned left under a 1640px head. Order: head (icon, name, chips) → what it is today, OPEN
   (owner 2026-10-04: nothing folded by default). A hero's page has three columns and tabs instead (next item).
@@ -77,6 +77,11 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   entity (`cards.entity_rows`, `cards.behind_attr`), shown with its 12 key fields only. The filters use it
   to match and recount, so a filtered band reads like its built counters (Old Gods: NEW 71 with or
   without the NEW filter).
+- **One tag filter** (2026-12-23): `render.filter_tag`, the badge and a number, over a history (`data-f-tag`), a change matrix
+  (`data-dyn-tag`) and a patch's "All changes" (`data-p-tag`), always the six tags in `TAG_ORDER`, only those the page has. The
+  number is what the button would find under the OTHER filters: `hist-filter` counts an index of every row (bands still in a
+  `<template>` too), `dyn-parts` the tiles in sight, `patch-tags` reads `data-h` while the eye is on. 0 fades (`.n0`), the button
+  stays in its place. "Clear" (`render.clear_button`) shows while a filter is on; Esc does the same outside a field.
 - Round 2 (advisor, 2026-10-03): a band where every row is hidden carries ONE eye, on its banner
   (`pblock.all-hidden`; the eye sat on 46% of hero rows) — since 2026-10-17 its rows keep a dimmed eye (opacity .7),
   each a link to its own proof (see "Entity page head and history updates", `builders/evidence.py`); engine vocabulary — flag sets "A | B",
@@ -95,13 +100,17 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   is not sticky (Sloppy's scrolls away); home counters count what the pages show (`update_feed` over
   every patch).
 - **A hero's page** (2026-12-23, the mockup the owner approved; `builders/hero_page.py`, `25-entity-layout.css`; it replaces
-  "one open column" for heroes: the history began 1600px down). Left `Now`: twelve main numbers, under each what it was and
-  the date of the patch that changed it (`now_column`; the build's own date can be a day later). Middle: the head (portrait,
+  "one open column" for heroes: the history began 1600px down). Left `Now`
+  (`now_column`, `NOW`): every stat heroes differ in, by the game's panels, a line each: value, what one Spirit Power adds raised
+  after it (as in Hero Stats), what a boon adds in its own column (DPS and the heavy melee worked out, `boon_attrs`). What it was
+  is in the number's card (dotted line under it); a date under each of twelve took the whole screen (owner 2026-12-23). A stat
+  the hero does not have has no line; `test_the_numbers_now_leave_no_stat_of_the_hero_out` names the few left to the Stats tab. Beside the open Stats tab the column would repeat the game's panels, so
+  there it holds `MORE` ("More stats"), what the panels lack; the gun's engine fields stay in Hero Stats behind "Advanced". Middle: the head (portrait,
   name, chips, BUFF / NERF / eye counts, the curve over the patches) and the tabs History (open) | Stats | Abilities. Right:
   the filter as a column (`history_view.toolbar(rail=True)`), a tag a line with its count; both side columns stick, neither is
   a `.toolbar` (that one is measured as lying over the history). A filter, the eye and every `#p-` / `#ab-` / `#hidden` link
   open the History tab first (`window.__openTab`). The section's row names the hero and ends with a picker. Under 1180px
-  `Now` stands over the Stats tab; from 860px down one column, the filter with the history only, no picker.
+  the column stands under the Stats tab; from 860px down one column, the filter with the history only, no picker.
 - **The curve** (`patch_strip(curve=True)`, `scripts.js` strip-end): each patch adds its net weight (`weights.band_score`, the
   weights behind "net buff") to the last; the dashed line is 0, where the first tile on screen starts, so a narrower screen
   shows a shorter period from its own 0. It counts how much was raised and lowered, not how strong the hero is. At most
@@ -292,7 +301,7 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   hidden the newer part spans only its own dates), a cell = a square striped in the
   tag colours, each stripe as tall as its share (same counting rule as every counter). Switches: older
   patches (> 1 year, hidden by default; the table opens scrolled to the newest), buff vs nerf (one net
-  colour), tag filters, "Not in patch notes" (below), pre-release heroes / removed items and units. Heroes index: pre-release heroes hide behind
+  colour), tag filters with their numbers, "Not in patch notes" (below), pre-release heroes / removed items and units. Heroes index: pre-release heroes hide behind
   a switch, "Unreleased & hero labs" is folded.
 - Hero changes: one tile per cell holds everything a patch did to the hero (stats, weapon, abilities);
   a filter — All / Stats / Weapon / Abilities (`dynamics_page.PARTS`, `part_of`: weapon = gun + melee) —
@@ -435,8 +444,11 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   from the old data). The patch strip keeps the entity's latest 80 patches of its own (40 until 2026-10-21; empty
   tiles for the patches between were tried and dropped: Haze showed ~27 of hers; `tests/test_page_polish.py` keeps
   80 and no gap tile).
-- Page shell: `.page.wide` is `max-width: var(--content-w)` like the site bar, so the title, toolbar and table start at
-  the brand's x (at 1920: 134px); the footer's side padding is `--gutter`.
+- A stats table's header (owner 2026-12-23): the name is centred both ways, the sort arrow stands in the cell's own right
+  padding (as much at the left); Hero Stats' head is two lines high with "Details" off too, so opening them moves no row; the
+  header's card stands over the whole head, never on the group's row.
+- Page shell: every page fills the window with `--gutter` (20px) at each side, the site bar and the footer too, so the
+  title, toolbar and table start at the brand's x (owner 2026-12-23; before, 1680px centred). No `max-width` on `.page`.
 - Palette: `--text-dimmer` #85918b (4.5:1 on every panel up to `--bg-panel-3`; was #6b7772, 3.2:1).
 - Switches (`.switch`, a `data-toggle-class` checkbox): off = a dark slot (`--bg-page`) with a `--line-bright` frame and
   a `--text-dim` knob on the left; on = a `--patina` fill with a `--text-bright` knob on the right.

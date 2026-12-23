@@ -43,9 +43,6 @@
   --tag-del: #c9668f;
   --tag-rework: #a58ad2;
   --tag-changed: #8fa39c;
-  --tag-mech: #6fb2c4;
-  --tag-on: #9ad86a;
-  --tag-off: #b07a86;
   --tag-mismatch: #ff6b8a;
   /* the same tags as a FILL (a change matrix's tile, owner 2026-12-23): a page of tiles in the text colours shouted */
   --fill-buff: #38744a;
@@ -53,10 +50,7 @@
   --fill-new: #85651f;
   --fill-del: #83406a;
   --fill-rework: #6650a0;
-  --fill-mech: #2b6c79;
   --fill-changed: #4b5653;
-  --fill-on: #38744a;
-  --fill-off: #6b4a55;
   --dev: #b48cf0;             /* hero still in development (unreleased) */
   --spirit: #c49bff;          /* spirit (tech) damage, as the game colours it */
   --weapon: #f0b06a;          /* bullet / weapon damage, as the game colours it */

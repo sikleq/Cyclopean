@@ -114,17 +114,22 @@ def test_a_wide_table_shows_its_right_edge_until_scrolled_to_the_end(browser, tm
 # ---------- 3, 4, 5. one page width, a flush toolbar, phone toolbars ----------
 
 def test_wide_pages_start_where_the_brand_does(browser, tmp_path):
+    """…and that is the gutter: a page fills the window (owner 2026-12-23), whatever its width."""
     ctx, pg, errors = _open(browser, tmp_path, _stats_page(n_rows=5), {'viewport': {'width': 1920, 'height': 1080}})
     try:
         brand, h1, bar = _rect(pg, '.nav-brand'), _rect(pg, 'main h1'), _rect(pg, 'main > .toolbar')
-        assert brand['left'] == h1['left'] == bar['left'] == 134         # was 134 / 20 / 20
+        assert brand['left'] == h1['left'] == bar['left'] == 20
+        for w in (1920, 2560):
+            pg.set_viewport_size({'width': w, 'height': 1080})
+            inner = pg.evaluate('document.body.clientWidth')          # less the scroll bar
+            assert _rect(pg, 'main > .toolbar')['right'] == _rect(pg, '.nav-inner')['right'] - 20 == inner - 20
         foot = pg.evaluate("(() => { const f = document.querySelector('footer.site-foot');"
                            " return f.getBoundingClientRect().left + parseFloat(getComputedStyle(f).paddingLeft); })()")
-        assert foot == 134
+        assert foot == 20
         assert not errors
     finally:
         ctx.close()
-    assert '.page.wide { max-width: var(--content-w); }' in CSS and '.page.wide { max-width: none; }' not in CSS
+    assert not re.search(r'\.page[^{]*\{[^}]*max-width', CSS) and '--content-w' not in CSS and '--entity-w' not in CSS
 
 
 def test_a_toolbar_sticks_flush_under_the_site_bar():

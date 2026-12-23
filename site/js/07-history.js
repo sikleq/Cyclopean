@@ -7,7 +7,7 @@
   safe('hist-filter', function () {
     var box = document.getElementById('history');
     if (!box || !box.classList.contains('hblocks')) return;
-    var TAGS = ['new', 'rework', 'buff', 'nerf', 'del', 'mech', 'up', 'down', 'changed', 'on', 'off'];
+    var TAGS = ['new', 'rework', 'buff', 'nerf', 'del', 'changed'];
     var state = { tags: [], area: null, ab: null };
     function stamp(d) {
       var t = d.querySelector('template.hp-t');
@@ -49,14 +49,17 @@
       for (var i = 0; i < bs.length; i++) if (state.tags.indexOf(bs[i][0]) >= 0) return true;
       return false;
     }
+    // a row no counter holds: a code line, a name / description change, a fold's head, a rule for all
+    function uncounted(r) {
+      return r.classList.contains('st-code') || r.classList.contains('st-text') || r.classList.contains('st-fix') ||
+        r.classList.contains('model-row') || r.parentNode.tagName === 'SUMMARY' || inAll(r);
+    }
     // the shown rows by tag (a code line and a name / description change are no counted change) and how many of
     // them are not in the notes — for a band's banner and for each ability's head alike
     function countRows(rows, onlyHidden) {
       var counts = {}, hidden = 0;
       rows.forEach(function (r) {
-        if (r.classList.contains('f-out') || r.classList.contains('st-code') || r.classList.contains('st-text') ||
-            r.classList.contains('st-fix') || r.classList.contains('model-row') ||
-            r.parentNode.tagName === 'SUMMARY' || inAll(r)) return;
+        if (r.classList.contains('f-out') || uncounted(r)) return;
         var bs = behind(r);
         if (bs) {
           bs.forEach(function (e) {
@@ -185,9 +188,55 @@
         recount(b, active, onlyHidden);
         if (active && any && !b.open) b.open = true;            // a patch with a match opens
       });
+      if (bar) numbers();
     }
     var bar = document.querySelector('.hist-bar');
     if (!bar) return;
+    // every counted row of the page once: [its parts, its ability ids, [[tag, changes, hidden]…], work before release].
+    // Read on the first filter, a band still in its <template> included (not stamped for it)
+    var index = null;
+    function rowIndex() {
+      if (index) return index;
+      index = [];
+      box.querySelectorAll('details.pblock').forEach(function (b) {
+        var t = b.querySelector('template.hp-t');
+        (t ? t.content : b).querySelectorAll('.hgroup').forEach(function (g) {
+          var area = ' ' + g.getAttribute('data-area') + ' ', ids = (g.getAttribute('data-ab') || '').split(' ');
+          g.querySelectorAll('.erow').forEach(function (r) {
+            if (uncounted(r)) return;
+            index.push([area, ids, behind(r) || [[tagOf(r), 1, r.classList.contains('is-hidden') ? 1 : 0]],
+                        r.classList.contains('st-unreleased')]);
+          });
+        });
+      });
+      return index;
+    }
+    var tagBtns = bar.querySelectorAll('[data-f-tag]'), eyeN = bar.querySelector('.hf-hidden .n'), clear = bar.querySelector('.hf-clear');
+    // a button says what choosing it would find under the OTHER filters on (a tag: the part, the ability, the eye; the
+    // eye: the tags too); the built numbers with none on. 0 fades, it can still be pressed off
+    function numbers() {
+      var onlyHidden = box.classList.contains('only-hidden'), dev = box.classList.contains('show-dev');
+      var active = !!(state.tags.length || state.area || state.ab || onlyHidden), tags = {}, hid = 0;
+      if (clear) clear.hidden = !active;
+      if (active || dev) {
+        var abs = state.ab ? state.ab.split(' ') : null;
+        rowIndex().forEach(function (x) {
+          if ((x[3] && !dev) || (state.area && x[0].indexOf(' ' + state.area + ' ') < 0) ||
+              (abs && !x[1].some(function (id) { return id && abs.indexOf(id) >= 0; }))) return;
+          x[2].forEach(function (e) {
+            tags[e[0]] = (tags[e[0]] || 0) + (onlyHidden ? e[2] : e[1]);
+            if (!state.tags.length || state.tags.indexOf(e[0]) >= 0) hid += e[2];
+          });
+        });
+      }
+      function put(n, v) {
+        if (n.__n === undefined) n.__n = n.textContent;
+        n.textContent = active || dev ? v : n.__n;
+        return +n.textContent;
+      }
+      tagBtns.forEach(function (b) { b.classList.toggle('n0', !put(b.querySelector('.n'), tags[b.getAttribute('data-f-tag')] || 0)); });
+      if (eyeN) put(eyeN, hid);
+    }
     // the bar is sticky on a desktop (styles.css): its height lets a jump to a band land below it
     // a hero's filter is a column of its own (.rail): nothing of it lies over the history
     var rail = bar.classList.contains('rail');
@@ -287,10 +336,23 @@
       var a = ev.target.closest && ev.target.closest('a[href^="#ab-"]');
       if (a && !ev.defaultPrevented && a.getAttribute('href') === location.hash) fromHash();
     });
+    // Esc anywhere on the page lets every filter go, as "Clear" does; in a field it is the field's
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' || ev.defaultPrevented || !clear || clear.hidden) return;
+      if (ev.target.closest && ev.target.closest('input, select, textarea, dialog')) return;
+      window.__histReset(false);
+    });
     bar.addEventListener('click', function (ev) {
       var btn = ev.target.closest('button');
       if (!btn) return;
       showTab();
+      if (btn === clear) {
+        window.__histReset(false);
+        var first = bar.querySelector('button');              // the button is gone: the keyboard keeps its place
+        if (first) first.focus({ preventScroll: true });
+        underBar();
+        return;
+      }
       var tag = btn.getAttribute('data-f-tag'), area = btn.getAttribute('data-f-area'), ab = btn.getAttribute('data-f-ab');
       if (tag) {
         var i = state.tags.indexOf(tag);

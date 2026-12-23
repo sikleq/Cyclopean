@@ -214,10 +214,11 @@ def section_tabs(active: str, here: str = '') -> str:
 
 
 def matrix_page() -> str:
-    from .dynamics_page import game_entries, matrix_html, toolbar
+    from .dynamics_page import game_entries, matrix_html, tag_totals, toolbar
     rel = '../'
-    return page('Game changes', '<h1 class="vh">Game changes</h1>' + section_tabs('changes') + toolbar('game', 0, '')
-                + matrix_html(game_entries(rel), 'game'), rel, SECTION, wide=True)
+    entries = game_entries(rel)
+    return page('Game changes', '<h1 class="vh">Game changes</h1>' + section_tabs('changes') + toolbar('game', 0, '', totals=tag_totals(entries))
+                + matrix_html(entries, 'game'), rel, SECTION, wide=True)
 
 
 def build_all(by_ent: dict, by_subject: dict, cat: dict, pages: set[str] | None = None

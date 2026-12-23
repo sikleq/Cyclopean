@@ -20,7 +20,7 @@ from functools import lru_cache
 from .common import (EYE_MARK, HIDDEN_WORDS, display_name, entity_icon, esc, hero_icon, load_json, patch_name, patch_title_text,
                      visual)
 from .brawl import DRAFT_SUBJECT, draft_row
-from .render import TAG_ORDER, TAG_WORD_ONE, TAG_WORDS, same_change, tag_badge, tag_of
+from .render import TAG_ORDER, TAG_WORD_ONE, TAG_WORDS, clear_button, filter_tag, same_change, tag_of
 from .tables_pages import filters_fold, tier_label
 from .weights import NET_WORDS, net_of
 
@@ -243,13 +243,12 @@ def _by_part(picked: list[list]) -> list[list]:
 
 
 def _net(counts: dict[str, int]) -> str:
-    good = counts.get('buff', 0) + counts.get('new', 0) + counts.get('on', 0)
-    bad = counts.get('nerf', 0) + counts.get('del', 0) + counts.get('off', 0)
+    good = counts.get('buff', 0) + counts.get('new', 0)
+    bad = counts.get('nerf', 0) + counts.get('del', 0)
     return 'net-buff' if good > bad else 'net-nerf' if bad > good else 'net-mix'
 
 
 STRIPE_MIN = 0.12        # a stripe never thinner than this share of the tile (one buff among 30 rows)
-STRIPE_COLOUR = {'up': 'changed', 'down': 'changed'}
 
 
 def stripes(counts: dict[str, int]) -> str:
@@ -264,7 +263,7 @@ def stripes(counts: dict[str, int]) -> str:
     stops, acc = [], 0.0
     for t, s in zip(tags, shares):
         a, acc = acc, acc + s / norm * 100
-        stops.append(f'var(--tag-{STRIPE_COLOUR.get(t, t)}) {a:.3g}% {acc:.3g}%')
+        stops.append(f'var(--tag-{t}) {a:.3g}% {acc:.3g}%')
     return f'linear-gradient({",".join(stops)})'
 
 
@@ -282,7 +281,7 @@ def _cell(counts: dict[str, int], href: str, k: int | None, old: bool, hidden: i
     # of rows; `mark` None: no rows to weigh (a test's counts only)
     net = _net(counts) if mark is None else f'net-{mark or "mix"}'
     if len(tags) == 1:
-        look = f'dsq {net}{hid} s-{STRIPE_COLOUR.get(tags[0], tags[0])}"'
+        look = f'dsq {net}{hid} s-{tags[0]}"'
     else:
         look = f'dsq {net}{hid}" style="background:{stripes(counts)}"'
     return (f'<td{" class=old" if old else ""}><a class="{look} href="{esc(href)}"{data_k}>'
@@ -458,13 +457,32 @@ def matrix_html(entries: list[tuple[str, str, str | None, str, str]], kind: str)
             f'<script type="application/json" class="dyn-data" data-for="dyn-{kind}">{blob}</script>')
 
 
-def toolbar(kind: str, n_hidden_rows: int, hidden_label: str, roles: tuple[str, ...] = ()) -> str:
+def tag_totals(entries: list[tuple]) -> dict[str, int]:
+    """{tag: rows the matrix shows at first} (no older patches, no extra rows), 0 for a tag only those have: the numbers
+    of the filter's tag buttons (scripts.js dyn-parts counts the same cells once a filter is on)."""
+    d = _collect()
+    if not d['rows']:
+        return {}
+    cutoff = (date.fromisoformat(d['rows'][-1]['date'][:10]) - timedelta(days=OLD_DAYS)).isoformat()
+    new = {r['id'] for r in d['rows'] if r['date'] >= cutoff}
+    known = {r['id'] for r in d['rows']}
+    out: dict[str, int] = {}
+    for key, _, _, _, extra, *_ in entries:
+        for pid, counts in d['cells'].get(key, {}).items():
+            if pid in known:
+                for t, n in counts.items():
+                    out[t] = out.get(t, 0) + (n if pid in new and not extra else 0)
+    return out
+
+
+def toolbar(kind: str, n_hidden_rows: int, hidden_label: str, roles: tuple[str, ...] = (),
+            totals: dict[str, int] | None = None) -> str:
     target = f'#dyn-{kind}'
     # a tag chip SELECTS (only these tags), the same as on a hero / item / unit page (advisor 10-03: here
     # "on" used to hide the tag)
     # selected = aria-pressed, never the class "on" (that is the ON tag's colour: a chosen NERF turned green)
-    tags = ''.join(tag_badge(t, t.upper(), 'button', f' data-dyn-tag="{t}" data-target="{target}" aria-pressed="false"')
-                   for t in ('buff', 'nerf', 'new', 'del', 'rework', 'mech', 'up', 'down'))
+    totals = totals or {}
+    tags = ''.join(filter_tag(t, totals[t], 'data-dyn-tag', f' data-target="{target}"') for t in TAG_ORDER if t in totals)
     rows_switch = (f'<label class="switch"><input type="checkbox" data-toggle-class="show-extra" data-target="{target}">'
                    f'<span class="track"></span>{esc(hidden_label)} <span class="n">{n_hidden_rows}</span></label>'
                    if n_hidden_rows else '')
@@ -498,7 +516,7 @@ def toolbar(kind: str, n_hidden_rows: int, hidden_label: str, roles: tuple[str, 
                            f'<span class="track"></span>Older patches</label>'
                            f'<label class="switch"><input type="checkbox" data-toggle-class="bvn" data-target="{target}">'
                            f'<span class="track"></span>Buff vs nerf</label>{rows_switch}{parts_filter}'
-                           f'<span class="sep"></span><span class="dyn-tags">{tags}</span>')
+                           f'<span class="sep"></span><span class="dyn-tags">{tags}</span>{clear_button()}')
             + '</div>')
 
 

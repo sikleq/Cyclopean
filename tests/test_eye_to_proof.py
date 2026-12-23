@@ -347,10 +347,10 @@ def test_a_filter_renames_the_bands_chip_with_its_count(browser, tmp_path, monke
         pg.goto((tmp_path / 'x' / 'page.html').as_uri())
         name = "() => document.querySelector('a.chip.eye-chip').getAttribute('aria-label')"
         assert pg.evaluate(name).startswith('all 2 not in patch notes — Not in patch notes — in the game files')
-        pg.click('button.tag.buff[data-f-tag]')
+        pg.click('[data-f-tag="buff"]')
         pg.wait_for_function("document.querySelector('.ec-n').textContent === '1 not in patch notes'")
         assert pg.evaluate(name).startswith('1 not in patch notes — Not in patch notes — in the game files')
-        pg.click('button.tag.buff[data-f-tag]')
+        pg.click('[data-f-tag="buff"]')
         pg.wait_for_function("document.querySelector('.ec-n').textContent === 'all 2 not in patch notes'")
         assert pg.evaluate(name).startswith('all 2 not in patch notes — ')
     finally:

@@ -94,13 +94,16 @@ def change_json(c: MChange) -> dict:
         shown, unit = (semantics.SPEED if c.unit == 'm/s' else True), ''
     magnitude = c.sign == '-'
     switched = c.old_unit is not None
-    if switched:
-        dirn, pct = 'changed', None   # another unit: the numbers do not compare (labels.unit_switch)
+    old_s = semantics.show(old, shown, c.old_unit if switched else unit, c.invert, magnitude)
+    new_s = semantics.show(new, shown, unit, c.invert, magnitude)
+    if switched:                      # another unit (labels.unit_switch): only the printed numbers may compare
+        dirn, pct = semantics.shown_direction(c.path, old_s, new_s, kind, c.drawback, c.neg_base)
+    if op == 'change' and kind not in semantics.SHARED_KINDS:
+        dirn = semantics.span_direction(c.path, old, new) or dirn
     return {
         'key': c.key, 'file': c.file, 'id': c.eid, 'path': c.path, 'op': op, 'cat': c.cat,
         'label': c.shown or c.label,
-        'old_s': semantics.show(old, shown, c.old_unit if switched else unit, c.invert, magnitude),
-        'new_s': semantics.show(new, shown, unit, c.invert, magnitude),
+        'old_s': old_s, 'new_s': new_s,
         'dir': dirn, 'pct': None if pct is None else round(pct, 1), 'grad': semantics.gradient(pct),
         'status': c.status, 'builds': sorted(set(c.builds)), 'shared': c.shared,
         'same': (semantics.reencoded(c.old, c.new, c.path) or (c.retyped and semantics.sign_flip(c.old, c.new))

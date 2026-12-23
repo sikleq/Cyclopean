@@ -4,8 +4,7 @@
    hover card, and stays the link's text or label for a screen reader. The stripes' inline gradient names --tag-*, so the
    fills are put in under those names */
 .dsq, .ps-tile, .trail .sq, .hg-bar { --tag-buff: var(--fill-buff); --tag-nerf: var(--fill-nerf); --tag-new: var(--fill-new);
-  --tag-del: var(--fill-del); --tag-rework: var(--fill-rework); --tag-mech: var(--fill-mech); --tag-changed: var(--fill-changed);
-  --tag-on: var(--fill-on); --tag-off: var(--fill-off); }
+  --tag-del: var(--fill-del); --tag-rework: var(--fill-rework); --tag-changed: var(--fill-changed); }
 .dsq .dn { position: absolute; inset: 0; color: transparent; pointer-events: none; }
 /* not in the notes: the eye's colour as the cell's corner (a gradient, not a clip-path: a page has hundreds). A strip
    tile's ::after is its month label */
@@ -19,9 +18,6 @@
 .dsq.s-buff { background: var(--tag-buff); }
 .dsq.s-nerf { background: var(--tag-nerf); }
 .dsq.s-del { background: var(--tag-del); }
-.dsq.s-on { background: var(--tag-on); }
-.dsq.s-off { background: var(--tag-off); }
-.dsq.s-mech { background: var(--tag-mech); }
 .dsq.s-changed { background: var(--tag-changed); }
 table.dyn th, table.dyn td { border-bottom: var(--bw-1) solid var(--grid); }
 table.dyn thead tr.cats th { text-align: center; border-left: var(--bw-1) solid var(--grid-strong); }

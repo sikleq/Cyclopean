@@ -34,22 +34,20 @@ def _stops(gradient: str) -> list[tuple[str, float, float]]:
 COUNTS = [
     {'buff': 1},
     {'buff': 2, 'nerf': 1},
-    {'nerf': 3, 'new': 1, 'mech': 1},
+    {'nerf': 3, 'new': 1, 'changed': 1},
     {'buff': 1, 'changed': 30},                       # the thin stripe keeps its 12%
-    {'up': 2, 'down': 1, 'del': 4, 'rework': 1},     # up / down draw in the CHANGED colour
-    {'new': 7, 'buff': 5, 'nerf': 5, 'del': 1, 'on': 2, 'off': 1, 'mech': 3, 'changed': 9},
+    {'del': 4, 'rework': 1},
+    {'new': 7, 'buff': 5, 'nerf': 5, 'del': 1, 'rework': 3, 'changed': 9},
 ]
 
 
 def test_the_matrix_tile_stripes_are_one_rule(browser):
     py_order = sorted(TAG_ORDER, key=lambda t: TAG_ORDER[t])
     js_order = json.loads(re.search(r"var order = (\[[^\]]*\]);", site_js()).group(1).replace("'", '"'))
-    # the script's tag order is the builders': ties (on / off, up / down) in either order
-    assert [TAG_ORDER[t] for t in js_order] == sorted(TAG_ORDER[t] for t in js_order) and set(js_order) <= set(py_order)
+    assert js_order == py_order == json.loads(re.search(r"var TAGS = (\[[^\]]*\]);", site_js()).group(1).replace("'", '"'))
     page = browser.new_page()
     try:
-        page.set_content(f"<script>var COLOUR = {{ up: 'changed', down: 'changed' }}; "
-                         f"window.stripes = {_js_function('stripes')};</script>")
+        page.set_content(f"<script>window.stripes = {_js_function('stripes')};</script>")
         for counts in COUNTS:
             tags = [t for t in js_order if counts.get(t)]
             js = page.evaluate('([c, t]) => window.stripes(c, t)', [counts, tags])

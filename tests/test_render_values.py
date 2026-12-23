@@ -9,7 +9,7 @@ def test_tags():
     assert tag_of(ch()) == ('nerf', 'NERF')
     assert tag_of(ch(op='add'))[0] == 'new'
     assert tag_of(ch(op='remove'))[0] == 'del'
-    assert tag_of(ch(cat='mechanic', dir='changed', pct=None)) == ('mech', 'MECH')
+    assert tag_of(ch(cat='mechanic', dir='changed', pct=None)) == ('changed', 'CHANGED')
     assert tag_of(ch(dir='changed', pct=None)) == ('changed', 'CHANGED')
 
 
@@ -94,19 +94,35 @@ def test_an_enhanced_version_is_one_row():
 
 
 def test_availability_tags_follow_field_meaning():
-    # 'Disabled: no -> yes' switches OFF, 'Player Selectable: no -> yes' switches ON
-    assert tag_of(ch(cat='availability', label='Disabled', new_s='yes')) == ('off', 'OFF')
-    assert tag_of(ch(cat='availability', label='In Development', new_s='no')) == ('on', 'ON')
-    assert tag_of(ch(cat='availability', label='Player Selectable', new_s='yes')) == ('on', 'ON')
-    assert tag_of(ch(cat='availability', label='State', new_s='EHeroDevState_PreRelease')) == ('off', 'OFF')
-    assert tag_of(ch(cat='availability', label='State', new_s='EHeroDevState_Release')) == ('on', 'ON')
+    # given to the players = NEW, taken from them = DEL
+    def tag(label, new, old='', **kw):
+        return tag_of(ch(cat='availability', label=label, old_s=old, new_s=new, **kw))[0]
+    assert tag('Disabled', 'yes') == 'del' and tag('In Development', 'no') == 'new' and tag('Player Selectable', 'yes') == 'new'
+    assert tag('Disabled', '', 'yes') == 'new'                           # the field went away: open again
+    assert tag('State', 'EHeroDevState_Release') == 'new'
+    # a hero announced before the release is seen for the first time (The Doorman 2025-08-18), not taken away
+    assert tag('State', 'EHeroDevState_PreRelease') == 'new' and tag('Prerelease Only', 'yes') == 'new'
+    # closed for one hero, or a switch on something nobody can play yet: no side
+    assert tag('Disabled On Heroes', 'hero_bookworm') == 'changed' and tag('Disabled', 'no', status='unreleased') == 'changed'
+
+
+def test_six_tags_and_no_other():
+    """Owner 2026-12-23 (variant A): eleven tags became six, the same on every page; nothing the data holds gives a seventh."""
+    from builders.render import TAG_ORDER, TAG_WORDS
+    assert tuple(TAG_ORDER) == tuple(TAG_WORDS) == ('new', 'rework', 'buff', 'nerf', 'del', 'changed')
+    for op in ('add', 'remove', 'change', 'rework'):
+        for cat in ('balance', 'mechanic', 'availability'):
+            for d in ('buff', 'nerf', 'up', 'down', 'changed'):
+                assert tag_of(ch(op=op, cat=cat, dir=d))[0] in TAG_ORDER
+    assert tag_of(ch(dir='up'))[0] == tag_of(ch(dir='down'))[0] == 'changed'
+    assert tag_of(ch(cat='mechanic', dir='changed', path='m_mapBoundAbilities.ESlot_Signature_4'))[0] == 'rework'
 
 
 def test_order_new_buff_nerf_del_changed():
     order = [tag_of(c)[0] for c in sort_changes([
         ch(cat='mechanic', dir='changed', label='a'), ch(op='remove', label='b'), ch(dir='nerf', label='c'),
         ch(dir='buff', label='d'), ch(op='add', label='e'), ch(dir='changed', label='f')])]
-    assert order == ['new', 'buff', 'nerf', 'del', 'mech', 'changed']
+    assert order == ['new', 'buff', 'nerf', 'del', 'changed', 'changed']
 
 
 def test_tier_swap_folds_into_one_rework_row():

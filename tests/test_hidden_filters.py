@@ -52,7 +52,7 @@ def _matrix(monkeypatch) -> str:
                                  'p2': [_s('Bolt', 'New A', 'new', 'abil', 1), _s('Bolt', 'New B', 'new', 'abil', 1)]}}}
     monkeypatch.setattr(dynamics_page, '_collect', lambda: d)
     entries = [('hero:a', 'Alpha', None, 'a.html', ''), ('hero:b', 'Beta', None, 'b.html', '')]
-    body = '<h1>Hero changes</h1>' + dynamics_page.toolbar('hero', 0, '') + dynamics_page.matrix_html(entries, 'hero')
+    body = '<h1>Hero changes</h1>' + dynamics_page.toolbar('hero', 0, '', totals=dynamics_page.tag_totals(entries)) + dynamics_page.matrix_html(entries, 'hero')
     return page('Hero changes', body, '../', 'heroes', wide=True)
 
 

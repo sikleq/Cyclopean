@@ -4,7 +4,7 @@ patch/weights.py: weight(type) × size × direction). One function for every pla
 review 2026-10-05).
 
 A BUFF / NERF row weighs its size: min(|%|, 60) / 20 (a row without a % weighs 1); a NEW thing +1 and a removed
-one −1; reworks, mechanics and plain UP / DOWN add volume only. Calibration is open: the weights are Sloppy's
+one −1; reworks and CHANGED rows add volume only. Calibration is open: the weights are Sloppy's
 shape, not fitted to Deadlock's patches yet."""
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def weighed_rows(rows, in_dev: bool = False) -> list[dict]:
 
 def net_of(rows, in_dev: bool = False) -> str:
     """THE net mark of what one patch did to one entity: 'buff' / 'nerf' / 'mix' by the weighed sum (net_class) of its
-    `weighed_rows`, '' when none of them takes a side (only reworks, mechanics, plain changes, or nothing released:
+    `weighed_rows`, '' when none of them takes a side (only reworks, plain changes, or nothing released:
     nothing to weigh). Every place that says it reads this: a history band's banner, a strip tile's and a home feed
     icon's hover card, a change-matrix tile's "Buff vs nerf" colour and its card (review 2026-10-05: the matrices
     weighed, the rest of the site did not say)."""

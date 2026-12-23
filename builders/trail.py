@@ -18,7 +18,7 @@ def dominant_of(counts: dict[str, int]) -> str:
     """The tag that colours a one-colour mark (the shop card's "Last change" pip)."""
     if counts.get('buff') and counts.get('nerf'):
         return 'rework'
-    for k in ('rework', 'buff', 'nerf', 'new', 'del', 'off', 'on', 'mech'):
+    for k in ('rework', 'buff', 'nerf', 'new', 'del'):
         if counts.get(k):
             return k
     return 'changed'
