@@ -496,10 +496,73 @@ def current_cards(cards: dict, hid: str) -> list[dict]:
     return sorted(mine, key=lambda c: SLOT_ORDER.index(c['slot']))
 
 
+# the "Now" column: a hero's main numbers (a Hero Stats column, the word for it, digits; True: the gun's)
+NOW = (('dps', 'DPS', 1, True), ('bullet_dmg', 'Bullet damage', 2, True), ('bps', 'Bullets per second', 2, True),
+       ('clip', 'Ammo', 0, True), ('reload', 'Reload', 2, True), ('hp', 'Health', 0, False),
+       ('hp_lvl', 'Health per boon', 0, False), ('hp_regen', 'Health regen', 1, False), ('move', 'Move speed', 1, False),
+       ('sprint', 'Sprint', 1, False), ('stamina', 'Stamina', 0, False), ('spirit_lvl', 'Spirit per boon', 2, False))
+
+
+def now_column(row: dict | None, cols: list[dict], name: str) -> str:
+    """The hero's main numbers today and what each was before its last change; '' without a Hero Stats row. A borrowed
+    gun's numbers (`borrowed_gun`: no weapon in the row) are not the hero's."""
+    if not row:
+        return ''
+    from .archive import patch_dates
+    by_key = {c['key']: c for c in cols}
+    out = []
+    for key, label, digits, gun in NOW:
+        v, c = row['values'].get(key), by_key.get(key)
+        if v is None or not c or (gun and not row.get('weapon')):
+            continue
+        cls, attrs = _hist_attrs(row, c, name)
+        steps = _real_steps(row, key, digits)
+        # the patch's date, as the history beside it names the change (the step carries its build's)
+        day = patch_dates().get(steps[-1][0]) or steps[-1][1] if steps else ''
+        was = f'<small>{_fmt(steps[-1][2], digits)} before {esc(day)}</small>' if steps else ''
+        out.append(f'<div class="nw {cls}"{attrs}><span>{esc(label)}</span>'
+                   f'<b>{_fmt(v, digits)}{_unit_html(_split_unit(c["label"])[1])}</b>{was}</div>')
+    return f'<aside class="ep-now ep-side"><h2>Now</h2>{"".join(out)}</aside>' if out else ''
+
+
+def hero_picker(name: str, own: str, peers: list[tuple[str, str]]) -> str:
+    """The heroes by name; a choice opens the page (scripts.js hero-jump). One out of the list (in development) stands
+    first, so the box never names another hero."""
+    if not peers:
+        return ''
+    rows = peers if any(href == own for href, _ in peers) else [(own, name), *peers]
+    return ('<select class="sec-jump" aria-label="Hero">' + ''.join(
+        f'<option value="{esc(href)}"{" selected" if href == own else ""}>{esc(nm)}</option>' for href, nm in rows)
+        + '</select>')
+
+
+def head_counts(told: dict) -> str:
+    """BUFF and NERF over every patch and what the notes left out, at the head's right: the filter's own numbers."""
+    from .render import pip
+    tally, hidden = told.get('tally') or {}, told.get('hidden') or 0
+    parts = [pip(t, tally[t]) for t in ('buff', 'nerf') if tally.get(t)]
+    if hidden:
+        parts.append(f'<a class="eye-link" href="#hidden" aria-label="{hidden} not in patch notes">{mark("hidden")}{hidden}</a>')
+    return f'<div class="hh-n">{"".join(parts)}</div>' if parts else ''
+
+
+def page_tabs(panels: list[tuple[str, str, str]]) -> str:
+    """History | Stats | Abilities (scripts.js tabs): the first with something in it is open; one alone needs no row."""
+    got = [p for p in panels if p[2]]
+    row = ''.join(f'<button class="ep-tab{" on" if i == 0 else ""}" data-tab="{k}" aria-pressed="{"false" if i else "true"}">'
+                  f'{esc(lbl)}</button>' for i, (k, lbl, _) in enumerate(got))
+    return ((f'<div class="ep-tabs">{row}</div>' if len(got) > 1 else '') + '<div class="ep-body">' + ''.join(
+        f'<section class="tab-panel{" on" if i == 0 else ""}" id="{k}">{html}</section>'
+        for i, (k, _, html) in enumerate(got)) + '</div>')
+
+
 def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], ents_by_id: dict,
-              by_ent, by_subject, pickups: list[dict] = ()) -> str:
+              by_ent, by_subject, pickups: list[dict] = (), peers: list[tuple[str, str]] = ()) -> str:
     """`pickups`: what the hero's abilities drop (game_map.pickup_owner: Violet's sketches), after its abilities in
-    the history (owner 2026-10-21, question 13: they sat in Game › Pickups)."""
+    the history (owner 2026-10-21, question 13: they sat in Game › Pickups). `peers`: (page, name) of the heroes the
+    picker lists.
+    The page (redesign of 2026-12-23): the main numbers on the left, the filter on the right, the head with its curve
+    and the tabs History | Stats | Abilities between them — the history stood 1600px down under everything else."""
     rel = '../'
     hid = h['id']
     name = display_name(h)
@@ -523,7 +586,6 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
     was = former_names(by_ent, f'heroes.vdata:{hid}', name)
     if was:          # renamed in development (Slork → Fathom): the names its history uses
         chips.append(f'<span class="chip">was {esc(" · ".join(was))}</span>')
-    # the same head as an item's or a unit's: crumbs above, then name, chips, "First seen" (advisor 10-03)
     weapon_card = next((c for c in mine if c.get('slot') == 'Weapon_Primary'), None)
     alt_card = next((c for c in mine if c.get('slot') == 'Weapon_Secondary'), None)
     gun = (weapon_card or {}).get('id') or (table_row or {}).get('weapon')
@@ -540,16 +602,14 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
               if weapon_card or table_row else '')
     abil_cards = [ability_card(c, rel, SLOT_LABEL.get(c.get('slot', ''), c.get('slot', '')))
                   for c in mine if str(c.get('slot', '')).startswith('Signature_') and has_content(c)]
-    abil = ('<h2>Abilities</h2><div class="ability-grid">' + ''.join(abil_cards) + '</div>') if abil_cards else ''
-    # the page is the history (owner, 2026-10-03), and what the hero is today stands open above it — the gun,
-    # the abilities, every stat; nothing folded (owner 2026-10-04: it hid three levels deep)
+    abil = ('<h2 class="vh">Abilities</h2><div class="ability-grid">' + ''.join(abil_cards) + '</div>') if abil_cards else ''
     game_panels = bool(gun and table_row and table_row.get('panels'))
     if game_panels:
         # the game's panels show what the game shows; everything else from the files is in the same panels behind
         # their Advanced switch (owner 2026-10-22, hero_panels.adv_tiles), not in a Stats block under the abilities
-        now = weapon + abil
+        stats = weapon
     else:
-        now = weapon + abil + (more_stats(table_row, cols, name, rel) if table_row else '')
+        stats = weapon + (more_stats(table_row, cols, name, rel) if table_row else '')
     parents = sub_parents(hid, mine, ents_by_id)
     templates = gun_templates(hid, ents_by_id)
     keys = _owned_keys(hid, mine, ents_by_id, rel, skip=(set(alts) if gun else set()) | set(templates),
@@ -570,22 +630,23 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
     told: dict = {}
     hist = history_table(keys, [name], hist_ents, by_subject, rel, areas=areas, gone=gone,
                          in_dev=state not in ('EHeroDevState_Release', 'EHeroDevState_PreRelease'), ults=ults,
-                         every_label='For all heroes', chip_of=chip_of, facts_out=told)
-    from .history_view import head_strip, hidden_link
-    chips.append(hidden_link(told.get('hidden', 0)))
+                         every_label='For all heroes', chip_of=chip_of, facts_out=told, rail=True)
+    from .history_view import head_strip
     pic = (f'<img class="portrait px-frame" src="{esc(portrait)}" alt="{esc(name)}">' if portrait
            else img(None, name, 'portrait px-frame', 'hero'))
-    head = (f'<div class="crumbs"><a href="index.html">Heroes</a> / {esc(name)}</div>'
-            # portrait and the name block are the head grid's own items: under 980px the portrait keeps the name
-            # beside it (styles.css .hero-head); a hero in development whose only
-            # picture is its name (extract_icons.name_placeholder) shows the hero glyph, not an empty frame
-            f'<div class="hero-head">{pic}'
+    from .common import section_tabs, slug
+    own = slug(h['file'], hid).rpartition('/')[2]
+    nav = section_tabs('heroes', '', rel, here=name, extra=hero_picker(name, own, list(peers)))
+    # portrait and the name block are the head grid's own items: under 980px the portrait keeps the name beside it; a
+    # hero in development whose only picture is its name (extract_icons.name_placeholder) shows the hero glyph
+    head = (f'<div class="hero-head">{pic}'
             f'<div class="hh-id"><h1>{esc(name)}</h1><div class="chips">{"".join(chips)}</div>'
-            f'{first_seen(h["first"])}</div>'
-            # the patch strip in the head, under the name (history_view.head_strip): the first screen shows what
-            # changed (History sat at y=1365-2096); a phone gives it the head's whole width
-            f'{head_strip(told)}'
-            f'</div>')
-    body = head + (f'<section class="now-open">{now}</section>' if now else '') + hist
+            f'{first_seen(h["first"])}</div>{head_counts(told)}{head_strip(told)}</div>')
+    now = now_column(table_row, cols, name)
+    bar = told.get('bar') or ''
+    side = f'<aside class="ep-filter ep-side"><h2>Filter</h2>{bar}</aside>' if bar else ''
+    cls = 'ep' + ('' if now else ' no-now') + ('' if side else ' no-filter')
+    tabs = page_tabs([('t-history', 'History', hist), ('t-stats', 'Stats', stats), ('t-abilities', 'Abilities', abil)])
+    body = f'{nav}<div class="{cls}" data-open="t-history">{now}{head}{side}{tabs}</div>'
     return page(name, body, rel, 'heroes', description=f'Deadlock {name}: every change to its stats and abilities',
                 cls='entity')

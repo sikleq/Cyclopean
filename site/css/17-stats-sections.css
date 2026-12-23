@@ -1,52 +1,51 @@
 /* ---------- 16. stats tables: sections, copies, pre-release, category banners ---------- */
 table.stats:not(.show-pre) tr.pre { display: none; }
-table.stats tr.sec td { position: sticky; background: var(--bg-panel-3); border-bottom: 1px solid var(--grid-strong);
-  font: 600 var(--fs-sm)/1 var(--font-ui); color: var(--text-dim); text-align: left; padding: 5px 10px; }
+table.stats tr.sec td { position: sticky; background: var(--bg-panel-3); border-bottom: var(--bw-1) solid var(--grid-strong);
+  font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--text-dim); text-align: left; padding: var(--sp-5) var(--sp-10); }
 table.stats tr.sec td.name { z-index: 2; color: var(--text-bright); }
-table.stats td.name .copies { margin-left: 6px; font: 500 var(--fs-sm)/1 var(--font-ui); color: var(--text-dimmer); }
-table.stats td.name > span { display: flex; align-items: center; gap: 8px; color: var(--name); font: 600 var(--fs-base)/1 var(--font-ui); }
+table.stats td.name .copies { margin-left: var(--sp-6); font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--text-dimmer); }
+table.stats td.name > span { display: flex; align-items: center; gap: var(--sp-8); color: var(--name); font: var(--fw-semi) var(--fs-base)/1 var(--font-ui); }
 /* Item Stats (tables_pages.items_table): what an item builds from → into; filters hide rows and the
    columns no shown row fills; "Souls per point" marks the stats group */
 table.stats .xcol { white-space: nowrap; text-align: left; }
-table.stats td.xcol { padding-top: 3px; padding-bottom: 3px; }
-.bmini { display: inline-block; width: 22px; height: 22px; margin-right: 2px; vertical-align: middle; background: var(--bg-panel-4); }
+table.stats td.xcol { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+.bmini { display: inline-block; width: 22px; height: 22px; margin-right: var(--sp-2); vertical-align: middle; background: var(--bg-panel-4); }
 .bmini img { display: block; width: 22px; height: 22px; object-fit: cover; }
-.bmini:hover { outline: 2px solid var(--patina); }
-.barrow { margin: 0 5px 0 3px; color: var(--arrow); vertical-align: middle; }
+.bmini:hover { outline: var(--bw-2) solid var(--patina); }
+.barrow { margin: 0 var(--sp-5) 0 var(--sp-3); color: var(--arrow); vertical-align: middle; }
 table.stats tr.f-out, table.stats .col-off { display: none; }
 table.per-soul th.cat[data-group="Stats"]::after { content: " · souls per point"; color: var(--patina); }
-.it-filter { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.it-filter { display: inline-flex; flex-wrap: wrap; gap: var(--sp-4); }
 /* a phone: Item Stats' filter rows scroll sideways, one row each, like the history bar's chips (they took ~280px of
    an 844px screen; review 2026-10-05); the home feed keeps three rows of icons per section, the rest a click away */
 @media (max-width: 760px) {
   .tbl-bar .it-filter { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .tbl-bar .it-filter > * { flex: none; }
 }
-.lu-more { display: none; align-self: center; font: 600 var(--fs-sm)/1 var(--font-ui); color: var(--patina); }
+.lu-more { display: none; align-self: center; font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--patina); }
 @media (max-width: 600px) {
   .lu-row .lu:nth-child(n+19) { display: none; }
   .lu-row .lu-more { display: inline-block; }
 }
-.it-filter .cat-i { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
-table.stats td.name .it-act { margin: 0 0 0 6px; }
-.tbl-sec .cat-i { width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; }
+.it-filter .cat-i { width: 16px; height: 16px; margin-right: var(--sp-6); vertical-align: -3px; }
+table.stats td.name .it-act { margin: 0 0 0 var(--sp-6); }
+.tbl-sec .cat-i { width: 20px; height: 20px; margin-right: var(--sp-8); vertical-align: -4px; }
 .tbl-sec.w { box-shadow: inset 4px 0 0 var(--weapon), inset 0 1px 0 var(--bone-08), 0 2px 0 var(--bg-page); }
 .tbl-sec.s { box-shadow: inset 4px 0 0 var(--spirit), inset 0 1px 0 var(--bone-08), 0 2px 0 var(--bg-page); }
 .tbl-sec.v { box-shadow: inset 4px 0 0 var(--vitality), inset 0 1px 0 var(--bone-08), 0 2px 0 var(--bg-page); }
 .tbl-sec.w .bt { color: var(--weapon); }
 .tbl-sec.s .bt { color: var(--spirit); }
 .tbl-sec.v .bt { color: var(--vitality); }
-.tbl-sec + .table-fade { margin-bottom: 18px; }
+.tbl-sec + .table-fade { margin-bottom: var(--sp-18); }
 /* the stat history tooltip is a small table too: centred columns, translucent lines both ways */
-.hist-tip ol { column-gap: 0; row-gap: 0; }
-.hist-tip li > span { padding: 4px 8px; text-align: center; border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); }
+.hist-tip li > span { padding: var(--sp-4) var(--sp-8); text-align: center; border-bottom: var(--bw-1) solid var(--grid); border-right: var(--bw-1) solid var(--grid); }
 .hist-tip li > span:last-child { border-right: 0; }
 .hist-tip li:last-child > span { border-bottom: 0; }
 .hist-tip li .o, .hist-tip li .p { text-align: center; }
 /* was → now is one value cell: no lines inside it, only around it */
 .hist-tip li .o, .hist-tip li .arrow { border-right: 0; }
 /* was and now each centred in their own column, so a short number ("116") sits where the others do */
-.hist-tip li .o { padding: 4px 4px 4px 8px; text-align: center; }
-.hist-tip li .arrow { padding: 4px 0; }
-.hist-tip li .n { padding: 4px 8px 4px 4px; text-align: center; }
+.hist-tip li .o { padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-8); text-align: center; }
+.hist-tip li .arrow { padding: var(--sp-4) 0; }
+.hist-tip li .n { padding: var(--sp-4) var(--sp-8) var(--sp-4) var(--sp-4); text-align: center; }
 

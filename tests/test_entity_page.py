@@ -125,7 +125,7 @@ def test_toolbar_tags_are_aria_pressed_buttons_of_the_one_badge():
     assert 'state.ab || onlyHidden' in hist and "b.classList.contains('has-hidden')" in hist and 'recount(b' in hist
     # every toggle says its state from the start, and a reset by a strip tile clears it (the eye kept "true")
     for cls in ('hf-hidden', 'hf-gone-btn', 'hf-dev'):
-        assert re.search(rf'<button class="px-btn {cls}"[^>]* aria-pressed="false">', _toolbar_with_all()), cls
+        assert re.search(rf'<button class="px-btn (hid-btn )?{cls}"[^>]* aria-pressed="false"', _toolbar_with_all()), cls
     assert 'data-f-area="stats" aria-pressed="false"' in _toolbar_with_all()
     reset = hist.split('window.__histReset = function')[1].split('};')[0]
     assert "eye.setAttribute('aria-pressed', 'false')" in reset
@@ -193,8 +193,9 @@ def test_trail_squares_open_the_band_on_the_page(monkeypatch):
     trail.trail_html.cache_clear()
 
 
-def test_hero_page_is_one_open_column(monkeypatch):
-    """Owner 2026-10-04: the weapon, abilities and stats were three folds deep; the history sat left."""
+def test_a_hero_pages_tabs_hold_the_history_the_stats_and_the_abilities(monkeypatch):
+    """Owner 2026-10-04: the weapon, abilities and stats were three folds deep; since the redesign of 2026-12-23 each is
+    a tab with nothing folded in it, the history open first."""
     from builders import hero_page
     monkeypatch.setattr('builders.trail.trail_html', lambda *a, **k: '')
     monkeypatch.setattr('builders.trail.last_counts',
@@ -216,8 +217,10 @@ def test_hero_page_is_one_open_column(monkeypatch):
     ents = {c['id']: {**c, 'file': 'abilities.vdata'} for c in cards.values()}
     html = hero_page.hero_page(h, cards, row, cols, ents, {}, {})
     assert '<main class="page entity">' in html
-    assert '<details' not in html.split('class="h2row"')[0]                # nothing folded above the history
-    assert '<section class="now-open">' in html and '<h2>Stats</h2>' in html
+    assert re.findall(r'data-tab="([\w-]+)" aria-pressed="(\w+)"', html) == [
+        ('t-history', 'true'), ('t-stats', 'false'), ('t-abilities', 'false')]
+    assert '<section class="tab-panel on" id="t-history">' in html
+    assert '<details' not in html.split('id="t-stats"')[1].split('<footer')[0]          # nothing folded in the others
     stats = html.split('<h2>Stats</h2>')[1]
     assert '>DPS<' in stats and '>Bullet Speed<' in stats                  # the gun's numbers too (no game panels)
     assert 'class="ab-ic ult"' in html and 'href="#p-p9" data-p="p9" data-ab="ult"' in html
@@ -303,8 +306,7 @@ def test_colours_only_in_root_and_no_has():
     """AGENTS.md: every colour is a :root token; :has() is banned on big pages."""
     css = site_css()
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
-    root_end = css.index('}', css.index(':root {'))
-    rest = css[root_end:]
+    rest = re.sub(r':root \{[^}]*\}', '', css)                 # the token modules, 01-tokens-*.css
     assert not re.findall(r'#[0-9a-fA-F]{3,8}\b', rest)
     assert not re.findall(r'\brgba?\(', rest)
     assert ':has(' not in css

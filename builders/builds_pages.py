@@ -286,13 +286,13 @@ def build_page(rec: dict, patch: dict | None, prev_b, next_b) -> str:
     body.append('</div>')
     nav = []
     if prev_b:
-        nav.append(f'<a class="px-btn" href="{esc(prev_b)}.html">← {esc(prev_b)}</a>')
+        nav.append(f'<a class="px-btn" href="{esc(prev_b)}.html" aria-label="Previous build, {esc(prev_b)}">{esc(prev_b)}</a>')
     # any build in one step (owner 2026-11-13: "I can only press back"): the list loads from builds/list.json on first
     # use (scripts.js build-pick), so 900 pages do not carry 900 options each
     nav.append(f'<select class="build-pick" data-list="{LIST_JSON}" aria-label="Go to build">'
                f'<option selected>{esc(build_label(rec["build"]))}</option></select>')
     if next_b:
-        nav.append(f'<a class="px-btn" href="{esc(next_b)}.html">{esc(next_b)} →</a>')
+        nav.append(f'<a class="px-btn" href="{esc(next_b)}.html" aria-label="Next build, {esc(next_b)}">{esc(next_b)}</a>')
     body.append('<div class="flex build-nav">' + ''.join(nav) + '</div>')
     return page(build_label(rec['build']), ''.join(body), rel, 'builds', cls='column')     # its cards: one column
 

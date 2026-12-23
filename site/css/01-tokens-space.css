@@ -1,0 +1,37 @@
+/* ---------- 01. Tokens: spacing, widths, frames, layers ---------- */
+:root {
+  /* rhythm */
+  --px: 2px;                  /* pixel unit for frames */
+  --nav-h: 64px;              /* 0 on a phone: the bar scrolls away there (12-utilities.css) */
+  --content-w: 1680px;
+  --entity-w: 1680px;         /* a hero / item / unit page: ONE centred column (owner 2026-10-04), as wide as the
+                                 others (owner 2026-10-21: 1180px left half of a 1920 screen empty) */
+  --tag-w: 80px;              /* every tag badge one width (CHANGED, the longest, fits), so a row's text starts on one line */
+  --gutter: 20px;
+  --side-now: 218px;          /* the columns beside a hero's history: the numbers now, the filter */
+  --side-filter: 200px;
+
+  /* spacing: every padding / margin / gap of 1-39px is one of these (a negative margin: calc(-1 * var(--sp-N))). The
+     steps are the ones the pages had; prefer an even one, a new step needs a reason (tests/test_design_tokens.py) */
+  --sp-1: 1px;  --sp-2: 2px;  --sp-3: 3px;  --sp-4: 4px;  --sp-5: 5px;  --sp-6: 6px;
+  --sp-7: 7px;  --sp-8: 8px;  --sp-9: 9px;  --sp-10: 10px;  --sp-11: 11px;  --sp-12: 12px;
+  --sp-13: 13px;  --sp-14: 14px;  --sp-16: 16px;  --sp-18: 18px;  --sp-20: 20px;  --sp-22: 22px;
+  --sp-23: 23px;  --sp-24: 24px;  --sp-26: 26px;  --sp-28: 28px;  --sp-30: 30px;  --sp-34: 34px;
+
+  /* the width of a border and an outline; a CSS triangle's sides stay plain */
+  --bw-1: 1px;  --bw-2: 2px;  --bw-3: 3px;
+
+  /* frames: a size here + a colour at the place: `box-shadow: var(--ring-2) var(--edge), var(--drop-lg) var(--shadow)`,
+     inside the box: `inset var(--ring-1) var(--line)` */
+  --ring-1: 0 0 0 1px;  --ring-2: 0 0 0 2px;
+  --drop-sm: 0 2px 6px;  --drop-md: 0 6px 14px;  --drop-lg: 0 8px 18px;  --drop-xl: 0 10px 24px;
+  /* the pixel button's whole frame: at rest, pressed */
+  --btn-frame: inset 0 -3px 0 var(--bg-page), 0 -2px 0 var(--line), 0 2px 0 var(--line), -2px 0 0 var(--line), 2px 0 0 var(--line);
+  --btn-frame-on: inset 0 -3px 0 var(--bg-page), 0 -2px 0 var(--brass), 0 2px 0 var(--brass), -2px 0 0 var(--brass), 2px 0 0 var(--brass);
+
+  /* z ladder: tooltips float over the sticky site bar (they rendered under it at the top of a page) */
+  --z-sticky: 20;
+  --z-nav: 100;
+  --z-tooltip: 200;
+}
+

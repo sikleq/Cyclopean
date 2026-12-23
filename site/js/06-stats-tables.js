@@ -15,7 +15,8 @@
           var base = parseFloat(td.getAttribute('data-base')), per = parseFloat(td.getAttribute('data-per'));
           if (isNaN(base) || isNaN(per)) return;
           var v = base + per * n;
-          td.textContent = fmt(v, parseInt(td.getAttribute('data-digits') || '2', 10));
+          // the number is the cell's first text: what Spirit adds to it (.grow) and a note's icon stay
+          td.firstChild.nodeValue = fmt(v, parseInt(td.getAttribute('data-digits') || '2', 10));
           td.setAttribute('data-sort', v);
           td.classList.toggle('boosted', n > 0);
         });

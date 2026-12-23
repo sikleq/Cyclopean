@@ -163,6 +163,6 @@ def now_block(sys_id: str, parts: dict, hist: dict, cat: dict, convars: dict) ->
                        for names, vals in entry_panels([parts[p] for p in order if p in parts], hist, cat)])
     # the console variables after them, across the width, their rows in columns of their own
     with_cvs = [p for p in sys_.parts if convars.get(p.id)]
-    cvs = ''.join(_panel('Console variables' + (f' · {p.name}' if len(with_cvs) > 1 else ''),
+    cvs = ''.join(_panel('Console variables' + (f', {p.name}' if len(with_cvs) > 1 else ''),
                          _convar_rows(convars[p.id]), ' now-cv') for p in with_cvs)
     return f'<div class="now-flow">{groups}{cvs}</div>' if groups or cvs else ''

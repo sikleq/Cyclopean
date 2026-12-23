@@ -5,35 +5,22 @@ from __future__ import annotations
 from typing import Callable
 
 from .common import entity_icon, esc, hero_icon, json_attr, load_json, page, pretty_id, section_tabs, write
+from .stat_heads import DETAIL_GROUPS, DETAILS, GROUPS, UNUSED
 from .value_notes import note_parts
 
 
-# Hero table layout: the group header gives the context, so column headers stay one
-# short line ("+/boon" under Vitality); the full label is the header's tooltip.
-# Niche numbers (spread, gravity, collision…) sit in "Details", hidden until asked for.
-# Compared with the user's sheet (docs/reference/hero-stats-sheet.md): its core columns
-# are all here; the sheet's derived ones (per-level tables) live on the hero pages.
-DETAILS = 'Details'
-# hidden with Details too: the game files' numbers no column holds (the hero page's "Advanced" opens them here,
-# builders/hero_panels.adv_columns)
-DETAIL_GROUPS = frozenset({DETAILS, 'Gun files', 'Hero files'})
-HERO_LAYOUT = (
-    ('Weapon', (('dps', 'DPS'), ('dps_max', 'Max DPS'), ('bullet_dmg', 'Bullet'), ('bullet_dmg_lvl', '+/boon'),
-                ('bullet_dmg_max', 'Max bullet'), ('pellets', 'Pellets'), ('bps', 'Shots/s'), ('clip', 'Ammo'),
-                ('reload', 'Reload'), ('reload_full', 'Full reload'), ('headshot', 'Headshot'),
-                ('bullet_speed', 'Speed'), ('falloff_start', 'Falloff'), ('falloff_end', 'Falloff end'))),
-    ('Melee', (('light_melee', 'Light'), ('melee_lvl', '+/boon'), ('heavy_melee', 'Heavy'))),
-    ('Vitality', (('hp', 'HP'), ('hp_lvl', '+/boon'), ('hp_regen', 'Regen'), ('bullet_resist', 'Bullet res'),
-                  ('bullet_resist_lvl', '+/boon'), ('spirit_resist', 'Spirit res'), ('spirit_resist_lvl', '+/boon'),
-                  ('headshot_taken', 'HS taken'))),
-    ('Mobility', (('move', 'Move'), ('sprint', 'Sprint'), ('stamina', 'Stamina'), ('stamina_regen', 'Stam. regen'),
-                  ('crouch', 'Crouch'), ('ground_dash', 'Dash'), ('air_dash', 'Air dash'))),
-    ('Spirit', (('spirit_lvl', '+/boon'),)),
-    (DETAILS, (('cycle', 'Interval'), ('full_clip', 'Clip time'), ('burst', 'Burst'), ('burst_cycle', 'Burst gap'),
-               ('bullet_radius', 'Radius'), ('spread', 'Spread'), ('pellet_spread', 'Pellet spread'),
-               ('gravity', 'Gravity'), ('lifetime', 'Lifetime'), ('range', 'Range'), ('range_lvl', 'Range/boon'),
-               ('collision_r', 'Coll. radius'), ('collision_h', 'Coll. height'))),
-)
+# Hero table layout: the group header gives the context, so column headers stay short ("+/boon" under Vitality, two
+# lines at most); the header's card says the full name, the field in the game files and what the number means
+# (stat_heads.py, the one table of those words). Niche numbers and the files' own (spread, recoil, zoom...) sit in the
+# Details groups, hidden until asked for. The user's sheet's (docs/reference/hero-stats-sheet.md) core columns are all
+# here; its derived ones (per-level tables) live on the hero pages.
+HERO_LAYOUT = tuple((group, tuple((h.key, h.short) for h in heads)) for group, heads in GROUPS)
+
+
+def _group_rank(c: dict) -> int:
+    """The main groups, the Details ones, the columns nobody fills today, the ones the layout does not know (a stable
+    sort: one header per group, the layout's order inside it)."""
+    return {UNUSED: 2, DETAILS: 3}.get(c['group'], int(c['group'] in DETAIL_GROUPS))
 
 
 def laid_out(cols: list[dict], layout) -> list[dict]:
@@ -47,7 +34,7 @@ def laid_out(cols: list[dict], layout) -> list[dict]:
                 out.append({**by_key[key], 'group': group, 'short': short})
                 seen.add(key)
     out += [{**c, 'group': DETAILS} for c in cols if c['key'] not in seen]
-    return sorted(out, key=lambda c: c['group'] == DETAILS)        # stable: Details last
+    return sorted(out, key=_group_rank)
 
 
 def _fmt(v, digits: int) -> str:
@@ -57,6 +44,28 @@ def _fmt(v, digits: int) -> str:
     if '.' in s:
         s = s.rstrip('0').rstrip('.')
     return s
+
+
+YES_NO = {1: 'yes', 0: 'no'}
+
+
+def _shown(v, c: dict) -> str:
+    """The cell's text: a number at the column's digits, a flag as the change rows print it ("Can Zoom yes")."""
+    return YES_NO.get(v, '') if c.get('kind') == 'flag' and v is not None else _fmt(v, c['digits'])
+
+
+def as_read(row: dict, cols: list[dict]) -> dict:
+    """The row with the flags' steps in words and the shares of 1 as percents, in the values and in their steps, as the
+    change rows print the same fields ("Move Speed while Shooting 55% → 70%")."""
+    values, hist = dict(row['values']), dict(row['history'])
+    for c in cols:
+        key, kind = c['key'], c.get('kind')
+        if kind == 'share' and values.get(key) is not None:
+            values[key] = round(values[key] * 100, 4)
+        turn = {'share': lambda v: round(v * 100, 4), 'flag': lambda v: YES_NO.get(v, v)}.get(kind)
+        if turn and hist.get(key):
+            hist[key] = [[*s[:2], *(v if v is None else turn(v) for v in s[2:4]), *s[4:]] for s in hist[key]]
+    return {**row, 'values': values, 'history': hist}
 
 
 def _same_shown(a, b, digits: int) -> bool:
@@ -123,19 +132,55 @@ def hero_paths() -> dict[str, str]:
 
 
 def heroes_data() -> dict:
-    """data/tables/heroes.json with every history directed and its steps the notes left out marked (stat_eyes): the
-    Hero Stats table and the hero pages' stat tiles read the same steps."""
+    """data/tables/heroes.json with every history directed and its steps the notes left out marked (stat_eyes), none of
+    them up to the hero's arrival, and what Spirit Power adds beside the stat it raises (`with_growth`): the Hero Stats
+    table and the hero pages' stat tiles read the same steps."""
+    from pipeline.hero_table import COLUMNS, GROWTH
     from .stat_eyes import mark_row
     t = load_json('tables/heroes.json')
-    paths = hero_paths()
+    grown = {k: f'm_mapScalingStats.{k.removeprefix(GROWTH)}.flScale' for h in t['heroes'] for k in h.get('values') or {}
+             if k.startswith(GROWTH)}
+    paths = {**hero_paths(), **grown}
+    reads = {**grown, **{c.key: c.reads for c in COLUMNS if c.path}}
 
     def one(h: dict) -> dict:
-        row = mark_row(directed(h, paths, 'hero'), [f'heroes.vdata:{h["id"]}', _weapon_key(h.get('weapon'))], paths)
+        since = (h.get('released') or [None])[0]
+        row = mark_row(directed(h, paths, 'hero'), [f'heroes.vdata:{h["id"]}', _weapon_key(h.get('weapon'))], reads, since)
         alt = h.get('alt')
         if alt:                        # the alt fire's own gun
-            row = {**row, 'alt': mark_row(alt, [_weapon_key(alt.get('weapon'))], paths)}
-        return row
+            row = {**row, 'alt': mark_row(alt, [_weapon_key(alt.get('weapon'))], reads, since)}
+        return with_growth(row)
     return {**t, 'heroes': [one(h) for h in t['heroes']]}
+
+
+# the growth of a stat that is itself a share of 1 (the reload's time scale) reads as a percent: "-0.0065" in a column of
+# seconds was not seconds
+_SHARES = frozenset({'EReloadSpeed'})
+
+
+def with_growth(row: dict) -> dict:
+    """The row with `grow`: column -> {'now': what one Spirit Power adds to it today or None, 'history': its steps}. A stat
+    the hero raises from no starting number reads 0, as on the game's own panel (Venator's resists stood as dashes, owner
+    2026-12-23); a hero without the growth keeps the dash: the files give it no such stat."""
+    from pipeline.hero_table import COLUMNS, GROWTH
+    values, hist = row.get('values') or {}, row.get('history') or {}
+    grow, zeros = {}, {}
+    for c in COLUMNS:
+        key = GROWTH + c.scaling_stat
+        if not c.scaling_stat or key not in values:
+            continue
+        steps = hist.get(key) or []
+        if c.scaling_stat == 'ERoundsPerSecond':
+            # the panel's own wording of Fire Rate's growth, not a gain beside it (mechanics base, spirit_scaling F54 /
+            # F55): no eye where the notes gave Fire Rate's step
+            told = {s[0] for s in hist.get(GROWTH + 'EFireRate') or [] if len(s) < 6}
+            steps = [s[:5] if s[0] in told else s for s in steps]
+        if c.scaling_stat in _SHARES:
+            steps = [[*s[:2], *(v if v is None else f'{v * 100:g}%' for v in s[2:4]), *s[4:]] for s in steps]
+        grow[c.key] = {'now': values[key], 'history': steps}
+        if values[key] is not None and values.get(c.key) is None:
+            zeros[c.key] = 0.0
+    return {**row, 'values': {**values, **zeros}, 'grow': grow}
 
 
 def _weapon_key(wid: str | None) -> str:
@@ -154,8 +199,40 @@ def _head_label(c: dict, rel: str) -> str:
     from .hero_page import prop_icon
     pic = prop_icon(c['css'], rel) if c.get('css') else ''
     unit = f' <span class="u">{esc(c["unit"])}</span>' if c.get('unit') else ''
-    return f'{pic}{esc(c.get("short") or c["label"])}{unit}'
+    # a stat_heads header breaks where its "|" stands: two short lines, never where the browser likes
+    return f'{pic}{esc(c.get("short") or c["label"]).replace("|", "<br>")}{unit}'
 
+
+def _head_card(c: dict) -> str:
+    """The header's card (scripts.js tooltip): the full name; a Hero Stats column also its field in the game files and what
+    the number means, where it is known."""
+    short = c.get('short')
+    if c.get('field'):
+        what = f' data-what="{esc(c["what"])}"' if c.get('what') else ''
+        return f' data-tooltip="{esc(c["label"])}" data-field="{esc(c["field"])}"{what}'
+    return f' data-tooltip="{esc(c["label"])}"' if short and short != c['label'] else ''
+
+
+def _power(v: float) -> str:
+    """0.122 -> ".122": the "×0.122" of the game's panel made a Bullet column half as wide again (owner 2026-12-23)."""
+    s = f'{v:.3g}'
+    return s.replace('0.', '.', 1) if s.startswith(('0.', '-0.')) else s
+
+
+def _growth(grow: dict | None, title: str, cutoff: str, hcls: list[str], hattrs: str) -> tuple[str, list[str], str]:
+    """(html, classes, attributes) of a cell whose stat Spirit Power raises: ".122" raised after the number, as a power is
+    written (three significant digits, as on the game's panel), its steps a second list in the cell's own history card."""
+    if not grow:
+        return '', hcls, hattrs
+    now, steps = grow.get('now'), grow.get('history') or []
+    html = f'<span class="grow">{_power(now)}</span>' if now is not None else ''
+    if steps:
+        if not hcls:                                # only the growth moved: the card has the one list
+            hcls, hattrs = ['has-hist'], f' data-hist="[]" data-title="{esc(title)}"'
+        if str(steps[-1][1])[:10] >= cutoff and 'recent' not in hcls:
+            hcls = [*hcls, 'recent']
+        hattrs += json_attr('data-grow', steps)
+    return html, hcls, hattrs
 
 def render_table(cols: list[dict], rows: list[dict], name_cell: Callable[[dict], str], name_title: str,
                  extra_cls: Callable[[dict, dict], list[str]] | None = None, as_of: str | None = None,
@@ -198,14 +275,12 @@ def render_table(cols: list[dict], rows: list[dict], name_cell: Callable[[dict],
                 + (['g-odd'] if c['group'] in odd_groups else []) + ([c['cls']] if c.get('cls') else []))
 
     def head(c: dict) -> str:
-        short = c.get('short')
-        tip = f' data-tooltip="{esc(c["label"])}"' if short and short != c['label'] else ''
         parts = (['grp-start'] if c['key'] in first_of_group else []) + gcls(c['group']).split()
         cls = ' '.join(dict.fromkeys(parts + ([c['cls']] if c.get('cls') else [])))
         nosort = ' data-nosort' if c.get('nosort') else ''
         # a lazy column has no cells in the page: scripts.js builds them from the row's chips on demand
         lazy = f' data-cell-cls="{" ".join(cell_cls(c))}"' if c.get('lazy') else ''
-        return (f'<th data-col="{esc(c["key"])}" data-group="{esc(c["group"])}" class="{cls}"{tip}{nosort}{lazy}>'
+        return (f'<th data-col="{esc(c["key"])}" data-group="{esc(c["group"])}" class="{cls}"{_head_card(c)}{nosort}{lazy}>'
                 f'{_head_label(c, rel)}</th>')
     col_row = (f'<tr class="cols"><th class="name" data-col="name">{esc(name_title)}</th>'
                + ''.join(head(c) for c in cols) + '</tr>')
@@ -233,13 +308,15 @@ def render_table(cols: list[dict], rows: list[dict], name_cell: Callable[[dict],
                 cls.append(tint)
             if v == 0 and isinstance(v, (int, float)):
                 cls.append('zero')                  # a zero reads quieter than a number (Sloppy's regen 0)
-            hcls, hattrs = hist_attrs(r['history'].get(c['key']), c['digits'], f'{r["name"]} · {c["label"]}', cutoff,
+            title = f'{r["name"]} · {c["label"]}'
+            hcls, hattrs = hist_attrs(r['history'].get(c['key']), c['digits'], title, cutoff,
                                       (r.get('odir') or {}).get(c['key']))
-            cls += hcls
+            grown, hcls, hattrs = _growth((r.get('grow') or {}).get(c['key']), title, cutoff, hcls, hattrs)
+            cls += hcls + (['grown'] if grown else [])
             attrs += hattrs
             ncls, note = note_parts(r.get('id', ''), c['key'], v)
             cls += [ncls] if ncls else []
-            cells.append(f'<td class="{" ".join(cls)}"{attrs}>{_fmt(v, c["digits"])}{note}</td>')
+            cells.append(f'<td class="{" ".join(cls)}"{attrs}>{_shown(v, c)}{grown}{note}</td>')
         if section_of:
             sec = section_of(r)
             label, sattrs = sec if isinstance(sec, tuple) else (sec, '')
@@ -269,12 +346,9 @@ def filters_fold(inner: str) -> str:
 def _toolbar(placeholder: str, details: bool = False, extra: str = '', heat_on: bool = False) -> str:
     more = ('<button class="px-btn" data-toggle-class="show-details" data-target=".table-scroll">Details</button>'
             if details else '')
-    # the corner notch explained once, at the end of the bar (advisor round 4: "recent" had no legend);
-    # on a phone only its first half, and it wraps (the 489px chip scrolled the page sideways)
-    # a touch screen has no hover: its word is "tap" (styles.css swaps the two by `hover: none`)
-    legend = (f'<span class="chip legend-hist">changed in the last {RECENT_DAYS} days'
-              f'<span class="lg-tail"> · <span class="lg-hover">hover</span><span class="lg-tap">tap</span>'
-              f' a value for its history</span></span>')
+    # the corner notch explained once, at the end of the bar (advisor round 4: "recent" had no legend), in as few words
+    # as say it (owner 2026-12-23: the "hover a value for its history" half is gone, the dotted underline says it)
+    legend = f'<span class="chip legend-hist">changed within {RECENT_DAYS} days</span>'
     checked = ' checked' if heat_on else ''
     # not sticky: stuck, it covered the table's own sticky header (a third of a phone screen)
     return ('<div class="toolbar tbl-bar">'
@@ -308,9 +382,38 @@ def boon_attrs(r: dict, c: dict) -> str:
     return ''
 
 
+# the alternate fire's numbers with a column of their own (its clip and reload are the gun's)
+ALT_SHOWN = ('dps', 'bullet_dmg', 'bps', 'ammo_shot', 'bullet_speed')
+
+
+def with_alt(row: dict) -> dict:
+    """The hero's row with its alternate fire's numbers and steps beside its own, under "a." keys."""
+    alt = row.get('alt') or {}
+    pick = lambda kind: {f'a.{k}': v for k, v in (alt.get(kind) or {}).items() if k in ALT_SHOWN}     # noqa: E731
+    return {**row, 'values': {**(row.get('values') or {}), **pick('values')},
+            'history': {**(row.get('history') or {}), **pick('history')}}
+
+
+def hero_columns(t: dict) -> list[dict]:
+    """Hero Stats' columns in order, each with its header's words (stat_heads): the table's own and every other
+    characteristic in the files (owner 2026-10-22: all of a hero's numbers in this tab)."""
+    from .hero_panels import adv_columns
+    from .stat_heads import described
+    heroes, paths = t['heroes'], hero_paths()
+    # a column no hero has a value in today waits at the end of Details with its history (review 2026-10-05: Bullet res
+    # read "—" 44 times, Coll. height too); one with zeros stays, its zeros dimmed (.zero)
+    cols = [{**c, 'group': UNUSED} if all(h['values'].get(c['key']) is None for h in heroes) else c
+            for c in laid_out(t['columns'] + adv_columns(heroes) + [
+                {**c, 'key': f'a.{c["key"]}', 'label': f'Alt Fire {c["label"]}'} for c in t.get('alt_columns') or ()
+                if c['key'] in ALT_SHOWN], HERO_LAYOUT)]
+    grown = {k for h in heroes for k, g in (h.get('grow') or {}).items() if g['now'] is not None}
+    return [described(c, paths, c['key'] in grown) for c in sorted(cols, key=_group_rank)]
+
+
 def heroes_table() -> str:
     rel = '../'
     t = heroes_data()
+    t = {**t, 'heroes': [with_alt(h) for h in t['heroes']]}
 
     def name_cell(h):
         ic = hero_icon(h['id'], rel)
@@ -319,16 +422,8 @@ def heroes_table() -> str:
         return (f'<td class="name" data-col="name" data-sort="{esc(h["name"])}"><a href="{rel}heroes/'
                 f'{esc(h["id"].removeprefix("hero_"))}.html">{img_html}{esc(h["name"])}{pre}</a></td>')
 
-    cols = laid_out(t['columns'], HERO_LAYOUT)
-    # a column no hero has a value in today waits under Details with its history (review 2026-10-05: Bullet res
-    # read "—" 44 times, Coll. height too); one with zeros stays, its zeros dimmed (.zero)
-    cols = sorted(({**c, 'group': DETAILS} if all(h['values'].get(c['key']) is None for h in t['heroes']) else c
-                   for c in cols), key=lambda c: c['group'] == DETAILS)
-    # every other characteristic in the files, after Details (owner 2026-10-22: all of a hero's numbers in this tab)
-    from .hero_panels import adv_columns
-    cols += adv_columns(t['heroes'])
-    table = render_table(cols, t['heroes'], name_cell, 'Hero',
-                         lambda r, c: ['spirit'] if c['key'] in r.get('spirit_scaled', []) else [], as_of=t.get('date'),
+    cols = hero_columns(t)
+    table = render_table(cols, [as_read(h, cols) for h in t['heroes']], name_cell, 'Hero', as_of=t.get('date'),
                          row_cls=lambda h: 'pre' if h['state'] == 'prerelease' else '', table_id='hero-stats',
                          cell_attrs=boon_attrs,
                          row_attrs=lambda h: f' data-role="{esc(str(h.get("type") or "").rsplit("_", 1)[-1].lower())}"')
@@ -436,11 +531,11 @@ def neutral_groups(rows: list[dict], cols: list[dict], title: str) -> list[tuple
         fam_rows.append({**first, 'name': name, 'values': values, 'history': history, 'odir': odir})
     out = []
     if tier_rows:
-        out.append(('neutral', f'{title} · tiers', tier_rows))
+        out.append(('neutral', f'{title}, tiers', tier_rows))
     if fam_rows:
-        out.append(('neutral', f'{title} · families', merge_copies(fam_rows), fam_cols))
+        out.append(('neutral', f'{title}, families', merge_copies(fam_rows), fam_cols))
     if other:
-        out.append(('neutral', f'{title} · others', merge_copies(sorted(other, key=lambda u: unit_label(u).lower()))))
+        out.append(('neutral', f'{title}, others', merge_copies(sorted(other, key=lambda u: unit_label(u).lower()))))
     return out
 
 

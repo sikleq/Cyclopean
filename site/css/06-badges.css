@@ -6,18 +6,18 @@
    clip-path: it cut the focus ring and the "chosen" ring of the filter buttons. */
 .tag {
   --c: var(--tag-changed);
-  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-4);
   min-width: var(--tag-w);
   /* CHANGED, the longest word, fits the width: at 8px / 6px and .03em it came to 82.6px and stood out of its column */
-  padding: 4px 5px 3px 7px;
-  font: 600 var(--fs-xs)/1 var(--font-ui);
+  padding: var(--sp-4) var(--sp-5) var(--sp-3) var(--sp-7);
+  font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui);
   text-transform: uppercase;
   letter-spacing: .02em;
   color: color-mix(in srgb, var(--c) 85%, var(--text-main));
   background:
     linear-gradient(var(--c), var(--c)) left / 2px 100% no-repeat,
     color-mix(in srgb, var(--c) 12%, var(--bg-panel));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 32%, transparent);
+  box-shadow: inset var(--ring-1) color-mix(in srgb, var(--c) 32%, transparent);
   vertical-align: 1px;
   white-space: nowrap;
 }
@@ -27,12 +27,10 @@ button.tag:hover { background: linear-gradient(var(--c), var(--c)) left / 2px 10
 /* a chosen filter tag: aria-pressed (the class "on" is the ON tag's colour — a chosen NERF turned green) */
 .tag[aria-pressed="true"] { color: var(--text-bright);
   background: linear-gradient(var(--c), var(--c)) left / 2px 100% no-repeat, color-mix(in srgb, var(--c) 34%, var(--bg-panel));
-  box-shadow: inset 0 0 0 1px var(--c), 0 0 0 2px var(--text-bright); }
-.tag:focus-visible { outline: 2px solid var(--text-bright); outline-offset: 2px; }
+  box-shadow: inset var(--ring-1) var(--c), var(--ring-2) var(--text-bright); }
 /* reached with the keyboard (scripts.js gives them the tab order): a value with a history, a sortable or
    foldable header */
-[data-hist]:focus-visible, table.stats thead th[tabindex]:focus-visible {
-  outline: 2px solid var(--text-bright); outline-offset: -2px; }
+[data-hist]:focus-visible, table.stats thead th[tabindex]:focus-visible { outline-offset: -2px; }
 /* the tag's own pixel icon (builders/pixel_icons.py): a badge and a counter (.pip) draw it as a mask in their
    own colour, so a page carries no SVG per badge (pixel_icons.tag_mask; tests keep these in sync). A tag
    without art (a topic) gets no ::before. 10px: the art is a 10x10 grid. */
@@ -52,7 +50,7 @@ button.tag:hover { background: linear-gradient(var(--c), var(--c)) left / 2px 10
 .tag.down, .pip.down { --ti-content: ""; --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h1v1h-1zM9 2h1v1h-1zM0 3h2v1h-2zM8 3h2v1h-2zM1 4h2v1h-2zM7 4h2v1h-2zM2 5h2v1h-2zM6 5h2v1h-2zM3 6h4v1h-4zM4 7h2v1h-2z'/%3E%3C/svg%3E"); }
 .tag.on, .pip.on { --ti-content: ""; --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h8v1h-8zM1 2h1v1h-1zM8 2h1v1h-1zM1 3h1v1h-1zM6 3h3v1h-3zM1 4h2v1h-2zM5 4h3v1h-3zM9 4h1v1h-1zM1 5h5v1h-5zM8 5h1v1h-1zM1 6h1v1h-1zM3 6h2v1h-2zM8 6h1v1h-1zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h8v1h-8z'/%3E%3C/svg%3E"); }
 .tag.off, .pip.off { --ti-content: ""; --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h8v1h-8zM1 2h2v1h-2zM7 2h2v1h-2zM1 3h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM4 4h2v1h-2zM8 4h1v1h-1zM1 5h1v1h-1zM4 5h2v1h-2zM8 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM1 7h2v1h-2zM7 7h2v1h-2zM1 8h8v1h-8z'/%3E%3C/svg%3E"); }
-.pip { display: inline-flex; align-items: center; gap: 3px; }
+.pip { display: inline-flex; align-items: center; gap: var(--sp-3); }
 .ixs .pip::before { width: 12px; height: 12px; }
 .tag.buff, .pip.buff { --c: var(--tag-buff); }
 .tag.nerf, .pip.nerf { --c: var(--tag-nerf); }
@@ -66,18 +64,18 @@ button.tag:hover { background: linear-gradient(var(--c), var(--c)) left / 2px 10
 .tag.off, .pip.off { --c: var(--tag-off); }
 
 /* tag counters in an entity header: small tinted number squares in the tag colours */
-.tsum { display: inline-flex; gap: 3px; margin-left: 10px; vertical-align: 1px; }
+.tsum { display: inline-flex; gap: var(--sp-3); margin-left: var(--sp-10); vertical-align: 1px; }
 /* "▲3 ▼1 ✦2": coloured glyph counts, no boxes (same grammar as the patches index) */
 .pip {
   --c: var(--tag-changed);
-  font: 500 var(--fs-sm)/1 var(--font-ui); color: var(--c); white-space: nowrap;
+  font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--c); white-space: nowrap;
 }
-.tsum { gap: 9px; }
+.tsum { gap: var(--sp-9); }
 
 .mark {
   display: inline-flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; flex: none;
-  font: 500 var(--fs-sm)/1 var(--font-ui);
+  font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui);
 }
 /* the mark's pixel shape is a mask (common.MARK_ART; tests/test_perf.py keeps these in sync): a page carries
    no SVG per mark. The eye's glow sits on the mark itself — a filter on the masked ::before is masked away. */
@@ -105,34 +103,42 @@ a.mark.unannounced:hover, a.mark.unannounced:focus-visible { color: var(--text-b
 .mark.rounded { color: var(--patina-dim); }
 .mark.unreleased { color: var(--dev); }
 .mark.code { color: var(--patina-dim); }   /* a real change, in the game's code rather than its data files */
+/* the "not in patch notes" filter: the eye alone (its words in aria-label and the tooltip), the count beside it where
+   there is one. Pressed = the button filled with the eye's colour, the eye and count dark: it reads without colour */
+.px-btn.hid-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-6);
+  padding: var(--sp-6) var(--sp-10); }
+.px-btn.hid-btn .mark, .px-btn.hid-btn .mark::before { width: 16px; height: 16px; margin: 0; }
+.px-btn.hid-btn .n { margin: 0; padding: 0; color: var(--eye); }
+.px-btn.hid-btn[aria-pressed="true"] { background: var(--eye); }
+.px-btn.hid-btn[aria-pressed="true"] .mark, .px-btn.hid-btn[aria-pressed="true"] .n { color: var(--bg-panel); filter: none; }
 .chip.dev { color: var(--dev); background: var(--dev-10); }
-.chip .mark { width: 16px; height: 16px; margin-right: 3px; }
+.chip .mark { width: 16px; height: 16px; margin-right: var(--sp-3); }
 .chip .mark::before { width: 12px; height: 12px; }
 
 .dir-buff { color: var(--tag-buff); }
 .dir-nerf { color: var(--tag-nerf); }
 .dir-changed, .dir-up, .dir-down { color: var(--tag-changed); }
-.arrow { color: var(--text-dimmer); padding: 0 4px; }
+.arrow { color: var(--text-dimmer); padding: 0 var(--sp-4); }
 /* old -> new, the key datum: old muted, new bold in the direction's colour, the change as a pill */
 .vals { font-size: var(--fs-base); font-variant-numeric: tabular-nums; }
 .vals .old { color: var(--label); }
 .vals .arrow { color: var(--arrow); }
-.vals .new { color: var(--name); font-weight: 600; }
+.vals .new { color: var(--name); font-weight: var(--fw-semi); }
 .vals .new.dir-buff { color: var(--tag-buff); }
 .vals .new.dir-nerf { color: var(--tag-nerf); }
 /* the % is coloured text, not a second box beside the tag (Sloppy's grammar, owner 2026-10-04); its ink
    strength follows the size of the change (data-g 1..5): a 2% nudge is faint, a 60% swing is full colour */
-.pct { --c: var(--tag-changed); --ink: 80%; display: inline-block; min-width: 60px; margin-left: 8px;
-  text-align: right; font: 700 var(--fs-sm)/1.15 var(--font-ui); font-variant-numeric: tabular-nums;
+.pct { --c: var(--tag-changed); --ink: 80%; display: inline-block; min-width: 60px; margin-left: var(--sp-8);
+  text-align: right; font: var(--fw-bold) var(--fs-sm)/1.15 var(--font-ui); font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--c) var(--ink), var(--text-dimmer)); }
-.pct[data-g="1"] { --ink: 55%; font-weight: 600; }
+.pct[data-g="1"] { --ink: 55%; font-weight: var(--fw-semi); }
 .pct[data-g="2"] { --ink: 75%; }
 .pct[data-g="3"] { --ink: 90%; }
 .pct[data-g="4"] { --ink: 100%; }
 .pct[data-g="5"] { --ink: 100%; }
 .pct-pad { display: none; }
 .erow .vv .pct { width: 64px; min-width: 0; box-sizing: border-box; }
-.erow .vv .pct-pad { display: inline-block; width: 64px; margin-left: 8px; }
+.erow .vv .pct-pad { display: inline-block; width: 64px; margin-left: var(--sp-8); }
 .pct.dir-buff { --c: var(--tag-buff); }
 .pct.dir-nerf { --c: var(--tag-nerf); }
 

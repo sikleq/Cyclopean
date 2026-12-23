@@ -267,7 +267,7 @@ def test_game_rules_starts_under_its_title(browser, tmp_path, monkeypatch):
     """Game rules centred its 776px table and search under a title and tabs at the left (review 2026-10-17)."""
     ctx, pg, errors = _open_html(browser, tmp_path, _rules_html(monkeypatch), DESK)
     try:
-        tabs = _left(pg, 'main .table-tabs')        # the title is for screen readers only (owner 2026-10-21, q4)
+        tabs = _left(pg, 'main .sec-tabs')        # the title is for screen readers only (owner 2026-10-21, q4)
         assert _left(pg, '.rules-col > .toolbar') == _left(pg, 'table.game-rules') == tabs
         assert not errors
     finally:
@@ -416,6 +416,103 @@ def test_game_rules_names_break_at_underscores_and_the_counts_ride_under_the_dat
         assert pg.evaluate("[...document.querySelectorAll('table.game-rules thead th')].map(e => e.textContent)") == [
             'Console variable', 'Now', 'Changes', 'Last change']
         assert not pg.evaluate("[...document.querySelectorAll('.lc-n')].some(e => getComputedStyle(e).display !== 'none')")
+        assert not errors
+    finally:
+        ctx.close()
+
+
+# ---------- 6. Hero Stats: header cards, two-line headers, growth beside a value (owner 2026-12-23) ----------
+
+_TIP = "() => { const t = document.querySelector('.tip'); return t.classList.contains('on') ? t.innerText : null; }"
+
+
+def _hero_stats(browser, tmp_path, ctx_args):
+    from builders.tables_pages import heroes_table
+    ctx, pg, errors = _open_html(browser, tmp_path, heroes_table(), ctx_args)
+    pg.wait_for_timeout(100)
+    return ctx, pg, errors
+
+
+def test_a_details_column_is_narrow_and_its_header_two_lines_at_most(browser, tmp_path):
+    """"With Details on, a great many columns with long names come out": 74 columns, the widest 234px."""
+    ctx, pg, errors = _hero_stats(browser, tmp_path, WIDE)
+    try:
+        pg.click('text=Details')
+        got = pg.evaluate("""() => [...document.querySelectorAll('tr.cols th.g-details')].map(t => [t.innerText,
+          t.getBoundingClientRect().width, t.getBoundingClientRect().height])""")
+        assert len(got) > 60 and not [g for g in got if g[1] > 86 or g[2] > 40]      # 80 here, room for CI's wider font
+        assert not errors
+    finally:
+        ctx.close()
+
+
+def test_a_header_card_by_mouse_and_keyboard_beside_the_sort(browser, tmp_path):
+    ctx, pg, errors = _hero_stats(browser, tmp_path, DESK)
+    try:
+        th = 'th[data-col="hp_regen"]'
+        pg.locator(th).scroll_into_view_if_needed()
+        pg.hover(th)
+        lines = [x for x in pg.evaluate(_TIP).split('\n') if x]
+        assert lines[:2] == ['HP Regen (/s)', 'EBaseHealthRegen'] and 'one point of Spirit Power' in lines[2]
+        assert pg.get_attribute(th, 'aria-describedby') == 'tip'
+        pg.click(th)
+        assert pg.get_attribute(th, 'aria-sort') == 'descending' and pg.evaluate(_TIP)       # sorted, the card still up
+        pg.mouse.move(2, 2)
+        assert pg.evaluate(_TIP) is None and pg.get_attribute(th, 'aria-describedby') is None
+        pg.evaluate("document.querySelector('th[data-col=\"move\"]').focus()")
+        assert 'EMaxMoveSpeed' in pg.evaluate(_TIP)
+        pg.keyboard.press('Enter')
+        assert pg.get_attribute('th[data-col="move"]', 'aria-sort') == 'descending'
+        pg.keyboard.press('Escape')
+        assert pg.evaluate(_TIP) is None and not errors
+    finally:
+        ctx.close()
+
+
+def test_a_header_card_on_a_phone_opens_with_the_tap_that_sorts(browser, tmp_path):
+    ctx, pg, errors = _hero_stats(browser, tmp_path, PHONE)
+    try:
+        pg.tap('th[data-col="dps"]')
+        assert 'm_flBulletDamage' in pg.evaluate(_TIP) and pg.get_attribute('th[data-col="dps"]', 'aria-sort') == 'descending'
+        box = pg.evaluate("(() => { const r = document.querySelector('.tip').getBoundingClientRect(); return [r.left, r.right]; })()")
+        assert box[0] >= 0 and box[1] <= 390
+        pg.tap('td[data-col="clip"]')
+        assert pg.evaluate(_TIP) is None and not errors
+    finally:
+        ctx.close()
+
+
+def test_growth_is_raised_after_the_number_and_the_row_keeps_its_height(browser, tmp_path):
+    """Owner 2026-12-23: "write the Spirit multipliers as a power is usually written"."""
+    ctx, pg, errors = _hero_stats(browser, tmp_path, WIDE)
+    try:
+        got = pg.evaluate("""() => { const h = [...document.querySelectorAll('table.stats tbody tr')].map(r => r.offsetHeight);
+          const out = [...document.querySelectorAll('td .grow')].filter(g => g.getClientRects().length).map(g => {
+            const td = g.closest('td'), t = document.createRange(); t.selectNode(td.firstChild);
+            const n = t.getBoundingClientRect(), r = g.getBoundingClientRect(), c = td.getBoundingClientRect();
+            return [r.left >= n.right, r.top + r.height / 2 < n.top + n.height / 2, r.right <= c.right, r.top >= c.top]; });
+          return [Math.max(...h) - Math.min(...h), out]; }""")
+        assert got[0] <= 1 and len(got[1]) >= 12 and all(all(g) for g in got[1]), got
+        # and it costs its column little (Bullet: 52px without it, 78 with "×0.022")
+        assert pg.evaluate("document.querySelector('th[data-col=bullet_dmg]').getBoundingClientRect().width") <= 70
+        assert not errors
+    finally:
+        ctx.close()
+
+
+def test_growth_stays_beside_the_number_at_any_boons_and_has_its_history(browser, tmp_path):
+    ctx, pg, errors = _hero_stats(browser, tmp_path, WIDE)
+    try:
+        cell = 'tr[data-search="grey talon"] td[data-col="bullet_dmg"]'
+        pg.fill('input[data-boons]', '35')
+        pg.wait_for_timeout(100)
+        assert pg.locator(cell + ' .grow').inner_text() == '.08'          # the Boons box rewrote the whole cell
+        cell = 'tr[data-search="venator"] td[data-col="spirit_resist"]'      # the value never moved, its growth did
+        pg.locator(cell).scroll_into_view_if_needed()
+        pg.wait_for_timeout(100)
+        pg.hover(cell)
+        tip = pg.locator('.hist-tip.on').inner_text()
+        assert 'Added by one Spirit Power' in tip and '0.12178' in tip and 'Overall' not in tip
         assert not errors
     finally:
         ctx.close()

@@ -78,8 +78,8 @@ def band_count(threads: int, posts: int) -> str:
 
 def band(day: str, threads: list[list[dict]]) -> str:
     n = sum(map(len, threads))
-    return (f'<div class="dv-band" id="d-{day}"><h2 class="dv-day">{day}'
-            f'<small class="dv-n">{band_count(len(threads), n)}</small></h2>'
+    return (f'<div class="dv-band" id="d-{day}"><h2 class="banner sub dv-day"><span class="bt"><span class="pdate solo">{day}</span></span>'
+            f'<span class="bc dv-n">{band_count(len(threads), n)}</span></h2>'
             f'{"".join(thread(ps) for ps in threads)}</div>')
 
 
@@ -104,7 +104,7 @@ def toolbar(posts: list[dict]) -> str:
 
 
 def posts_html(posts: list[dict]) -> str:
-    return (f'<div class="page-head"><h1>Valve replies</h1></div>{toolbar(posts)}'
+    return (f'<h1 class="vh">Valve replies</h1>{toolbar(posts)}'
             f'<div class="dv-list">{"".join(band(d, ts) for d, ts in bands(posts))}</div>'
             f'<p class="dv-empty" role="status" hidden>No posts match.</p>')
 

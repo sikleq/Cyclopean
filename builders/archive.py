@@ -50,6 +50,13 @@ def builds_of(pid: str) -> list[dict]:
         return []
 
 
+@lru_cache(maxsize=1)
+def patch_dates() -> dict[int, str]:
+    """{build number: the date of the patch it belongs to}: a stat's history is dated by its build, and a build of the
+    next day stands under the patch's own date in every history (Haze's health: build 11-30, patch 2026-11-29)."""
+    return {b['build']: r['date'] for r in by_date() for b in builds_of(r['id'])}
+
+
 @lru_cache(maxsize=None)
 def note_lines(pid: str) -> tuple[dict[str, tuple[int, ...]], tuple[tuple[str, str, int], ...]]:
     """(change key -> the indices of the patch-note lines that name it, the lines as (text, status, how many

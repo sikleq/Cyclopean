@@ -69,9 +69,14 @@
     });
     function show(td) {
       if (td === current) return;
-      var hist;
-      try { hist = JSON.parse(td.getAttribute('data-hist')); } catch (e) { return; }
-      if (!hist || !hist.length) return;
+      // `data-grow`: what Spirit Power adds to the stat, its own steps under the value's (builders/tables_pages._growth);
+      // a value that never moved has only them
+      var hist, grow;
+      try {
+        hist = JSON.parse(td.getAttribute('data-hist'));
+        grow = JSON.parse(td.getAttribute('data-grow') || '[]');
+      } catch (e) { return; }
+      if (!hist || !(hist.length || grow.length)) return;
       current = td;
       var pol = parseInt(td.getAttribute('data-pol') || '1', 10);
       var digits = parseInt(td.getAttribute('data-digits') || '2', 10);
@@ -87,7 +92,7 @@
       var pctOf = function (a, b) {
         return a < 0 && b < 0 ? (Math.abs(b) - Math.abs(a)) / Math.abs(a) * 100 : (b - a) / Math.abs(a) * 100;
       };
-      var first = hist[0][2], last = hist[hist.length - 1][3];
+      var first = hist.length ? hist[0][2] : null, last = hist.length ? hist[hist.length - 1][3] : null;
       if (hist.length > 1 && typeof first === 'number' && typeof last === 'number' && first !== 0) {
         var p = pctOf(first, last);
         var odir = td.getAttribute('data-odir');
@@ -95,9 +100,16 @@
           ' <span class="' + (odir ? 'dir-' + odir : dirClass(first, last, pol)) + '">(' + (p > 0 ? '+' : '') +
           p.toFixed(1) + '%)</span></div>';
       }
-      html += '<ol>';
-      for (var i = hist.length - 1; i >= 0; i--) {
-        var h = hist[i];
+      html += '<div class="t-rows">' + (hist.length ? list(hist, digits) : '') +
+        (grow.length ? '<div class="t-grow">Added by one Spirit Power</div>' + list(grow, 5) : '') + '</div>';
+      tip.innerHTML = html;
+      tip.classList.add('on');
+      td.setAttribute('aria-describedby', tip.id);
+      place(td);
+      function list(steps, digits) {
+        return '<ol>' + steps.map(function (h) { return step(h, digits); }).reverse().join('') + '</ol>';
+      }
+      function step(h, digits) {
         // a step that carries its direction (Item Stats: the item page's own, drawbacks and signed
         // penalties included) wins over the column's polarity
         var cls = h[4] ? 'dir-' + h[4] : dirClass(h[2], h[3], pol);
@@ -110,23 +122,19 @@
           }
         }
         // fixed columns: date | was | → | now | % — a first value sits under "now" like every other row, "added"
-        // where the value was; a value that went says "removed" (a bare "—" read as no value)
+        // where the value was; a value that came or went wears the site's NEW / DEL tag (a bare "—" read as no value,
+        // a white italic "removed" as a word from another page: owner 2026-12-23)
         var firstStep = (h[2] === null || h[2] === undefined);
         var gone = (h[3] === null || h[3] === undefined);
         // a step the patch notes left out (a sixth element 1: builders/stat_eyes.py) carries the site's eye
         var eye = h[5] ? '<span class="mark hidden" role="img" aria-label="not in patch notes"></span>' : '';
         esc.textContent = h[1];
-        html += '<li><span class="d">' + esc.innerHTML + '</span>' +
-          '<span class="o">' + (firstStep ? '<i>added</i>' : fmtU(h[2], digits)) + '</span>' +
+        return '<li><span class="d">' + esc.innerHTML + '</span>' +
+          '<span class="o">' + (firstStep ? '<span class="tag new">NEW</span>' : fmtU(h[2], digits)) + '</span>' +
           '<span class="arrow">' + (firstStep ? '' : '→') + '</span>' +
-          '<span class="n ' + (firstStep ? 'dir-changed' : cls) + '">' + (gone ? '<i>removed</i>' : fmtU(h[3], digits)) +
+          '<span class="n ' + (firstStep ? 'dir-changed' : cls) + '">' + (gone ? '<span class="tag del">DEL</span>' : fmtU(h[3], digits)) +
           '</span><span class="p">' + pill + eye + '</span></li>';
       }
-      html += '</ol>';
-      tip.innerHTML = html;
-      tip.classList.add('on');
-      td.setAttribute('aria-describedby', tip.id);
-      place(td);
     }
     function place(td) {
       var r = td.getBoundingClientRect();
@@ -177,6 +185,7 @@
   safe('tooltip', function () {
     var tip = document.createElement('div');
     tip.className = 'tip';
+    tip.id = 'tip';
     tip.setAttribute('role', 'tooltip');
     document.body.appendChild(tip);
     var current = null;
@@ -190,14 +199,32 @@
       tip.style.left = Math.round(x) + 'px';
       tip.style.top = Math.round(y) + 'px';
     }
+    function line(tag, words) {
+      var e = document.createElement(tag);
+      e.textContent = words;                                   // names come from game text: never as HTML
+      tip.appendChild(e);
+    }
+    function drop() {
+      if (current && current.getAttribute('aria-describedby') === tip.id) current.removeAttribute('aria-describedby');
+      current = null;
+    }
     function show(el) {
       // an eye that links its proof writes its words once, as its aria-label (common.mark: data-tooltip is empty)
       var text = el.getAttribute('data-tooltip') || el.getAttribute('aria-label');
       if (!text) return;
       // the words were written for a mouse: on a touch screen the first tap shows them, the second opens the build
       if (noHover) text = text.replace('click to open', 'tap again to open');
+      drop();
       current = el;
       tip.textContent = text;
+      // a stats column's header: its full name, its field in the game files, what the number means (stat_heads.py)
+      var field = el.getAttribute('data-field');
+      tip.classList.toggle('card', !!field);
+      if (field) {
+        line('code', field);
+        if (el.hasAttribute('data-what')) line('p', el.getAttribute('data-what'));
+        el.setAttribute('aria-describedby', tip.id);
+      }
       tip.classList.add('on');
       place(el);
       var r = el.getBoundingClientRect();
@@ -213,7 +240,7 @@
       hide();
     }
     // (a hidden tip disarms an eye link: its next tap shows the words again before it follows)
-    function hide() { current = null; upBefore = null; tip.classList.remove('on'); }
+    function hide() { drop(); upBefore = null; tip.classList.remove('on'); }
     document.addEventListener('mouseover', function (ev) {
       var el = ev.target.closest && ev.target.closest('[data-tooltip]');
       if (el && el !== current) show(el);
@@ -230,6 +257,7 @@
       if (el) show(el);
     });
     document.addEventListener('focusout', function () { if (!noHover) hide(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && current) hide(); });
     // touch: a tap fires mouseover and then click — the tap shows the text (never hides
     // it again), a tap anywhere else hides it. An eye that opens its proof (a.mark: the build it came
     // in, builders/evidence.py) shows its words on the first tap and follows the link on the second

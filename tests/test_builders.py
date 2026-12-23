@@ -189,20 +189,55 @@ def test_items_index_is_the_game_shop_matrix(monkeypatch):
     assert 'Upgrades from</b> Basic' in tips['upgrade_sharp'] and 'Upgrades to</b> Sharp' in tips['upgrade_basic']
 
 
-def test_heroes_grid_sorts_like_the_game():
+def _grid_heroes():
+    """Three Mystics (one pre-release), a Healer and a hero without a role, with stats."""
+    def hero(hid, name, state='EHeroDevState_Release'):
+        return {'file': 'heroes.vdata', 'id': hid, 'name': name, 'state': state}
+
+    def row(role, hp, dps, move, **kw):
+        return {'type': role, 'values': {'hp': hp, 'dps': dps, 'move': move}, **kw}
+    live = [hero('hero_viscous', 'Viscous'), hero('hero_doorman', 'The Doorman'), hero('hero_ivy', 'Ivy'),
+            hero('hero_atlas', 'Abrams', 'EHeroDevState_PreRelease'), hero('hero_new', 'Newcomer')]
+    rows = {'hero_doorman': row('ECitadelHeroType_Mystic', 700, 50.0, 7.0, sort_name='Doorman', color=[237, 149, 60]),
+            'hero_viscous': row('Mystic', 800, 60.0, 6.5), 'hero_atlas': row('Mystic', 9000, 1.0, 1.0),
+            'hero_ivy': row('Healer', 650, 40.0, 7.2)}
+    return live, rows
+
+
+def test_heroes_stand_in_a_column_per_role_in_the_games_order():
+    """The redesign the owner picked (2026-12-23): roles as columns; inside one the game's sort names."""
     from builders.heroes_grid import heroes_grid_html
-    live = [{'file': 'heroes.vdata', 'id': 'hero_doorman', 'name': 'The Doorman'},
-            {'file': 'heroes.vdata', 'id': 'hero_viscous', 'name': 'Viscous'},
-            {'file': 'heroes.vdata', 'id': 'hero_atlas', 'name': 'Abrams', 'state': 'EHeroDevState_PreRelease'}]
-    rows = {'hero_doorman': {'sort_name': 'Doorman', 'type': 'ECitadelHeroType_Mystic', 'complexity': 1,
-                             'color': [237, 149, 60]},
-            'hero_viscous': {'new_player': True}}
+    live, rows = _grid_heroes()
     html = heroes_grid_html(live, [], rows, '../')
-    assert html.index('Abrams') < html.index('The Doorman') < html.index('Viscous')
-    # one grid (no "Great for new players" row: the owner asked), the game's colour on the plate
-    # one grid, a portrait and a name: no role, complexity or last-patch line (owner, 2026-10-01)
-    assert 'Great for new players' not in html and 'Mystic' not in html and 'hg-cx' not in html and 'Pre-release' in html
-    assert 'style="--hero: rgb(237 149 60)"' in html
+    assert re.findall(r'<h2>(\w+)<span class="n">(\d+)</span></h2>', html) == [('Mystic', '3'), ('Healer', '1'), ('Other', '1')]
+    names = re.findall(r'<span class="hg-nm">([^<]+)</span>', html)
+    assert names == ['Abrams', 'The Doorman', 'Viscous', 'Ivy', 'Newcomer']      # nobody is dropped without a role
+    assert 'style="--hero: rgb(237 149 60)"' in html and 'Pre-release' in html
+
+
+def test_a_roles_table_counts_released_heroes_only():
+    from builders.heroes_grid import heroes_grid_html
+    live, rows = _grid_heroes()
+    mystic, healer, other = heroes_grid_html(live, [], rows, '../').split('<section')[1:]
+    assert re.findall(r'<b>([\d.]+)</b>', mystic) == ['700', '750', '800', '50.0', '55.0', '60.0', '6.5', '6.8', '7.0']
+    assert re.findall(r'<th>([^<]*)</th>', mystic) == ['', 'Min', 'Avg', 'Max'] and '<td>Mystic' not in mystic
+    assert '<td><b>650</b></td>' in healer and '<table' not in other              # no values: no table
+
+
+def test_a_heroes_tile_carries_the_sums_of_its_matrix_row(monkeypatch):
+    """The bar is Hero changes' row over the year it shows by default, never a count of its own; no eye, no switch (owner)."""
+    from builders import dynamics_page
+    from builders.heroes_grid import hero_card
+    data = {'rows': [{'id': 'old', 'date': '2025-01-01'}, {'id': 'a', 'date': '2026-05-01'}, {'id': 'b', 'date': '2026-12-01'}],
+            'cells': {'hero:x': {'old': {'buff': 9}, 'a': {'buff': 1, 'nerf': 2}, 'b': {'buff': 3, 'new': 1}}},
+            'hidden': {'hero:x': {'old': 5, 'a': 1, 'b': 2}}}
+    monkeypatch.setattr(dynamics_page, '_collect', lambda: data)
+    assert dynamics_page.year_counts('hero:x') == {'buff': 4, 'nerf': 2, 'new': 1}
+    assert dynamics_page.year_counts('hero:nobody') == {}
+    html = hero_card({'file': 'heroes.vdata', 'id': 'hero_x', 'name': 'X'}, None, '../', dynamics_page.year_counts('hero:x'))
+    assert 'class="hg-bar" style="--st: linear-gradient(90deg,var(--tag-new)' in html and 'mark hidden' not in html
+    bare = hero_card({'file': 'heroes.vdata', 'id': 'hero_x', 'name': 'X'}, None, '../')
+    assert 'hg-bar' not in bare
 
 
 def test_interface_lines_get_their_own_tab_and_lists_become_chips():
@@ -374,7 +409,7 @@ def test_stylesheet_colours_live_in_root_only():
     """AGENTS.md: every colour is a :root token; no hex / rgba literal in the rules."""
     css = site_css()
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
-    rest = css[css.index('}', css.index(':root {')) + 1:]
+    rest = re.sub(r':root \{[^}]*\}', '', css)
     assert [m.group(0) for m in re.finditer(r':[^;{}]*(#[0-9a-fA-F]{3,8}\b|rgba?\()', rest)] == []
 
 

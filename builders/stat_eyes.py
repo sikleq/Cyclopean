@@ -8,6 +8,9 @@ change with its status and the builds that moved it (`builds`). The step's own r
 paths): the eye when it is not in the notes; a column with a field but no row of its own gets none. A computed column
 (DPS, reload) has no such row: the eye only when every counted row of its entities in that build was left out — a DPS
 step a documented bullet-damage change explains keeps none (never an eye too many).
+A hero's steps up to its arrival (the build it became playable with its own gun: `released` in heroes.json) carry none:
+until then the files held a stand-in (another hero's gun, template numbers), and the release itself brings every number
+at once (owner 2026-12-23: "if a hero was only just added, its stats were obviously just added too").
 A console variable's step is its own record of that build (`extras.convars`: name, build, status)."""
 from __future__ import annotations
 
@@ -48,7 +51,10 @@ def _convars_by_build() -> dict[tuple[str, int], str]:
 
 
 def _leaf(path: str) -> str:
-    return str(path or '').rsplit('.', 1)[-1]
+    """The path's last key; a Spirit growth's (m_mapScalingStats.EMaxMoveSpeed.flScale) with its stat, or Grey Talon's two
+    growths would answer for each other."""
+    parts = str(path or '').split('.')
+    return '.'.join(parts[-2:]) if parts[-1] == 'flScale' else parts[-1]
 
 
 _NUM = re.compile(r'^\s*([-+−]?(?:\d+\.?\d*|\.\d+))')
@@ -76,9 +82,10 @@ def _moves(c: dict, old, new) -> bool:
     return _same(o, num(old)) and _same(n, num(new))
 
 
-def step_hidden(keys: tuple[str, ...] | list[str], build, path: str | None = None, old=None, new=None) -> bool:
+def step_hidden(keys: tuple[str, ...] | list[str], build, path: str | tuple[str, ...] | None = None, old=None,
+                new=None) -> bool:
     """Was the step of `build` (old → new) over these entities left out of the notes? `path`: the field the column
-    reads. The step's own row is the field's, else the one that moved the same numbers. Without one, a column with a
+    reads, or every field that moves it (a headshot: the gun's number and the hero's scale). The step's own row is the field's, else the one that moved the same numbers. Without one, a column with a
     field gets no eye (the build's other rows say nothing about it: 63 Hero Stats steps at a hero's release took one
     from unrelated rows, review 2026-10-06); a computed column (no field) gets the eye only when nothing the entities
     changed in that build was in the notes."""
@@ -89,7 +96,8 @@ def step_hidden(keys: tuple[str, ...] | list[str], build, path: str | None = Non
     rows = [c for k in keys for c in idx.get((k, build), ())]
     if not rows:
         return False
-    mine = [c for c in rows if _leaf(c.get('path')) == _leaf(path)] if path else []
+    leaves = {_leaf(p) for p in ((path,) if isinstance(path, str) else path or ())}
+    mine = [c for c in rows if _leaf(c.get('path')) in leaves]
     mine = mine or [c for c in rows if _moves(c, old, new)]
     if mine:
         return any(not_in_notes(c) for c in mine)
@@ -107,12 +115,15 @@ def _marked(steps: list, hidden) -> list:
     return out
 
 
-def mark_row(row: dict, keys: list[str], paths: dict[str, str] | None = None) -> dict:
+def mark_row(row: dict, keys: list[str], paths: dict[str, str | tuple[str, ...]] | None = None,
+             since: int | None = None) -> dict:
     """A stats row (`history`: column -> steps) with its hidden steps marked; `keys`: the entities its values come
-    from (a hero and its gun), `paths`: column -> the field it reads."""
+    from (a hero and its gun), `paths`: column -> the field (or fields) it reads, `since`: the build of the row's arrival,
+    whose steps and the ones before it are no news (module doc)."""
     paths = paths or {}
     keys = tuple(k for k in keys if k)
-    hist = {col: _marked(steps or [], lambda h, col=col: step_hidden(keys, h[0], paths.get(col), h[2], h[3]))
+    hist = {col: _marked(steps or [], lambda h, col=col: not (since and h[0] <= since)
+                         and step_hidden(keys, h[0], paths.get(col), h[2], h[3]))
             for col, steps in (row.get('history') or {}).items()}
     return {**row, 'history': hist}
 

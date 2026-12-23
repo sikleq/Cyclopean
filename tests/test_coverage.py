@@ -256,11 +256,13 @@ def test_not_in_notes_is_hidden_and_every_change_of_an_update_without_notes():
 
 
 def test_a_band_of_an_update_without_notes_says_so():
+    from builders.common import EYE_MARK
     from builders.history_view import history_table
     r = {'id': 'build-6736', 'date': '2026-09-30', 'title': 'Listen up'}
     by_ent = {'heroes.vdata:hero_0': [(r, [ch(key='heroes.vdata:hero_0:hp', status='unannounced')])]}
     html = history_table([('heroes.vdata:hero_0', 'Base stats', None)], ['Hero 0'], by_ent, {}, '../')
-    assert 'no patch notes' in html and 'Not in patch notes <span class="n">1</span>' in html
+    # the filter is the eye and its count, no words (owner 2026-12-23)
+    assert 'no patch notes' in html and re.search(r'hf-hidden"[^>]*>' + EYE_MARK + '<span class="n">1</span>', html)
 
 
 def _patch():
@@ -593,14 +595,14 @@ def test_every_shared_block_keeps_as_many_keys_as_names():
 def test_city_never_sleeps_says_one_number_everywhere():
     """The patch page's check line and eye filter, the patch list and the home banner: one count."""
     from builders import home_page, patch_counts, patches_pages
-    from builders.common import load_json
+    from builders.common import EYE_MARK, load_json
     pid = '2026-09-29'
     n = patch_counts.for_id(pid)['not_in_notes']
     p = load_json(f'patches/{pid}.json.gz')
     html = patches_pages.patch_page(p, None, None)
     audit = html[html.index('class="sum-audit"'):]
     assert re.search(rf'<b>{n}</b> not in patch notes', audit)
-    assert f'Not in patch notes <span class="n">{n}</span>' in html
+    assert re.search(rf'hf-hidden"[^>]*>{EYE_MARK}<span class="n">{n}</span>', html)
     row = next(r for r in load_json('patches/index.json') if r['id'] == pid)
     assert re.search(rf'au-hidden">.*?<b>{n}</b>', patches_pages._index_row(row, {}, '../', False))
     feed = home_page._feed([row], {}, frozenset(), {})

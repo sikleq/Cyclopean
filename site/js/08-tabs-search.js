@@ -17,8 +17,15 @@
         if (on) reveal(b);
       });
       document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('on', p.id === id); });
+      var ep = document.querySelector('.ep[data-open]');
+      if (ep) ep.setAttribute('data-open', id);    // a hero's page: what a narrow screen shows beside the tab
       if (window.__stickH) window.__stickH();      // the panel's own bar may be taller: before any scroll to a card
     }
+    // the tab an element is in, opened (07-history: a filter or a link into a hero's history)
+    window.__openTab = function (el) {
+      var p = el.closest('.tab-panel');
+      if (p && !p.classList.contains('on')) open(p.id);
+    };
     buttons.forEach(function (b) {
       b.addEventListener('click', function () {
         open(b.getAttribute('data-tab'));
@@ -43,6 +50,12 @@
       open(panel.id);
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+  });
+
+  /* ---------- hero-jump: the hero picker at the end of a hero page's tabs opens the chosen page ---------- */
+  safe('hero-jump', function () {
+    var sel = document.querySelector('select.sec-jump');
+    if (sel) sel.addEventListener('change', function () { location.href = sel.value; });
   });
 
   /* ---------- search: filters elements with data-search ---------- */
@@ -76,6 +89,12 @@
             }
             sec.classList.toggle('hidden-el', q !== '' && !any);
           });
+        });
+        // a group of cards (Heroes: a role) with nothing found goes; while searching it shows only its cards
+        document.querySelectorAll('[data-search-group]').forEach(function (g) {
+          var any = [].some.call(g.querySelectorAll(sel), function (el) { return !el.classList.contains('hidden-el'); });
+          g.classList.toggle('hidden-el', q !== '' && !any);
+          g.classList.toggle('searching', q !== '');
         });
         input.dispatchEvent(new CustomEvent('searched'));
       }
@@ -194,9 +213,10 @@
         var tab = document.querySelector('[data-tab="' + panel.id + '"]');
         if (tab && !panel.classList.contains('on')) tab.click();
       }
+      if (eye.closest('.rail') && window.__openTab) window.__openTab(document.getElementById('history'));
       if (eye.getAttribute('aria-pressed') !== 'true') eye.click();
       try { history.replaceState(null, '', '#hidden'); } catch (e) { /* file:// */ }
-      (eye.closest('.toolbar') || eye).scrollIntoView({ block: 'start' });
+      (eye.closest('.rail') ? document.querySelector('.ep-tabs') || eye : eye.closest('.toolbar') || eye).scrollIntoView({ block: 'start' });
     }
     if (eye) eye.addEventListener('click', function () {
       setTimeout(function () {

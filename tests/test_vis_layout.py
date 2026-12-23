@@ -54,21 +54,23 @@ def test_a_tables_header_lands_under_the_stuck_toolbar_at_the_pages_end(browser,
         pg.evaluate('window.scrollTo(0, 1e6)')
         pg.wait_for_timeout(50)
         bar, head = _rect(pg, 'main > .toolbar'), _rect(pg, '#t thead')
-        assert bar['top'] == 56                                       # flush under the site bar
+        assert bar['top'] == _rect(pg, '.top-nav')['bottom'] == 64    # flush under the site bar
         assert abs(head['top'] - bar['bottom']) <= 3, (head, bar)       # the header row right under the toolbar
         assert not errors
     finally:
         ctx.close()
 
 
-def test_on_a_phone_the_header_lands_under_the_site_bar(browser, tmp_path):
+def test_on_a_phone_the_header_lands_at_the_top(browser, tmp_path):
+    """A phone's site bar (the name, then the sections on their own line) scrolls away with the page since 2026-12-23."""
     ctx, pg, errors = _open(browser, tmp_path, _stats_page(), PHONE)
     try:
         pg.wait_for_timeout(100)
         assert pg.evaluate("getComputedStyle(document.querySelector('main > .toolbar')).position") == 'static'
         pg.evaluate('window.scrollTo(0, 1e6)')
         pg.wait_for_timeout(50)
-        assert 56 <= _rect(pg, '#t thead')['top'] <= 60                # was -104 at the page's end
+        assert _rect(pg, '.top-nav')['bottom'] <= 0
+        assert 0 <= _rect(pg, '#t thead')['top'] <= 20                 # was -104 at the page's end
         assert pg.evaluate('document.documentElement.scrollWidth') <= 390
         assert not errors
     finally:
@@ -192,11 +194,11 @@ def test_item_stats_rows_are_one_line_on_a_phone(browser, tmp_path):
 def test_a_switch_reads_on_and_off(browser, tmp_path):
     body = ('<label class="switch"><input type="checkbox" id="a"><span class="track"></span>Off</label>'
             '<label class="switch"><input type="checkbox" id="b" checked><span class="track"></span>On</label>'
-            '<i id="pat" style="background: var(--patina)"></i><i id="pg" style="background: var(--bg-page)"></i>')
+            '<i id="sel" style="background: var(--brass)"></i><i id="pg" style="background: var(--hole)"></i>')
     ctx, pg, errors = _open(browser, tmp_path, body, DESK)
     try:
         bg = "(s) => getComputedStyle(document.querySelector(s)).backgroundColor"
-        assert pg.evaluate(bg, '#b + .track') == pg.evaluate(bg, '#pat')            # on: filled copper
+        assert pg.evaluate(bg, '#b + .track') == pg.evaluate(bg, '#sel')            # on: filled brass
         assert pg.evaluate(bg, '#a + .track') == pg.evaluate(bg, '#pg')             # off: the dark slot
         knob = "(s) => getComputedStyle(document.querySelector(s), '::after').left"
         assert pg.evaluate(knob, '#a + .track') == '4px' and pg.evaluate(knob, '#b + .track') == '18px'
@@ -280,13 +282,12 @@ def test_touch_words_say_tap(browser, tmp_path):
     from builders.tables_pages import _toolbar
     body = (_toolbar('Hero…') + '<p><a class="mark hidden" href="#build" '
             'data-tooltip="Not in patch notes — in the game files of build 6790 · click to open that build"></a></p>')
-    # a tablet: a phone hides the legend's second half altogether
     tablet = {'viewport': {'width': 820, 'height': 1180}, 'is_mobile': True, 'has_touch': True}
     for args, word in ((DESK, 'hover'), (tablet, 'tap')):
         ctx, pg, errors = _open(browser, tmp_path, body, args)
         try:
-            tail = pg.evaluate("document.querySelector('.lg-tail').innerText").strip().lower()
-            assert tail.startswith(f'· {word} a value'), tail
+            legend = pg.evaluate("document.querySelector('.legend-hist').innerText").strip().lower()
+            assert legend == 'changed within 45 days', legend            # no "hover a value" tail (owner 2026-12-23)
             if word == 'tap':
                 pg.tap('a.mark')
                 assert 'tap again to open that build' in pg.locator('.tip.on').inner_text()
@@ -316,3 +317,40 @@ def test_the_dimmest_text_reads_on_every_panel():
     for bg in ('bg-page', 'bg-panel', 'bg-panel-2', 'bg-panel-3'):
         assert (dimmer + 0.05) / (_lum(_token(bg)) + 0.05) >= 4.5, bg
     assert dimmer < _lum(_token('text-dim'))                            # still quieter than the dim text
+
+
+# ---------- 9. the shell of the 2026-12-23 redesign ----------
+
+def test_a_sections_strip_reaches_the_edges_without_widening_the_page(browser, tmp_path):
+    from builders.common import section_tabs
+    for size in (DESK, PHONE):
+        ctx, pg, errors = _open(browser, tmp_path, '<h1 class="vh">Heroes</h1>' + section_tabs('heroes', 'stats'), size)
+        try:
+            assert pg.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+            strip, nav = _rect(pg, '.sec-tabs'), _rect(pg, '.top-nav')
+            assert abs(strip['top'] - nav['bottom']) <= 1 and strip['left'] == 20, (strip, nav)
+            brass = pg.evaluate("[...document.querySelectorAll('.sec-tab')].map(a => getComputedStyle(a).color)")
+            assert brass[1] != brass[0] == brass[2] and not errors
+        finally:
+            ctx.close()
+
+
+def test_a_search_leaves_only_the_roles_with_a_hit(browser, tmp_path):
+    """Searching a hero on a phone left him under the other roles' tables, off the screen."""
+    from builders.heroes_grid import heroes_grid_html
+    live = [{'file': 'heroes.vdata', 'id': f'hero_{n.lower()}', 'name': n, 'state': 'EHeroDevState_Release'} for n in ('Ivy', 'Haze')]
+    rows = {'hero_ivy': {'type': 'Healer', 'values': {'hp': 1, 'dps': 1, 'move': 1}},
+            'hero_haze': {'type': 'Assassin', 'values': {'hp': 1, 'dps': 1, 'move': 1}}}
+    body = '<div class="toolbar"><input type="search" data-search-target=".hgcard"></div>' + heroes_grid_html(live, [], rows, '../')
+    ctx, pg, errors = _open(browser, tmp_path, body, PHONE)
+    try:
+        shown = "[...document.querySelectorAll('.hrole h2, .hr-stats')].filter(e => e.offsetParent).map(e => e.tagName + e.innerText.slice(0, 4))"
+        assert len(pg.evaluate(shown)) == 4
+        pg.fill('input[type=search]', 'haz')
+        pg.wait_for_timeout(200)
+        assert pg.evaluate(shown) == ['H2Assa']                 # the one role, without its table
+        pg.fill('input[type=search]', '')
+        pg.wait_for_timeout(200)
+        assert len(pg.evaluate(shown)) == 4 and not errors
+    finally:
+        ctx.close()

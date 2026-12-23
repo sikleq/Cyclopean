@@ -1,5 +1,6 @@
 """Stats tables: the hero / unit column functions against values from the original sheet, and the table pages
 (builders/tables_pages.py)."""
+import json
 import re
 
 from pipeline.hero_table import evaluate
@@ -28,6 +29,37 @@ def test_abrams_like_single_bullet_reload_matches_sheet():
     assert round(v['bullet_dmg_max'], 3) == round(4.05 + 0.226286 * 14, 3)   # 14 boons, as in the sheet
     assert round(v['dps'], 2) == round(4.05 * 9 / 0.6, 2)
     assert v['hp'] == 570
+
+
+def test_a_headshot_counts_the_shooters_own_scale():
+    """The column read the gun alone, 1.65 for all: Drifter's own scale 0.55 makes it 1.3575 (mechanics base,
+    crit_headshot F8 / F14), and a gun that cannot crit has no headshot number (F28 / F33: Paige)."""
+    from pipeline.hero_table import evaluate_alt
+    gun = {'m_flBulletDamage': 10, 'm_flCycleTime': 0.2, 'm_flCritBonusStart': 1.65}
+    for scale, want in ((0.55, 1.3575), (0.6, 1.39), (0.7, 1.455), (0.75, 1.4875), (0.8, 1.52), (1.0, 1.65)):
+        assert evaluate(*_hero(gun, ECritDamageBonusScale=scale))['headshot'] == want
+    assert evaluate(*_hero(gun))['headshot'] == 1.65                               # no such stat before build 5247
+    assert evaluate(*_hero({**gun, 'm_bCanCrit': True}))['headshot'] == 1.65
+    assert evaluate(*_hero({**gun, 'm_bCanCrit': False}))['headshot'] is None
+    assert evaluate(*_hero({'m_flBulletDamage': 10}))['headshot'] is None
+    hero, abilities = _hero(gun, ECritDamageBonusScale=0.8)
+    hero['m_mapBoundAbilities']['ESlot_Weapon_Secondary'] = 'alt'
+    abilities['alt'] = {'m_WeaponInfo': gun}
+    assert evaluate_alt(hero, abilities)['headshot'] == 1.52                       # the scale is the hero's
+
+
+def test_the_built_table_has_every_heros_own_headshot():
+    import json
+    from pathlib import Path
+    from builders.tables_pages import _fmt
+    t = json.loads((Path(__file__).resolve().parent.parent / 'data/tables/heroes.json').read_text('utf-8'))
+    digits = next(c['digits'] for c in t['columns'] if c['key'] == 'headshot')
+    rows = {h['name']: h for h in t['heroes']}
+    shown = {n: _fmt(rows[n]['values']['headshot'], digits) for n in ('Haze', 'Drifter', 'Celeste', 'The Doorman')}
+    assert shown == {'Haze': '1.65', 'Drifter': '1.3575', 'Celeste': '1.4875', 'The Doorman': '1.455'}
+    assert rows['Paige']['values']['headshot'] is None and rows['Viscous']['alt']['values']['headshot'] is None
+    # The Doorman's own nerfs are in the history beside the gun's
+    assert [round(s[3], 4) for s in rows['The Doorman']['history']['headshot']] == [1.8, 1.6, 1.4875, 1.455]
 
 
 def test_the_alt_fire_has_its_own_gun_numbers():
@@ -276,13 +308,19 @@ def test_unit_columns_follow_field_moves():
 
 
 def test_hero_table_layout_keeps_every_column_and_hides_details():
+    from builders.stat_heads import DETAIL_GROUPS
     from builders.tables_pages import DETAILS, HERO_LAYOUT, laid_out
     cols = [{'key': 'dps', 'label': 'DPS', 'group': 'Damage'}, {'key': 'spread', 'label': 'Spread', 'group': 'Damage'},
             {'key': 'brand_new', 'label': 'Brand new stat', 'group': 'Damage'}]
     out = laid_out(cols, HERO_LAYOUT)
     assert [c['key'] for c in out] == ['dps', 'spread', 'brand_new']          # nothing dropped, details last
-    assert out[0]['group'] == 'Weapon' and out[1]['group'] == DETAILS and out[2]['group'] == DETAILS
-    assert all(len(short) <= 13 for _, entries in HERO_LAYOUT for _, short in entries)   # one-line headers
+    assert out[0]['group'] == 'Weapon' and out[1]['group'] == 'Spread' and out[2]['group'] == DETAILS
+    assert {'Spread', DETAILS} <= DETAIL_GROUPS
+    # one line in the main view, at most two short ones in Details
+    for group, entries in HERO_LAYOUT:
+        for _, short in entries:
+            assert len(short) <= 13 if group not in DETAIL_GROUPS else all(len(w) <= 10 for w in short.split('|'))
+            assert short.count('|') <= (group in DETAIL_GROUPS), short
 
 
 def test_a_hero_stats_column_nobody_has_today_waits_under_details(monkeypatch):
@@ -454,8 +492,8 @@ def test_table_bar_scrolls_away_and_its_legend_wraps():
     from builders.tables_pages import _toolbar
     bar = _toolbar('Item…', heat_on=True)
     assert 'class="toolbar tbl-bar"' in bar and 'data-heatmap checked' in bar
-    assert ('<span class="lg-tail"> · <span class="lg-hover">hover</span><span class="lg-tap">tap</span>'
-            ' a value for its history</span>') in bar
+    # what the corner notch means and no more (owner 2026-12-23)
+    assert '<span class="chip legend-hist">changed within 45 days</span>' in bar and 'hover' not in bar
     assert 'data-heatmap checked' not in _toolbar('Hero…')
     css = site_css()
     # static on a phone or a short window; a desktop keeps it under the site bar (tests/test_vis_layout.py)
@@ -464,3 +502,216 @@ def test_table_bar_scrolls_away_and_its_legend_wraps():
     assert '.chip.legend-hist { white-space: normal; max-width: 100%; }' in css
     # a unit without art: the glyph gets the icon's fixed box (Shrine's grew to a 300x210 picture)
     assert 'table.stats td.name img, table.stats td.name .glyph { flex: none; width: 22px; height: 22px;' in css
+
+
+# ---- Hero Stats, owner 2026-12-23: every header says its field, growth with Spirit, no eye on an arrival -----------
+
+
+def _heroes():
+    from builders.tables_pages import heroes_data
+    t = heroes_data()
+    return t, {h['name']: h for h in t['heroes']}
+
+
+def test_every_hero_stats_header_names_its_field():
+    """"In every column header say what this field is called in the files, and the full name if you shorten it"."""
+    from builders.stat_heads import DETAILS, HEADS
+    from builders.tables_pages import hero_columns, heroes_table
+    t, _ = _heroes()
+    cols = hero_columns(t)
+    assert [c['key'] for c in cols if not c['field']] == []
+    raw = re.compile(r'm_[A-Za-z]+|E[A-Z][A-Za-z]+|MODIFIER_VALUE_[A-Z_]+')
+    assert [c['key'] for c in cols if not raw.search(c['field'])] == []
+    head = heroes_table().split('<thead>')[1].split('</thead>')[0]
+    assert head.count(' data-field="') == len(cols) and head.count('<th data-col=') == len(cols)
+    assert 'data-tooltip="Full-Spin Fire Interval (s)" data-field="m_flMaxSpinCycleTime"' in head
+    assert '>Full spin<br>interval</th>' in head
+    # each group stands once, or its header folds the wrong columns
+    groups = [c['group'] for c in cols]
+    assert len({g for g in groups}) == sum(1 for a, b in zip([None, *groups], groups) if a != b)
+    # a line of the table that no column answers to is a typo or a field the files dropped for good
+    assert set(HEADS) <= {c['key'] for c in cols} and DETAILS not in groups
+
+
+def test_a_files_column_that_says_nothing_is_left_out_until_a_build_moves_it():
+    from builders.stat_heads import is_constant
+    same = [{'values': {'g.m_x': 0.5}, 'history': {}}, {'values': {'g.m_x': 0.5}, 'history': {}}]
+    assert is_constant('g.m_x', same) and not is_constant('hp', same)
+    assert not is_constant('g.m_x', [same[0], {'values': {'g.m_x': 0.5}, 'history': {'g.m_x': [[1, 'd', 0.4, 0.5]]}}])
+    # an absent flag is not the "yes" of the others; an absent number is the 0 the others write
+    assert not is_constant('g.m_x', [{'values': {'g.m_x': 1.0}}, {'values': {}}])
+    assert is_constant('g.m_x', [{'values': {'g.m_x': 0.0}}, {'values': {}}])
+
+
+def test_the_starting_stats_few_heroes_have_are_columns():
+    """Four stats some heroes start with had no column at all (heroes.vdata, build 6947)."""
+    t, rows = _heroes()
+    main = {c['key'] for c in t['columns']}
+    for name, key, want in (('Rem', 'melee_resist', -5), ('Mina', 'debuff_resist', -8), ('Graves', 'bullet_lifesteal', 8),
+                            ('Rat King', 'spirit_ls_eff', 75), ('Rat King', 'bullet_ls_eff', 75), ('Haze', 'spirit_ls_eff', 100)):
+        assert key in main and rows[name]['values'][key] == want, (name, key)
+    assert rows['Haze']['values']['melee_resist'] is None
+    # the scales were not in the files before build 5554: every hero had them whole, that is no "added" step
+    assert 'spirit_ls_eff' not in rows['Haze']['history'] and [s[2:4] for s in rows['Rat King']['history']['spirit_ls_eff']]
+
+
+def test_what_spirit_adds_stands_in_the_stats_own_cell():
+    """Owner 2026-12-23: Venator's resists grow with Spirit (the game's panel: 0% and a purple × 0.122), the table had a
+    dash in both cells. Every m_mapScalingStats entry of every hero is somewhere in the table."""
+    from builders.tables_pages import heroes_table
+    t, rows = _heroes()
+    html = heroes_table()
+
+    def cell(slug: str, key: str) -> str:
+        tr = next(r for r in html.split('<tr') if f'heroes/{slug}.html"' in r)
+        return re.search(rf'<td class="([^"]*)" data-col="{key}" data-sort="([^"]*)"[^>]*(?:\'[^\']*\'[^>]*)*>(.*?)</td>', tr).groups()
+    for key in ('bullet_resist', 'spirit_resist'):
+        cls, sort, text = cell('priest', key)
+        assert text == '0<span class="grow">.122</span>' and sort == '0.0' and 'g-details' not in cls
+    assert cell('frank', 'hp_regen')[2] == '1.5<span class="grow">.08</span>'
+    assert cell('warden', 'bps')[2].endswith('>.008</span>') and cell('warden', 'fire_rate')[2] == '0<span class="grow">.21</span>'
+    # Fire Rate stood in Details as "Bonus": the owner could not find it (2026-12-23)
+    assert 'g-details' not in cell('warden', 'fire_rate')[0] and '>Fire rate' in html
+    # a hero whose files give no such stat keeps the dash
+    assert cell('haze', 'spirit_resist')[2] == '<span class="dash">—</span>'
+    from pipeline.hero_table import COLUMNS
+    col_of = {c.scaling_stat: c.key for c in COLUMNS if c.scaling_stat}
+    n = 0
+    for h in t['heroes']:
+        for stat, scale in h['scaling'].items():
+            assert f'>{scale:.3g}</span>'.replace('>0.', '>.') in cell(h['id'].removeprefix('hero_'), col_of[stat])[2], (h['name'], stat)
+            n += 1
+    assert n >= 13 and rows['Venator']['values']['spirit_resist'] == 0
+
+
+def test_the_growth_has_its_own_history():
+    from pipeline.hero_table import spirit_growth
+    _, rows = _heroes()
+    steps = rows['Grey Talon']['grow']['move']['history']
+    assert [s[2:4] for s in steps][-1] == [0.014, 0.0084] and steps[-1][4] == 'nerf'
+    assert [None, 0.04] in [s[2:4] for s in steps] and [0.04, None] in [s[2:4] for s in steps]      # gone and back in 2024
+    # a stat the hero no longer raises keeps its steps; the reload's scale reads as a percent, not as seconds
+    assert rows['Warden']['grow']['reload'] == {'now': None, 'history': [[4375, '2024-07-11', '-0.65%', None, 'changed']]}
+    # only what Spirit Power raises: Vindicta's reload grew with weapon power in 2024, Paradox had a bare number
+    hero = {'m_mapScalingStats': {'EReloadSpeed': {'eScalingStat': 'EWeaponPower', 'flScale': -0.0065}, 'EMaxMoveSpeed': 6.5,
+                                  'EClipSize': {'eScalingStat': 'ETechPower', 'flScale': 0.5}}}
+    assert spirit_growth(hero) == {'s.EClipSize': 0.5}
+
+
+def test_no_eye_on_a_heros_arrival_and_one_on_what_came_later():
+    """Owner 2026-12-23: "if a hero was only just added, its stats were obviously just added too: do not mark them"."""
+    _, rows = _heroes()
+
+    def eyes(name: str, key: str) -> dict:
+        return {s[0]: len(s) > 5 for s in rows[name]['history'][key]}
+    # a stand-in's 780 health becoming Rat King's own 800 at its release; Billy's vote-time numbers and release
+    assert rows['Rat King']['released'][0] == 6736 and eyes('Rat King', 'hp')[6736] is False
+    assert rows['Billy']['released'][0] == 5789 and not any(v for b, v in eyes('Billy', 'bullet_dmg').items() if b <= 5789)
+    assert not any(len(s) > 5 for h in rows.values() for k in h['history'] for s in h['history'][k] if s[0] <= h['released'][0])
+    # Drifter's bullet a day after his release, in the same patch: a real change the notes left out
+    assert rows['Drifter']['released'][0] == 5852 and eyes('Drifter', 'bullet_dmg')[5869] is True
+    # The Doorman's hidden headshot nerf was the hero's scale, not the gun's number
+    assert eyes('The Doorman', 'headshot')[6627] is True and eyes('The Doorman', 'headshot')[5958] is False
+
+
+def test_when_a_hero_is_out():
+    from pipeline.hero_table import is_out
+    assert is_out({'m_eHeroDevelopmentState': 'EHeroDevState_Release', 'm_bInDevelopment': True})       # Baba, Violet
+    assert not is_out({'m_eHeroDevelopmentState': 'EHeroDevState_PreRelease'})
+    assert is_out({'m_bDisabled': False}) and not is_out({'m_bDisabled': 'true'})
+    assert not is_out({'m_bDisabled': False, 'm_bPrereleaseOnly': True})
+    assert not is_out({'m_bInDevelopment': True}) and is_out({'m_bInDevelopment': True, 'm_bAvailableInHeroLabs': True})
+
+
+def test_a_number_the_files_dropped_is_gone_from_the_table():
+    """92 cells kept the last value of a field the newest files no longer hold (Haze's 800 first segment)."""
+    from pipeline.hero_table import MISSING, with_gone
+    seen = {'g.m_x', 'h.EY', 's.EZ'}
+    assert with_gone({'h.EY': 1.0}, seen, False) == {'h.EY': 1.0, 'g.m_x': None, 's.EZ': None}
+    assert with_gone({'h.EY': 1.0}, seen, True)['g.m_x'] == MISSING           # the gun itself is cut or borrowed
+    _, rows = _heroes()
+    assert rows['Haze']['values']['g.m_flBulletFirstSegmentMinLength'] is None
+    assert rows['Graves']['values']['h.EBuildUpRate'] is None
+
+
+def test_flags_and_shares_read_as_on_the_change_rows():
+    from builders.tables_pages import _shown, as_read
+    cols = [{'key': 'g.m_bCanZoom', 'kind': 'flag', 'digits': 3}, {'key': 'g.p', 'kind': 'share', 'digits': 3}]
+    row = as_read({'values': {'g.m_bCanZoom': 0.0, 'g.p': 0.75}, 'history': {
+        'g.m_bCanZoom': [[1, 'd', 1.0, 0.0, 'changed']], 'g.p': [[1, 'd', 0.55, 0.75, 'buff', 1]]}}, cols)
+    assert _shown(row['values']['g.m_bCanZoom'], cols[0]) == 'no' and row['values']['g.p'] == 75
+    assert row['history'] == {'g.m_bCanZoom': [[1, 'd', 'yes', 'no', 'changed']], 'g.p': [[1, 'd', 55.0, 75.0, 'buff', 1]]}
+    assert _shown(None, cols[0]) == '<span class="dash">—</span>'
+
+
+def test_two_growths_do_not_answer_for_each_other(monkeypatch):
+    """Both paths end in flScale: Grey Talon's hidden bullet nerf (5554) put the eye on his move speed's growth too."""
+    from builders import stat_eyes
+    from tests.helpers import ch
+    rows = (ch(path='m_mapScalingStats.EBulletDamage.flScale', old_s='0.12', new_s='0.07'),
+            ch(path='m_mapScalingStats.EMaxMoveSpeed.flScale', old_s='0.02', new_s='0.01', status='documented'))
+    monkeypatch.setattr(stat_eyes, '_rows_by_build', lambda: {('heroes.vdata:h', 9): rows})
+    assert stat_eyes.step_hidden(['heroes.vdata:h'], 9, 'm_mapScalingStats.EBulletDamage.flScale', 0.12, 0.07)
+    assert not stat_eyes.step_hidden(['heroes.vdata:h'], 9, 'm_mapScalingStats.EMaxMoveSpeed.flScale', 0.02, 0.01)
+    # a column moved by two fields: either one's row speaks
+    both = ('m_WeaponInfo.m_flCritBonusStart', 'm_mapScalingStats.EBulletDamage.flScale')
+    assert stat_eyes.step_hidden(['heroes.vdata:h'], 9, both, 1.6, 1.5)
+
+
+def test_a_number_is_not_rounded_twice():
+    """Warden's 0.190476 stamina a second was kept as 0.1905 and then shown as 0.191."""
+    from builders.tables_pages import _fmt
+    from pipeline.hero_table import _round
+    assert _fmt(_round(0.190476, 3), 3) == '0.19'
+    assert _fmt(_heroes()[1]['Warden']['values']['stamina_regen'], 3) == '0.19'
+
+
+def test_the_tail_of_a_float_is_no_change():
+    """Kept to one more digit, 16 numbers "changed" from 4.749 to 4.74901, two of them with the hidden eye."""
+    from types import SimpleNamespace
+    from pipeline.hero_table import _add_point, history_changes
+    series = {}
+    for n, v in enumerate((4.749, 4.74901, 4.8, None, 4.8)):
+        _add_point(series, {'x': v}, SimpleNamespace(build=n, date='2026-01-01'))
+    assert history_changes(series['x']) == [[2, '2026-01-01', 4.749, 4.8], [3, '2026-01-01', 4.8, None], [4, '2026-01-01', None, 4.8]]
+    # the smallest real steps, a growth's, stay: 0.0088 -> 0.0084
+    assert history_changes([[1, 'd', 0.0088], [2, 'd', 0.0084]]) == [[2, 'd', 0.0088, 0.0084]]
+
+
+# ---- nothing the files hold is left out in silence (owner 2026-12-23: "why was it not there, what else is missing?") ----
+
+# a number two heroes differ in that no column shows, and why
+NOT_A_COLUMN = {
+    'ECritDamageBonusScale': 'inside Headshot', 'EAirDashDuration': 'Air dash', 'EGroundDashDuration': 'Dash',
+    'm_flBulletSpeed': 'Speed', 'm_BulletSpeedCurve': 'Speed', 'm_reloadDuration': 'Reload', 'm_bReloadSingleBullets': 'Reload',
+    'm_flReloadSingleBulletsInitialDelay': 'Reload', 'm_flIntraBurstCycleTime': 'Burst gap',
+    'm_iAmmoConsumedPerShot': 'one everywhere; an alternate fire has its column',
+    'm_flBulletGravityScaleOverDistance': 'a curve: Gravity curve says yes', 'm_flBulletSpeedScaleOverDistance': 'a curve: Speed curve says yes',
+    'm_ShootSpreadPenaltyPerShotNormalization': 'a rule, not a number', 'm_NpcAimingSpread': 'bots', 'm_nRecoilSeed': 'a random seed',
+    'm_vecScatterOffsets': 'pellet positions', 'm_vecOriginOffsets': 'pellet positions', 'm_mapImpactEffects': 'effects',
+}
+
+
+def test_every_number_two_heroes_differ_in_has_a_column():
+    import pytest
+    from builders.stat_heads import HEADS
+    from builders.tables_pages import hero_columns
+    from pipeline import cache, tracker
+    from pipeline.hero_panels import COLUMN, _NOT_A_STAT
+    from pipeline.hero_table import COLUMN_FIELDS, WATCH, weapon_info
+    if not tracker.TRACKER.exists():
+        pytest.skip('no tracker clone')
+    t, _ = _heroes()
+    commit = tracker.head_build().commit
+    heroes, abilities = (cache.vdata_blob(tracker.blob_id(commit, f)) for f in WATCH)
+    shown = {c['key'] for c in hero_columns(t)}
+    have = {k.split('.')[1] for k in shown if k[1:2] == '.'} | {s for s, k in COLUMN.items() if k in shown} | COLUMN_FIELDS
+    missing = []
+    for part in ('m_mapStartingStats', 'm_mapStandardLevelUpUpgrades', 'gun'):
+        rows = [weapon_info(heroes[h['id']], abilities) if part == 'gun' else heroes[h['id']].get(part) or {} for h in t['heroes']]
+        for field in sorted({k for r in rows for k in r}):
+            said = {json.dumps(r[field], sort_keys=True).replace('.0', '') for r in rows if field in r and not isinstance(r[field], str)}
+            if len(said) > 1 and field not in have and field not in NOT_A_COLUMN and not _NOT_A_STAT.search(field):
+                missing.append((part, field, sorted(said)[:4]))
+    assert not missing, missing
+    assert {'alt_dmg_lvl', 'tunnels', 'a.dps', 'g.m_AimingShootSpreadPenalty', 'g.m_VerticallRecoil.most'} <= shown <= shown | set(HEADS)

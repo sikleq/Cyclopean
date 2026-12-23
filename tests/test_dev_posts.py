@@ -145,7 +145,7 @@ def test_the_filters_hide_posts_threads_and_days(browser):
         page.click('[data-dv-fix="fixed"]')
         assert count() == '1 post in 1 thread'
         assert page.locator('.dv-band:not(.hidden-el)').count() == 1
-        assert page.locator('#d-2026-12-05 .dv-n').inner_text() == '1 thread, 1 post'
+        assert page.locator('#d-2026-12-05 .dv-n').inner_text().lower() == '1 thread, 1 post'
         page.click('[data-dv-fix=""]')
         page.select_option('[data-dv-author]', 'JasperP')
         assert count() == '1 post in 1 thread'

@@ -189,7 +189,13 @@
     var bar = document.querySelector('.hist-bar');
     if (!bar) return;
     // the bar is sticky on a desktop (styles.css): its height lets a jump to a band land below it
+    // a hero's filter is a column of its own (.rail): nothing of it lies over the history
+    var rail = bar.classList.contains('rail');
     function barHeight() {
+      if (rail) {
+        var nav = document.querySelector('header.top-nav, .top-nav');
+        return nav && getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0;
+      }
       var stuck = getComputedStyle(bar).position === 'sticky';
       document.documentElement.style.setProperty('--hist-bar-h', (stuck ? bar.offsetHeight : 0) + 'px');
       return stuck ? bar.getBoundingClientRect().bottom : 0;
@@ -253,6 +259,7 @@
       var id;
       try { id = decodeURIComponent(location.hash.slice(4)); } catch (e) { return; }
       // the chip that holds this id (one chip may stand for namesakes: "id1 id2")
+      showTab();
       var chip = Array.prototype.filter.call(bar.querySelectorAll('[data-f-ab]'), function (b) {
         return b.getAttribute('data-f-ab').split(' ').indexOf(id) >= 0;
       })[0];
@@ -271,11 +278,19 @@
       apply();
       box.scrollIntoView({ block: 'start' });
     }
+    // a hero's history is one of its tabs (scripts.js tabs): a filter and a link into it open that tab first
+    function showTab() { if (window.__openTab) window.__openTab(box); }
     fromHash();
     window.addEventListener('hashchange', fromHash);
+    // the same "History" link twice: the address does not change, the tab may have
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('a[href^="#ab-"]');
+      if (a && !ev.defaultPrevented && a.getAttribute('href') === location.hash) fromHash();
+    });
     bar.addEventListener('click', function (ev) {
       var btn = ev.target.closest('button');
       if (!btn) return;
+      showTab();
       var tag = btn.getAttribute('data-f-tag'), area = btn.getAttribute('data-f-area'), ab = btn.getAttribute('data-f-ab');
       if (tag) {
         var i = state.tags.indexOf(tag);
@@ -350,6 +365,7 @@
       try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
       var el = document.getElementById(id);
       if (!el) return;
+      if (window.__openTab) window.__openTab(el);      // before reveal: a band in a closed tab is not a filtered one
       if (el.tagName === 'DETAILS') {
         reveal(el);
         if (window.__histStamp) window.__histStamp(el);

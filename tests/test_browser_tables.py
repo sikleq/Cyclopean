@@ -115,6 +115,20 @@ def test_history_tip_takes_the_steps_own_direction(browser):
     assert page.evaluate("() => document.querySelector('.hist-tip .t-overall span').className") == 'dir-buff'
 
 
+def test_history_tips_two_lists_share_their_columns_and_lines(browser):
+    """Owner 2026-12-23 (Seven's Move Speed): the Spirit list had columns of its own, and a removed value without a %
+    drew its last line higher than the row's."""
+    page, _ = _open(browser, '<span class="fx has-hist" data-pol="1" data-digits="2" data-title="T" '
+                             'data-hist=\'[[1,"2025-12-16",6.8,6.7]]\' '
+                             'data-grow=\'[[2,"2025-12-16",0.0234,0.012],[3,"2026-03-06",0.012,null]]\'>x</span>')
+    page.hover('.fx')
+    rows = page.evaluate("""() => [...document.querySelectorAll('.hist-tip li')].map(li => [...li.children].map(c => {
+      const r = c.getBoundingClientRect(); return [r.left, r.right, r.bottom].map(v => Math.round(v * 10) / 10); }))""")
+    assert len(rows) == 3 and all(len({c[2] for c in r}) == 1 for r in rows), rows          # one bottom line per row
+    assert all([c[:2] for c in r] == [c[:2] for c in rows[0]] for r in rows), rows          # one set of columns
+    assert page.locator('.hist-tip li .tag.del').count() == 1
+
+
 def test_history_tip_reads_penalties_by_size_and_names_added_and_removed(browser):
     """Review 2026-10-05: "Sharpshooter Move Speed -0.5 → -1 -100.0%" (it is twice the penalty: +100%), and "—"
     for a value that went read as no value."""
@@ -123,7 +137,8 @@ def test_history_tip_reads_penalties_by_size_and_names_added_and_removed(browser
     page.hover('.fx')
     text = page.locator('.hist-tip').inner_text()
     assert '+100.0%' in text and '-100.0%' not in text
-    assert 'added' in text and 'removed' in text
+    tags = page.evaluate("() => [...document.querySelectorAll('.hist-tip li .tag')].map(t => t.className + ' ' + t.textContent)")
+    assert tags == ['tag del DEL', 'tag new NEW']
     # the "Overall" line reads the same way as its steps (it said −100% over steps of +50% and +33%)
     page, _ = _open(browser, '<span class="fx has-hist" data-pol="1" data-digits="2" data-title="T" '
                              'data-hist=\'[[1,"2026-01-01",-0.5,-0.75],[2,"2026-02-01",-0.75,-1]]\'>x</span>')

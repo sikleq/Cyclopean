@@ -4,7 +4,7 @@ Heroes (heroes/shared.html); since the Game section (coverage audit 2026-10-05) 
 system (builders/game_pages.py), and the old address points there, keeping a #p-<patch> or #ab-<id> anchor."""
 from __future__ import annotations
 
-from .common import display_name, esc, pretty_id
+from .common import display_name, pretty_id
 
 HREF = 'shared.html'                    # the old page, under heroes/: now a redirect
 GAME_SYSTEM = 'combat'                  # game_systems: "Movement & combat"
@@ -36,6 +36,3 @@ def redirect() -> str:
     return redirect_page(game_href(), TITLE)
 
 
-def index_link() -> str:
-    """Their way in from the Heroes index (a button in its toolbar)."""
-    return f'<span class="sep"></span><a class="px-btn" href="{esc(game_href())}">{esc(TITLE)}</a>'

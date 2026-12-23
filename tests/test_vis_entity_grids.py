@@ -44,23 +44,24 @@ def _hero_html(monkeypatch, weapon_rest: int = 14, skin: bool = False) -> str:
 # ---- 2. the patch strip in the head ------------------------------------------------------------------------------
 
 
-def test_the_patch_strip_sits_in_the_head_with_its_label(browser, tmp_path, monkeypatch):
-    """Two or three tiles alone under the portrait read as leftovers (Violet, Deadman Danny, Ablative Coat)."""
+def test_the_patch_strip_sits_in_the_head_under_its_curve(browser, tmp_path, monkeypatch):
+    """Two or three tiles alone under the portrait read as leftovers (Violet, Deadman Danny, Ablative Coat); a hero's have
+    the curve over them since 2026-12-23 and need no label."""
     html = _hero_html(monkeypatch)
-    head = html.split('<div class="hero-head">')[1].split('<section class="now-open">')[0]
-    assert '<div class="head-strip"><span class="hs-l">Patches</span><div class="patch-strip">' in head
+    head = html.split('<div class="hero-head">')[1].split('<aside class="ep-filter')[0]
+    assert '<div class="head-strip"><div class="patch-strip curve"><svg class="crv"' in head
     for width, phone in ((1440, False), (390, True)):
         ctx, pg, errors = _open(browser, tmp_path, html, width, 844, phone)
         try:
             pic, name, strip = _box(pg, '.hero-head .portrait'), _box(pg, '.hero-head h1'), _box(pg, '.head-strip')
-            label = _box(pg, '.head-strip .hs-l')
+            curve = _box(pg, '.crv')
             assert strip['t'] > name['b']                                      # under the name
             if phone:
                 assert abs(strip['l'] - pic['l']) <= 2 and strip['t'] >= pic['b']   # the head's whole width (frame: 2px)
             else:
-                assert abs(strip['l'] - name['l']) < 2 and strip['b'] < pic['b']    # beside the portrait
+                assert abs(strip['l'] - name['l']) < 2 and strip['t'] < pic['b']    # beside the portrait
             tile = _box(pg, '.head-strip .ps-tile')
-            assert label['r'] < tile['l'] and label['b'] > tile['t'] and label['t'] < tile['b']    # on its line
+            assert curve['b'] <= tile['t'] and curve['h'] > 80                 # the curve right over the tiles
             assert _no_side_scroll(pg) and not errors
         finally:
             ctx.close()

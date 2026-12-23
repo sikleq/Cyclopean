@@ -1,0 +1,18 @@
+/* ---------- 01. Tokens: pictures drawn in CSS (masks, the backdrop) ---------- */
+:root {
+  /* a sortable header's hint and the sorted one's direction (pixel_icons.SORT_ART) */
+  --mask-sort: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M4 1h2v1h-2zM3 2h4v1h-4zM2 3h6v1h-6zM2 6h6v1h-6zM3 7h4v1h-4zM4 8h2v1h-2z'/%3E%3C/svg%3E");
+  --mask-sort-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 3h8v1h-8zM2 4h6v1h-6zM3 5h4v1h-4zM4 6h2v1h-2z'/%3E%3C/svg%3E");
+  --mask-sort-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M4 3h2v1h-2zM3 4h4v1h-4zM2 5h6v1h-6zM1 6h8v1h-8z'/%3E%3C/svg%3E");
+  /* a wide table's "more columns this way" arrow, the sort arrows' pixel triangle turned right (.table-fade::before) */
+  --mask-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h1v1h-1zM3 2h2v1h-2zM3 3h3v1h-3zM3 4h4v2h-4zM3 6h3v1h-3zM3 7h2v1h-2zM3 8h1v1h-1z'/%3E%3C/svg%3E");
+
+  /* the eye as a mask (the strip tiles draw it in --eye; an inline SVG per tile cost 13 KB a page) */
+  --mask-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M5 2h6v1h-6zM3 3h10v1h-10zM2 4h4v1h-4zM10 4h4v1h-4zM1 5h3v1h-3zM6 5h4v1h-4zM12 5h3v1h-3zM0 6h3v1h-3zM5 6h2v1h-2zM9 6h2v1h-2zM13 6h3v1h-3zM0 7h2v1h-2zM5 7h1v1h-1zM8 7h3v1h-3zM14 7h2v1h-2zM0 8h2v1h-2zM5 8h6v1h-6zM14 8h2v1h-2zM0 9h3v1h-3zM5 9h6v1h-6zM13 9h3v1h-3zM1 10h3v1h-3zM6 10h4v1h-4zM12 10h3v1h-3zM2 11h4v1h-4zM10 11h4v1h-4zM3 12h10v1h-10zM5 13h6v1h-6z'/%3E%3C/svg%3E");
+  /* the eye drawn 1:1 at 10px for a 12px trail square (pixel_icons.EYE_SMALL) */
+  --mask-eye-sm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M3 2h4v1h-4zM1 3h2v1h-2zM7 3h2v1h-2zM0 4h2v1h-2zM3 4h4v1h-4zM8 4h2v1h-2zM0 5h2v1h-2zM3 5h4v1h-4zM8 5h2v1h-2zM1 6h2v1h-2zM7 6h2v1h-2zM3 7h4v1h-4z'/%3E%3C/svg%3E");
+
+  /* the page's backdrop: art-deco rays from the top and the night city's roofs, barely there */
+  --city: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMax slice'%3E%3Cg stroke='%237fb8a4' stroke-opacity='.055' fill='none'%3E%3Cpath d='M800-60L-1500 1000M800-60L-1265 1000M800-60L-1030 1000M800-60L-795 1000M800-60L-560 1000M800-60L-325 1000M800-60L-90 1000M800-60L145 1000M800-60L380 1000M800-60L615 1000M800-60L850 1000M800-60L1085 1000M800-60L1320 1000M800-60L1555 1000M800-60L1790 1000M800-60L2025 1000M800-60L2260 1000M800-60L2495 1000M800-60L2730 1000M800-60L2965 1000'/%3E%3Ccircle cx='800' cy='-60' r='420'/%3E%3Ccircle cx='800' cy='-60' r='436'/%3E%3Ccircle cx='800' cy='-60' r='780'/%3E%3Ccircle cx='800' cy='-60' r='796'/%3E%3C/g%3E%3Cpath d='M0 1000V910h50V850h50V940h50V790h50V880h50V740h50V920h50V830h50V890h50V670h50V860h50V930h50V770h50V905h50V820h50V710h50V880h50V940h50V800h50V850h50V620h50V870h50V915h50V780h50V840h50V925h50V750h50V885h50V810h50V935h50V860h50V900h50V1000z' fill='%23050a09' fill-opacity='.62'/%3E%3C/svg%3E");
+}
+

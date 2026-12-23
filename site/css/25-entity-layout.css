@@ -1,0 +1,147 @@
+/* ---------- 25. A hero's page in three columns (builders/hero_page.py; the redesign of 2026-12-23) ----------
+   the main numbers now | the head with its curve, the tabs, the open tab | the filter. The side columns stick under the
+   site bar. Up to 1180px the numbers stand over the Stats tab only, up to 860px (a phone) everything is one column and
+   the filter shows with the history alone */
+.ep { display: grid; grid-template-columns: var(--side-now) minmax(0, 1fr) var(--side-filter); gap: 0 var(--sp-20); align-items: start;
+  grid-template-areas: "now head filter" "now tabs filter" "now body filter"; grid-template-rows: auto auto 1fr; }
+.ep.no-now { grid-template-columns: minmax(0, 1fr) var(--side-filter); grid-template-areas: "head filter" "tabs filter" "body filter"; }
+.ep.no-filter { grid-template-columns: var(--side-now) minmax(0, 1fr); grid-template-areas: "now head" "now tabs" "now body"; }
+.ep.no-now.no-filter { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "tabs" "body"; }
+.ep-now { grid-area: now; }
+.ep-filter { grid-area: filter; }
+.ep-tabs { grid-area: tabs; }
+.ep-body { grid-area: body; min-width: 0; }
+
+/* the side columns: one panel each, a brass heading, lines between the rows */
+.ep-side { position: sticky; top: calc(var(--nav-h) + 14px); max-height: calc(100vh - var(--nav-h) - 28px); overflow: auto;
+  background: var(--bg-panel); box-shadow: inset var(--ring-2) var(--edge); }
+.ep-side > h2 { margin: var(--sp-2) var(--sp-2) 0; padding: var(--sp-10) var(--sp-12) var(--sp-9); font: var(--fs-xl)/1 var(--font-px); color: var(--brass);
+  background: var(--bg-panel-3); border: 0; }
+.nw { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2) var(--sp-8); margin: 0 var(--sp-2); padding: var(--sp-7) var(--sp-12);
+  border-top: var(--bw-1) solid var(--line-soft); font-size: var(--fs-base); line-height: 1.3; }
+.nw.has-hist { cursor: help; }
+.nw.has-hist:hover { background: var(--bg-hover); }
+.nw b { font-weight: var(--fw-semi); color: var(--text-bright); font-variant-numeric: tabular-nums; }
+.nw small { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--text-dim); }
+
+/* the head: one panel, the portrait at its left, the curve and the patches under the name */
+.ep .hero-head { grid-area: head; grid-template-columns: 150px minmax(0, 1fr) auto; margin: 0; padding: var(--sp-16);
+  background: linear-gradient(110deg, var(--bg-panel-3), var(--bg-panel) 60%); box-shadow: inset var(--ring-2) var(--edge); }
+.ep .hero-head h1 { color: var(--brass); }
+.ep .hero-head .meta { margin-bottom: 0; }
+.ep .hero-head > .head-strip { grid-column: 2 / -1; align-self: end; }
+.hh-n { display: flex; align-items: center; }
+.hh-n > * { display: inline-flex; align-items: center; gap: var(--sp-5); padding: var(--sp-5) var(--sp-12); font: var(--fw-semi) var(--fs-base)/1 var(--font-ui);
+  font-variant-numeric: tabular-nums; }
+.hh-n > * + * { border-left: var(--bw-1) solid var(--line); }
+.hh-n > :last-child { padding-right: 0; }
+.hh-n .eye-link { color: var(--eye); }
+.hh-n .eye-link:hover, .hh-n .eye-link:focus-visible { color: var(--text-bright); }
+.hh-n .mark, .hh-n .mark::before { width: 16px; height: 16px; }
+
+/* the curve: every patch adds its net weight to the last (patch_strip `data-s`; scripts.js strip-end draws it over the
+   tiles that fit). A point has the patch's own colour, an eye-coloured ring when the notes left something out */
+.patch-strip.curve { position: relative; gap: var(--sp-6); padding: 104px var(--sp-6) var(--sp-23); }
+.patch-strip.curve.full { justify-content: space-between; }
+.patch-strip.curve .ps-tile { flex-basis: 30px; height: 30px; }
+.crv { position: absolute; left: 0; top: 0; width: 100%; height: 96px; pointer-events: none; }
+.crv path { fill: none; stroke: none; }
+.crv .a { fill: color-mix(in srgb, var(--brass) 14%, transparent); }
+.crv .z { stroke: var(--edge); stroke-dasharray: 4 4; }
+.crv .l { stroke: var(--brass); stroke-width: 2; }
+.curve .ps-tile > b { position: absolute; left: 50%; top: calc(var(--y, 48px) - 104px); width: 11px; height: 11px; transform: translate(-50%, -50%);
+  background: var(--c); box-shadow: var(--ring-2) var(--hole); }
+.curve .ps-tile.hid > b { box-shadow: var(--ring-2) var(--eye); }
+.curve .ps-tile:hover > b, .curve .ps-tile:focus-visible > b { box-shadow: var(--ring-2) var(--brass); }
+
+/* the tabs: brass is the open one, its frame runs into the line under the row */
+.ep-tabs { display: flex; margin-top: var(--sp-16); border-bottom: var(--bw-2) solid var(--brass-dim); }
+.ep-tab { padding: var(--sp-9) var(--sp-20) var(--sp-8); border: var(--bw-2) solid transparent; border-bottom: 0; cursor: pointer; background: none;
+  font: var(--fs-xl)/1 var(--font-px); color: var(--text-dim); }
+.ep-tab:hover { color: var(--text-bright); }
+.ep-tab.on { color: var(--brass); background: var(--bg-panel-3); border-color: var(--brass-dim); }
+.ep-tab:focus-visible { outline-offset: -2px; }
+.ep-body { padding-top: var(--sp-14); }
+.ep .hblocks > .hyear:first-child { margin-top: 0; }
+.ep .tab-panel { scroll-margin-top: calc(var(--nav-h) + 12px); }
+
+/* the filter as a column: a tag a line with its count, then the eye, the parts, the abilities */
+.hist-bar.rail { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-10); margin: 0; padding: var(--sp-10) var(--sp-12) var(--sp-14); }
+.rail .sep { width: auto; height: 1px; background: var(--line); }
+.rail .hf-tags { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
+.rl { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-3) var(--sp-6) var(--sp-3) var(--sp-3); border: 0; cursor: pointer; background: none; }
+.hist-bar.rail .rl .tag { min-width: var(--tag-w); height: 24px; }
+.rl .n { font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.rl:hover { background: var(--bg-hover); }
+.rl[aria-pressed="true"] { background: var(--bg-hover); box-shadow: inset var(--ring-2) var(--brass); }
+.rl[aria-pressed="true"] .n { color: var(--text-bright); }
+.rail > .px-btn { display: flex; align-items: center; text-align: left; white-space: normal; }
+.rail > .px-btn .n { margin-left: auto; padding-left: var(--sp-6); }
+.hist-bar.rail .hf-areas { display: grid; grid-template-columns: auto auto auto; gap: var(--sp-6); }
+.hist-bar.rail .hf-areas .px-btn { justify-content: center; padding-left: var(--sp-2); padding-right: var(--sp-2); font-size: var(--fs-xs); }
+.hist-bar.rail .hf-abs { gap: var(--sp-7); padding: var(--sp-2); }
+.hist-bar.rail .hf-abs .hf-gone-btn .n { margin-left: var(--sp-6); color: var(--text-dimmer); }
+.hist-bar.rail > .px-btn .mark { flex: none; }
+.hist-bar.rail > .hid-btn { justify-content: flex-start; }
+.hist-bar.rail > .hid-btn .n { margin-left: auto; }
+
+/* the select at the end of the section's row */
+.sec-jump { align-self: center; margin-left: auto; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
+
+/* Stats and Abilities in the middle column: a number over its name, two abilities a row, the upgrades side by side */
+.ep .gp-tile { flex-direction: column; align-items: flex-start; gap: var(--sp-4); min-height: 48px; padding: var(--sp-9) var(--sp-10) var(--sp-7); }
+.ep .gpanels, .ep .gp-bar { margin-top: 0; }
+.ep .ability-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-16); }
+.ep .ability-card .ac-head { background: linear-gradient(90deg, color-mix(in srgb, var(--patina) 30%, var(--bg-panel-2)), var(--bg-panel-2)); }
+.ep .tiers { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: var(--bw-1) solid var(--brass-dim); }
+.ep .tier { display: block; padding: var(--sp-9) var(--sp-10); border-top: 0; }
+.ep .tier + .tier { border-left: var(--bw-1) solid var(--line-soft); }
+.ep .tier .tn { display: block; margin-bottom: var(--sp-4); padding: 0; text-align: left; font-weight: var(--fw-semi); color: var(--brass); background: none; }
+
+@media (max-width: 1480px) {      /* the middle column is under ~1000px: the gun over the other two */
+  .ep .gpanels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ep .gpanel.w { grid-column: 1 / -1; }
+}
+@media (max-width: 1350px) {
+  .ep { --side-now: 196px; --side-filter: 188px; column-gap: var(--sp-14); }
+  .hist-bar.rail { padding-left: var(--sp-9); padding-right: var(--sp-9); }
+  .hist-bar.rail .px-btn { padding-left: var(--sp-6); padding-right: var(--sp-6); }
+  .hist-bar.rail > .px-btn .mark { margin-right: var(--sp-4); }
+  .ep .gboons .gb-gains { flex-wrap: wrap; }
+  .ep .gboons .gb-gain { flex-basis: 40%; }
+}
+@media (max-width: 1180px) {
+  .ep, .ep.no-now { grid-template-columns: minmax(0, 1fr) var(--side-filter); grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "head filter" "tabs filter" "now filter" "body filter"; }
+  .ep.no-filter, .ep.no-now.no-filter { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "tabs" "now" "body"; }
+  .ep .ep-now { display: none; }
+  .ep[data-open="t-stats"] .ep-now { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); align-content: start; position: static;
+    max-height: none; margin-top: var(--sp-14); padding-bottom: var(--sp-2); }
+  .ep .ep-now > h2 { display: none; }
+}
+@media (max-width: 860px) {
+  .ep, .ep.no-now, .ep.no-filter, .ep.no-now.no-filter { grid-template-columns: minmax(0, 1fr); grid-template-rows: none;
+    grid-template-areas: "head" "tabs" "filter" "now" "body"; }
+  .ep:not([data-open="t-history"]) .ep-filter { display: none; }
+  .ep-filter { position: static; max-height: none; margin-top: var(--sp-14); }
+  .ep-filter > h2 { display: none; }
+  .hist-bar.rail { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sp-8); padding: var(--sp-10); }
+  .rail .sep { display: none; }
+  .rail .hf-tags { flex-flow: row wrap; gap: var(--sp-4) var(--sp-8); }
+  .rl { gap: var(--sp-6); padding: var(--sp-2) var(--sp-6) var(--sp-2) var(--sp-2); }
+  .hist-bar.rail .rl .tag { min-width: 0; }
+  .ep[data-open="t-stats"] .ep-now { grid-template-columns: 1fr 1fr; }
+  .ep .nw { margin: 0; padding: var(--sp-6) var(--sp-9); }
+  .hist-bar.rail .hf-areas { display: flex; }
+  .hist-bar.rail .hf-areas .px-btn { padding: var(--sp-5) var(--sp-8) var(--sp-6); font-size: var(--fs-sm); }
+  .ep-tab { flex: 1; padding-left: var(--sp-6); padding-right: var(--sp-6); }
+  .ep .hero-head { grid-template-columns: 88px minmax(0, 1fr); padding: var(--sp-12); }
+  .ep .hero-head .portrait { grid-row: 1 / span 2; width: 88px; }
+  .ep .hero-head > .head-strip { grid-column: 1 / -1; margin-top: var(--sp-8); }
+  .hh-n { grid-column: 2; }
+  .hh-n > :first-child { padding-left: 0; }
+  .sec-jump { display: none; }
+}
+@media (max-width: 700px) {
+  .ep .gpanels, .ep .ability-grid { grid-template-columns: minmax(0, 1fr); }
+}

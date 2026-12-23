@@ -93,12 +93,15 @@ def test_every_cell_of_the_real_matrices_splits_its_hidden_count_by_tag_and_part
             assert d['hsamples'][key][pid] and all(s[6] for s in d['hsamples'][key][pid])
 
 
-def test_the_bar_has_the_filter_and_says_what_the_orange_top_means():
+def test_the_bar_has_the_filter_as_an_eye_without_words_or_a_caption():
     from builders import dynamics_page
     for kind in ('hero', 'item', 'unit', 'game'):
         bar = dynamics_page.toolbar(kind, 0, '')
-        assert f'<button class="px-btn dyn-hid" data-target="#dyn-{kind}" aria-pressed="false">' in bar
-        assert 'Not in patch notes</button>' in bar and 'some changes not in patch notes' in bar
+        # an icon alone, its words for the tooltip and a screen reader (owner 2026-12-23); no caption beside the bar
+        assert (f'<button class="px-btn hid-btn dyn-hid" data-target="#dyn-{kind}" aria-pressed="false" '
+                'aria-label="Not in patch notes" data-tooltip="Not in patch notes">'
+                '<span class="mark hidden"></span></button>') in bar
+        assert 'some changes not in patch notes' not in bar and 'cap-key' not in bar
         assert bar.index('dyn-hid') < bar.index('show-old')             # the first filter after the search
 
 
@@ -299,7 +302,7 @@ def test_a_band_of_an_update_without_notes_keeps_saying_so_under_a_filter(browse
         ctx.close()
 
 
-# ---- 5. the patch strip: the month under its first tile, the orange top in words ----------------------------------
+# ---- 5. the patch strip: the month under its first tile --------------------------------------------------------------
 
 def test_a_month_label_under_the_first_tile_of_each_month_and_the_year_where_it_changes():
     from builders.history_view import month_cues
@@ -319,7 +322,7 @@ def _strip_page(n: int, hidden: bool = True) -> str:
 
 
 @pytest.mark.parametrize('phone', [False, True])
-def test_the_strip_labels_stay_inside_it_never_overlap_and_the_legend_sits_under_it(browser, tmp_path, phone):
+def test_the_strip_labels_stay_inside_it_and_never_overlap(browser, tmp_path, phone):
     size = PHONE if phone else {'width': 1440, 'height': 900}
     ctx, pg, errors = _open(browser, tmp_path, _strip_page(40), phone=phone, **size)
     try:
@@ -330,21 +333,15 @@ def test_the_strip_labels_stay_inside_it_never_overlap_and_the_legend_sits_under
             const w = parseFloat(s.width), top = r.bottom + parseFloat(s.marginTop);
             return {l: r.left + r.width / 2 - w / 2, r: r.left + r.width / 2 + w / 2, b: top + parseFloat(s.height),
                     text: s.content}; });
-          const key = document.querySelector('.hs-key').getBoundingClientRect();
           const label = document.querySelector('.hs-l').getBoundingClientRect();
           const tile = [...document.querySelectorAll('.ps-tile')].find(t => t.offsetParent !== null)
             .getBoundingClientRect();
-          return {labs: labs, stripB: strip.bottom, stripL: strip.left, stripR: strip.right, keyT: key.top,
-                  // the strip scrolls and opens at its newest end: its first tile in sight starts at its padding
-                  keyL: key.left, tileL: strip.left + parseFloat(getComputedStyle(document.querySelector('.patch-strip'))
-                    .paddingLeft),
+          return {labs: labs, stripB: strip.bottom,
                   labelMid: (label.top + label.bottom) / 2, tileMid: (tile.top + tile.bottom) / 2}; }""")
         labs = got['labs']
         # a phone fits ~6 tiles, one fewer on CI's Linux fonts (its wider "Patches" label): 2 month labels there
         assert len(labs) >= (2 if phone else 3) and all(lb['b'] <= got['stripB'] for lb in labs), got
         assert all(a['r'] < b['l'] for a, b in zip(labs, labs[1:])), labs             # no two labels touch
-        # under the labels, from the tiles' left edge (a short strip's legend sat 600px off at the head's right end)
-        assert got['keyT'] >= max(lb['b'] for lb in labs) and got['stripL'] <= got['keyL'] <= got['tileL'] + 1
         assert abs(got['labelMid'] - got['tileMid']) < 4                               # "Patches" level with the tiles
         assert pg.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
         assert not errors
@@ -352,5 +349,6 @@ def test_the_strip_labels_stay_inside_it_never_overlap_and_the_legend_sits_under
         ctx.close()
 
 
-def test_no_legend_under_a_strip_without_the_orange_top():
-    assert 'hs-key' not in _strip_page(5, hidden=False) and 'hs-key' in _strip_page(5)
+def test_no_caption_under_a_strip_with_the_orange_top():
+    html = _strip_page(5)
+    assert ' hid"' in html and 'hs-key' not in html and 'some changes not in patch notes' not in html

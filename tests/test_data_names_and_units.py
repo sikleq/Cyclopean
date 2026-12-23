@@ -218,7 +218,7 @@ def test_shared_abilities_live_in_game_movement_and_combat(monkeypatch):
     cat = {f"{e['file']}:{e['id']}": e for e in ents}
     entries, hist = game_pages.collect(by_ent, cat)
     html = game_pages.system_page('combat', entries['combat'], hist, {})
-    assert 'Mantle Slow On Hit' in html and 'href="index.html">Game</a>' in html
+    assert 'Mantle Slow On Hit' in html and 'href="../game/index.html">Game</a>' in html
     assert ['Mantle', 'game/combat.html#ab-citadel_ability_mantle', 'Movement & combat · Game'] in \
         [r[:3] for r in game_pages.search_rows(entries)]
 

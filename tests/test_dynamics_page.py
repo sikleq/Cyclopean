@@ -226,3 +226,57 @@ def test_matrix_cell_drops_the_repeats_the_page_drops_and_reads_an_entity_as_one
         dynamics_page._collect.cache_clear()
     assert cells['hero:hero_x']['p1'] == {'buff': 1}                   # the alt fire's repeat is said once
     assert sum(cells['item:upgrade_y']['p1'].values()) == 1             # one Corrupted version, not 2
+
+
+def test_a_matrix_tile_is_quiet_colour_without_a_number(browser, tmp_path):
+    """Owner 2026-12-23: colour only, in the quiet fills, the eye as the corner; the count stays the link's text."""
+    from builders.common import page
+    from builders.dynamics_page import _cell
+    from tests.helpers import open_file
+    cells = _cell({'buff': 1}, 'a.html', None, False, 1) + _cell({'buff': 2, 'nerf': 1}, 'b.html', None, False)
+    body = f'<table class="dyn" style="--n-all:2;--n-new:2"><colgroup><col class="nm"><col><col></colgroup><tr><td class="name">X</td>{cells}</tr></table>'
+    ctx, pg, errors = open_file(browser, tmp_path, page('X', body, '../', 'heroes', wide=True), {'viewport': {'width': 1440, 'height': 900}})
+    try:
+        one, two = pg.evaluate("""() => [...document.querySelectorAll('.dsq')].map(a => { const s = getComputedStyle(a), r = a.getBoundingClientRect();
+            return {bg: s.backgroundColor, img: s.backgroundImage, n: getComputedStyle(a.firstChild).color, text: a.textContent,
+                    corner: getComputedStyle(a, '::after').content, w: r.width, h: r.height}; })""")
+        assert one['bg'] == 'rgb(56, 116, 74)' and 'rgb(56, 116, 74)' in two['img'] and 'rgb(150, 60, 57)' in two['img']
+        assert one['n'] == 'rgba(0, 0, 0, 0)' and (one['text'], two['text']) == ('1', '3')
+        assert one['corner'] == '""' and two['corner'] == 'none' and (one['w'], one['h']) == (28, 28) and not errors
+    finally:
+        ctx.close()
+
+
+def test_month_lines_stand_at_month_starts_and_not_inside_a_split_month():
+    from builders.dynamics_page import month_lines
+    got = month_lines(['2026-01-05', '2026-01-20', '2026-02-01', '2026-02-09', '2026-03-03'])
+    assert 'calc(var(--dyn-col)*2)' in got and 'calc(var(--dyn-col)*4)' in got
+    assert 'var(--dyn-col)*1)' not in got and 'var(--dyn-col)*3)' not in got
+    assert month_lines(['2026-01-05', '2026-01-20']) == 'none'
+
+
+def test_a_matrix_row_is_kept_highlighted_and_lines_divide_names_and_months(browser, tmp_path, monkeypatch):
+    """Owner 2026-12-23: a row could not be highlighted as in the other tables; no line after the hero column."""
+    from builders import dynamics_page
+    from builders.common import page
+    from tests.helpers import open_file
+    rows = [{'id': 'p1', 'date': '2026-01-05', 'title': 'Update'}, {'id': 'p2', 'date': '2026-03-02', 'title': 'Update'},
+            {'id': 'p3', 'date': '2026-03-09', 'title': 'Update'}]
+    monkeypatch.setattr(dynamics_page, '_collect', lambda: {
+        'rows': rows, 'cells': {'h': {'p3': {'buff': 1}}}, 'parts': {}, 'samples': {}, 'hidden': {}})
+    table = dynamics_page.matrix_html([('h', 'Alpha', None, 'alpha.html', '')], 'item')
+    ctx, pg, errors = open_file(browser, tmp_path, page('X', table, '../', 'heroes', wide=True),
+                                {'viewport': {'width': 1440, 'height': 900}})
+    try:
+        pg.click('tbody td:not(.name):not(:has(a))')
+        assert pg.get_attribute('tbody tr', 'class').split().count('marked') == 1
+        assert 'inset' in pg.evaluate("getComputedStyle(document.querySelector('tbody tr td.name')).boxShadow")
+        got = pg.evaluate("""() => { const t = document.querySelector('table.dyn');
+          return {line: getComputedStyle(document.querySelector('tbody td.name'), '::after').width,
+                  months: getComputedStyle(t, '::after').backgroundImage,
+                  head: getComputedStyle(t.querySelector('th.dd.m1')).boxShadow}; }""")
+        assert got['line'] == '2px' and 'linear-gradient' in got['months'] and 'inset' in got['head']
+        pg.click('tbody tr td.name', position={'x': 190, 'y': 8})          # beside the name: the row, not the link
+        assert 'marked' not in (pg.get_attribute('tbody tr', 'class') or '') and not errors
+    finally:
+        ctx.close()

@@ -1,0 +1,47 @@
+/* ---------- 01. Tokens: the game's own panels (the shop, a hero's stat panels, Boon Rewards), kept apart from ours ---------- */
+:root {
+  /* the game's shop (panorama citadel_base_styles.css): its own palette, kept apart from ours */
+  --gs-ink: #10130d;                         /* offBlack: card names */
+  --gs-price: #99ffd6;                       /* shardColor: souls, prices */
+  --gs-w-t4: #e4c5a1;                        /* tier 4 names on the dark cards */
+  --gs-s-t4: #e3d4f2;
+  --gs-v-t4: #c2e7cd;
+  --gs-imbue: #e7c8ff;                       /* spiritLight */
+  --gs-dim: rgba(8, 10, 7, 0.55);            /* the rest of the shop under a hover (opacity .5 + brightness .5) */
+  --gs-tab-all: #b2b2af;  --gs-tab-all-2: #9b957f;
+  --gs-tab-w: #e4b20c;    --gs-tab-w-2: #a37406;   --gs-tab-w-hi: #fdde6f;
+  --gs-tab-s: #b866de;    --gs-tab-s-2: #762f97;   --gs-tab-s-hi: #e59dff;
+  --gs-tab-v: #a5ce3c;    --gs-tab-v-2: #5e7b12;   --gs-tab-v-hi: #cbf85b;
+  --gs-tab-b: #c43a3a;    --gs-tab-b-2: #801e1e;   --gs-tab-b-hi: #f06e6e;    /* #ChristmasBrokerNav */
+  --gs-card-shadow: rgba(0, 0, 0, 0.44);     /* box-shadow 2px 2px 12px #0007 */
+  --gs-imbue-bg: rgba(16, 19, 13, 0.72);
+  --gs-tip-bg: #1d1c1a;
+  --gs-tip-text: #cdcdcd;
+  --gs-tip-bar: rgba(16, 19, 13, 0.6);
+  --gs-outline: #ffffff;
+  /* the hero page's stat panels (citadel_hero_stats_panels_shared.css): each category's gradient under its paper,
+     the dark tile (#00000070), the "other" strip (#00000060), the spirit frame of a Spirit-Power stat */
+  --gp-w-1: #493516;  --gp-w-2: #271904;
+  --gp-v-1: #375b3b;  --gp-v-2: #072f0b;
+  --gp-s-1: #653a6d;  --gp-s-2: #452456;
+  --gp-tile: rgba(0, 0, 0, 0.44);
+  --gp-tile-hover: rgba(255, 255, 255, 0.04);
+  --gp-strip: rgba(0, 0, 0, 0.38);
+  --gp-spirit-line: rgba(196, 155, 255, 0.4);
+  --gp-spirit-bg: rgba(69, 36, 86, 0.5);
+  --gp-ink: #ece4d0;                          /* offWhite: the panels' text */
+  --gp-ink-dim: rgba(236, 228, 208, 0.62);    /* the titles' opacity .6 */
+  /* the Boon Rewards card (citadel_ui_player_level_bonus_display.css, citadel_base_styles.css @defines): black,
+     offBlack top, offWhite text and its alphas, white bold names, the icons' washes */
+  --gb-bg: #000000;
+  --gb-top: #10130d;
+  --gb-ink: #ffefd7;
+  --gb-ink-80: rgba(255, 239, 215, 0.8);
+  --gb-ink-40: rgba(255, 239, 215, 0.4);
+  --gb-ink-30: rgba(255, 239, 215, 0.3);
+  --gb-white: #ffffff;
+  --gb-spirit-light: #e7c8ff;                 /* spiritLightColor */
+  --gb-melee: #ec9719;                        /* courageBrightColor */
+  --gb-health: #00ff99;                       /* armorColor */
+}
+

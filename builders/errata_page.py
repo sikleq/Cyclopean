@@ -81,5 +81,5 @@ def table(items: list[dict], rel: str) -> str:
 def errata_page(tabs: str) -> str:
     rel = '../'
     items = rows()
-    body = f'<h1>Notes vs files</h1>{tabs}{table(items, rel)}'
+    body = f'<h1 class="vh">Notes vs files</h1>{tabs}{table(items, rel)}'
     return page('Notes vs files', body, rel, 'patches')

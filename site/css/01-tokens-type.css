@@ -1,0 +1,34 @@
+/* ---------- 01. Tokens: families, sizes, weights ---------- */
+:root {
+  /* type: Jersey 20 headings / names / big numbers (weight 400 only, 20px+), IBM Plex Sans everything else: body,
+     labels, chips, counters, badges and table numbers (owner 2026-10-22: no small pixel font) */
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-px: "Jersey 20", "IBM Plex Sans", sans-serif;
+  --font-brand: "Jacquard 24", "Jersey 20", serif;
+  /* the type scale: every font-size outside :root is one of these steps (tests/test_vis_type.py). A family keeps to
+     its own steps — 2-5 sizes each, 31 family / size / weight mixes on one hero page had grown (critic 2026-10-17):
+     - UI font (IBM Plex Sans): --fs-xs tags, caps labels and chips · --fs-sm secondary text, tables, tips, buttons,
+       meta, dates in lists, bigger caps labels, counters, units · --fs-base body: rows, names, values · --fs-2xs only
+       a count inside a 14-30px tile or square · --fs-md a text field (16px: a phone does not zoom in on it) ·
+       --fs-lg a date heading a band · --fs-3xl a date that is a page's whole title
+     - Jersey 20 (headings, names, big numbers): --fs-xl and up; 34px puts its pixels on whole device pixels
+     - Jacquard 24: the wordmark only (--fs-brand) */
+  --fs-2xs: 10px;
+  --fs-xs: 11px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+  --fs-3xl: 34px;
+  --fs-4xl: 40px;
+  --fs-brand: 28px;
+
+  /* weights */
+  --fw-normal: 400;
+  --fw-medium: 500;
+  --fw-semi: 600;
+  --fw-bold: 700;
+}
+

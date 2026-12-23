@@ -12,6 +12,13 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   `data-fonts` and switched on by scripts.js once it has loaded. With the fonts server answering in 2.5 s:
   DCL / first paint 2.7 s before, 35-250 ms after. A change-matrix tile of one tag is a class (`.dsq.s-<tag>`),
   not an inline gradient.
+- **Shared names** (2026-12-23, as in the owner's other sites): every value of the look is a token in one of five modules,
+  `site/css/01-tokens-*.css`: `color`, `game` (the game's own panels), `type`, `space` (spacing `--sp-N` = N px, border
+  widths `--bw-*`, ring and shadow sizes `--ring-*` / `--drop-*` that take their colour at the place, the pixel button's
+  frame `--btn-frame` / `--btn-frame-on`, layers `--z-*`), `art` (masks, the backdrop). The move was value for value (two shadows' blur
+  went 16 -> 14 and 28 -> 24px); the spacing scale is still the 24 steps the pages had grown. Left plain:
+  sizes of one thing (a tile's width), 40px and up, a CSS triangle's sides, the shop's `calc(N * var(--u))`. Guards:
+  `tests/test_design_tokens.py`; `tests/helpers.site_css` writes the measures out for the tests that ask about them.
 - **Type scale** (type pass 2026-10-17; a critic counted 31 family / size / weight mixes on one hero page and VT323
   at 13-15px): every font size is a step of ONE scale, the `--fs-*` tokens in `:root` (`--fs-2xs` 10, `--fs-xs` 11,
   `--fs-sm` 13, `--fs-base` 14, `--fs-md` 16, `--fs-lg` 18, `--fs-xl` 20, `--fs-2xl` 26, `--fs-3xl` 34, `--fs-4xl` 40,
@@ -36,13 +43,12 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - Section banners (Sloppy's band, in verdigris) for patch-note sections, months, hero-history patches.
 - Patch page first screen: tag tiles + proportion bar, released heroes hit (portrait, its two biggest
   counters of any tag below, all of them in the chip tooltip), one line of the notes check (zero items
-  hidden), ◀ ▶ patch switcher.
+  hidden), Older / Newer patch switcher.
 - Hero / item / unit pages ARE their history (owner, 2026-10-03: "closer to Sloppy"), in ONE centred
   column (`common.page(cls='entity')` → `<main class="page entity">`, max `--entity-w` 1180px). Head,
   today's values, strip, toolbar and bands share the same left and right edges. Before this, the history
-  sat in 1120px pinned left under a 1640px head. Order: head (portrait / icon, name, chips; a hero's key
-  stat tiles) → what it is today, OPEN (owner 2026-10-04: nothing folded by default). A hero gets a plain
-  `section.now-open` with the weapon panel (all cells), the ability cards and the other stats as panels.
+  sat in 1120px pinned left under a 1640px head. Order: head (icon, name, chips) → what it is today, OPEN
+  (owner 2026-10-04: nothing folded by default). A hero's page has three columns and tabs instead (next item).
   An item's "Current values" and a unit's "Current stats" are `history_view.now_fold`, always `open`, and
   can still be folded; an item's sections are groups of the same component (see Hero / unit stats). Then History.
   One function for all
@@ -88,16 +94,29 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   drops a column that repeats another (Walk = Run), a glyph where there is no art; the history toolbar
   is not sticky (Sloppy's scrolls away); home counters count what the pages show (`update_feed` over
   every patch).
+- **A hero's page** (2026-12-23, the mockup the owner approved; `builders/hero_page.py`, `25-entity-layout.css`; it replaces
+  "one open column" for heroes: the history began 1600px down). Left `Now`: twelve main numbers, under each what it was and
+  the date of the patch that changed it (`now_column`; the build's own date can be a day later). Middle: the head (portrait,
+  name, chips, BUFF / NERF / eye counts, the curve over the patches) and the tabs History (open) | Stats | Abilities. Right:
+  the filter as a column (`history_view.toolbar(rail=True)`), a tag a line with its count; both side columns stick, neither is
+  a `.toolbar` (that one is measured as lying over the history). A filter, the eye and every `#p-` / `#ab-` / `#hidden` link
+  open the History tab first (`window.__openTab`). The section's row names the hero and ends with a picker. Under 1180px
+  `Now` stands over the Stats tab; from 860px down one column, the filter with the history only, no picker.
+- **The curve** (`patch_strip(curve=True)`, `scripts.js` strip-end): each patch adds its net weight (`weights.band_score`, the
+  weights behind "net buff") to the last; the dashed line is 0, where the first tile on screen starts, so a narrower screen
+  shows a shorter period from its own 0. It counts how much was raised and lowered, not how strong the hero is. At most
+  `CURVE_MAX` patches, tiles of 30px; no "Patches" label and no key for the orange corner (the eye count says it).
 - Patch strip (`patch_strip.patch_strip`, Sloppy's entity strip): the entity's latest 80 patches (`STRIP_MAX`) as ONE
   row of tiles in the page head under the name on a hero, item, unit or Game page (`history_view.head_strip`),
   oldest → newest with the newest on the RIGHT, as in the change matrices and the trail squares (owner 2026-10-05:
-  "новые справа везде"). Tiles are Sloppy's dynamic cells (owner 2026-10-21; enlarged 2026-11-13, "too small, nothing
-  fits, the colours only on hover"): a 38x34 plate with the number of changes at rest and the tags as a bar across its
-  foot, left to right (`--st` = `patch_strip.strip_bar(dynamics_page.stripes(...))`; `c-<tag>` from
-  `patch_strip.tile_colour`, the net mark or the most counted tag, is the fallback); hover only frames it. The row never
+  "новые справа везде"). Tiles are the change matrices' (owner 2026-12-23: one
+  look for every cell of changes, `18-matrix-tiles.css`; 24px and 38px were too small for him, 2026-11-13): a 44px square
+  (36px on a phone) of colour only, striped by share (`--st` = `dynamics_page.stripes(...)`; `c-<tag>` from
+  `patch_strip.tile_colour`, the net mark or the most counted tag, is the fallback), the count in the hover card and the
+  label; hover only frames it. The row never
   scrolls: scripts.js `strip-end` shows the newest tiles that fit whole and marks the older ones `ps-out` (hidden),
   again when the column's width changes (a scrolled row cut its oldest tile in sight). The notes leaving something
-  out = the eye-coloured top edge. A tile opens `#p-<patch>`. Hovering
+  out = the eye-coloured corner. A tile opens `#p-<patch>`. Hovering
   it shows the hover card (below).
 - Hover cards (scripts.js `dyn-tip`, ONE renderer `card()`): a change-matrix cell, an entity page's strip
   tile, an ability card's trail square and its "last change" link, and a home feed icon. Each card shows
@@ -176,7 +195,7 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   game's panels show (owner 2026-10-22: extra tiles made them too tall); its "Advanced" button is a link to Hero Stats
   (`hero_panels.adv_link` → `tables/heroes.html#details&hero=<slug>`; scripts.js `stats-link` presses Details and
   centres that hero's row). Hero Stats holds every characteristic: its columns, then, hidden with Details
-  (`tables_pages.DETAIL_GROUPS`), "Gun files" and "Hero files" — the files' numbers no column holds
+  in groups (`builders/stat_heads.py`: Fire rate, Charged shot, Bullet, Hit…), the files' numbers no column holds
   (`hero_panels.adv_columns`; values `g.*` / `h.*` from `pipeline/hero_panels.advanced`, with history; no sounds,
   particles, seeds; engine distances in metres). The weapon panel has no "History" link (`_gun_links(history=False)`);
   Boon Rewards is a band as wide as the panels. A hero with a stats row but none of these panels (none today) shows
@@ -219,12 +238,33 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - % pills grade their colour strength by size (`render.pct_grade`, steps 5/15/30/60%; scripts.js
   `pctGrade` mirrors them); the history tooltip shows no pill for a first value or a 0.0% step.
 - Item page: current values open above the history, in the one "today" component (`builders/now_values.py`).
-- Heroes index (`builders/heroes_grid.py`), like the game's hero grid: one grid of tall portraits in
-  the order of the game's sort names (`m_strHeroSortName`: The Doorman under D; no "new players" row —
-  owner's call), the name plate in the hero's colour from the game (`m_colorUI` as `--hero` in the
-  card's style — the one approved exception to ":root tokens only") and a PRE-RELEASE ribbon; no role,
-  complexity or last-patch line (owner's call, 2026-10-01).
-- Index cards on a phone (below 600px): Heroes three a row (`.hgrid-cards`, portrait crop 206/224, name 14px); Units
+- **The shell** (2026-12-23, stage 1 of the redesign the owner picked; the other sections follow one at a time): brass
+  (`--brass`) is what is CHOSEN — the section, the tab, a pressed button, a switch — and a role's heading; patina stays
+  for links and folds. Panels have a brass-brown pixel frame (`--edge`), fields a `--brass-dim` one on `--hole`. The
+  backdrop is one SVG token (`--city`: art-deco rays, the night city's roofs) on its own fixed layer; no glows. A
+  section's pages are a line of links on a strip under the bar (`common.section_tabs`, `.sec-tabs`: the strip is a border
+  image, so it reaches the window's edges without widening the page). On a phone the bar is the name and a line of
+  sections, and scrolls away (`--nav-h: 0`).
+- **One look for one kind of element** (owner 2026-12-23; guards: `tests/test_one_look.py`). A panel has one square 2px edge
+  (`.px-frame`, `--edge`) and no margin of its own, so every block shares the page's left edge; only floating cards keep a
+  shadow. Search, number and list fields are one rule (`05-page-shell.css`: `--hole`, a 1px brass edge); a search alone in its
+  bar fills it. One keyboard focus ring (`:focus-visible` in `02-base.css`; a clipped place only changes `outline-offset`).
+  One pressed button (`.px-btn.on` = `[aria-pressed="true"]`). Inner scrollbars show under the pointer only. Item, unit and
+  Game system pages carry the section's row with their own name in it, as heroes do, and no breadcrumb; no page has a second
+  title over that row (it stays for screen readers). A day of Valve replies is the same band as a month of patches; a group
+  heading on Units is the role heading of Heroes.
+- A hero's page is named as the files name the hero (`heroes/viper.html`); the name in the game (`heroes/vyper.html`,
+  `heroes/lady-geist.html`) is a redirect to it that keeps the anchor (`entities_pages.name_addresses`).
+- Heroes index (`builders/heroes_grid.py`; the same redesign, it replaced one grid of tall portraits "no role, no
+  counters" of 2026-10-01): a column per role in a fixed order (`ROLES`; a hero without a role goes to "Other"), inside it
+  the game's sort names (`m_strHeroSortName`: The Doorman under D). A tile: the portrait, the name over a line in the
+  hero's colour (`m_colorUI` as `--hero` — the one approved exception to ":root tokens only"), a bar of the last year's
+  changes by tag, the sums of the hero's row in Hero changes (`dynamics_page.year_counts`); no eye and no "Buff vs nerf"
+  switch (owner, the same day). Under a role one table, Min | Avg | Max (released heroes
+  only), ten lines in four groups: health, HP per boon, regen; DPS, Max DPS, ammo; move speed, sprint; the last year's buffs and
+  nerfs (`STATS`, `YEAR`; numbers nearly a whole role shares, like stamina, are left out). A number has the face of its hero, none
+  when several heroes share it, and no faces at all where five columns are narrow (1251 to 1460px). A search hides the roles without a hit and the tables (`data-search-group`).
+- Index cards on a phone (below 600px): Heroes three a row (`.hgrid-cards`), the roles one under another; Units
   and Game two a row (`.grid.units`, 56px icon).
 - Unit families (`builders/unit_families.py`, owner 2026-10-03: "many identical units, only the tier
   changes"): units sharing a name once the tier numeral is dropped (Slum Shroom I-III, the five Gutter
@@ -257,21 +297,32 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - Hero changes: one tile per cell holds everything a patch did to the hero (stats, weapon, abilities);
   a filter — All / Stats / Weapon / Abilities (`dynamics_page.PARTS`, `part_of`: weapon = gun + melee) —
   redraws every tile from the part counts in the page JSON and narrows the hover card (owner, 10-01:
-  a filter, not split tiles). Heroes index cards are only the portrait and the name on a plate in
-  the hero's colour (no role, complexity or last-patch line — owner's call).
-- Change matrix cells: a bevelled tile, its number of changes in the corner; hovering opens a card drawn by
+  a filter, not split tiles).
+- Change matrix cells (owner 2026-12-23, of four variants): a 28px tile of colour only, in the tags' quiet fills
+  (`--fill-*`), the eye's colour as its corner when the notes left something out; hovering opens a card drawn by
   scripts.js from the page's `.dyn-data` JSON (who, which patch, counts with the tag icons, the three
   biggest changes, "+N more").
-- **"Not in patch notes"** (2026-10-17): `dynamics_page.toolbar` puts a `button.px-btn.dyn-hid` (`EYE_MARK`) first
-  after the search in every matrix bar, and `cap_key()` (`.cap-key`: a 12px tile with the eye-coloured top and "some
-  changes not in patch notes") at its end. Pressing it redraws every tile from the rows the notes left out.
+- **Rows and dividers** (owner 2026-12-23): a row under the pointer (`--cell-hover`) and a row kept by a click
+  (`tr.marked`, patina lines; scripts.js `dyn-mark`, links are left alone) look as in the stats tables. A 2px
+  `--line-bright` line stands after the sticky names (an `::after` overlay on the name cells) and between months: in
+  the header an inset shadow (`th.dd.m1`, `th.dm`), in the body ONE layer, `table.dyn::after`, whose gradient the
+  build writes (`dynamics_page.month_lines`, `--ml-new` / `--ml-all` with "Older patches"), so no cell carries it.
+- **"Not in patch notes" filter, everywhere** (owner 2026-12-23): `button.px-btn.hid-btn`, the eye alone, its words in
+  `aria-label` and `data-tooltip`, the count beside it where there is one; pressed = filled with `--eye`, eye and count
+  dark. Matrices (`.dyn-hid`), history filters (`.hf-hidden`, the row and the `.rail` column) and a patch page's "All
+  changes" bar. The patch page's TAB "Not in patch notes" keeps its words: it is a tab among worded tabs. The eye
+  itself (`common.MARK_ART['eye']`, `--mask-eye`: thick lids, a ringed pupil) is the one sign of the filter and the row
+  marks; the logo is its own drawing (the owner's pick 2026-12-23): a skyscraper on tentacles with an eye, `site/logo.svg`
+  (40 × 32, a pixel a pixel, in the bar) and `site/favicon.svg` (16 × 16).
+- **The matrix filter** (2026-10-17): `dynamics_page.toolbar` puts it (`.dyn-hid`) first after the search in every
+  matrix bar. Pressing it redraws every tile from the rows the notes left out.
   `_collect` also returns `hcells`, `hparts` and `hsamples`: the cell's rows with `render.not_in_notes`, counted by
   tag and by part, and their biggest per part (`_ranked`, `_pick`, `_by_part`). A cell entry is `[patch, counts,
   samples, parts|null, hidden, net]`, plus, only for a cell PARTLY out of the notes, `_hidden_tail`: `[hidden counts,
   hidden parts (heroes; 0 else), hidden samples (0 = the cell's samples with s[6])]`. A cell with every row out reads
   its own fields (heroes/changes 706 → 760 KB HTML). Rows carry `nh` (nothing out of the notes) and `nhn` (none in
   the columns shown without "Older patches"); `table.dyn.only-hid` hides them. scripts.js `dynHidden(c,
-  withSamples)` reads the fields, and `dyn-parts` redraws from them while `only-hid` is on. The orange top marks a
+  withSamples)` reads the fields, and `dyn-parts` redraws from them while `only-hid` is on. The orange corner marks a
   tile that shows such a row under ANY filter, from the same counts. `dyn-tip`'s `matrixCard` lists those rows only
   and says "N not in patch notes". Toggle cost: 2-8 ms script, next frame ≤ 32 ms (items).
 - **Filters in the address** (scripts.js `dyn-url`, the last module): `#hidden&old&bvn&extra&part=<p>&tags=<t,t>
@@ -453,8 +504,8 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - Table and matrix toolbars stick under the site bar on a desktop and are static at ≤ 760px wide or ≤ 560px tall
   (stuck on a phone they covered the table's own sticky header); the box fits under them (`table-fit`). Every
   `.toolbar` sticks flush at `top: var(--nav-h)` (it was +2px). On a phone an index's toolbar (`main.page.wide >
-  .toolbar`) is static and `.toolbar .sep` is hidden. The legend's verb is `.lg-hover` / `.lg-tap`, swapped by
-  `@media (hover: none)`. The legend chip wraps and is shortened on phones (`.lg-tail`). A stats table's or a
+  .toolbar`) is static and `.toolbar .sep` is hidden; on a wider screen a separator the bar wraps right after is hidden too (`.sep.eol`,
+  00-core.js). The legend chip ("changed within 45 days") wraps on phones. A stats table's or a
   change matrix's bar (`tables_pages._toolbar`, `dynamics_page.toolbar`) wraps everything after its search box in
   `tables_pages.filters_fold`: a `<details class="tb-fold">` "Filters" disclosure and a sibling `.tb-opts`. At
   ≤ 600px only the summary shows until opened (`.tb-fold[open] ~ .tb-opts`, no `:has()`); wider, `.tb-fold` is hidden

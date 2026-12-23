@@ -74,7 +74,8 @@ def copy_assets() -> None:
         pass
     (DIST / 'styles.css').write_text(css, encoding='utf-8')
     (DIST / 'scripts.js').write_text(js, encoding='utf-8')
-    shutil.copyfile(SITE / 'favicon.svg', DIST / 'favicon.svg')
+    for name in ('favicon.svg', 'logo.svg'):
+        shutil.copyfile(SITE / name, DIST / name)
     if ICONS.exists():
         sync_tree(ICONS, DIST / 'icons')
     # the shop's UI sounds from the game (tools/extract_shop_assets.py)

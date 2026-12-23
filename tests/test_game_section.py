@@ -286,7 +286,7 @@ def test_a_system_page_is_a_history_of_its_entries():
     urn = system_page('urn', entries['urn'], hist, {})
     text = re.sub(r'<[^>]+>', ' ', urn)
     assert 'Soul Urn delivery' in text and 'Bounty' in text and 'citadel_koth_warning_time' in text
-    assert 'Console variables' in text and 'href="index.html">Game</a>' in urn
+    assert 'Console variables' in text and 'href="../game/index.html">Game</a>' in urn
     # one edit spread over two breakables is ONE group naming both
     page = system_page('breakables', entries['breakables'], hist, {})
     crates = re.sub(r'<[^>]+>', ' ', page[page.index('id="history"'):])
@@ -420,7 +420,8 @@ def test_the_old_shared_page_points_to_movement_and_combat():
     from builders import shared_page
     html = shared_page.redirect()
     assert 'data-redirect="../game/combat.html"' in html
-    assert '../game/combat.html' in shared_page.index_link()
+    # the Heroes index only picks heroes: its button to this page went (owner 2026-12-23)
+    assert not hasattr(shared_page, 'index_link')
 
 
 # ---- the home page and the search ------------------------------------------------------------------------------

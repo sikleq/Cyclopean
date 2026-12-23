@@ -40,12 +40,12 @@
     sel.addEventListener('change', function () { if (sel.value.slice(-5) === '.html') location.href = sel.value; });
   });
 
-  /* a patch strip shows the newest tiles that fit whole (styles.css .patch-strip: 38px tiles), the older ones
+  /* a patch strip shows the newest tiles that fit whole (styles.css .ps-tile), the older ones
      `ps-out`: a scrolled strip cut its oldest tile in sight at the left edge (owner 2026-10-21); the history below
      has every patch. Again when the strip's column changes width */
   safe('strip-end', function () {
     function fit(s) {
-      var tiles = s.children, cs, gap, step, n, i;
+      var tiles = s.querySelectorAll('.ps-tile'), cs, gap, step, n, i;
       for (i = 0; i < tiles.length; i++) tiles[i].classList.remove('ps-out');
       if (!tiles.length) return;
       cs = getComputedStyle(s);
@@ -53,6 +53,30 @@
       step = tiles[0].getBoundingClientRect().width + gap;
       n = Math.max(1, Math.floor((s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + gap) / step));
       for (i = 0; i < tiles.length - n; i++) tiles[i].classList.add('ps-out');
+      if (s.classList.contains('curve')) {
+        s.classList.toggle('full', tiles.length >= n);     // tiles to spare: the row reaches both edges
+        curve(s, Array.prototype.slice.call(tiles, Math.max(0, tiles.length - n)));
+      }
+    }
+    // a hero's curve (builders/patch_strip.py): each shown patch adds its net weight to the last, from 0
+    function curve(s, tiles) {
+      var svg = s.querySelector('.crv'), sum = 0, lo = 0, hi = 0;
+      if (!svg) return;
+      var h = svg.clientHeight - 14, v = tiles.map(function (t) {
+        sum += parseFloat(t.getAttribute('data-s')) || 0;
+        lo = Math.min(lo, sum); hi = Math.max(hi, sum);
+        return sum;
+      });
+      function y(q) { return Math.round((7 + h * (hi - q) / (hi - lo || 1)) * 10) / 10; }
+      var line = tiles.map(function (t, i) {
+        t.style.setProperty('--y', y(v[i]) + 'px');
+        return (i ? 'L' : 'M') + (t.offsetLeft + t.offsetWidth / 2) + ' ' + y(v[i]);
+      }).join('');
+      var a = tiles[0].offsetLeft + tiles[0].offsetWidth / 2, last = tiles[tiles.length - 1];
+      var b = last.offsetLeft + last.offsetWidth / 2, z = y(0);
+      svg.querySelector('.l').setAttribute('d', line);
+      svg.querySelector('.a').setAttribute('d', line + 'L' + b + ' ' + z + 'L' + a + ' ' + z + 'Z');
+      svg.querySelector('.z').setAttribute('d', 'M' + tiles[0].offsetLeft + ' ' + z + 'H' + (last.offsetLeft + last.offsetWidth));
     }
     document.querySelectorAll('.patch-strip').forEach(function (s) {
       fit(s);
@@ -71,6 +95,24 @@
     document.querySelectorAll('link[data-fonts]').forEach(function (l) {
       function on() { l.media = 'all'; }
       if (l.sheet) on(); else l.addEventListener('load', on);
+    });
+  });
+
+  /* a toolbar's separator stands between two groups of one line: where the bar wraps right after it, it would hang at the
+     line's end with nothing behind it. It is hidden, not taken out, so hiding it never moves the wrap */
+  safe('toolbar seps', function () {
+    document.querySelectorAll('.toolbar').forEach(function (bar) {
+      var seps = [].slice.call(bar.querySelectorAll('.sep'));
+      if (!seps.length) return;
+      function mark() {
+        var ends = seps.map(function (s) {
+          var next = s.nextElementSibling, r = next && next.getClientRects()[0];
+          return !r || r.top >= s.getBoundingClientRect().bottom;
+        });
+        seps.forEach(function (s, i) { s.classList.toggle('eol', ends[i]); });
+      }
+      mark();
+      if (window.ResizeObserver) new ResizeObserver(mark).observe(bar);
     });
   });
 

@@ -1,56 +1,40 @@
 /* ---------- 24. Valve replies (temporary tab, builders/dev_posts_page.py) ---------- */
-.dv-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dv-bar { display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: center; }
 .dv-bar input[type=search] { flex: 1 1 260px; }
-.dv-bar select {
-  font: var(--fs-sm) var(--font-ui); color: var(--text-main);
-  background: var(--bg-page); border: var(--px) solid var(--line); padding: 6px 8px;
-}
-.dv-seg { display: inline-flex; gap: 4px; }
-.dv-seg .px-btn[aria-pressed="true"] {
-  background: var(--patina-dim); color: var(--text-bright);
-  box-shadow: inset 0 -3px 0 var(--patina-deep), 0 -2px 0 var(--patina), 0 2px 0 var(--patina), -2px 0 0 var(--patina), 2px 0 0 var(--patina);
-}
-.dv-seg .px-btn[aria-pressed="true"] .count { color: var(--text-bright); }
+.dv-seg { display: inline-flex; gap: var(--sp-4); }
 .dv-count { color: var(--text-dim); font-size: var(--fs-sm); margin-left: auto; }
 .dv-fix {
   --c: var(--text-dim);
-  display: inline-block; font: 600 var(--fs-xs) var(--font-ui); text-transform: uppercase; letter-spacing: .04em;
-  padding: 1px 7px; border: 1px solid var(--c); color: var(--c);
+  display: inline-block; font: var(--fw-semi) var(--fs-xs) var(--font-ui); text-transform: uppercase; letter-spacing: .04em;
+  padding: var(--sp-1) var(--sp-7); border: var(--bw-1) solid var(--c); color: var(--c);
 }
 .dv-fix.fixed { --c: var(--tag-buff); }
 .dv-fix.coming { --c: var(--tag-new); }
 
 .dv-band { scroll-margin-top: calc(var(--nav-h) + var(--stick-h, 0px)); }
-.dv-day {
-  font: 700 var(--fs-lg) var(--font-ui); color: var(--text-bright); font-variant-numeric: tabular-nums;
-  margin: 22px 0 8px; padding: 6px 10px;
-  background: linear-gradient(90deg, var(--patina-25), transparent);
-}
-.dv-day .dv-n { font-size: var(--fs-sm); font-weight: 500; color: var(--text-dim); margin-left: 10px; }
 .dv-row {
   display: grid; grid-template-columns: minmax(260px, 380px) 1fr;
-  border: 1px solid var(--line-soft); background: var(--bg-panel); margin: 0 0 6px;
+  border: var(--bw-1) solid var(--line-soft); background: var(--bg-panel); margin: 0 0 var(--sp-6);
 }
-.dv-t { padding: 10px 14px; background: var(--bg-panel-2); border-right: 1px solid var(--line-soft); min-width: 0; }
-.dv-t .tt { color: var(--text-bright); font-weight: 600; font-size: var(--fs-base); overflow-wrap: anywhere; }
+.dv-t { padding: var(--sp-10) var(--sp-14); background: var(--bg-panel-2); border-right: var(--bw-1) solid var(--line-soft); min-width: 0; }
+.dv-t .tt { color: var(--text-bright); font-weight: var(--fw-semi); font-size: var(--fs-base); overflow-wrap: anywhere; }
 .dv-t .meta {
-  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px;
+  display: flex; flex-wrap: wrap; gap: var(--sp-6); align-items: center; margin-top: var(--sp-4);
   color: var(--text-dim); font-size: var(--fs-sm);
 }
 .dv-rs { min-width: 0; }
-.dv-reply { padding: 8px 14px; border-top: 1px solid var(--line-soft); }
+.dv-reply { padding: var(--sp-8) var(--sp-14); border-top: var(--bw-1) solid var(--line-soft); }
 .dv-reply:first-child { border-top: 0; }
 .dv-head {
-  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline;
+  display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-10); align-items: baseline;
   color: var(--text-dim); font-size: var(--fs-sm); font-variant-numeric: tabular-nums;
 }
-.dv-head .who { color: var(--patina-strong); font-weight: 600; font-size: var(--fs-base); }
+.dv-head .who { color: var(--patina-strong); font-weight: var(--fw-semi); font-size: var(--fs-base); }
 .dv-head .go { margin-left: auto; }
-.dv-text { margin: 6px 0 0; font-size: var(--fs-base); line-height: 1.5; color: var(--text-main); overflow-wrap: anywhere; }
-.dv-empty { color: var(--text-dim); padding: 30px 0; text-align: center; }
-.dv-t .tt:focus-visible, .dv-head .go:focus-visible { outline: var(--px) solid var(--patina); outline-offset: 2px; }
+.dv-text { margin: var(--sp-6) 0 0; font-size: var(--fs-base); line-height: 1.5; color: var(--text-main); overflow-wrap: anywhere; }
+.dv-empty { color: var(--text-dim); padding: var(--sp-30) 0; text-align: center; }
 @media (max-width: 760px) {
   .dv-row { grid-template-columns: 1fr; }
-  .dv-t { border-right: 0; border-bottom: 1px solid var(--line-soft); }
+  .dv-t { border-right: 0; border-bottom: var(--bw-1) solid var(--line-soft); }
   .dv-count { margin-left: 0; }
 }

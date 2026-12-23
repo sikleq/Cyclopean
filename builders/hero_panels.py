@@ -17,6 +17,9 @@ from .common import esc, icon, load_json
 # the game prints these to a set precision (Warden: "17.3 Bullet Damage" for 17.34, "290m/s", "66 DPS"); the rest
 # with two decimals at most, trailing zeros dropped ("3.81", "4.5s", "2")
 DIGITS = {'EBulletDamage': 1, 'EBulletSpeed': 0, 'EMaxHealth': 0, 'EWeaponDPS': 0, 'EClipSize': 0, 'EStamina': 0}
+# a stat most heroes do not start with: the game's panel prints 0%
+STARTS_AT_ZERO = frozenset({'EBulletArmorDamageReduction', 'ETechArmorDamageReduction', 'EMeleeResist', 'EDebuffResist',
+                            'EBulletLifesteal'})
 BOONS_COL = {'key': 'boons', 'label': 'Boons', 'digits': 0, 'pol': 1}
 
 
@@ -60,7 +63,7 @@ def value_of(row: dict, stat: str) -> float | None:
     from pipeline.hero_panels import COLUMN
     if stat in COLUMN:
         v = (row.get('values') or {}).get(COLUMN[stat])
-        return 0.0 if v is None and stat.endswith('DamageReduction') else v   # no base resist: the game's 0%
+        return 0.0 if v is None and stat in STARTS_AT_ZERO else v            # no base resist: the game's 0%
     return (row.get('panel_values') or {}).get(stat)
 
 
@@ -252,20 +255,19 @@ def adv_label(key: str) -> str:
 
 def adv_columns(heroes: list[dict]) -> list[dict]:
     """The Hero Stats table's columns for the files' numbers no column holds (pipeline/hero_panels.advanced): the
-    gun's fields ("Gun files") and the hero's starting stats ("Hero files"), named as words, distances in metres,
-    hidden with Details until asked for."""
+    gun's fields and the hero's starting stats, named as words, distances in metres; stat_heads groups them under
+    Details. One that says nothing (one number for every hero, ever: stat_heads.is_constant) is left out."""
+    from .stat_heads import DETAILS, is_constant
     keys = sorted({k for h in heroes for k in (h.get('values') or {}) if k[:2] in ('g.', 'h.')})
     out = []
     for key in keys:
+        if is_constant(key, heroes):
+            continue
         label = adv_label(key)
         metres = re.search(r'(?:Range|Distance|InMeters)$', key)
         out.append({'key': key, 'label': label + (' (m)' if metres else ''), 'short': label,
-                    'group': GUN_FILES if key[0] == 'g' else HERO_FILES, 'pol': 0, 'digits': 3,
-                    'note': 'From the game files: no game panel shows it.'})
+                    'group': DETAILS, 'pol': 0, 'digits': 3, 'note': 'From the game files: no game panel shows it.'})
     return out
-
-
-GUN_FILES, HERO_FILES = 'Gun files', 'Hero files'
 
 
 def adv_link(row: dict, rel: str) -> str:

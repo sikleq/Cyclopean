@@ -2,24 +2,18 @@
 /* Notched pixel frame: four offset shadows leave the corners empty.
    Colour comes from --frame so every frame stays on tokens. */
 .px-frame {
-  --frame: var(--frame-line);
+  --frame: var(--edge);
   background: linear-gradient(180deg, var(--bg-panel-2), var(--bg-panel));
-  box-shadow:
-    0 calc(-1 * var(--px)) 0 0 var(--frame),
-    0 var(--px) 0 0 var(--frame),
-    calc(-1 * var(--px)) 0 0 0 var(--frame),
-    var(--px) 0 0 0 var(--frame),
-    0 10px 24px var(--shadow-deep);
-  margin: var(--px);
+  border: var(--bw-2) solid var(--frame);
 }
-.px-frame.bright { --frame: var(--frame-hi); }
+.px-frame.bright { --frame: var(--brass-dim); }
 
 /* section banner (Sloppy's ITEM UPDATES band, in verdigris) */
 /* a banner's chips wrap under its title when there are many (Astro's band of 21 changes + net + eye + three
    "+N for all …" chips ran 67px past a 1440px window; 2026-10-06); a one-line banner looks as before */
 .banner {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 44px;
-  padding: 6px 18px; margin: 26px 0 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-12); min-height: 44px;
+  padding: var(--sp-6) var(--sp-18); margin: var(--sp-26) 0 var(--sp-10);
   background: linear-gradient(90deg, var(--banner-a), var(--banner-b) 45%, var(--bg-panel));
   box-shadow: inset 4px 0 0 var(--patina), inset 0 1px 0 var(--bone-08), 0 2px 0 var(--bg-page);
 }
@@ -28,10 +22,10 @@
 .banner .bt a { color: inherit; }
 /* patch titles: the date once; a named update gets a gold star and its name, the date beside it */
 .pname { color: var(--gold); }
-.pdate:not(.solo) { margin-left: 12px; font: 500 var(--fs-sm)/1 var(--font-ui); color: var(--label); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
-.pdate.solo { font: 700 var(--fs-lg)/1 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: 0; }
-.pkind { margin-left: 10px; font: 600 var(--fs-sm)/1 var(--font-ui); color: var(--label); text-transform: uppercase; letter-spacing: .08em; }
-.pfu { margin-left: 10px; font: 600 var(--fs-xs)/1 var(--font-ui); color: var(--patina); text-transform: uppercase; letter-spacing: .08em; }
+.pdate:not(.solo) { margin-left: var(--sp-12); font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--label); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; }
+.pdate.solo { font: var(--fw-bold) var(--fs-lg)/1 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.pkind { margin-left: var(--sp-10); font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--label); text-transform: uppercase; letter-spacing: .08em; }
+.pfu { margin-left: var(--sp-10); font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); color: var(--patina); text-transform: uppercase; letter-spacing: .08em; }
 .ixt .t > :first-child { margin-left: 0; }
 .banner.named { box-shadow: inset 4px 0 0 var(--tag-new), inset 0 1px 0 var(--bone-08), 0 2px 0 var(--bg-page); }
 .ptitle h1 .pdate:not(.solo) { font-size: var(--fs-lg); }
@@ -39,48 +33,44 @@
 /* a date is one word: a phone broke "2026-10-14" after "2026-10-" under the patch's name; on a line of its own it
    starts at the name's edge (review 2026-10-17) */
 .pdate { white-space: nowrap; }
-.ptitle h1 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.ptitle h1 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-12); }
 .ptitle h1 > *, .ptitle h1 > .pdate:not(.solo) { margin-left: 0; }
-.banner .bc { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 8px; min-width: 0;
-  align-items: center; font: 600 var(--fs-sm)/1 var(--font-ui); color: var(--label); letter-spacing: .06em; text-transform: uppercase; }
-.banner.sub { min-height: 36px; margin: 16px 0 8px; }
+.banner .bc { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-6) var(--sp-8); min-width: 0;
+  align-items: center; font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--label); letter-spacing: .06em; text-transform: uppercase; }
+.banner.sub { min-height: 36px; margin: var(--sp-16) 0 var(--sp-8); }
 .banner.sub .bt { font-size: var(--fs-xl); }
 
 .px-btn {
-  font: 600 var(--fs-sm)/1 var(--font-ui);
+  font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui);
   color: var(--text-main);
   background: var(--bg-panel-3);
   border: 0;
-  padding: 7px 12px 8px;
+  padding: var(--sp-7) var(--sp-12) var(--sp-8);
   cursor: pointer;
-  box-shadow: inset 0 -3px 0 var(--bg-page), 0 -2px 0 var(--line), 0 2px 0 var(--line), -2px 0 0 var(--line), 2px 0 0 var(--line);
-  margin: 2px;
+  box-shadow: var(--btn-frame);
+  margin: var(--sp-2);
 }
 .px-btn:hover { background: var(--bg-panel-4); color: var(--text-bright); }
-.px-btn.on {
-  background: var(--patina-dim);
+.px-btn.on, .px-btn[aria-pressed="true"] {
+  background: var(--brass-deep);
   color: var(--text-bright);
-  box-shadow: inset 0 -3px 0 var(--patina-deep), 0 -2px 0 var(--patina), 0 2px 0 var(--patina), -2px 0 0 var(--patina), 2px 0 0 var(--patina);
+  box-shadow: var(--btn-frame-on);
 }
-.px-btn .count { font: 500 var(--fs-sm)/1 var(--font-ui); color: var(--text-dim); margin-left: 6px; }
+.px-btn .count { font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--text-dim); margin-left: var(--sp-6); }
 /* a build page's picker of every build (builds_pages.build_page): a pixel button's frame around a native list */
-.build-nav { align-items: center; gap: 8px; }
-.build-pick { max-width: min(520px, 100%); margin: 2px; padding: 6px 10px 7px; border: 0; cursor: pointer;
-  font: 600 var(--fs-sm)/1 var(--font-ui); color: var(--text-main); background: var(--bg-panel-3);
-  box-shadow: inset 0 -3px 0 var(--bg-page), 0 -2px 0 var(--line), 0 2px 0 var(--line), -2px 0 0 var(--line), 2px 0 0 var(--line); }
-.build-pick:hover { background: var(--bg-panel-4); color: var(--text-bright); }
-.build-pick:focus-visible { outline: 2px solid var(--text-bright); outline-offset: 3px; }
+.build-nav { align-items: center; gap: var(--sp-8); }
+.build-pick { max-width: min(520px, 100%); margin: var(--sp-2); cursor: pointer; }
 .build-pick option { background: var(--bg-panel-2); color: var(--text-main); }
-.px-btn.on .count { color: var(--text-bright); }
+.px-btn.on .count, .px-btn[aria-pressed="true"] .count { color: var(--text-bright); }
 
 .chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  font: 600 var(--fs-xs)/1 var(--font-ui);
+  display: inline-flex; align-items: center; gap: var(--sp-5);
+  font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui);
   text-transform: uppercase; letter-spacing: .06em;
-  padding: 3px 8px 2px;
+  padding: var(--sp-3) var(--sp-8) var(--sp-2);
   background: var(--bg-panel-3);
   color: var(--label);
   white-space: nowrap;
-  box-shadow: inset 0 0 0 1px var(--frame-line);
+  box-shadow: inset var(--ring-1) var(--frame-line);
 }
 

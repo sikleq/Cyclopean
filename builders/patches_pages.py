@@ -6,7 +6,7 @@ import re
 from functools import lru_cache
 
 from .notes_view import notes_table
-from .common import (build_href, checks_notes, esc, plural, load_json, mark, names_by_id, page, patch_name,
+from .common import (EYE_MARK, HIDDEN_WORDS, build_href, checks_notes, esc, plural, load_json, mark, names_by_id, page, patch_name,
                      patch_title_html, patch_title_text, pretty_id, write)
 
 HIDDEN_TAB = 'Not in patch notes'   # an update with notes: the tab of what they left out (its eye is the tab's mark)
@@ -352,7 +352,7 @@ def patch_page(p: dict, prev: dict | None, nxt: dict | None) -> str:
     step = ''.join(
         f'<a class="step" href="{esc(r["id"])}.html" data-tooltip="{esc(patch_title_text(r))}">{label}</a>' if r else
         f'<span class="step off" aria-disabled="true">{label}</span>'
-        for r, label in ((prev, '◀ Older'), (nxt, 'Newer ▶')))
+        for r, label in ((prev, 'Older'), (nxt, 'Newer')))
     named = ' named' if patch_name(p['title']) else ''
     parts = ['<div class="crumbs"><a href="index.html">Patches</a></div>',
              f'<div class="ptitle{named}"><h1>{patch_title_html(p)}</h1><span class="steps">{step}</span></div>']
@@ -405,8 +405,9 @@ def patch_page(p: dict, prev: dict | None, nxt: dict | None) -> str:
         tabs.append(('notes', 'Notes from the files', n_changes,
                      _key_changes(p, rel) + _generated_notes(p)))
     # the eye filter keeps exactly the rows its number counts (patch_counts; it kept 1024 rows under 776)
-    eye_btn = (f'<button class="px-btn hf-hidden" data-toggle-class="only-hidden" data-target="#changes" '
-               f'aria-pressed="false">{mark("hidden")}Not in patch notes <span class="n">{pc["not_in_notes"]}</span></button>'
+    eye_btn = (f'<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#changes" '
+               f'aria-pressed="false" aria-label="{HIDDEN_WORDS}" data-tooltip="{HIDDEN_WORDS}">{EYE_MARK}'
+               f'<span class="n">{pc["not_in_notes"]}</span></button>'
                f'<span class="sep"></span>' if pc['not_in_notes'] else '')
     changes_panel = (f'<div class="toolbar">{eye_btn}<input type="search" placeholder="Hero, item…" '
                      'data-search-target="#changes .ecard[data-search]"></div>' + _changes_table(gameplay, rel, p['id']))
@@ -625,8 +626,8 @@ def _index_row(p: dict, stats: dict, rel: str, follow: bool) -> str:
 
 def patch_tabs(active: str) -> str:
     """The patch list and its calendar (Sloppy's Patches / Calendar pair)."""
-    return '<div class="flex table-tabs">' + ''.join(
-        f'<a class="px-btn{" on" if k == active else ""}" href="{k}.html">{lbl}</a>'
+    return '<div class="sec-tabs">' + ''.join(
+        f'<a class="sec-tab{" on" if k == active else ""}" href="{k}.html">{lbl}</a>'
         for k, lbl in (('index', 'List'), ('calendar', 'Calendar'), ('errata', 'Notes vs files'))) + '</div>'
 
 
@@ -660,7 +661,7 @@ def index_page(index: list[dict]) -> str:
                        f'<span class="bc">{n} update{"s" if n != 1 else ""}</span></div>')
         out.append(_index_row(parent, stats, rel, False))
         out.extend(_index_row(f, stats, rel, True) for f in follows)
-    body = f'<h1>Patches</h1>{patch_tabs("index")}<div class="ixlist">{"".join(out)}</div>'
+    body = f'<h1 class="vh">Patches</h1>{patch_tabs("index")}<div class="ixlist">{"".join(out)}</div>'
     return page('Patches', body, rel, 'patches')
 
 

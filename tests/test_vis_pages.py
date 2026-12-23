@@ -241,6 +241,88 @@ def test_a_phone_shows_three_heroes_and_two_units_a_row(browser):
     ctx.close()
 
 
+def test_a_roles_table_stays_inside_its_column(browser, monkeypatch):
+    """2026-12-23: Min, Average and Max side by side came out wider than one of five columns on a 1110px screen."""
+    from builders.heroes_grid import ROLES, heroes_grid_html
+    heroes = [{'file': 'heroes.vdata', 'id': f'hero_{r}_{i}', 'name': r, 'state': 'EHeroDevState_Released'}
+              for r in ROLES for i in (1, 2)]
+    # the widest numbers of every line, each with a face (one hero has the most, one the least)
+    def values(i):
+        return {'hp': 880 + i, 'hp_lvl': 68 + i, 'hp_regen': 3.25 + i, 'dps': 142.2 + i, 'dps_max': 264.8 + i, 'clip': 66 + i,
+                'move': 8.2 + i, 'sprint': 3.2 + i}
+    rows = {h['id']: {'type': h['name'], 'values': values(int(h['id'][-1]))} for h in heroes}
+    year = {h['id']: {'buff': 52 + int(h['id'][-1]), 'nerf': 73 + int(h['id'][-1])} for h in heroes}
+    monkeypatch.setattr('builders.heroes_grid.hero_icon', lambda hid, rel: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'/%3E")
+    ctx, page, errors = _open(browser, heroes_grid_html(heroes, [], rows, '../', year), width=1110, height=900)
+    assert page.locator('.hr-stats').first.locator('tr').count() == 11 and page.locator('.hr-stats img').count() == 5 * 10 * 2
+    for width in (390, 1110, 1251, 1461, 1600):
+        page.set_viewport_size({'width': width, 'height': 900})
+        got = page.evaluate("""() => [...document.querySelectorAll('.hr-stats')].map(t =>
+          t.getBoundingClientRect().width - t.parentElement.getBoundingClientRect().width)""")
+        assert len(got) == len(ROLES) and max(got) <= 1, (width, got)
+        lines = page.evaluate("() => [...document.querySelectorAll('.hr-stats tr + tr')].map(r => r.offsetHeight)")
+        assert max(lines) <= 34 and max(lines) - min(lines) <= 1, (width, lines)          # one line each, all level
+    assert not errors
+    ctx.close()
+
+
+def test_a_roles_table_names_a_hero_only_when_the_number_is_theirs(monkeypatch):
+    """Four assassins have 695 health; the table showed Calico's face as if it were hers alone (2026-12-23)."""
+    from builders import heroes_grid
+    monkeypatch.setattr(heroes_grid, 'hero_icon', lambda hid, rel: f'{hid}.webp')
+    heroes = [{'file': 'heroes.vdata', 'id': i, 'name': i, 'state': 'EHeroDevState_Release'} for i in ('a', 'b', 'c')]
+    rows = {i: {'values': {'hp': hp, 'hp_regen': r}} for i, hp, r in (('a', 695, 1), ('b', 695, 1.75), ('c', 740, 2.5))}
+    html = heroes_grid._role_table(heroes, rows, '../', {'a': {'buff': 3}, 'b': {'buff': 5, 'nerf': 2}})
+    lines = dict(re.findall(r'<tr(?: class=g)?><td>([^<]+)</td>(.*?)</tr>', html))
+    assert list(lines) == ['Health', 'Regen', 'Buffs, 1 year', 'Nerfs, 1 year']         # no line for a stat nobody has
+    assert re.findall(r'src="(\w)|<b>([\d.]+)', lines['Health']) == [('', '695'), ('', '710'), ('c', ''), ('', '740')]
+    assert re.findall(r'src="(\w)|<b>([\d.]+)', lines['Regen']) == [('a', ''), ('', '1'), ('', '1.75'), ('c', ''), ('', '2.5')]
+    assert re.findall(r'src="(\w)|<b>([\d.]+)', lines['Nerfs, 1 year']) == [('', '0'), ('', '1'), ('b', ''), ('', '2')]
+
+
+def test_a_long_proof_wraps_inside_its_row(browser):
+    """City Never Sleeps scrolled 59px sideways: "Added to the game files Initial Spawn Time 180s, ..." could not wrap."""
+    row = ('<div class="erow st-described"><span class="st"></span><span class="tg"></span><span class="tx">Bell Tower</span><span class="vv">'
+           '<span class="proof">Added to the game files <span class="v">' + 'Initial Spawn Time 180s, ' * 5 + '</span></span></span></div>')
+    ctx, page, errors = _open(browser, row, width=900, height=600)
+    right = page.evaluate("() => ['.proof', '.erow'].map(s => document.querySelector(s).getBoundingClientRect().right)")
+    assert right[0] <= right[1] and page.evaluate('() => document.documentElement.scrollWidth') <= 900 and not errors
+    ctx.close()
+
+
+def test_a_toolbar_separator_never_hangs_at_a_lines_end(browser):
+    """Hero changes at 1600: the tags wrapped to a second line and left their separator alone after "Mystic"."""
+    group = '<span style="width:300px;height:20px">x</span>'
+    bar = f'<div class="toolbar">{group}<span class="sep"></span>{group}<span class="sep"></span>{group}</div>'
+    ctx, page, errors = _open(browser, bar, width=900, height=600)
+    shown = "() => [...document.querySelectorAll('.sep')].map(s => getComputedStyle(s).visibility)"
+    page.wait_for_function("() => document.querySelectorAll('.sep.eol').length === 1")
+    assert page.evaluate(shown) == ['visible', 'hidden'] and not errors
+    page.set_viewport_size({'width': 1400, 'height': 600})
+    page.wait_for_function("() => !document.querySelector('.sep.eol')")
+    assert page.evaluate(shown) == ['visible', 'visible']
+    ctx.close()
+
+
+def test_a_heros_page_answers_to_the_name_in_the_game():
+    """Owner 2026-12-23: heroes/vyper.html was a 404, the files call the hero "viper"."""
+    import pytest
+    from builders.entities_pages import name_addresses
+    peers = [('viper.html', 'Vyper'), ('haze.html', 'Haze'), ('krill.html', 'Mo & Krill')]
+    taken = {'viper.html', 'haze.html', 'krill.html', 'ivy.html'}
+    assert name_addresses(peers, taken) == {'vyper.html': ('viper.html', 'Vyper'), 'mo-krill.html': ('krill.html', 'Mo & Krill')}
+    assert name_addresses([('tengu.html', 'Ivy')], taken) == {}                 # a real page is never overwritten
+    with pytest.raises(ValueError):
+        name_addresses([('a.html', 'Vyper'), ('b.html', 'Vyper')], set())
+
+
+def test_the_logo_is_a_file_of_its_own_on_every_depth():
+    from builders.common import ROOT, page
+    for rel in ('', '../'):
+        assert f'<img class="logo" src="{rel}logo.svg" width="40" height="32" alt="">' in page('T', '', rel, 'heroes')
+    assert 'viewBox="0 0 40 32"' in (ROOT / 'site' / 'logo.svg').read_text(encoding='utf-8')
+
+
 # ---- 7. hover cards on a touch screen ------------------------------------------------------------------------------
 
 # every click the page saw and whether a handler stopped its link (dyn-tip's capture phase runs first); then the test

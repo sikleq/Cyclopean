@@ -19,7 +19,8 @@ The site never uses font glyphs for meaning-bearing symbols: fallback fonts diff
     `render.pip(cls, n)` (`<span class="pip nerf">2</span>`); the rule per tag is
     `.tag.<t>, .pip.<t> { --ti-content: ""; --ti: <tag_mask(t)>; }`;
   - status marks: `common.mark(status)` → `.mark.<status> { --mk-on: ""; --mk: <svg_mask(MARK_ART[shape])>; }`
-    (`common.MARK_ART`, 16×16 paths; the eye is the `--mask-eye` token);
+    (`common.MARK_ART`, 16×16 paths; the eye is the `--mask-eye` token: thick lids and a ringed pupil, the one sign of
+    "not in patch notes" on row marks and the filter button; the logo is its own drawing, `site/logo.svg`);
   - category glyphs for rows without game art: `common.visual` → `<span class="px glyph g-<name>">`,
     `.glyph.g-<name> { --gl: <svg_mask(GLYPHS[name], evenodd=True)>; }` (`common.GLYPHS`, 16×16, evenodd).
     The glyph span has no size of its own: every place that shows one sizes it next to its `img`.

@@ -282,32 +282,29 @@ def test_a_year_of_bands_behind_a_switch_waits_with_them(browser, tmp_path):
         ctx.close()
 
 
-# ---- 8. the tile: the stripes whole, the count on a plate ------------------------------------------------------
+# ---- 8. one look for every cell of changes ----------------------------------------------------------------------
 
 
-def test_a_tile_keeps_its_stripes_whole_and_its_count_on_a_plate(browser, tmp_path):
-    """The eye notch bit a black hole out of the stripes; the count was dark ink on whatever stripe lay under it and
-    "28" ran into the eye on a phone's 17px tile."""
+def test_strip_tiles_and_trail_squares_look_like_the_matrix_tiles(browser, tmp_path):
+    """Owner 2026-12-23: colour only, the quiet fills, the eye as the corner — the matrices' look, on every page."""
     from builders.common import page
     from builders.history_view import patch_strip
-    assert not re.search(r'\.(ps-tile|dsq)\.hid::(before|after)', CSS)
-    assert re.search(r'\.ps-tile\.hid, \.dsq\.hid \{ border-top: 4px solid var\(--eye\); \}', CSS)
     hdr = [{'id': f'p{i}', 'date': f'2026-0{i}-01', 'title': f'0{i}-01-2026 Update'} for i in range(1, 10)]
     items = [(h['id'], h, {'buff': 20, 'nerf': 8}, 3 if i % 2 else 0, [], 'mix') for i, h in enumerate(hdr)]
-    ctx, pg, errors = _open(browser, tmp_path, page('X', f'<div class="head-strip">{patch_strip(items)}</div>', '../',
-                                                    cls='entity'), 390, 844, True)
+    body = (f'<div class="head-strip">{patch_strip(items)}</div><span class="trail"><a class="sq t-buff hid" href="#a"></a></span>'
+            '<a class="dsq s-buff hid" href="#b"><span class="dn">1</span></a>')
+    ctx, pg, errors = _open(browser, tmp_path, page('X', body, '../', cls='entity'), 390, 844, True)
     try:
-        # owner 2026-11-13: the count shows at rest (it was hover-only), the tags are a bar across the tile's foot
         shown = [t for t in pg.query_selector_all('.ps-tile') if t.is_visible()]
-        assert len(shown) >= 3
-        for t in shown:
-            tile, n = t.bounding_box(), t.query_selector('.dn').bounding_box()
-            assert tile['width'] >= 36 and n['width'] > 0                       # bigger, and the number visible
-            assert n['x'] >= tile['x'] and n['x'] + n['width'] <= tile['x'] + tile['width'] + 0.5   # "28" fits its tile
-        bar = pg.evaluate("getComputedStyle(document.querySelector('.ps-tile'), '::before').backgroundImage")
-        assert bar.startswith('linear-gradient(90deg')
-        hid = pg.evaluate("getComputedStyle(document.querySelector('.ps-tile.hid')).borderTopWidth")
-        assert hid == '4px' and not errors
+        assert len(shown) >= 3 and all(t.bounding_box()['width'] == 36 and t.inner_text() == '' for t in shown)
+        assert '20' not in shown[0].inner_text() and '28 changes' in shown[0].get_attribute('aria-label')
+        fill = 'rgb(56, 116, 74)'
+        look = pg.evaluate("""() => ({strip: getComputedStyle(document.querySelector('.ps-tile')).backgroundImage,
+            sq: getComputedStyle(document.querySelector('.sq')).backgroundColor, dsq: getComputedStyle(document.querySelector('.dsq')).backgroundColor,
+            corners: [['.ps-tile.hid', '::before'], ['.sq.hid', '::after'], ['.dsq.hid', '::after']]
+              .map(([s, p]) => getComputedStyle(document.querySelector(s), p).backgroundImage)})""")
+        assert fill in look['strip'] and look['sq'] == look['dsq'] == fill
+        assert len(set(look['corners'])) == 1 and 'rgb(255, 154, 60)' in look['corners'][0] and not errors
     finally:
         ctx.close()
 
@@ -377,7 +374,7 @@ def test_the_hero_head_keeps_the_name_beside_the_portrait(browser, tmp_path, mon
     h = {'id': 'hero_haze', 'file': 'heroes.vdata', 'name': 'Haze', 'alive': True, 'state': 'EHeroDevState_Release',
          'first': [1, '2024-06-06']}
     html = hero_page.hero_page(h, {}, row, cols, {}, {}, {})
-    for width, side in ((1440, 150), (800, 110), (390, 88)):
+    for width, side in ((1440, 150), (800, 88), (390, 88)):          # one column from 860px down
         ctx, pg, errors = _open(browser, tmp_path, html, width, 844, width < 600)
         try:
             pic, name = _box(pg, '.hero-head .portrait'), _box(pg, '.hero-head h1')

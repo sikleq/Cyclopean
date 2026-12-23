@@ -259,7 +259,7 @@ def test_the_newest_patch_names_both_steps():
     rows = archive.index()
     html = patch_page(archive.patch(rows[-1]['id']), rows[-2], None)
     steps = re.search(r'<span class="steps">(.*?)</span></div>', html).group(1)
-    assert '◀ Older</a>' in steps and '<span class="step off" aria-disabled="true">Newer ▶</span>' in steps
+    assert '>Older</a>' in steps and '<span class="step off" aria-disabled="true">Newer</span>' in steps
 
 
 def test_the_site_has_no_changelog_page():

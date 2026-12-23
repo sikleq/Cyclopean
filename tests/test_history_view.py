@@ -194,15 +194,15 @@ def test_one_hidden_change_is_never_all_of_one():
 
 
 def test_strip_tiles_are_striped_squares_and_whole_ones_show():
-    """Owner 2026-10-21 (Sloppy's dynamic cells; 14px tiles were too narrow): a 24px square with the stripes of every
-    tag at rest (one colour showed half of what changed), the count on hover; the row never scrolls (2026-10-05: a
+    """Owner 2026-10-21, 2026-12-23 (the change matrices' tile everywhere): a square with the stripes of every tag at rest
+    (one colour showed half of what changed), the count on hover; the row never scrolls (2026-10-05: a
     bar under the strip; 2026-10-21: a scrolled row cut its oldest tile): the newest tiles that fit whole show."""
     import re
     from builders.history_view import patch_strip, tile_colour
     css = site_css()
     rule = re.search(r'\.patch-strip \{[^}]*\}', css).group(0)
     assert 'overflow: hidden' in rule and 'overflow-x: auto' not in rule
-    assert re.search(r'\.ps-tile \{[^}]*flex: 0 0 24px[^}]*height: 24px[^}]*background: var\(--st, var\(--c', css)
+    assert re.search(r'\.ps-tile \{[^}]*flex: 0 0 44px[^}]*height: 44px[^}]*background: var\(--st, var\(--c', css)
     assert '.ps-tile.ps-out { display: none; }' in css
     js = site_js()
     assert "safe('strip-end'" in js and "classList.add('ps-out')" in js
@@ -212,7 +212,7 @@ def test_strip_tiles_are_striped_squares_and_whole_ones_show():
     assert tile_colour({'up': 2}, '') == 'changed'
     hdr = [{'id': f'p{i}', 'date': f'2026-0{i}-01', 'title': f'0{i}-01-2026 Update'} for i in (1, 2)]
     html = patch_strip([(h['id'], h, {'buff': 2}, 0, [], 'buff') for h in hdr])
-    assert 'class="ps-tile c-buff"' in html and 'style="--st:linear-gradient(' in html
+    assert 'class="ps-tile c-buff"' in html and 'style="--st:linear-gradient(var(' in html and 'class="dn"' not in html
 
 
 def test_current_fold_is_open_and_events_carry_no_value():
@@ -225,10 +225,20 @@ def test_current_fold_is_open_and_events_carry_no_value():
     assert vals_html({'op': 'add', 'path': '@add', 'cat': 'balance', 'label': 'Added to the game files'}) == ''
 
 
-def test_a_strip_tile_draws_its_tags_as_a_bar_across_its_foot():
-    # owner 2026-11-13: 24px squares of top-to-bottom stripes were too small; the matrices keep their squares
+def test_a_heroes_tiles_bar_runs_left_to_right():
     from builders.dynamics_page import stripes
     from builders.history_view import strip_bar
     g = stripes({'buff': 3, 'nerf': 1})
     assert g.startswith('linear-gradient(var(') and strip_bar(g).startswith('linear-gradient(90deg,var(')
     assert strip_bar('') == ''
+
+
+def test_the_not_in_notes_filter_is_an_eye_with_its_count_in_the_row_and_in_the_column():
+    """Owner 2026-12-23: the filter is an icon everywhere; its words are its label and tooltip."""
+    from builders.history_view import toolbar
+    facts = {'tags': set(), 'hidden': 7, 'dev': 0, 'areas': set(), 'abs': set()}
+    for rail in (False, True):
+        bar = toolbar(facts, [('heroes.vdata:h', 'Hero', None)], None, set(), False, '', rail=rail)
+        assert ('<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#history" '
+                'aria-pressed="false" aria-label="Not in patch notes" data-tooltip="Not in patch notes">'
+                '<span class="mark hidden"></span><span class="n">7</span></button>') in bar

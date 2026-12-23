@@ -50,11 +50,21 @@ def test_values_read_the_games_way():
     100%, Crit Reduction 0%, Stamina Cooldown 4.5s, Ability Duration / Range 0% — from 1.0 scales and 0.222/s."""
     v = hp.own_values(WARDEN)
     assert v['EFireRate'] == 0 and v['EReloadSpeed'] == 0 and v['ECritDamageBonusScale'] == 0
-    assert v['EHeroSpiritLifestealEffectiveness'] == 100 and v['ECritDamageReceivedScale'] == 0
+    assert v['ECritDamageReceivedScale'] == 0
     assert round(v['EStaminaCooldown'], 2) == 4.5
     assert v['ETechDuration'] == 0 and v['ETechRange'] == 0 and v['ETechCooldown'] == 0
     # a stat a Hero Stats column holds is not repeated here: the tile reads the column (and its history)
     assert 'EBulletDamage' not in v and 'EMaxMoveSpeed' not in v and 'ERoundsPerSecond' not in v
+    assert 'EHeroSpiritLifestealEffectiveness' not in v                          # a column since 2026-12-23
+
+
+def test_a_stat_the_hero_does_not_start_with_is_the_panels_zero():
+    """The resists, debuff resist and bullet lifesteal are columns now (Mina -8, Graves 8): a hero without one still has
+    its tile, 0%, as in the game."""
+    from builders import hero_panels as bp
+    row = {'values': {'debuff_resist': None, 'bullet_lifesteal': 8.0}}
+    assert bp.value_of(row, 'EDebuffResist') == 0 and bp.value_of(row, 'EMeleeResist') == 0
+    assert bp.value_of(row, 'EBulletLifesteal') == 8 and bp.value_of(row, 'EMaxHealth') is None
 
 
 def test_a_scale_stat_the_hero_lacks_reads_neutral():
@@ -148,11 +158,10 @@ def test_advanced_names_read_as_words_and_have_history():
     # page's "Advanced" is a link there (Details open, the hero's row in view)
     t = json.loads((ROOT / 'data' / 'tables' / 'heroes.json').read_text(encoding='utf-8'))
     cols = {c['key']: c for c in bp.adv_columns(t['heroes'])}
-    assert cols['g.m_flShootMoveSpeedPercent']['group'] == 'Gun files'
-    assert cols['h.EMoveAcceleration']['group'] == 'Hero files'
-    assert cols['g.m_flCritBonusEndRange']['label'] == 'Crit Bonus End Range (m)'
-    from builders.tables_pages import DETAIL_GROUPS, heroes_table
-    assert {'Gun files', 'Hero files'} <= DETAIL_GROUPS
+    assert cols['g.m_flBulletWhizDistance']['label'] == 'Bullet Whiz Distance (m)'
+    # one number for every hero, ever: no column (4 for all 44; owner 2026-12-23), but the dashes' distance stays
+    assert 'h.EMoveAcceleration' not in cols and 'h.EAirDashDistanceInMeters' in cols
+    from builders.tables_pages import heroes_table
     html = heroes_table()
     assert 'data-col="g.m_flShootMoveSpeedPercent"' in html and 'm_fl' not in html.split('data-col=')[0]
     row, _ = _warden_row()

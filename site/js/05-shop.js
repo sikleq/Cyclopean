@@ -141,7 +141,7 @@
       if (left < 8) left = r.right + gap;
       left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
       // below the sticky top bar (it sits above tooltips), else its name and price hide under it
-      var min = (nav ? nav.offsetHeight : 0) + 8;
+      var min = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 8;
       var top = Math.max(min, Math.min(r.top + r.height / 2 - h / 2, window.innerHeight - h - 8));
       tip.style.left = left + 'px';
       tip.style.top = top + 'px';

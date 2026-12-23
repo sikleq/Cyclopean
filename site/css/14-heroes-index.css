@@ -1,30 +1,49 @@
-/* ---------- 13. Heroes index: the game's hero grid (tall portraits, sort-name order) ---------- */
-.hgrid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; }
-/* a card = the portrait with the name on a plate in the hero's colour (m_colorUI); hover lifts it */
-.hgcard { --hero: var(--frame-line); position: relative; display: block; overflow: hidden; color: var(--name);
-  background: var(--bg-panel-4);
-  box-shadow: 0 0 0 2px var(--frame-line), 0 6px 14px var(--shadow); transition: transform .14s, box-shadow .14s; }
-.hgcard:hover { transform: translateY(-3px); color: var(--text-bright);
-  box-shadow: 0 0 0 2px var(--hero), 0 10px 22px var(--shadow), 0 0 18px color-mix(in srgb, var(--hero) 30%, transparent); }
-.hg-pic { display: block; aspect-ratio: 206 / 280; overflow: hidden; }
-.hg-pic img, .hg-pic .noimg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top;
-  transition: transform .2s; }
-.hgcard:hover .hg-pic img { transform: scale(1.05); }
-.hg-nm { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 6px 7px; text-align: center;
-  font: var(--fs-xl)/1 var(--font-px); letter-spacing: .02em; color: inherit; text-shadow: 0 2px 0 var(--bg-page);
-  background: linear-gradient(transparent, color-mix(in srgb, var(--hero) 35%, var(--bg-page)) 55%);
-  box-shadow: inset 0 -3px 0 var(--hero); }
-.hg-rib { position: absolute; top: 16px; right: -34px; width: 132px; padding: 3px 0 2px; transform: rotate(35deg); text-align: center;
-  font: 600 var(--fs-2xs)/1 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--bg-page); background: var(--dev);
-  box-shadow: 0 2px 6px var(--shadow); }
+/* ---------- 13. Heroes index: a column per role (builders/heroes_grid.py) ---------- */
+.hroles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-24) var(--sp-20); }
+.hrole { display: flex; flex-direction: column; min-width: 0; }
+.hrole > h2 { display: flex; align-items: center; gap: var(--sp-10); margin: 0 0 var(--sp-11); padding-bottom: var(--sp-6); color: var(--brass);
+  border-bottom: var(--bw-1) solid var(--brass-dim); }
+/* the count in the heading's own font and size: a small one hung at its foot (owner 2026-12-23) */
+.hrole > h2 .n { color: var(--text-dim); }
+/* as many tiles in a line as fit at 92px: three in a wide column, two in a narrow one */
+.hgrid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--sp-7); }
+.hgrid-cards.lab { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); margin-top: var(--sp-10); }
+.hgcard { --hero: var(--frame-line); position: relative; display: block; overflow: hidden; color: var(--text-bright);
+  background: radial-gradient(circle at 50% 38%, var(--patina-dim), var(--bg-panel) 82%); box-shadow: var(--ring-1) var(--line); }
+.hgcard:hover, .hgcard:focus-visible { color: var(--text-bright); box-shadow: var(--ring-2) var(--brass); outline: none; }
+.hg-pic { display: block; aspect-ratio: 12 / 13; overflow: hidden; }
+.hg-pic img, .hg-pic .noimg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.hg-nm { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--sp-20) var(--sp-2) var(--sp-6); text-align: center;
+  font: var(--fw-semi) var(--fs-sm)/1.05 var(--font-ui); overflow-wrap: break-word; color: inherit; text-shadow: 0 1px 0 var(--bg-page);
+  background: linear-gradient(transparent, var(--bg-page) 62%); box-shadow: inset 0 -2px 0 var(--hero); }
+/* the last year's changes by tag */
+.hg-bar { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--st); box-shadow: 0 1px 0 var(--bg-page); }
+.hg-rib { position: absolute; top: 16px; right: -34px; width: 132px; padding: var(--sp-3) 0 var(--sp-2); transform: rotate(35deg); text-align: center;
+  font: var(--fw-semi) var(--fs-2xs)/1 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--bg-page); background: var(--dev);
+  box-shadow: var(--drop-sm) var(--shadow); }
 .hgrid-cards.lab .hgcard { opacity: .8; }
-/* a phone: three heroes a row, the portrait cropped to head and shoulders (two a row of 170x235 portraits made the
-   page ~5800px for 43 heroes, review 2026-10-17) */
-@media (max-width: 600px) {
-  .hgrid-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .hg-pic { aspect-ratio: 206 / 224; }
-  /* a name under 20px is the UI font's (Jersey 20 never goes smaller): "Deadman Danny" on one line */
-  .hg-nm { padding: 18px 3px 5px; font: 600 var(--fs-sm)/1.05 var(--font-ui); letter-spacing: 0; overflow-wrap: break-word; }
-  .hg-rib { top: 10px; right: -40px; }
+/* a role's least, average and most: at the columns' foot, level across the page, every row one line tall */
+.hrole > .hgrid-cards { margin-bottom: var(--sp-14); }
+.hr-stats { width: 100%; margin-top: auto; border-collapse: collapse; font-size: var(--fs-sm); background: var(--bg-panel); }
+.hr-stats th, .hr-stats td { padding: var(--sp-5) var(--sp-4); white-space: nowrap; text-align: center; border: var(--bw-1) solid var(--grid); font-variant-numeric: tabular-nums; }
+/* one height with a face and without: the five tables' lines stay level */
+.hr-stats td { height: 32px; }
+.hr-stats th { font-weight: var(--fw-semi); color: var(--text-dim); background: var(--bg-panel-2); }
+.hr-stats th:first-child, .hr-stats td:first-child { text-align: left; }
+/* vitality, gun, speed, the year's changes: a stronger line between them */
+.hr-stats tr.g > td { border-top-color: var(--grid-strong); }
+.hr-stats b { font-weight: var(--fw-semi); color: var(--text-bright); }
+.hr-stats img { width: 20px; height: 20px; margin-right: var(--sp-4); object-fit: contain; vertical-align: middle; }
+.hrole.searching .hr-stats { display: none; }
+@media (max-width: 1350px) {
+  .hroles { gap: var(--sp-22) var(--sp-16); }
 }
-
+/* five columns too narrow for the faces: the numbers alone (a face over its number made every line two) */
+@media (min-width: 1251px) and (max-width: 1460px) { .hr-stats img { display: none; } }
+/* narrower, a table came out wider than its column: three roles a row */
+@media (max-width: 1250px) { .hroles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* a phone: one role under another, three heroes a row */
+@media (max-width: 700px) {
+  .hroles { grid-template-columns: minmax(0, 1fr); }
+  .hgrid-cards, .hgrid-cards.lab { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-8); }
+}

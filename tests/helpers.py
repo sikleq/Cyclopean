@@ -2,6 +2,7 @@
 the `browser` fixture (inline or as a file next to the site's assets), and element boxes measured in it."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from builders.common import site_parts, site_source, site_text
@@ -33,8 +34,18 @@ def mc(file, eid, path, old, new, label, op='change', cat='balance', kind='abili
 # ---- the site's CSS and JS ---------------------------------------------------------------------------------------
 
 def site_css() -> str:
-    """The site's stylesheet (site/css/*.css joined) as the build reads it for dist/styles.css."""
-    return site_text('styles.css')
+    """The site's stylesheet (site/css/*.css joined) with the measures written out, as the browser reads them: a test
+    asks for `padding: 4px 5px`, not for the names it is made of (tests/test_design_tokens.py keeps the names)."""
+    return _measured(site_text('styles.css'))
+
+
+_MEASURE = r'--(?:sp|bw|fw|ring|drop|btn)-[\w-]+'
+
+
+def _measured(css: str) -> str:
+    values = dict(re.findall(rf'(?<![\w-])({_MEASURE}):\s*([^;]+);', css))
+    css = re.sub(rf'calc\(-1 \* var\(({_MEASURE})\)\)', lambda m: '-' + values.get(m.group(1), m.group(0)), css)
+    return re.sub(rf'var\(({_MEASURE})\)', lambda m: values.get(m.group(1), m.group(0)), css)
 
 
 def site_js() -> str:

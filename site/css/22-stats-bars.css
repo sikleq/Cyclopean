@@ -11,19 +11,17 @@
 @media (max-width: 600px) {
   .toolbar > .tb-fold { display: block; flex: none; }
   .toolbar > .tb-fold ~ .tb-opts { display: none; }
-  .toolbar > .tb-fold[open] ~ .tb-opts { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  .toolbar > .tb-fold[open] ~ .tb-opts { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-10);
     min-width: 0; }
   .tbl-bar > input[type=search], .dyn-bar > input[type=search] { flex: 1 1 0; min-width: 0; }
-  .tb-fold > summary { list-style: none; margin: 2px; white-space: nowrap; }
+  .tb-fold > summary { list-style: none; margin: var(--sp-2); white-space: nowrap; }
   .tb-fold > summary::-webkit-details-marker { display: none; }
   .tb-fold > summary::before { content: "+ "; color: var(--patina); }
   .tb-fold[open] > summary::before { content: "- "; }
-  .tb-fold .tb-n { margin-left: 2px; font-weight: 500; color: var(--text-dim); }
+  .tb-fold .tb-n { margin-left: var(--sp-2); font-weight: var(--fw-medium); color: var(--text-dim); }
   .tb-fold .tb-n:empty { display: none; }
 }
 .chip.legend-hist { white-space: normal; max-width: 100%; }
-.legend-hist .lg-tap { display: none; }            /* "hover a value", on a touch screen "tap a value" */
-@media (hover: none) { .legend-hist .lg-hover { display: none; } .legend-hist .lg-tap { display: inline; } }
 /* a one-patch month's label ("2026-10" over 30px) spilled past the table and made the box scroll 25px
    further than the last column, so the first column opened half under the sticky names */
 table.dyn thead tr.cats th { overflow: clip; text-overflow: clip; }
@@ -33,7 +31,7 @@ table.dyn thead tr.cats th { overflow: clip; text-overflow: clip; }
    `sl` left, over the transparent long one) or hides it (`none`); a one-patch month always reads short (`.one`). The
    insets are dyn-months' EDGE / FADE. A state is a colour or a visibility: no layout while the box scrolls (moving
    the labels from a script re-laid the matrix out every frame of a sideways scroll) */
-table.dyn thead tr.cats th.dm { --ml-c: var(--text-bright); padding-left: 2px; padding-right: 2px; }
+table.dyn thead tr.cats th.dm { --ml-c: var(--text-bright); padding-left: var(--sp-2); padding-right: var(--sp-2); }
 /* never wider than its month: a long label wider than a 2-column month (a wide fallback face: CI's Linux, or before the
    fonts load) put the short one at its right end inside the next month (2026-10-17); the long text overflows instead,
    and dyn-months never shows it there (it reads the text's own width) */
@@ -49,7 +47,7 @@ table.dyn thead tr.cats th.dm.one > .ml { font-size: 0; }
 table.dyn thead tr.cats th.dm.one > .ml::before { position: static; visibility: inherit; font-size: var(--fs-sm); }
 table.dyn thead tr.cats th.dm > .ml.none { visibility: hidden; }
 /* the year is a divider (owner 2026-10-21, question 9): a gold rule left of a year's first month and first day */
-table.dyn thead tr.cats th.dm.yr, table.dyn thead tr.cols th.dd.yr { border-left: 2px solid var(--gold); }
+table.dyn thead tr.cats th.dm.yr, table.dyn thead tr.cols th.dd.yr { border-left: var(--bw-2) solid var(--gold); }
 table.stats .col-gone { display: none; }
 /* heat by rank: cells and an item's stat chips (scripts.js heatmap) */
 table.stats td.hm-g1 { background-color: var(--heat-g1); }
@@ -76,29 +74,29 @@ table.stats .sc.hm-b1::before, table.stats .sc.hm-b2::before, table.stats .sc.hm
 table.stats td.sorted-col { background-image: linear-gradient(var(--sorted-col), var(--sorted-col)); }
 /* band rows (a category) and tier dividers stand aside while the table is sorted by a column */
 table.stats.is-sorted tr.sec { display: none; }
-table.stats th .pi { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
-table.stats th .u { color: var(--text-dimmer); font-weight: 500; }
+table.stats th .pi { width: 14px; height: 14px; margin-right: var(--sp-4); vertical-align: -2px; }
+table.stats th .u { color: var(--text-dimmer); font-weight: var(--fw-medium); }
 
 #items-table { font-size: var(--fs-sm); }
-#items-table th, #items-table td { padding: 4px 8px; }
-#items-table thead tr.cats th { padding: 7px 10px; letter-spacing: .08em; text-transform: uppercase; font-size: var(--fs-xs); }
+#items-table th, #items-table td { padding: var(--sp-4) var(--sp-8); }
+#items-table thead tr.cats th { padding: var(--sp-7) var(--sp-10); letter-spacing: .08em; text-transform: uppercase; font-size: var(--fs-xs); }
 #items-table thead tr.cols th { vertical-align: middle; }
 #items-table thead tr.cols th.stc { white-space: normal; width: 82px; line-height: 1.15; }
-#items-table td.name a { gap: 10px; font-size: var(--fs-base); }
+#items-table td.name a { gap: var(--sp-10); font-size: var(--fs-base); }
 /* the shop's art at a readable size, smooth, on a framed plate in its category's colour */
-#items-table td.name .ti { flex: none; width: 28px; height: 28px; padding: 2px; object-fit: contain; border-radius: 3px;
-  background: var(--bg-panel-4); box-shadow: 0 0 0 1px var(--frame-line); }
+#items-table td.name .ti { flex: none; width: 28px; height: 28px; padding: var(--sp-2); object-fit: contain; border-radius: 3px;
+  background: var(--bg-panel-4); box-shadow: var(--ring-1) var(--frame-line); }
 #items-table tr[data-cat="w"] td.name { box-shadow: inset 3px 0 0 var(--weapon); }
 #items-table tr[data-cat="s"] td.name { box-shadow: inset 3px 0 0 var(--spirit); }
 #items-table tr[data-cat="v"] td.name { box-shadow: inset 3px 0 0 var(--vitality); }
-#items-table tr[data-cat="w"] td.name .ti { box-shadow: 0 0 0 1px color-mix(in srgb, var(--weapon) 45%, var(--frame-line)); }
-#items-table tr[data-cat="s"] td.name .ti { box-shadow: 0 0 0 1px color-mix(in srgb, var(--spirit) 45%, var(--frame-line)); }
-#items-table tr[data-cat="v"] td.name .ti { box-shadow: 0 0 0 1px color-mix(in srgb, var(--vitality) 45%, var(--frame-line)); }
-#items-table:not(.is-sorted) tr.tier-start td { border-top: 2px solid var(--grid-strong); }
+#items-table tr[data-cat="w"] td.name .ti { box-shadow: var(--ring-1) color-mix(in srgb, var(--weapon) 45%, var(--frame-line)); }
+#items-table tr[data-cat="s"] td.name .ti { box-shadow: var(--ring-1) color-mix(in srgb, var(--spirit) 45%, var(--frame-line)); }
+#items-table tr[data-cat="v"] td.name .ti { box-shadow: var(--ring-1) color-mix(in srgb, var(--vitality) 45%, var(--frame-line)); }
+#items-table:not(.is-sorted) tr.tier-start td { border-top: var(--bw-2) solid var(--grid-strong); }
 #items-table tr.sec + tr.tier-start td { border-top: 0; }
-#items-table tr.sec td { padding: 9px 10px 7px; background: var(--bg-panel-3); border-top: 2px solid var(--grid-strong);
-  border-bottom: 1px solid var(--grid-strong); }
-#items-table tr.sec td.name { font: 600 var(--fs-xs)/1 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; }
+#items-table tr.sec td { padding: var(--sp-9) var(--sp-10) var(--sp-7); background: var(--bg-panel-3); border-top: var(--bw-2) solid var(--grid-strong);
+  border-bottom: var(--bw-1) solid var(--grid-strong); }
+#items-table tr.sec td.name { font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; }
 #items-table tr.sec[data-cat="w"] td { border-top-color: var(--weapon); }
 #items-table tr.sec[data-cat="s"] td { border-top-color: var(--spirit); }
 #items-table tr.sec[data-cat="v"] td { border-top-color: var(--vitality); }
@@ -106,8 +104,8 @@ table.stats th .u { color: var(--text-dimmer); font-weight: 500; }
 #items-table tr.sec[data-cat="s"] td.name { color: var(--spirit); }
 #items-table tr.sec[data-cat="v"] td.name { color: var(--vitality); }
 #items-table tr.sec td.name > span.band { display: flex; align-items: center; gap: 0; font: inherit; color: inherit; }
-#items-table tr.sec .cat-i { width: 18px; height: 18px; margin-right: 8px; }
-#items-table tr.sec .bn { margin-left: 10px; color: var(--text-dimmer); font-weight: 500; letter-spacing: 0; }
+#items-table tr.sec .cat-i { width: 18px; height: 18px; margin-right: var(--sp-8); }
+#items-table tr.sec .bn { margin-left: var(--sp-10); color: var(--text-dimmer); font-weight: var(--fw-medium); letter-spacing: 0; }
 /* Stats (always on) folded into chips, or one column per stat ("Stat columns") */
 table.stats:not(.cols-open) .stc { display: none; }
 table.stats.cols-open .sumc { display: none; }
@@ -115,19 +113,19 @@ table.stats.cols-open .sumc { display: none; }
    click on the header or a chip still opens them (scripts.js item-filter) */
 table.stats th.sumc { cursor: pointer; }
 table.per-soul th.cat.sumc::after, table.per-soul th.cat.stc::after { content: " \B7  souls per point"; color: var(--patina); }
-#items-table td.sumc, #items-table td.fxc { white-space: normal; padding: 3px 8px; }
+#items-table td.sumc, #items-table td.fxc { white-space: normal; padding: var(--sp-3) var(--sp-8); }
 /* Item Stats' chip cells only: the bare `.chips` also centred every entity head's role / tier chips in the
    middle of nowhere (Abrams' BRAWLER 470px right of its name, review 2026-10-05) */
-#items-table .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-width: 250px; max-width: 560px; margin: 0 auto; }
-.sc, .fx { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px 2px 3px; position: relative;
-  font: 500 var(--fs-xs)/1.25 var(--font-ui); color: var(--label); white-space: nowrap;
-  background: var(--bg-panel-2); box-shadow: inset 0 0 0 1px var(--grid); }
-.sc b, .fx b { font-weight: 700; font-size: var(--fs-sm); color: var(--text-bright); font-variant-numeric: tabular-nums; }
+#items-table .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); min-width: 250px; max-width: 560px; margin: 0 auto; }
+.sc, .fx { display: inline-flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-6) var(--sp-2) var(--sp-3); position: relative;
+  font: var(--fw-medium) var(--fs-xs)/1.25 var(--font-ui); color: var(--label); white-space: nowrap;
+  background: var(--bg-panel-2); box-shadow: inset var(--ring-1) var(--grid); }
+.sc b, .fx b { font-weight: var(--fw-bold); font-size: var(--fs-sm); color: var(--text-bright); font-variant-numeric: tabular-nums; }
 .sc i, .fx i { font-style: normal; }
 .sc .pi, .fx .pi { width: 13px; height: 13px; margin: 0; }
-.sc > b:first-child, .fx > b:first-child { margin-left: 3px; }   /* no icon: no empty slot (tables_pages._chip) */
+.sc > b:first-child, .fx > b:first-child { margin-left: var(--sp-3); }   /* no icon: no empty slot (tables_pages._chip) */
 .sc { cursor: pointer; }
-.sc:hover { box-shadow: inset 0 0 0 1px var(--patina); }
+.sc:hover { box-shadow: inset var(--ring-1) var(--patina); }
 .sc.gone { display: none; }
 .sc.f-w b { color: var(--fam-w); }
 .sc.f-s b { color: var(--fam-s); }
@@ -139,20 +137,19 @@ table.per-soul .sc b { color: var(--patina-strong); }
 .sc.recent::after, .fx.recent::after { content: ""; position: absolute; right: 0; top: 0; width: 0; height: 0;
   border-top: 6px solid var(--patina); border-left: 6px solid transparent; }
 /* what the item's active gives: after an "Active" tag, framed dashed (not the always-on numbers) */
-.fx-tag { align-self: center; padding: 0 2px 0 4px; font: 600 var(--fs-xs)/1 var(--font-ui); color: var(--text-dimmer);
+.fx-tag { align-self: center; padding: 0 var(--sp-2) 0 var(--sp-4); font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); color: var(--text-dimmer);
   text-transform: uppercase; letter-spacing: .06em; }
-.fx.fx-act { box-shadow: none; outline: 1px dashed var(--grid-strong); outline-offset: -1px; }
+.fx.fx-act { box-shadow: none; outline: var(--bw-1) dashed var(--grid-strong); outline-offset: -1px; }
 /* a number the item lost lately, struck through */
 .fx.fx-gone { opacity: .6; }
 .fx.fx-gone b { text-decoration: line-through; }
 @media (max-width: 600px) {
-  .chip.legend-hist .lg-tail { display: none; }
   /* a phone sees the numbers first: no Builds column, names may wrap */
   #items-table .xcol { display: none; }
   #items-table td.name { white-space: normal; }
   #items-table td.name .nm { max-width: 96px; }
   #items-table td.name .it-act { display: none; }      /* the Active chip above still filters them */
-  #items-table td.name a { font-size: var(--fs-sm); gap: 6px; }
+  #items-table td.name a { font-size: var(--fs-sm); gap: var(--sp-6); }
   #items-table tr.sec td.name { letter-spacing: .06em; }
   #items-table tr.sec .cat-i { display: none; }
   #items-table .chips { min-width: 200px; max-width: 260px; }

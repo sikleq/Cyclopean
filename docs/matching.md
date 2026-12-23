@@ -105,8 +105,7 @@ on several icons (the icons carry 9 more copies). The four updates on the home p
 
 Trail squares: `trail._index` → (patches, tag counts, hidden counts); a square with changes the notes left out gets
 `.hid` and ", N not in patch notes" in its label (72 of 356 squares on hero pages); styles.css draws
-`pixel_icons.EYE_SMALL` (a 10-grid eye, 1:1 at 10px, `--mask-eye-sm`) on a dark plate, the tag colour left as a bar
-above and below.
+the orange corner on it, as on every tile (`18-matrix-tiles.css`).
 
 Value histories (`builders/stat_eyes.py`): a step `[build, date, old, new, dir]` the notes left out carries a sixth
 element 1 (`null` as the fifth when it had no direction); `hist-tip` draws the eye after its %. The step's row is the
@@ -114,7 +113,8 @@ field the column reads (`paths`, matched by the path's last segment), else the r
 numbers (Item Stats has no paths). A column with a field but no such row gets no eye; a computed column (DPS, reload)
 gets it only when nothing its entities changed in that build was in the notes. Applied by `heroes_data` (Hero Stats,
 the hero pages' tiles, the alt fire's own gun), Unit Stats, Item Stats (`mark_row`) and Game rules (`mark_convar`, the
-patch's `extras.convars` status). Steps with the eye: Hero Stats 705 of 3,561, Item Stats 733 of 2,663, Unit Stats 56
+patch's `extras.convars` status). A hero's steps before its
+release and on its day carry none: a hero just added has all its numbers just added (owner 2026-12-23). Steps with the eye: Hero Stats 764 of 4,630, Item Stats 733 of 2,663, Unit Stats 56
 of 110, Game rules 70 of 96.
 
 Game index cards: "N not in patch notes" with the eye under the date (`game_pages._stats` → (changes, last, hidden), the
@@ -284,7 +284,7 @@ Data-quality audit (2026-10-04, record format 7, enrich 29):
   sprint, climb rope, zipline, zipline boost, parry, the voting poster) belongs to every hero, so to none
   (`classify.shared_abilities`): no owner, kind `shared` in records, entities.json and abilities.json; units
   do not claim them either. The first real hero in the file (Infernus) had taken them all — 135 of the 295
-  rows on his page. They have their own page, heroes/shared.html (`builders/shared_page.py`, linked from the Heroes index toolbar), a row for
+  rows on his page. They have their own page, Game's Movement & combat (`builders/shared_page.py`; heroes/shared.html points there, the Heroes index has no button to it since 2026-12-23), a row for
   them in the hero change matrix and search rows
   (#ab-<id> filters the page); the patch archive lists them as cards of their own.
 - one label per field: enrich keeps each build's own words (`label`, `label_src: 'fallback'` when the label is

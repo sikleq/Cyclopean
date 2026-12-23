@@ -3,31 +3,38 @@
   position: sticky; top: 0; z-index: var(--z-nav);
   height: var(--nav-h);
   background: linear-gradient(180deg, var(--nav-a), var(--nav-b));
-  border-bottom: 1px solid var(--frame-hi);
-  box-shadow: 0 1px 0 var(--patina-30), 0 6px 14px var(--shadow-deep);
+  border-bottom: var(--bw-1) solid var(--brass-dim);
+  box-shadow: var(--drop-md) var(--shadow-deep);
 }
 /* brand left, the three sections centred on the page, the build badge right (Sloppy's bar: the tabs
    started right after the logo, owner 2026-10-04) */
 .nav-inner { max-width: var(--content-w); margin: 0 auto; height: 100%; display: grid; grid-template-columns: 1fr auto 1fr;
-  align-items: center; gap: 26px; padding: 0 var(--gutter); }
+  align-items: center; gap: var(--sp-26); padding: 0 var(--gutter); }
 .nav-inner > .nav-brand { justify-self: start; }
-.nav-brand { display: flex; align-items: center; gap: 10px; color: var(--text-bright); }
-.nav-brand .eye-logo { width: 30px; height: 30px; filter: drop-shadow(0 0 4px var(--eye-glow)) drop-shadow(0 0 8px var(--eye-53)); }
+.nav-brand { display: flex; align-items: center; gap: var(--sp-10); color: var(--text-bright); }
+.nav-brand .logo { display: block; width: 40px; height: 32px; }      /* site/logo.svg, a pixel a pixel */
 .nav-brand-text { font: var(--fs-brand)/1 var(--font-brand); letter-spacing: 1px; }
-.nav-brand-text small { font: 500 var(--fs-sm)/1 var(--font-ui); color: var(--text-dimmer); margin-left: 8px; letter-spacing: .1em; }
-.nav-tabs { display: flex; gap: 4px; flex-wrap: wrap; height: 100%; }
+.nav-tabs { display: flex; gap: var(--sp-4); flex-wrap: wrap; height: 100%; }
 .nav-tab {
   display: flex; align-items: center;
   font: var(--fs-xl)/1 var(--font-px);
-  color: var(--text-dim);
-  padding: 0 12px;
+  color: var(--text-main);
+  padding: 0 var(--sp-12);
   box-shadow: inset 0 -3px 0 transparent;
 }
-.nav-tab:hover { color: var(--text-bright); box-shadow: inset 0 -3px 0 var(--frame-hi); }
-/* active = bone text on a copper underline, not a filled block */
-.nav-tab.active { color: var(--text-bright); box-shadow: inset 0 -3px 0 var(--patina); }
-.nav-build { justify-self: end; font: 500 var(--fs-sm)/1 var(--font-ui); color: var(--label); letter-spacing: .06em;
-  padding: 4px 10px 3px; box-shadow: inset 0 0 0 1px var(--frame-line); white-space: nowrap; }
+.nav-tab:hover { color: var(--brass); }
+/* active = brass on a brass underline, not a filled block */
+.nav-tab.active { color: var(--brass); box-shadow: inset 0 -3px 0 var(--brass); }
+.nav-build { justify-self: end; font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--label); letter-spacing: .06em;
+  padding: var(--sp-4) 0 var(--sp-3); white-space: nowrap; }
 /* the newest game build in the data, on every page: it opens that build's page (common.build_badge) */
-a.nav-build:hover, a.nav-build:focus-visible { color: var(--text-bright); box-shadow: inset 0 0 0 1px var(--patina); }
+a.nav-build:hover, a.nav-build:focus-visible { color: var(--brass); }
 
+/* a section's pages (Heroes, Hero Stats, Hero changes): one line of links on a strip under the bar. The strip runs to the
+   window's edges as a border image: it paints outside the box without widening the page, and the links keep the page's
+   left edge */
+.sec-tabs { display: flex; gap: 0 var(--sp-28); height: 42px; margin: calc(-1 * var(--sp-18)) 0 var(--sp-18); overflow-x: auto; scrollbar-width: none;
+  border-image: linear-gradient(var(--nav-sub) calc(100% - 1px), var(--line) 0) fill 0 / 0 / 0 100vw; }
+.sec-tab { flex: none; display: flex; align-items: center; font: var(--fs-xl)/1 var(--font-px); color: var(--text-dim); white-space: nowrap; }
+.sec-tab:hover { color: var(--text-bright); }
+.sec-tab.on { color: var(--brass); }

@@ -116,5 +116,5 @@ def calendar_page(sub_tabs: str) -> str:
     legend = ('<div class="cal-legend"><span>builds a day</span>' + ''.join(
         f'<i class="cd s{s}"></i>' for s in range(5)) + '<span class="sep"></span>'
         '<i class="cd patch"></i><span>update</span><i class="cd patch named"></i><span>named update</span></div>')
-    body = '<h1>Calendar</h1>' + sub_tabs + switch + legend + ''.join(blocks) + _cadence(patches)
+    body = '<h1 class="vh">Calendar</h1>' + sub_tabs + switch + legend + ''.join(blocks) + _cadence(patches)
     return page('Patch calendar', body, rel, 'patches', description='Deadlock patches and game builds by day')

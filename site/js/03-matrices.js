@@ -206,7 +206,7 @@
     function place(a) {
       var r = a.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
       var nav = document.querySelector('.top-nav');
-      var minY = (nav ? nav.getBoundingClientRect().bottom : 0) + 8;       // never under the sticky site bar
+      var minY = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 8;       // never under the sticky site bar
       var x = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), document.documentElement.clientWidth - tw - 8);
       var y = r.bottom + 8;
       if (y + th > window.innerHeight - 8) y = r.top - th - 8;
@@ -424,6 +424,18 @@
           if (table && tiles[table.id]) setTimeout(function () { redraw(table, true); }, 0);
         });
       });
+  });
+
+  /* ---------- a change matrix's row is kept highlighted by a click on it, as in the stats tables (table-sort);
+     a tile or a name is a link and keeps doing what it did ---------- */
+  safe('dyn-mark', function () {
+    document.querySelectorAll('table.dyn tbody').forEach(function (body) {
+      body.addEventListener('click', function (ev) {
+        if (ev.target.closest('a')) return;
+        var tr = ev.target.closest('tr');
+        if (tr) tr.classList.toggle('marked');
+      });
+    });
   });
 
   /* ---------- change matrices open at the newest patches (the right end); older columns re-scroll ---------- */

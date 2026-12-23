@@ -34,13 +34,19 @@ class Col:
     digits: int = 2
     unit: str = ''
     note: str = ''
-    scaling_stat: str = ''  # E-stat name; cell is marked when the hero scales it with spirit
+    scaling_stat: str = ''  # E-stat name: the cell prints what one Spirit Power adds to it (m_mapScalingStats)
 
     @property
     def path(self) -> str | None:
         """The game field the column reads (None for a computed one: DPS, reload, bullet speed …): the
         Hero Stats tooltip takes that field's direction from semantics.direction, as the hero page's tags."""
         return getattr(self.fn, 'path', None)
+
+    @property
+    def reads(self) -> tuple[str, ...]:
+        """Every field whose change moves the column: its `path` first, then the ones it is multiplied by (`also`:
+        a headshot is the gun's number and the hero's own scale) — the eye looks for any of them (stat_eyes)."""
+        return tuple(p for p in (self.path, *getattr(self.fn, 'also', ())) if p)
 
 
 def _num(v):
@@ -52,9 +58,13 @@ def _num(v):
         return None
 
 
-def _stat(name):
+def _stat(name, scale=1.0, default=None):
+    """A starting stat; `scale`: 100 for a share of 1 shown as a percent; `default`: what a hero without the stat has
+    (the lifesteal scales are 1 before build 5554 wrote them for everyone: not 44 "added" steps)."""
     def f(h, w, g):
-        return _num((h.get('m_mapStartingStats') or {}).get(name))
+        v = _num((h.get('m_mapStartingStats') or {}).get(name))
+        v = default if v is None else v
+        return v * scale if v is not None else None
     f.path = f'm_mapStartingStats.{name}'
     return f
 
@@ -67,6 +77,23 @@ def _lvl(*names, meters=False):
         v = next((_num(ups[n]) for n in names if n in ups), None)
         return v / UNITS_PER_METER if v is not None and meters else v
     f.path = f'm_mapStandardLevelUpUpgrades.{names[-1]}'
+    return f
+
+
+def alt_growth(h, w, g):
+    """What a boon adds to a bullet of the alternate fire; the 0 the files write for every other hero is no number."""
+    return _num((h.get('m_mapStandardLevelUpUpgrades') or {}).get(ALT_GROWTH)) or None
+
+
+ALT_GROWTH = 'MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE'
+alt_growth.path = f'm_mapStandardLevelUpUpgrades.{ALT_GROWTH}'
+
+
+def _own(name):
+    """A yes / no or a number the hero itself carries."""
+    def f(h, w, g):
+        return hero_panels._scalar(h.get(name)) if h.get(name) is not None else None
+    f.path = name
     return f
 
 
@@ -183,6 +210,23 @@ def max_bullet(h, w, g):
     return None if dmg is None else dmg + per * boons(h)
 
 
+def headshot(h, w, g):
+    """What a headshot multiplies the gun's damage by, at a target that takes headshots in full (Headshot Taken × 1):
+    1 + (the gun's m_flCritBonusStart - 1) × the shooter's own ECritDamageBonusScale (1 when the file has none). The
+    column read the gun alone: Drifter (0.55) stood at 1.65 for 1.3575, 11 heroes in all, and the scale's nerfs were
+    not in its history. A gun with m_bCanCrit false has no headshots, so no number (Paige, Deadman Danny, the alt fire of
+    Viscous and Yamato). Source: deadlock-ida-researcher mechanics base, crit_headshot F8, F14, F28, F33, build 6947"""
+    base = _num(w.get('m_flCritBonusStart')) if w else None
+    if base is None or str(w.get('m_bCanCrit')).lower() == 'false':
+        return None
+    scale = _stat('ECritDamageBonusScale')(h, w, g)
+    return 1 + (base - 1) * (1 if scale is None else scale)
+
+
+headshot.path = 'm_WeaponInfo.m_flCritBonusStart'
+headshot.also = ('m_mapStartingStats.ECritDamageBonusScale',)
+
+
 def reload_time(h, w, g):
     """Single-bullet reloaders (Abrams): start delay + one bullet, as in the
     original sheet; everyone else: the reload duration."""
@@ -204,6 +248,15 @@ def full_reload(h, w, g):
     return dur
 
 
+def _size(name):
+    """The hero body's own radius / height in metres, as the change rows print them (0.508m)."""
+    def f(h, w, g):
+        v = _num(h.get(name))
+        return v / UNITS_PER_METER if v is not None else None
+    f.path = name
+    return f
+
+
 def full_clip(h, w, g):
     clip = _wf('m_iClipSize')(h, w, g)
     bps = bullets_per_sec(h, w, g)
@@ -217,6 +270,7 @@ COLUMNS: tuple[Col, ...] = (
     Col('bullet_dmg', 'Bullet DMG', 'Damage', _wf('m_flBulletDamage'), scaling_stat='EBulletDamage'),
     Col('bullet_dmg_lvl', '+Bullet DMG / boon', 'Damage', _lvl('MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL'), digits=3),
     Col('bullet_dmg_max', 'Max Bullet DMG', 'Damage', max_bullet),
+    Col('alt_dmg_lvl', '+Alt Fire Bullet DMG / boon', 'Damage', alt_growth, digits=4),
     Col('clip', 'Ammo', 'Damage', _wf('m_iClipSize'), digits=0, scaling_stat='EClipSize'),
     Col('full_clip', 'Full Clip (s)', 'Damage', full_clip, pol=0),
     # reloads to 2 decimals like the game's panel ("1.0575" was a sum no screen prints; no step of the 31 is lost),
@@ -225,18 +279,22 @@ COLUMNS: tuple[Col, ...] = (
         note='Single-bullet reloaders: start delay + one bullet.'),
     Col('reload_full', 'Full Reload (s)', 'Damage', full_reload, pol=-1, digits=2,
         note='Single-bullet reloaders: start delay + whole clip.'),
-    Col('headshot', 'Headshot ×', 'Damage', _wf('m_flCritBonusStart')),
+    # 4 digits: 1.3575 and 1.4875 are exact products, not noise
+    Col('headshot', 'Headshot ×', 'Damage', headshot, digits=4),
     Col('cycle', 'Fire Interval (s)', 'Damage', _wf('m_flCycleTime'), pol=-1, digits=3),
-    Col('bps', 'Bullets / s', 'Damage', bullets_per_sec, scaling_stat='EFireRate'),
+    Col('bps', 'Bullets / s', 'Damage', bullets_per_sec, scaling_stat='ERoundsPerSecond'),
+    # no hero starts with a bonus; the column holds what Spirit Power adds to it (Warden 0.21, Vindicta until 6359)
+    Col('fire_rate', 'Fire Rate Bonus (%)', 'Damage', _stat('EFireRate'), scaling_stat='EFireRate'),
     Col('pellets', 'Pellets', 'Damage', _wf('m_iBullets'), digits=0),
     Col('burst', 'Burst', 'Damage', _wf('m_iBurstShotCount'), digits=0),
     Col('burst_cycle', 'Burst Interval (s)', 'Damage', burst_cycle, pol=-1, digits=3),
     Col('bullet_speed', 'Bullet Speed (m/s)', 'Damage', bullet_speed, digits=0),
-    Col('bullet_radius', 'Bullet Radius', 'Damage', _wf('m_flBulletRadius')),
-    Col('spread', 'Spread', 'Damage', _wf('m_Spread'), pol=-1),
+    # metres like the change rows ("Bullet Radius 0.127m"): it stood here as a bare 5
+    Col('bullet_radius', 'Bullet Radius (m)', 'Damage', _wf('m_flBulletRadius', True), digits=3),
+    Col('spread', 'Spread (°)', 'Damage', _wf('m_Spread'), pol=-1),
     Col('pellet_spread', 'Pellet Spread', 'Damage', _wf('m_flPelletScatterSpreadFactor'), pol=-1),
-    Col('gravity', 'Bullet Gravity', 'Damage', _wf('m_flBulletGravityScale'), pol=0),
-    Col('lifetime', 'Bullet Lifetime (s)', 'Damage', _wf('m_flBulletLifetime'), pol=0),
+    Col('gravity', 'Bullet Gravity', 'Damage', _wf('m_flBulletGravityScale'), pol=-1),
+    Col('lifetime', 'Bullet Lifetime (s)', 'Damage', _wf('m_flBulletLifetime'), digits=3),
     Col('range', 'Max Range (m)', 'Damage', _wf('m_flRange', True), digits=1),
     Col('falloff_start', 'Falloff Start (m)', 'Damage', _wf('m_flDamageFalloffStartRange', True), digits=1),
     Col('falloff_end', 'Falloff End (m)', 'Damage', _wf('m_flDamageFalloffEndRange', True), digits=1),
@@ -249,16 +307,30 @@ COLUMNS: tuple[Col, ...] = (
     # --- Vitality ---
     Col('hp', 'Health', 'Vitality', _stat('EMaxHealth'), digits=0, scaling_stat='EMaxHealth'),
     Col('hp_lvl', '+HP / boon', 'Vitality', _lvl('MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL')),
-    Col('hp_regen', 'HP Regen', 'Vitality', _stat('EBaseHealthRegen'), scaling_stat='EBaseHealthRegen'),
-    Col('bullet_resist', 'Bullet Resist', 'Vitality', _stat('EBulletArmorDamageReduction'), scaling_stat='EBulletArmorDamageReduction'),
-    Col('bullet_resist_lvl', '+Bullet Resist / boon', 'Vitality', _lvl('MODIFIER_VALUE_BULLET_ARMOR_DAMAGE_RESIST')),
-    Col('spirit_resist', 'Spirit Resist', 'Vitality', _stat('ETechArmorDamageReduction'), scaling_stat='ETechArmorDamageReduction'),
-    Col('spirit_resist_lvl', '+Spirit Resist / boon', 'Vitality',
-        _lvl('MODIFIER_VALUE_TECH_ARMOR_DAMAGE_RESIST', 'MODIFIER_VALUE_TECH_RESIST')),
+    Col('hp_regen', 'HP Regen (/s)', 'Vitality', _stat('EBaseHealthRegen'), scaling_stat='EBaseHealthRegen'),
+    Col('bullet_resist', 'Bullet Resist (%)', 'Vitality', _stat('EBulletArmorDamageReduction'), scaling_stat='EBulletArmorDamageReduction'),
+    # 3 digits: 0.625 a boon printed 0.62
+    Col('bullet_resist_lvl', '+Bullet Resist / boon (%)', 'Vitality', _lvl('MODIFIER_VALUE_BULLET_ARMOR_DAMAGE_RESIST'),
+        digits=3),
+    Col('spirit_resist', 'Spirit Resist (%)', 'Vitality', _stat('ETechArmorDamageReduction'), scaling_stat='ETechArmorDamageReduction'),
+    Col('spirit_resist_lvl', '+Spirit Resist / boon (%)', 'Vitality',
+        _lvl('MODIFIER_VALUE_TECH_ARMOR_DAMAGE_RESIST', 'MODIFIER_VALUE_TECH_RESIST'), digits=3),
+    # the starting stats few heroes have (owner 2026-12-23: "since heroes have these stats, the columns are needed"):
+    # Rem's melee resist, Mina's debuff resist, Graves' bullet lifesteal, Rat King's lifesteal scales
+    Col('melee_resist', 'Melee Resist (%)', 'Vitality', _stat('EMeleeResist')),
+    Col('debuff_resist', 'Debuff Resist (%)', 'Vitality', _stat('EDebuffResist')),
+    Col('bullet_lifesteal', 'Bullet Lifesteal (%)', 'Vitality', _stat('EBulletLifesteal')),
+    Col('bullet_ls_eff', 'Bullet Lifesteal Effectiveness (%)', 'Vitality',
+        _stat('EHeroBulletLifestealEffectiveness', 100, 1.0), digits=0),
+    Col('spirit_ls_eff', 'Spirit Lifesteal Effectiveness (%)', 'Vitality',
+        _stat('EHeroSpiritLifestealEffectiveness', 100, 1.0), digits=0),
     Col('headshot_taken', 'Headshot Taken ×', 'Vitality', _stat('ECritDamageReceivedScale'), pol=-1),
-    Col('collision_r', 'Collision Radius', 'Vitality', lambda h, w, g: _num(h.get('m_flCollisionRadius')), pol=-1,
+    Col('collision_r', 'Collision Radius (m)', 'Vitality', _size('m_flCollisionRadius'), pol=-1,
         note='Removed from hero data in later builds; history ends there.'),
-    Col('collision_h', 'Collision Height', 'Vitality', lambda h, w, g: _num(h.get('m_flCollisionHeight')), pol=-1),
+    Col('collision_h', 'Collision Height (m)', 'Vitality', _size('m_flCollisionHeight'), pol=-1),
+    Col('step_h', 'Step Height (m)', 'Mobility', _size('m_flStepHeight'), pol=0, digits=3),
+    Col('tunnels', 'Allowed in Tunnels', 'Mobility', _own('m_bAllowedInTunnels'), pol=0, digits=0),
+    Col('slippery', 'Slippery Acceleration Resistance', 'Mobility', _own('m_flSlipperyAccelResistance'), pol=0),
     # --- Mobility ---
     # the unit in the label, like the gun's columns: the page puts it on the number (review 2026-10-05: "Crouch
     # Speed 4.75", "Stamina Regen 0.222" bare)
@@ -289,7 +361,8 @@ ALT_COLUMNS: tuple[Col, ...] = tuple(c for c in COLUMNS if c.key in ALT_KEYS) + 
 def _round(v, digits):
     if v is None or (isinstance(v, float) and (math.isnan(v) or math.isinf(v))):
         return None
-    return round(v, max(digits, 3) + 1)
+    # two digits more than the cell shows: with one, 0.190476 was kept as 0.1905 and shown as 0.191 (Warden's stamina)
+    return round(v, max(digits, 3) + 2)
 
 
 def borrowed_guns(heroes: dict) -> set[str]:
@@ -340,10 +413,17 @@ def evaluate_alt(hero: dict, abilities: dict, build: int | None = None, borrowed
     return {c.key: _value(c, hero, w, abilities) for c in ALT_COLUMNS}
 
 
+def _same(a, b) -> bool:
+    """One value, but for the tail of a float: Valve writes a number another way and 4.749 becomes 4.74901."""
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return math.isclose(a, b, rel_tol=1e-6, abs_tol=2e-5)
+    return a == b
+
+
 def _add_point(series: dict[str, list], vals: dict, b) -> None:
     for k, v in vals.items():
         pts = series.setdefault(k, [])
-        if not pts or pts[-1][2] != v:
+        if not pts or not _same(pts[-1][2], v):
             pts.append([b.build, b.date[:10], v])
 
 
@@ -366,7 +446,7 @@ def history_changes(pts: list[list]) -> list[list]:
         kept.append([pts[-1][0], pts[-1][1], None])
     out = []
     for prev, cur in zip(kept, kept[1:]):
-        if prev[2] != cur[2]:
+        if not _same(prev[2], cur[2]):
             out.append([cur[0], cur[1], prev[2], cur[2]])
     return out
 
@@ -384,6 +464,21 @@ def spirit_scaled(hero: dict) -> list[str]:
         if c.scaling_stat and c.scaling_stat in stats:
             keys.append(c.key)
     return keys
+
+
+GROWTH = 's.'                       # series key of what one Spirit Power adds to a stat: 's.EBaseHealthRegen'
+
+
+def spirit_growth(hero: dict) -> dict[str, float]:
+    """{'s.EBaseHealthRegen': 0.08}: what one point of Spirit Power adds to each stat (m_mapScalingStats, flScale:
+    mechanics base, spirit_scaling F35). An entry on another stat (Vindicta's reload on weapon power, 2024) is not
+    Spirit's."""
+    out = {}
+    for stat, v in (hero.get('m_mapScalingStats') or {}).items():
+        n = _num(v.get('flScale')) if isinstance(v, dict) and v.get('eScalingStat') == 'ETechPower' else None
+        if n is not None:
+            out[GROWTH + stat] = n
+    return out
 
 
 def scaling_detail(hero: dict) -> dict:
@@ -409,6 +504,27 @@ def snapshots():
         yield b, cache.vdata_blob(blobs[0]), cache.vdata_blob(blobs[1])
 
 
+def is_out(hero: dict) -> bool:
+    """Can players pick the hero at this build? m_eHeroDevelopmentState since 6711; before it, the flags: not disabled,
+    not a silhouette before its release (m_bPrereleaseOnly), not in development unless Hero Labs had it."""
+    state = hero.get('m_eHeroDevelopmentState')
+    if state is not None:
+        return state == 'EHeroDevState_Release'
+
+    def on(key: str) -> bool:
+        return str(hero.get(key)).lower() in ('true', '1')
+    return not on('m_bDisabled') and not on('m_bPrereleaseOnly') and (
+        not on('m_bInDevelopment') or on('m_bAvailableInHeroLabs'))
+
+
+def with_gone(vals: dict, seen: set[str], no_gun: bool) -> dict:
+    """`vals` with every file number (`g.`, `h.`, `s.`) the hero had before and this build's files no longer hold: None
+    (gone), or MISSING for a gun's number while the gun itself is cut or borrowed. Without it the last value stayed for
+    good: 92 cells showed numbers the files had dropped (Haze's 800 first segment, Graves' -50 build-up; 2026-12-23)."""
+    lost = seen - vals.keys()
+    return {**vals, **{k: MISSING if no_gun and k.startswith('g.') else None for k in lost}}
+
+
 COLUMN_FIELDS = {c.path.rsplit('.', 1)[-1] for c in COLUMNS if c.path}   # the last key of every column's field
 
 
@@ -417,6 +533,7 @@ def build() -> dict:
     series: dict[str, dict[str, list]] = {}    # hero -> col -> [[build, date, value], ...]
     alt_series: dict[str, dict[str, list]] = {}    # the same for the hero's alt fire (ALT_COLUMNS)
     first_seen: dict[str, list] = {}
+    released: dict[str, list] = {}             # hero -> [build, date] it became playable with a gun of its own
     last_heroes: dict = {}
     last_abilities: dict = {}
     last_build = None
@@ -431,9 +548,17 @@ def build() -> dict:
             vals['boons'] = boons(hero) or None
             # the Advanced switch's file stats, with their own history (a borrowed or cut gun's fields are not the hero's)
             gun_fields = {} if hid in borrowed else weapon_info(hero, abilities)
-            vals.update(hero_panels.advanced(hero, gun_fields, COLUMN_FIELDS))
+            files = {**hero_panels.advanced(hero, gun_fields, COLUMN_FIELDS), **spirit_growth(hero)}
+            mine = series.setdefault(hid, {})
+            files = with_gone(files, {k for k in mine if k[1] == '.'}, not gun_fields)
+            for k in files.keys() - mine.keys():
+                if k.startswith(GROWTH) and hid in first_seen:      # a stat Spirit began to raise later: "added"
+                    mine[k] = [[*first_seen[hid], None]]
+            vals.update(files)
             first_seen.setdefault(hid, [b.build, b.date[:10]])
-            _add_point(series.setdefault(hid, {}), vals, b)
+            if gun_fields and is_out(hero):
+                released.setdefault(hid, [b.build, b.date[:10]])
+            _add_point(mine, vals, b)
             alt = evaluate_alt(hero, abilities, b.build, hid in borrowed)
             if alt is not None or hid in alt_series:
                 # no alt fire at this build after one: its numbers are gone (None), not bridged
@@ -465,6 +590,8 @@ def build() -> dict:
             'weapon': wid,
             'weapon_name': loc.plain(loc.entity_name(tok, wid, hid)) if wid else None,
             'first_seen': first_seen.get(hid),
+            # its arrival: what the files held of it before was a stand-in (stat_eyes puts no eye on those steps)
+            'released': released.get(hid),
             'values': _now(hs),
             'history': history,
             'spirit_scaled': spirit_scaled(hero),

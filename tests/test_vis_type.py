@@ -68,7 +68,7 @@ def _family(value: str) -> str | None:
 
 
 def test_the_scale_is_root_tokens_in_px():
-    root = next(body for sel, body, is_root in _rules(CSS) if is_root)
+    root = ''.join(body for sel, body, is_root in _rules(CSS) if is_root)
     got = {m.group(1): int(m.group(2)) for m in re.finditer(r'--fs-([\w-]+):\s*(\d+)px;', root)}
     assert got == SCALE
     steps = [SCALE[k] for k in ('2xs', 'xs', 'sm', 'base', 'md', 'lg', 'xl', '2xl', '3xl', '4xl')]
@@ -159,7 +159,7 @@ def _components() -> str:
     from builders.render import pip, tag_badge
     return (
         '<nav class="top-nav"><div class="nav-inner"><a class="nav-brand"><span class="nav-brand-text">Cyclopean'
-        '<small>deadlock.vpk</small></span></a><div class="nav-tabs"><a class="nav-tab active">Heroes</a></div>'
+        '</span></a><div class="nav-tabs"><a class="nav-tab active">Heroes</a></div>'
         '<a class="nav-build">game build 6793</a></div></nav><main class="page entity">'
         '<div class="crumbs">Heroes / Haze</div>'
         '<div class="hero-head"><div class="hh-id"><h1>Haze</h1><div class="chips"><span class="chip">Assassin</span>'

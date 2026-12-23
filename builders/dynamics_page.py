@@ -325,6 +325,18 @@ def month_label(m: str, year_starts: bool = False) -> str:
     return f'<span class="ml" data-s="{esc(mm)}">{esc(long)}</span>'
 
 
+def month_lines(dates: list[str]) -> str:
+    """The body's month dividers as ONE background (`table.dyn::after`, styles.css): a 2px line at the left edge of
+    each column that starts a month, in column widths, so no cell carries one (thousands of cells, and a run of empty
+    cells spans months). The first column has the name column's divider; a month the cutoff splits gets no line."""
+    stops = []
+    for k in range(1, len(dates)):
+        if dates[k][:7] != dates[k - 1][:7]:
+            at = f'var(--dyn-col)*{k}'
+            stops.append(f'transparent 0 calc({at}),var(--line-bright) 0 calc({at} + var(--bw-2))')
+    return f'linear-gradient(90deg,{",".join(stops)},transparent 0)' if stops else 'none'
+
+
 def _head(rows: list[dict], cutoff: str, label: str) -> str:
     # the year is named where it starts and on the first month in sight while the older patches are hidden
     months, top, prev_year, prev_old = _months(rows, cutoff), [], None, True
@@ -336,8 +348,9 @@ def _head(rows: list[dict], cutoff: str, label: str) -> str:
         prev_year, prev_old = m[:4], old
     top = ''.join(top)
     first_of_year = {i for i, r in enumerate(rows) if i and r['date'][:4] != rows[i - 1]['date'][:4]}
+    first_of_month = {i for i, r in enumerate(rows) if i and r['date'][:7] != rows[i - 1]['date'][:7]}
     sub = ''.join(f'<th class="dd{" old" if r["date"] < cutoff else ""}{" named" if patch_name(r["title"]) else ""}'
-                  f'{" yr" if i in first_of_year else ""}">'
+                  f'{" yr" if i in first_of_year else ""}{" m1" if i in first_of_month - first_of_year else ""}">'
                   f'<a href="../patches/{esc(r["id"])}.html" data-tooltip="{esc(patch_title_text(r))}">{esc(r["date"][8:])}</a></th>'
                   for i, r in enumerate(rows))
     # fixed layout takes the widths from these: the name, then 30px per patch (0 for an old one while
@@ -345,6 +358,22 @@ def _head(rows: list[dict], cutoff: str, label: str) -> str:
     cols = '<col class="nm">' + ''.join('<col class="old">' if r['date'] < cutoff else '<col>' for r in rows)
     return (f'<colgroup>{cols}</colgroup><thead><tr class="cats"><th class="name"></th>{top}</tr>'
             f'<tr class="cols"><th class="name">{esc(label)}</th>{sub}</tr></thead>')
+
+
+def year_counts(key: str) -> dict[str, int]:
+    """{tag: n} of a matrix row over the columns the matrix shows by default (a year back
+    from the newest patch): a Heroes tile's bar is the sums of its row in Hero changes."""
+    d = _collect()
+    if not d['rows']:
+        return {}
+    cutoff = (date.fromisoformat(d['rows'][-1]['date'][:10]) - timedelta(days=OLD_DAYS)).isoformat()
+    pids = [r['id'] for r in d['rows'] if r['date'] >= cutoff]
+    cells = d['cells'].get(key, {})
+    total: dict[str, int] = {}
+    for pid in pids:
+        for tag, n in cells.get(pid, {}).items():
+            total[tag] = total.get(tag, 0) + n
+    return total
 
 
 def _hidden_tail(d: dict, key: str, pid: str, counts: dict[str, int], n_hid: int, hero: bool) -> list:
@@ -421,8 +450,10 @@ def matrix_html(entries: list[tuple[str, str, str | None, str, str]], kind: str)
     n_old = sum(1 for r in rows if r['date'] < cutoff)
     # a Game system's hover card names the entry of each change (scripts.js dyn-tip)
     what = ' data-what' if kind == 'game' else ''
+    dates = [r['date'] for r in rows]
+    lines = f'--ml-all:{month_lines(dates)};--ml-new:{month_lines(dates[n_old:])}'
     return (f'<div class="table-fade"><div class="table-scroll"><table class="dyn" id="dyn-{kind}"{what} '
-            f'style="--n-all:{len(rows)};--n-new:{len(rows) - n_old}">{_head(rows, cutoff, kind.title())}'
+            f'style="--n-all:{len(rows)};--n-new:{len(rows) - n_old};{lines}">{_head(rows, cutoff, kind.title())}'
             f'<tbody>{"".join(body)}</tbody></table></div></div>'
             f'<script type="application/json" class="dyn-data" data-for="dyn-{kind}">{blob}</script>')
 
@@ -457,26 +488,18 @@ def toolbar(kind: str, n_hidden_rows: int, hidden_label: str, roles: tuple[str, 
             f'<button class="px-btn{" on" if p == "all" else ""}" data-part="{p}" data-target="{target}" aria-pressed="{"true" if p == "all" else "false"}">{esc(lbl)}</button>'
             for p, lbl in (('all', 'All'),) + PARTS) + '</span>' + parts_filter)
     # what Valve did not say, as on an entity page's history bar: every tile redrawn from its rows not in the patch
-    # notes only (scripts.js dyn-parts; "#hidden" presses it, dyn-url). The orange top sat on nearly every 2026 hero
-    # tile and said nothing; the legend says what it means (review 2026-10-17)
-    hid_btn = (f'<button class="px-btn dyn-hid" data-target="{target}" aria-pressed="false">{EYE_MARK}'
-               f'{HIDDEN_WORDS}</button><span class="sep"></span>')
+    # notes only (scripts.js dyn-parts; "#hidden" presses it, dyn-url). The eye alone, its words in the tooltip
+    # (owner 2026-12-23)
+    hid_btn = (f'<button class="px-btn hid-btn dyn-hid" data-target="{target}" aria-pressed="false" '
+               f'aria-label="{HIDDEN_WORDS}" data-tooltip="{HIDDEN_WORDS}">{EYE_MARK}</button><span class="sep"></span>')
     return (f'<div class="toolbar dyn-bar"><input type="search" placeholder="Search…" data-search-target="{target} tbody tr">'
             + filters_fold(f'<span class="sep"></span>{hid_btn}'
                            f'<label class="switch"><input type="checkbox" data-toggle-class="show-old" data-target="{target}">'
                            f'<span class="track"></span>Older patches</label>'
                            f'<label class="switch"><input type="checkbox" data-toggle-class="bvn" data-target="{target}">'
                            f'<span class="track"></span>Buff vs nerf</label>{rows_switch}{parts_filter}'
-                           f'<span class="sep"></span><span class="dyn-tags">{tags}</span>'
-                           f'<span class="sep"></span>{cap_key()}')
+                           f'<span class="sep"></span><span class="dyn-tags">{tags}</span>')
             + '</div>')
-
-
-def cap_key() -> str:
-    """The tiles' orange top in words, once on a page that draws them (a change matrix's bar, an entity page's patch
-    strip): a small tile with the top, and what it means (review 2026-10-17: unexplained on every page)."""
-    return ('<span class="cap-key"><i class="ck-tile" aria-hidden="true"></i>'
-            'some changes not in patch notes</span>')
 
 
 def hero_entries(heroes: list[dict], rel: str, trow: dict | None = None) -> list[tuple]:

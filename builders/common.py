@@ -75,17 +75,23 @@ SECTION_TABS = {
 }
 
 
-def section_tabs(section: str, active: str, rel: str = '../') -> str:
-    return '<div class="flex table-tabs">' + ''.join(
-        f'<a class="px-btn{" on" if k == active else ""}" href="{rel}{href}">{esc(lbl)}</a>'
-        for k, lbl, href in SECTION_TABS[section]) + '</div>'
+def section_tabs(section: str, active: str, rel: str = '../', here: str = '', extra: str = '') -> str:
+    """`here`: the page on screen when it is none of the section's own (a hero), named after the index; `extra`: what
+    ends the row (the hero picker)."""
+    links = [f'<a class="sec-tab{" on" if k == active else ""}" href="{rel}{href}">{esc(lbl)}</a>'
+             for k, lbl, href in SECTION_TABS[section]]
+    if here:
+        links.insert(1, f'<span class="sec-tab on" aria-current="page">{esc(here)}</span>')
+    return f'<div class="sec-tabs">{"".join(links)}{extra}</div>'
 
 # The status marks' pixel shapes (16x16 paths). A page draws them as CSS masks — `.mark.<status>` in
 # styles.css carries the shape (`--mk`), tests/test_perf.py keeps it in sync with these — so a mark is an
 # empty span: inline SVGs were 150 KB of Nano's page (650 copies of 12 shapes, perf track 2026-10-05).
 MARK_ART = {
-    'eye': 'M5 4h6v1H5zM3 5h2v1H3zM11 5h2v1h-2zM1 6h2v1H1zM13 6h2v1h-2zM0 7h1v2H0zM15 7h1v2h-1zM1 9h2v1H1z'
-           'M13 9h2v1h-2zM3 10h2v1H3zM11 10h2v1h-2zM5 11h6v1H5zM6 6h4v4H6z',
+    'eye': 'M5 2h6v1h-6zM3 3h10v1h-10zM2 4h4v1h-4zM10 4h4v1h-4zM1 5h3v1h-3zM6 5h4v1h-4zM12 5h3v1h-3z'
+           'M0 6h3v1h-3zM5 6h2v1h-2zM9 6h2v1h-2zM13 6h3v1h-3zM0 7h2v1h-2zM5 7h1v1h-1zM8 7h3v1h-3z'
+           'M14 7h2v1h-2zM0 8h2v1h-2zM5 8h6v1h-6zM14 8h2v1h-2zM0 9h3v1h-3zM5 9h6v1h-6zM13 9h3v1h-3z'
+           'M1 10h3v1h-3zM6 10h4v1h-4zM12 10h3v1h-3zM2 11h4v1h-4zM10 11h4v1h-4zM3 12h10v1h-10zM5 13h6v1h-6z',
     'check': 'M13 3h2v2h-2zM11 5h2v2h-2zM9 7h2v2H9zM7 9h2v2H7zM3 7h2v2H3zM5 9h2v2H5z',
     'bang': 'M7 2h2v8H7zM7 12h2v2H7z',
     'tilde': 'M2 8h2v2H2zM4 6h3v2H4zM7 8h2v2H7zM9 8h3v2H9zM12 6h2v2h-2z',
@@ -500,7 +506,7 @@ def page(title: str, body: str, rel: str = '', active: str = '', build: int | No
 </head>
 <body>
 <nav class="top-nav"><div class="nav-inner">
-<a class="nav-brand" href="{rel}index.html"><span class="mark hidden eye-logo"></span><span class="nav-brand-text">Cyclopean<small>deadlock.vpk</small></span></a>
+<a class="nav-brand" href="{rel}index.html"><img class="logo" src="{rel}logo.svg" width="40" height="32" alt=""><span class="nav-brand-text">Cyclopean</span></a>
 <div class="nav-tabs">{tabs}</div>
 {build_s}
 </div></nav>

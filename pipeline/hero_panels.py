@@ -29,7 +29,8 @@ COLUMN = {'EBulletDamage': 'bullet_dmg', 'ERoundsPerSecond': 'bps', 'EClipSize':
           'EBulletSpeed': 'bullet_speed', 'ELightMeleeDamage': 'light_melee', 'EHeavyMeleeDamage': 'heavy_melee',
           'EMaxHealth': 'hp', 'EBaseHealthRegen': 'hp_regen', 'EBulletArmorDamageReduction': 'bullet_resist',
           'ETechArmorDamageReduction': 'spirit_resist', 'EMaxMoveSpeed': 'move', 'ESprintSpeed': 'sprint',
-          'EStamina': 'stamina', 'EWeaponDPS': 'dps'}
+          'EStamina': 'stamina', 'EWeaponDPS': 'dps', 'EMeleeResist': 'melee_resist', 'EDebuffResist': 'debuff_resist',
+          'EBulletLifesteal': 'bullet_lifesteal', 'EHeroSpiritLifestealEffectiveness': 'spirit_ls_eff'}
 
 # the unit the game prints after the number
 UNIT = {'EReloadTime': 's', 'EBulletSpeed': 'm/s', 'EMaxMoveSpeed': 'm', 'ESprintSpeed': 'm', 'EStaminaCooldown': 's',
@@ -136,7 +137,8 @@ _NOT_A_STAT = re.compile(r'^m_(?:sz|str)|Sound|Particle|Effect|Tracer|Seed$|^m_v
 # fields the columns read through a computation (their paths name only the primary field)
 COLUMN_READS = {'m_reloadDuration', 'm_flIntraBurstCycleTime', 'm_flBulletSpeed', 'm_BulletSpeedCurve',
                 'm_bReloadSingleBullets', 'm_flReloadSingleBulletsInitialDelay', 'm_iAmmoConsumedPerShot'}
-_ENGINE_DISTANCE = re.compile(r'(?:Range|Distance)$')      # engine units: shown in metres (AGENTS.md rule 6)
+# engine units: shown in metres (AGENTS.md rule 6)
+_ENGINE_DISTANCE = re.compile(r'(?:Range|Distance|RadiusVsWorld|ExplosionRadius|SegmentMinLength|ChargedBulletSpeed)$')
 
 
 def _scalar(v) -> float | None:
@@ -145,6 +147,35 @@ def _scalar(v) -> float | None:
     if isinstance(v, str) and v.lower() in ('true', 'false'):
         return 1.0 if v.lower() == 'true' else 0.0
     return _num(v) if not isinstance(v, (dict, list)) else None
+
+
+# fields that are a pair of numbers: `_scalar` passed them by, so no column had them (owner 2026-12-23: "what else is
+# missing?"). A spread penalty is [0, most]: its most. A recoil's kick is a range: both ends.
+_MOST = ('m_AimingShootSpreadPenalty', 'm_StandingShootSpreadPenalty', 'm_AimingMoveSpreadPenalty', 'm_StandingMoveSpreadPenalty')
+_KICK = ('m_VerticallRecoil', 'm_HorizontalRecoil')
+
+
+def _ends(v) -> tuple[float, float] | None:
+    """[a, b] or one number -> (least, most)."""
+    nums = [_num(x) for x in (v if isinstance(v, list) else [v])]
+    if not nums or None in nums:
+        return None
+    return min(nums) + 0.0, max(nums) + 0.0          # + 0.0: the files write -0.0
+
+
+def pair_fields(gun_info: dict) -> dict[str, float]:
+    """{'g.m_AimingShootSpreadPenalty': 0.5, 'g.m_VerticallRecoil.least': 0.23, 'g.m_VerticallRecoil.most': 0.44}"""
+    out: dict[str, float] = {}
+    for k in _MOST:
+        ends = _ends(gun_info[k]) if k in gun_info else None
+        if ends:
+            out[f'g.{k}'] = ends[1]
+    for k in _KICK:
+        v = gun_info.get(k)
+        ends = _ends(v.get('m_Range')) if isinstance(v, dict) else None
+        if ends:
+            out[f'g.{k}.least'], out[f'g.{k}.most'] = ends
+    return out
 
 
 def advanced(hero: dict, gun_info: dict, covered: set[str]) -> dict[str, float]:
@@ -162,7 +193,7 @@ def advanced(hero: dict, gun_info: dict, covered: set[str]) -> dict[str, float]:
         if n is None or k in covered or k in COLUMN_READS or _NOT_A_STAT.search(k):
             continue
         out[f'g.{k}'] = n / UNITS_PER_METER if _ENGINE_DISTANCE.search(k) else n
-    return out
+    return {**out, **pair_fields(gun_info or {})}
 
 
 def labels(tok: dict[str, str], heroes: dict) -> dict:

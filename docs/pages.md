@@ -75,7 +75,7 @@ out); the summary's audit line still counts it. `notes_view._pair` prints a desc
 `render.vals_text` does: an added value alone, a removed one as "<value> removed". At ≤600px a card row
 (`.ecard .erow`) is a flow-root: the status mark and the tag float left, their negative bottom margin keeping them no
 taller than the first line, so the text takes the full width below them, and the values sit under the text. The patch
-switcher by the title always shows both steps, "◀ Older" and "Newer ▶" (`span.step.off` where there is none). The tabs
+switcher by the title always shows both steps, "Older" and "Newer" (`span.step.off` where there is none). The tabs
 (`.tabs .px-btn`) are inline-flex on the baseline, with the eye centred at 14px.
 
 ## Notes vs files (`builders/errata_page.py` → `patches/errata.html`)
@@ -194,8 +194,7 @@ untitled section, class `untitled`), an optional `.vg-top` (an item section's he
 `.vg-desc`), then `.sc-row`s (`.k` label, `.v` value at the column's right edge; `p-<css>` colours an item's value as
 the game does). A group stays whole (`break-inside: avoid`); a group of more than `LONG_GROUP` (8) rows (`.long`) and a
 lone group may break, and a lone group's heading and top span the columns (`:only-child`, a structural pseudo, no
-`:has()`). In a group every row has an icon slot (`.si`, empty where the game has no icon) or none does. A hero's other
-stats get the component's own ground (`.now-open > .stat-flow`). A Game system's console variables stay a panel after
+`:has()`). In a group every row has an icon slot (`.si`, empty where the game has no icon) or none does. A Game system's console variables stay a panel after
 the groups (`.now-flow > .stat-panel.now-cv`), their rows in their own columns (`.cv-rows`, the same 24px gap). The
 tiered unit table (`table.kvt.tier-grid`) is unchanged. Every table box hugs its table at the page's left edge
 (no auto margins; `.table-fade.center` and `render_table(center=)` are gone), under its title, bar and band.
@@ -419,17 +418,18 @@ unit stats). `entities_pages.header_host(sections)` picks the section that carri
 (`header_only`): the Active section, else the Passive, else the first non-Innate, else the first. Its `.chips.vg-hdr`
 row sits above its text and rows; an item without sections keeps the left-aligned `.chips.item-hdr` row.
 
-Hero head: a `.hero-head` grid. The portrait is column 1 over three rows (110px under 980px, where it takes row 1 and
-the name stays beside it; 88px under 420px). `.hh-id` (name, chips, "First seen") and the patch strip (`.head-strip`) are column 2; under 980px the strip takes
-the whole width below the name. Ability cards: the grid is `align-items: start`; `.ac-hdr .chip` is 15px. Weapon block:
+Hero page: `div.ep` (`data-open` = the open tab's id, scripts.js tabs) with the grid areas now | head, tabs, body | filter;
+`no-now` / `no-filter` when a hero has no Hero Stats row or no changes. Hero head: a `.hero-head` grid: the portrait is
+column 1 over three rows (150px; 88px from 860px down, where the name and the counts stay beside it), `.hh-id` (name, chips,
+"First seen") column 2, `.hh-n` (counts) column 3, the strip with its curve under both (one column: the whole width).
+Ability cards stand two a row (one on a phone), T1 | T2 | T3 side by side at the foot. Weapon block:
 one column — `.wb-id` is the header row (kicker, name, last change, History, trail), then the game's panels
 (`hero_panels.panels`).
 
 Trail (`trail.trail_html`): on the entity's own page (`local=True`) a trail with fewer than `TRAIL_MIN_LOCAL` (2)
-changes in its span is not drawn; an empty slot (`span.sq`) is a 2px dot; a hidden square is a 3px eye-coloured top
-edge. Tiles (strip `.ps-tile`, matrix `.dsq`): hidden = `border-top: 4px solid var(--eye)` (the stripes keep their
-proportions below it; no `::before/::after` plate), the count `.dn` on a `--shadow` plate, 9px under 760px. The
-strip's own tiles (2026-11-13): a 3px eye top, the count centred at rest, the tags' bar as `::before`.
+changes in its span is not drawn; an empty slot (`span.sq`) is a 2px dot; a hidden square has the eye-coloured
+corner. Tiles (strip `.ps-tile`, matrix `.dsq`) and the squares share one look (`18-matrix-tiles.css`): the `--fill-*`
+colours, no number, hidden = a corner in `--eye` (`::after`, on a strip tile `::before`: its `::after` is the month).
 `patch_strip.month_cues(dates)` gives a strip tile its `data-m`: "Oct" under a month's first tile, "2026" under a
 year's first (labels at least `CUE_GAP` 2 tiles apart; a year's label wins over the month before it).
 `.ps-tile[data-m]::after` draws it in the strip's bottom padding (`.patch-strip` padding 10px 8px 21px); the tile's
@@ -456,15 +456,13 @@ corner slot: `_stat_icon` writes an empty `.si` where the game has no StatDesc i
 
 The patch strip is in the head: `history_view.head_strip(told)` gives `.head-strip` = `.hs-l` "Patches" + the strip (and
 the hover cards' blob); with one patch (`told['strip_tiles']` is false, set by `history_table` with `facts_out`) only
-the blob comes. A hero's strip is a grid item of `.hero-head` (column 2, under `.hh-id`). An item's, a unit's and a
+the blob comes. A hero's strip has the curve and no label. An item's, a unit's and a
 Game system's is the last child of `.page-head`: `flex-wrap` puts it on a row of its own at the name's edge
 (`margin-left: 96px + 2 × --px + 18px`; on a phone at the icon's edge), and the name block keeps `flex: 1 1 0` beside
 the icon. Game system pages pass `facts_out` as well.
 
 `.head-strip` is a grid: `.hs-l` ("Patches") | the strip, and `.hs-l` has `margin-bottom: 13px` to sit level with the
-tiles. A strip with any orange top is followed by `div.hs-key` (`dynamics_page.cap_key()`: a 12px tile with the
-eye-coloured top and "some changes not in patch notes") in the grid's second column, under the tiles from their left
-edge.
+tiles. The orange corner has no caption (owner 2026-12-23).
 
 A history band's title is `common.band_title_html(row)`: `.pdate` first (700 18px UI font, tabular figures), then
 `.pname` (gold, pixel caps) or `.pkind` "Update", then `.pfu` for a follow-up, so the dates line up from band to band.

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import re
 
-from .common import HIDDEN_WORDS, band_title_html, esc, glyph_for, mark, patch_name, visual
+from .common import EYE_MARK, HIDDEN_WORDS, band_title_html, esc, glyph_for, mark, patch_name, visual
 from .notes_view import text_tag
 from .model_rows import MODEL_PREFIX, model_window
 from .text_rows import TEXT_PREFIX
@@ -84,7 +84,7 @@ def history_table(keys: list[tuple[str, str, str | None]], names: list[str], by_
                   in_dev: bool = False, area_labels: tuple[tuple[str, str], ...] = AREAS,
                   merge=None, enhanced: bool = False, ults: frozenset[str] = frozenset(),
                   every_label: str | None = None, chip_of: dict[str, str] | None = None,
-                  facts_out: dict | None = None) -> str:
+                  facts_out: dict | None = None, rail: bool = False) -> str:
     """The History section: heading, toolbar, blocks. keys: [(entity key, display name, icon url)] in
     display order, the page's own entity first; names: subjects whose note lines belong here.
     `line_names`: the other keys' names pull note lines in too (a hero's abilities do; a boss's "Rocket
@@ -97,7 +97,8 @@ def history_table(keys: list[tuple[str, str, str | None]], names: list[str], by_
     own group under "Enhanced version", the parts Base / Enhanced. `ults`: keys of the hero's ultimate (its
     icon gets the corner mark). `every_label`: the toolbar button that shows the bands holding only rules for
     every hero / item ("For all heroes"); None: the kind those bands hold. `chip_of`: a sub-ability's key -> its
-    parent's, whose toolbar chip holds it too (Ava's chip shows "Ava · trigger")."""
+    parent's, whose toolbar chip holds it too (Ava's chip shows "Ava · trigger"). `rail` (a hero's page): the
+    filter goes to `facts_out['bar']` as a column of its own and the strip gets its curve; the heading is the tab's."""
     order = {k: i for i, (k, _, _) in enumerate(keys)}
     meta = {k: (nm, ic) for k, nm, ic in keys}
     names_by_key = {k: nm for k, nm, _ in keys}
@@ -137,7 +138,7 @@ def history_table(keys: list[tuple[str, str, str | None]], names: list[str], by_
             seen.add((row['id'], ln['text']))
             slot = per_patch.setdefault(row['id'], {'row': row, 'ch': {}, 'lines': {}})
             slot['lines'].setdefault(_entity_of_line(ln, key_set, names_by_key, own), []).append(ln)
-    heading = '<div class="h2row"><h2>History</h2></div>'
+    heading = '<h2 class="vh">History</h2>' if rail else '<div class="h2row"><h2>History</h2></div>'
     if not per_patch:
         return heading + '<p class="muted">No recorded changes.</p>'
     from .cards import history_hints, player_facing
@@ -183,13 +184,16 @@ def history_table(keys: list[tuple[str, str, str | None]], names: list[str], by_
         # "For all 1", review 2026-10-05)
         kinds = sorted(facts.get('every_names') or ())
         every_label = f'For {kinds[0][0].lower()}{kinds[0][1:]}' if len(kinds) == 1 else 'Rules for all'
-    bar = toolbar(facts, keys, areas, gone, in_dev, rel, area_labels, ults, every_label, chip_of)
-    strip = patch_strip(facts.get('strip', []))
+    bar = toolbar(facts, keys, areas, gone, in_dev, rel, area_labels, ults, every_label, chip_of, rail)
+    strip = patch_strip(facts.get('strip', []), curve=rail)
     if facts_out is not None:
         # the page head's "N not in patch notes" link (hidden_link), and the strip: a hero, item or unit page puts
         # it right under its head (Sloppy's sits in the head row at y=312; ours was under History, 1365-2096 px
         # down — review 2026-10-05)
         facts_out['hidden'] = facts['hidden']
+        facts_out['tally'] = facts.get('tally') or {}
+        if rail:
+            facts_out['bar'], bar = bar, ''
         facts_out['strip'], strip = strip, ''
         facts_out['strip_tiles'] = len(facts.get('strip', [])) > 1     # patch_strip draws tiles for two or more
     cls = 'hblocks' + (' show-dev' if in_dev else '')
@@ -204,7 +208,9 @@ def head_strip(told: dict) -> str:
     strip = told.get('strip') or ''
     if not strip or not told.get('strip_tiles'):
         return strip
-    return f'<div class="head-strip"><span class="hs-l">Patches</span>{strip}</div>'
+    # under a curve the row needs no name of its own
+    label = '' if 'patch-strip curve' in strip else '<span class="hs-l">Patches</span>'
+    return f'<div class="head-strip">{label}{strip}</div>'
 
 
 def hidden_link(n: int) -> str:
@@ -226,21 +232,27 @@ def now_fold(summary: str, body: str) -> str:
 
 def toolbar(facts: dict, keys: list[tuple], areas: dict | None, gone: set[str], in_dev: bool, rel: str,
             area_labels: tuple[tuple[str, str], ...] = AREAS, ults: frozenset[str] = frozenset(),
-            every_label: str = 'For all', chip_of: dict[str, str] | None = None) -> str:
+            every_label: str = 'For all', chip_of: dict[str, str] | None = None, rail: bool = False) -> str:
     """Tags present (multi-select), the eye (only hidden), parts of a hero, its abilities as icons (the
     current ones in slot order, removed ones grey after a divider), "Before release". One compact row: the
     controls are badge-high (owner 2026-10-04). A chosen tag is aria-pressed, never the class "on" — that
-    is the ON tag's colour (a chosen NERF turned green)."""
+    is the ON tag's colour (a chosen NERF turned green). `rail`: the same controls as a column beside the history, a tag
+    a line with how many changes it has over the patches (what the bands' counters add up to)."""
     from .render import tag_badge
     parts = []
     tags = [t for t in TAG_FILTERS if t in facts['tags']]
-    if tags:
+    if tags and rail:
+        n_of = facts.get('tally') or {}
+        parts.append('<span class="hf-tags">' + ''.join(
+            f'<button class="rl" data-f-tag="{t}" aria-pressed="false">{tag_badge(t, t.upper())}'
+            f'<span class="n">{n_of.get(t) or ""}</span></button>' for t in tags) + '</span>')
+    elif tags:
         parts.append('<span class="hf-tags">' + ''.join(
             tag_badge(t, t.upper(), 'button', f' data-f-tag="{t}" aria-pressed="false"') for t in tags) + '</span>')
     if facts['hidden']:
-        parts.append(f'<button class="px-btn hf-hidden" data-toggle-class="only-hidden" data-target="#history" '
-                     f'aria-pressed="false">'
-                     f'{mark("hidden")}{HIDDEN_WORDS} <span class="n">{facts["hidden"]}</span></button>')
+        parts.append(f'<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#history" '
+                     f'aria-pressed="false" aria-label="{HIDDEN_WORDS}" data-tooltip="{HIDDEN_WORDS}">'
+                     f'{EYE_MARK}<span class="n">{facts["hidden"]}</span></button>')
     if areas and len(facts['areas']) > 1:
         parts.append('<span class="hf-areas">' + ''.join(
             f'<button class="px-btn" data-f-area="{a}" aria-pressed="false">{esc(lbl)}</button>' for a, lbl in area_labels
@@ -289,6 +301,8 @@ def toolbar(facts: dict, keys: list[tuple], areas: dict | None, gone: set[str], 
                      f'aria-pressed="false">{esc(every_label)} <span class="n">{facts["every"]}</span></button>')
     if not parts:
         return ''
+    if rail:            # no .toolbar: that one sticks and is measured (scripts.js sticky-h); here the column sticks
+        return '<div class="hist-bar rail">' + '<span class="sep"></span>'.join(parts) + '</div>'
     return '<div class="toolbar hist-bar">' + '<span class="sep"></span>'.join(parts) + '</div>'
 
 
@@ -406,7 +420,7 @@ def _patch_block(pid: str, slot: dict, order: dict, meta: dict, names: list[str]
     from .cards import ability_plate, disambiguate, every_key, every_links, is_hidden, player_facing, sub_head
     from .evidence import band_evidence, patch_builds
     from .render import not_in_notes, same_change, tag_of
-    from .weights import net_of
+    from .weights import band_score, net_of, weighed_rows
     hdr = slot['row']
     from .game_systems import SECTION
     every_href = lambda sid: f'{rel}{SECTION}/{sid}.html#p-{pid}'      # noqa: E731
@@ -496,7 +510,10 @@ def _patch_block(pid: str, slot: dict, order: dict, meta: dict, names: list[str]
             # a rule for all is counted apart (not in the tile's counts): its group says its own number in the card
             card.append(((name, '', '', 0, 1), rows))
         facts.setdefault('strip', []).append((pid, hdr, tally, sum(not_in_notes(c) for c in counted_all),
-                                              tile_card(card), net))
+                                              tile_card(card), net, band_score(weighed_rows(counted_all, in_dev))[0]))
+        total = facts.setdefault('tally', {})
+        for t, n in tally.items():
+            total[t] = total.get(t, 0) + n
     if every_only:
         facts['every'] = facts.get('every', 0) + 1
         facts.setdefault('every_names', set()).update(every_groups(every_all))

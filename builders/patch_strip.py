@@ -90,19 +90,23 @@ def strip_data(items: list[tuple]) -> dict:
             'top': TILE_SAMPLES, 'per': GROUP_SAMPLES + 1, 'nets': NET_WORDS}
 
 
-def patch_strip(items: list[tuple]) -> str:
+CURVE_MAX = 26            # a hero's curve: about a year and a half of patches
+
+
+def patch_strip(items: list[tuple], curve: bool = False) -> str:
     """The entity's patches as ONE row of tiles, oldest → newest: the newest on the right, as in the change
     matrices and the trail squares (owner 2026-10-05: "новые справа везде"; data-k still indexes the
-    newest-first blob). Stripes in tag colours, the number of changes, the eye when something was not in
-    the notes; a tile opens that patch below (#p-<patch>), its hover card says what it changed. The row
+    newest-first blob). Stripes in tag colours, the eye's corner when something was not in the notes; a tile opens that patch below (#p-<patch>), its hover card says what it changed. The row
     never scrolls: tiles shrink to fit the column, a phone shows the newest ones (styles.css).
-    The data blob comes even without a strip (one patch): the ability cards' trail squares read it too."""
+    The data blob comes even without a strip (one patch): the ability cards' trail squares read it too.
+    `curve` (a hero's head): the last CURVE_MAX patches under a line of what they did in sum, each patch adding its
+    net weight (`data-s`, weights.band_score — the weights behind "net buff"). scripts.js strip-end draws it from the
+    tiles that fit, so the line starts at 0 with the first tile a reader sees."""
     from .common import plural
     from .dynamics_page import stripes
     if not items:
         return ''
-    from .dynamics_page import cap_key
-    shown = items[:STRIP_MAX] if len(items) > 1 else []
+    shown = items[:CURVE_MAX if curve else STRIP_MAX] if len(items) > 1 else []
     # the month under the first tile of each month, oldest left (review 2026-10-17: a row of tiles with no date)
     cues = month_cues([str(hdr.get('date') or '') for _, hdr, *_ in reversed(shown)])[::-1]
     tiles = []
@@ -113,21 +117,18 @@ def patch_strip(items: list[tuple]) -> str:
         cls = ' hid' if hidden else ''
         cue = f' data-m="{esc(cues[k])}"' if cues[k] else ''
         tiles.append(f'<a class="ps-tile c-{tile_colour(tally, rest[0] if rest else "")}{cls}" href="#p-{esc(pid)}" '
-                     f'data-k="{k}"{cue} aria-label="{esc(text)}" style="--st:{strip_bar(stripes(tally))}">'
-                     f'<span class="dn">{sum(tally.values())}</span></a>')
+                     f'data-k="{k}"{cue}{f' data-s="{rest[1]:g}"' if curve else ""} aria-label="{esc(text)}" '
+                     f'style="--st:{stripes(tally)}">{"<b></b>" if curve else ""}</a>')
     tiles.reverse()                                        # oldest left, newest right
     # JSON inside a script element: "</" would end it early
     blob = json.dumps(strip_data(items), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    strip = f'<div class="patch-strip">{"".join(tiles)}</div>' if tiles else ''
-    # the orange top in words, once, under the strip that shows it (dynamics_page.cap_key)
-    key = f'<div class="hs-key">{cap_key()}</div>' if any(it[3] for it in shown) else ''
-    return f'{strip}{key}<script type="application/json" class="strip-data">{blob}</script>'
+    line = '<svg class="crv" aria-hidden="true"><path class="a"/><path class="z"/><path class="l"/></svg>' if curve else ''
+    strip = f'<div class="patch-strip{" curve" if curve else ""}">{line}{"".join(tiles)}</div>' if tiles else ''
+    return f'{strip}<script type="application/json" class="strip-data">{blob}</script>'
 
 
 def strip_bar(gradient: str) -> str:
-    """A strip tile's tags as a bar across its foot, left to right, under the count it shows at rest (owner 2026-11-13:
-    24px squares of top-to-bottom stripes were too small, nothing fit, the colours read only on hover). The change
-    matrices keep their squares (`stripes`)."""
+    """The stripes left to right instead of top to bottom: the bar along the top of a Heroes tile (heroes_grid)."""
     return gradient.replace('linear-gradient(', 'linear-gradient(90deg,', 1) if gradient else ''
 
 

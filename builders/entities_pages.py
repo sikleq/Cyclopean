@@ -1,9 +1,10 @@
 """Hero, item and unit pages + their index grids."""
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 
-from .common import display_name, entity_icon, esc, first_seen, glyph_for, img, load_json, page, slug, write
+from .common import section_tabs as section_bar, display_name, entity_icon, esc, first_seen, glyph_for, img, load_json, page, slug, write
 from .brawl import DRAFT_SUBJECT, draft_row
 from .cards import gameplay_rows
 from .hero_page import _split_unit, _unit_html, hero_page, history_table, prop_icon, prop_values, stat_tables
@@ -148,7 +149,7 @@ def item_page(it: dict, card: dict | None, by_ent, by_subject) -> str:
                             enhanced=True, every_label='For all items', facts_out=told)
     chips.append(hidden_link(told.get('hidden', 0)))
     # the patch strip is the head's last row, under the name and its chips (history_view.head_strip)
-    head = (f'<div class="crumbs"><a href="index.html">Items</a> / {esc(name)}</div>'
+    head = (f'{section_bar("items", "", rel, here=name)}'
             f'<div class="page-head">{img(ic, "", "head-icon px px-frame", "unknown")}<div><h1>{esc(name)}{gone}{disabled}</h1>'
             f'<div class="chips">{"".join(chips)}</div>'
             f'{first_seen(it["first"])}</div>{head_strip(told)}</div>')
@@ -223,7 +224,7 @@ def unit_page(members: list[dict], urow: dict, cols: list[dict], by_ent, by_subj
                          line_names=False, areas=areas, area_labels=UNIT_AREAS,
                          merge=lambda labels: merged_label(labels, len(members)), facts_out=told)
     chips.append(hidden_link(told.get('hidden', 0)))
-    head = (f'<div class="crumbs"><a href="index.html">Units</a> / {esc(name)}</div>'
+    head = (f'{section_bar("units", "", rel, here=name)}'
             f'<div class="page-head">{img(ic, "", "head-icon px px-frame", "unknown")}<div><h1>{esc(name)}{gone}</h1>'
             f'<div class="chips">{"".join(chips)}</div>'
             f'{first_seen(u["first"])}</div>{head_strip(told)}</div>')
@@ -235,6 +236,20 @@ def unit_attack_name(e: dict) -> str:
     book"): the files give it no text."""
     from .game_systems import name_of
     return name_of(f"{e['file']}:{e['id']}", e)
+
+
+def name_addresses(peers: list[tuple[str, str]], taken: set[str]) -> dict[str, tuple[str, str]]:
+    """{'vyper.html': ('viper.html', 'Vyper')}: a hero's address by the name in the game beside the one by the files' name.
+    Typed by the name a reader knows, the page was a 404 (owner 2026-12-23). A real page is never overwritten."""
+    out: dict[str, tuple[str, str]] = {}
+    for href, name in peers:
+        alias = re.sub('[^a-z0-9]+', '-', name.lower()).strip('-') + '.html'
+        if alias in taken:
+            continue
+        if alias in out:
+            raise ValueError(f'two heroes share the address {alias}: {out[alias][1]}, {name}')
+        out[alias] = (href, name)
+    return out
 
 
 def redirect_page(target: str, name: str) -> str:
@@ -355,13 +370,20 @@ def _build_heroes(ctx: dict, heroes: list[dict]) -> list[dict]:
     for e in ents.values():
         if pickup_owner(e['file'], e['id']):
             pickups[pickup_owner(e['file'], e['id'])].append(e)
+    # the picker lists the heroes a player can pick (the Heroes index's)
+    peers = [(slug(h['file'], h['id']).rpartition('/')[2], display_name(h))
+             for h in sorted(heroes, key=lambda h: display_name(h).lower())
+             if h.get('state') in ('EHeroDevState_Release', 'EHeroDevState_PreRelease') and h.get('alive')]
     for h in heroes:
         write(slug(h['file'], h['id']), hero_page(h, ctx['cards'], trow.get(h['id']), table['columns'], ctx['by_id'],
-                                                  by_ent, by_subject, pickups.get(h['id'], [])))
+                                                  by_ent, by_subject, pickups.get(h['id'], []), peers))
+    taken = {slug(h['file'], h['id']).rpartition('/')[2] for h in heroes}
+    for alias, (href, name) in name_addresses(peers, taken).items():
+        write(f'heroes/{alias}', redirect_page(href, name))
     live = sorted((h for h in heroes if h.get('state') in ('EHeroDevState_Release', 'EHeroDevState_PreRelease')),
                   key=lambda h: h.get('name') or '')
     other = sorted((h for h in heroes if h not in live), key=lambda h: h.get('name') or '')
-    from .dynamics_page import hero_entries, matrix_html, toolbar
+    from .dynamics_page import hero_entries, matrix_html, toolbar, year_counts
     from .heroes_grid import heroes_grid_html, pre_release_switch
     from . import shared_page
     shared = shared_page.shared_entities(list(ents.values()))
@@ -369,9 +391,10 @@ def _build_heroes(ctx: dict, heroes: list[dict]) -> list[dict]:
     if has_shared:          # jump, dash, parry… live in Game › Movement & combat now; the old address points there
         write(f'heroes/{shared_page.HREF}', shared_page.redirect())
     body = ('<h1 class="vh">Heroes</h1>' + sub_tabs('heroes', 'index') +
-            '<div class="toolbar"><input type="search" placeholder="Hero…" data-search-target=".hgcard">'
-            f'<span class="sep"></span>{pre_release_switch(live)}{shared_page.index_link() if has_shared else ""}</div>'
-            + heroes_grid_html(live, other, trow, rel))
+            '<div class="toolbar hg-top"><input type="search" placeholder="Search heroes: haze, ivy, seven" '
+            'aria-label="Search heroes" data-search-target=".hgcard">'
+            f'{pre_release_switch(live)}</div>'
+            + heroes_grid_html(live, other, trow, rel, {h['id']: year_counts(f'hero:{h["id"]}') for h in live}))
     # every tab of a section is one width (the full one, like its stats table and change matrix): the title and the
     # tabs no longer jump when a tab is changed (low items, review 2026-10-06)
     write('heroes/index.html', page('Heroes', body, rel, 'heroes', wide=True))

@@ -12,8 +12,9 @@
     var GAP = 16, MIN_H = 300, DESK_W = 760;
     function stuckTop() {                       // the bottom of what stays stuck at the top: the site bar, a toolbar
       var nav = document.querySelector('.top-nav'), bar = document.querySelector('main > .toolbar');
-      var top = nav ? nav.offsetHeight : 0;
-      if (bar && getComputedStyle(bar).position === 'sticky') top += bar.offsetHeight;
+      var stuck = function (el) { return el && getComputedStyle(el).position === 'sticky'; };
+      var top = stuck(nav) ? nav.offsetHeight : 0;        // a phone's site bar scrolls away
+      if (stuck(bar)) top += bar.offsetHeight;
       return top;
     }
     function fitAll() {

@@ -1,0 +1,116 @@
+/* ---------- 01. Tokens: the site's colours ---------- */
+:root {
+  /* surfaces: deep verdigris ink */
+  --bg-page: #0c1312;
+  --hole: #080d0c;            /* the bottom of a text field and a switch */
+  --bg-panel: #111a1b;
+  --bg-panel-2: #16211f;
+  --bg-panel-3: #1c2a28;
+  --bg-panel-4: #243431;
+  --bg-hover: #1f302d;
+
+  /* lines */
+  --line: #2a3d3a;
+  --line-soft: #1e2c2a;
+  --line-bright: #3f5c57;
+
+  /* text: bone */
+  --text-main: #e0d8c6;
+  --text-bright: #f6f0e2;
+  --text-dim: #9aa59e;
+  --text-dimmer: #85918b;     /* 4.5:1 on every panel up to --bg-panel-3 (#6b7772 was 3.2:1 there; review 2026-10-17) */
+
+  /* accents */
+  /* brass: what is CHOSEN (a section, a tab, a pressed button, a switch) and a column's heading; patina: links and
+     folds (the redesign the owner picked, 2026-12-23) */
+  --brass: #dcb866;
+  --brass-dim: #a9873f;       /* a field's frame, the line under the site bar */
+  --brass-deep: #4a3b1b;      /* the fill of a pressed button */
+  --edge: #5f5334;            /* a panel's pixel frame */
+  --patina: #5fc4a4;          /* oxidised copper: links, folds, "documented" */
+  --patina-strong: #8fe3c6;
+  --patina-dim: #3b7f6b;
+  --patina-deep: #1f4a3f;
+  --eye: #ff9a3c;             /* the cyclops eye — hidden (undocumented) changes */
+  --eye-glow: rgba(255, 154, 60, 0.28);
+  --team-amber: #e38b2c;      /* semantic only: Hidden King team */
+  --team-sapphire: #4f7fd9;   /* semantic only: Archmother team */
+
+  /* change tags (BUFF moved to yellow-green, away from the copper accent) */
+  --tag-buff: #86c95f;
+  --tag-nerf: #e26a5a;
+  --tag-new: #e8c860;
+  --tag-del: #c9668f;
+  --tag-rework: #a58ad2;
+  --tag-changed: #8fa39c;
+  --tag-mech: #6fb2c4;
+  --tag-on: #9ad86a;
+  --tag-off: #b07a86;
+  --tag-mismatch: #ff6b8a;
+  /* the same tags as a FILL (a change matrix's tile, owner 2026-12-23): a page of tiles in the text colours shouted */
+  --fill-buff: #38744a;
+  --fill-nerf: #963c39;
+  --fill-new: #85651f;
+  --fill-del: #83406a;
+  --fill-rework: #6650a0;
+  --fill-mech: #2b6c79;
+  --fill-changed: #4b5653;
+  --fill-on: #38744a;
+  --fill-off: #6b4a55;
+  --dev: #b48cf0;             /* hero still in development (unreleased) */
+  --spirit: #c49bff;          /* spirit (tech) damage, as the game colours it */
+  --weapon: #f0b06a;          /* bullet / weapon damage, as the game colours it */
+  --vitality: #a5ce3c;        /* the shop's Vitality column (the game's fortitude green) */
+  --gold: #e3b955;            /* a named update's title (City Never Sleeps) */
+
+  /* translucent helpers (derived from tokens above) */
+  --shadow: rgba(0, 0, 0, 0.55);
+  --patina-14: rgba(95, 196, 164, 0.14);
+  --patina-28: rgba(95, 196, 164, 0.28);
+  --dev-10: rgba(180, 140, 240, 0.10);
+  --shadow-soft: rgba(0, 0, 0, 0.22);
+  --shadow-deep: rgba(0, 0, 0, 0.45);
+  --patina-06: rgba(95, 196, 164, 0.06);
+  --patina-25: rgba(95, 196, 164, 0.25);
+  --patina-30: rgba(95, 196, 164, 0.30);
+  --eye-06: rgba(255, 154, 60, 0.06);
+  --eye-14: rgba(255, 154, 60, 0.14);
+  --eye-53: rgba(255, 154, 60, 0.53);
+  --bone-08: rgba(224, 216, 198, 0.08);
+  --cell-odd: color-mix(in srgb, var(--patina) 6%, var(--bg-panel));   /* solid table tints (cheap to scroll) */
+  /* solid: a see-through hover let the cells scrolled under the sticky name column show through it */
+  --cell-hover: color-mix(in srgb, var(--text-main) 7%, var(--bg-panel-3));
+  /* stats-table heatmap: 4 steps each way by rank in the column (the middle fifth stays plain) */
+  --heat-g1: color-mix(in srgb, var(--tag-buff) 7%, var(--bg-panel));
+  --heat-g2: color-mix(in srgb, var(--tag-buff) 13%, var(--bg-panel));
+  --heat-g3: color-mix(in srgb, var(--tag-buff) 20%, var(--bg-panel));
+  --heat-g4: color-mix(in srgb, var(--tag-buff) 29%, var(--bg-panel));
+  --heat-b1: color-mix(in srgb, var(--tag-nerf) 7%, var(--bg-panel));
+  --heat-b2: color-mix(in srgb, var(--tag-nerf) 13%, var(--bg-panel));
+  --heat-b3: color-mix(in srgb, var(--tag-nerf) 20%, var(--bg-panel));
+  --heat-b4: color-mix(in srgb, var(--tag-nerf) 29%, var(--bg-panel));
+  --sorted-col: color-mix(in srgb, var(--gold) 9%, transparent);   /* the column the table is sorted by */
+  /* stat families' numbers on Item Stats (weapon / spirit / vitality / movement) */
+  --fam-w: color-mix(in srgb, var(--weapon) 75%, var(--text-bright));
+  --fam-s: color-mix(in srgb, var(--spirit) 75%, var(--text-bright));
+  --fam-v: color-mix(in srgb, var(--vitality) 75%, var(--text-bright));
+  --fam-m: color-mix(in srgb, var(--patina) 70%, var(--text-bright));
+  --grid: rgba(224, 216, 198, 0.08);         /* table lines, both directions (owner: translucent) */
+  --grid-strong: rgba(224, 216, 198, 0.18);  /* a column group's first line */
+
+  /* frames, banners, header (art direction 2026-10-01) */
+  --frame-line: #2a3936;
+  --frame-hi: #34574f;
+  --banner-a: #1b3b34;
+  --banner-b: #122220;
+  --nav-a: #18211f;
+  --nav-b: #0e1514;
+  --nav-sub: #101817;         /* the strip of a section's tabs under the bar */
+  --label: #a3ada5;
+  --name: #e8dfc9;
+  --band: #1a2826;
+  --arrow: #5b6b66;
+  --value-old: #7f8a82;
+  --empty-sq: #0b1413;
+}
+

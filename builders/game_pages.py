@@ -158,7 +158,7 @@ def system_page(sys_id: str, parts: dict, hist: dict, by_subject: dict, cat: dic
                          area_labels=labels, merge=merged_label, facts_out=told)
     # the head: the icon, the name and the patch strip under it, as a hero's, item's or unit's (history_view.head_strip;
     # the strip sat under "History", below the values)
-    head = (f'<div class="crumbs"><a href="index.html">Game</a> / {esc(sys_.name)}</div>'
+    head = (f'{section_tabs("", here=sys_.name)}'
             f'<div class="page-head">{icon_html(sys_, rel, "head-icon px px-frame")}<div><h1>{esc(sys_.name)}</h1>'
             f'</div>{head_strip(told)}</div>')
     return page(sys_.name, head + now + body, rel, SECTION, cls='entity',
@@ -208,9 +208,9 @@ def index_page(entries: dict, hist: dict) -> str:
                             'from the game files')
 
 
-def section_tabs(active: str) -> str:
+def section_tabs(active: str, here: str = '') -> str:
     from .common import section_tabs as tabs
-    return tabs(SECTION, active)
+    return tabs(SECTION, active, here=here)
 
 
 def matrix_page() -> str:
