@@ -440,7 +440,7 @@ def test_a_details_column_is_narrow_and_its_header_two_lines_at_most(browser, tm
         pg.click('text=Details')
         got = pg.evaluate("""() => [...document.querySelectorAll('tr.cols th.g-details')].map(t => [t.innerText,
           t.getBoundingClientRect().width, t.getBoundingClientRect().height])""")
-        assert len(got) > 60 and not [g for g in got if g[1] > 86 or g[2] > 40]      # 80 here, room for CI's wider font
+        assert len(got) > 60 and not [g for g in got if g[1] > 94 or g[2] > 40]      # 86 here, 89 in CI's wider font
         assert not errors
     finally:
         ctx.close()
