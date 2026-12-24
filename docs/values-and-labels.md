@@ -136,3 +136,9 @@ load (`readable_labels` → `field_labels.readable_label`, idempotent) until the
 | 6468 (2026-04-30) | trooper flat DPS/resist fields → `m_VS*{…}` blocks (real restructure, not aliased) |
 | 6711 (2026-09-29) | `m_WeaponInfo` → `m_mapWeaponInfos.primary` |
 | various (2026-03-06) | `m_StrPropertyNAme` — an id field with odd capitals, matched case-insensitively (`flatten._id_case`) |
+
+## Units the game does not print (audit 2026-12-24)
+
+A field the notes write with a `%` or an `s` carries it though no tooltip does: ability properties in `field_labels._PCT_PROP` /
+`_SEC_PROP`, other fields in `_PCT_FIELD` / `_SEC_FIELD`, each named after its values were read. Investment bonuses: Weapon is a
+percent; Spirit is flat, Vitality changed units over time, so both stay bare.

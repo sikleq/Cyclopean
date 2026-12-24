@@ -51,6 +51,11 @@ _GAME_WORDS = ((re.compile(r'\bBullet Armor Damage (Resist|Reduction)\b'), 'Bull
                (re.compile(r'\bTier ?1 (?=Gold|Kill|Soul|Max Resist)'), 'Guardian '),
                (re.compile(r'\bTier ?2 (?=Gold|Kill|Soul|Max Resist)'), 'Walker '),
                (re.compile(r'\bFrac\b'), 'Fraction'),
+               (re.compile(r'\bAcc\b'), 'Acceleration'),
+               (re.compile(r'\bTargetting L(?:OS|os)\b'), 'Targeting Line of Sight'),
+               (re.compile(r'\bL(?:OS|os)\b'), 'Line of Sight'),
+               (re.compile(r'\bMax HPDPS\b'), 'Max Health Damage per Second'),
+               (re.compile(r'\bNPCCD\b'), 'NPC Cooldown'),
                (re.compile(r'\bGold Orb(s?)\b'), r'Soul Orb\1'),
                (re.compile(r'\bGold Kill\b'), 'Kill Souls'),
                (re.compile(r'\bPer Gold\b'), 'Per Soul'),
@@ -137,8 +142,22 @@ def override_label(tok: dict[str, str], token: str | None, entity: str = '') -> 
 _PCT_PROP = re.compile(r'^(HealthThreshold|SlideResist|VictimDamagePenalty|BulletLifesteal|LowHealthEnemyDamageBonus|MoveSpeedReduction|'
                        r'PunchRollSlow|(Bullet|Tech)ResistBelowThreshold|TechResistDebuff|SpiritResist|AfterburnSpiritDamageReduction|'
                        r'(NonHero|Boss)DamagePercentOutgoing|CooldownReductionPctOnNonHeroes|LifeStealPercentOnHitNonHero|'
-                       r'MoveWhileShootingSpeedPenaltyReductionPercent)$')
-_SEC_PROP = re.compile(r'^(DropOffTimer|GracePeriod|MinTimeBeforeDestroy|TickRate)$')
+                       r'MoveWhileShootingSpeedPenaltyReductionPercent|BeamLifesteal|MaxHPDPS|BulletAmp|StaminaRecoveryReduction|'
+                       r'DecayingResist|EnemyDamageSpeedPenalty|VictimDamageTakenScale|StoredDamageHealthPercentRequired|TechArmorReduction|'
+                       r'LightMeleeScale|HeadshotResist|PunchFriendlyAirControl|PuddleSlideBuff|StackingTechRadiusMultiplier|RespawnTimeMod|'
+                       r'TrailingTeamBonus(ArmorDamage|Tech|Debuff)Resist|AttackSpeedMult|CooldownReductionPctOnOthers|HealMaxHealthPercent)$')
+_SEC_PROP = re.compile(r'^(DropOffTimer|GracePeriod|MinTimeBeforeDestroy|TickRate|CooldownBetweenCards|BounceGrace|(Barrier|Fire|Silence)Window|'
+                       r'MaxCooldownReductionsFromHits|LeechGroundLifetimePerMinute|ChannelTimeForMax(Immobilize|Debuff))$')
+# the same for the fields outside the ability properties: the notes give their numbers with a % or an "s" (135 rows a reader
+# saw bare, audit 2026-12-24)
+_PCT_FIELD = re.compile(r'(^m_flLaserDPSMaxHealth|PercentageSpeedIncrease|\{MODIFIER_VALUE_FIRE_RATE\}\.m_value(Min|Max)?|'
+                        r'\{MODIFIER_VALUE_(AMMO_CLIP_SIZE_PERCENT|COOLDOWN_REDUCTION_PERCENTAGE)\}\.m_value(Min|Max)?|'
+                        r'^m_sModifer\.m_fl(CooldownReduction|FireRate)|^m_fl(Primary|Secondary|Powerup)DropChance|DamageReductionForTroopers|'
+                        r'EItemSlotType_WeaponMod\W.*\.flBonus|m_flMissingPctRegen\.m_flBase|m_flRegenMaxHealthPercent\.m_flBase|^m_flMaxReduction|'
+                        r'\{MODIFIER_VALUE_[A-Z_]*_RESISTANCE\}\.m_value|m_BulletResist|BonusPercentPerMinute|m_flResistMaxAt(Start|End)|'
+                        r'PctGrowthPerMinute|GrowthPctPerMin|m_ShrinesDownBuffModifier\.m_flDamageScale)$')
+_SEC_FIELD = re.compile(r'(^m_flKillCheckWindow|m_PickupTimer|m_flWaitTimeLimit|InaccuracyDurationAfterJump|m_flRegenDurationTroopers|^m_flModifierWindow|'
+                        r'^m_flCashInTime\w*|^m_flJuggleTimeAdd|BounceDetonateTimer|^m_flMeleeMinFuseRemaining)$')
 
 
 def prop_unit(tok: dict[str, str], prop: str, token: str | None = None) -> str:
@@ -255,6 +274,9 @@ def describe(path: str, tok: dict[str, str], entity: str = '', kind: str = '', s
         name = d.get('prop') or scaled_parent(path) or re.sub(r'\{.*\}|\[\d+\]', '', path.rsplit('.', 1)[-1])
         if _TIME_FIELD.search(name) and not _NOT_SECONDS.search(name):
             d = {**d, 'unit': 's'}
+    if not d.get('unit') and d.get('meters') is False:
+        unit = '%' if _PCT_FIELD.search(path) else 's' if _SEC_FIELD.search(path) else ''
+        d = {**d, 'unit': unit} if unit else d
     d = _percent_word({**d, 'field': path} if path in _NOT_A_PERCENT else d)
     d.pop('field', None)
     # "Dash Jump Distance (m) 18m → 19m": the value carries the unit, the label need not say it

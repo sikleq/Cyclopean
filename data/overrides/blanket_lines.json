@@ -2714,6 +2714,10 @@
         {"path": "^m_flT2BossDPSMaxResist(TimeInSeconds)?$"}
       ]
     },
-    {"patch": "2026-03-21", "line": "Mo & Krill: Combo T3 DPS reduced from +60 to +50", "why": "The same bonus; the files say 60 -> 40 where the post says +50.", "match": [{"id": "^ability_ult_combo$", "path": "^m_vecAbilityUpgrades\\[2\\]\\.m_vecPropertyUpgrades\\{DPS\\}\\.m_strBonus$"}]}
+    {"patch": "2026-03-21", "line": "Mo & Krill: Combo T3 DPS reduced from +60 to +50", "why": "The same bonus; the files say 60 -> 40 where the post says +50.", "match": [{"id": "^ability_ult_combo$", "path": "^m_vecAbilityUpgrades\\[2\\]\\.m_vecPropertyUpgrades\\{DPS\\}\\.m_strBonus$"}]},
+    {"patch": "2024-07-04", "line": "Troopers now deal 25% less damage to other troopers", "why": "The troopers' resist against troopers: 25, new on nine units and 30 -> 25 on three.", "match": [{"path": "^m_flTrooperDamageResistPct$"}]},
+    {"patch": "2024-09-12", "line": "All ability and item cooldowns increased by 6% globally", "why": "Every cooldown of the files was raised and rounded up to a quarter of a second: 50 -> 53, 4 -> 4.25, 1 -> 1.25.", "match": [{"path": "^m_mapAbilityProperties\\.AbilityCooldown\\.m_strValue$", "ops": ["change"]}]},
+    {"patch": "2024-11-21", "line": "Healing Nova: No longer has +6% Ability Range", "why": "The game keeps the range bonus in two fields, radius 6% and range 8%; both went.", "match": [{"id": "^upgrade_health_nova$", "path": "^m_mapAbilityProperties\\.TechRangeMultiplier\\.m_strValue$"}]},
+    {"patch": "2025-06-17", "line": "Cleaned up how boons are distributed.", "why": "\"Power rebalanced on abilities and items to be the same overall\": every growth per boon fell by the same x0.6-0.65.", "match": [{"id": "^(upgrade_|citadel_ability_)", "path": "m_subclassScaleFunction\\.m_flStatScale$", "ops": ["change"]}, {"id": "^hero_bebop$", "path": "BASE_BULLET_DAMAGE_FROM_LEVEL$"}]}
   ]
 }

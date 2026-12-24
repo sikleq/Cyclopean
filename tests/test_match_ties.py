@@ -340,3 +340,33 @@ def test_a_longer_fuse_of_sticky_bomb_is_a_nerf():
         path = f'm_mapAbilityProperties.{field}.m_strValue'
         d, _ = semantics.direction(path, 3.0, 3.5, 'ability')
         assert semantics.turned('citadel_ability_sticky_bomb', path, d) == 'nerf'
+
+
+def _gone_and_came(was, now, old, new, eid='trooper_melee'):
+    base = {'file': 'npc_units.vdata', 'id': eid, 'cat': 'balance', 'status': 'hidden', 'dir': 'changed', 'pct': None, 'builds': [1]}
+    return [{**base, 'key': f'npc_units.vdata:{eid}:{was}', 'path': was, 'op': 'remove', 'label': 'Attack Trooper Max Range', 'old_s': old, 'new_s': '—'},
+            {**base, 'key': f'npc_units.vdata:{eid}:{now}', 'path': now, 'op': 'add', 'label': 'Max Range vs Trooper', 'old_s': '—', 'new_s': new}]
+
+
+def test_a_field_valve_renamed_is_no_removal_and_no_news():
+    was, now = 'm_flAttackTrooperMaxRange', 'm_VSTrooper.m_flMaxRange'
+    assert row_rules.merge_renames(_gone_and_came(was, now, '17.78m', '17.78m')) == []
+    one = row_rules.merge_renames(_gone_and_came(was, now, '17.78m', '20m'))
+    assert len(one) == 1 and (one[0]['old_s'], one[0]['new_s']) == ('17.78m', '20m')
+    assert len(row_rules.merge_renames(_gone_and_came(was, 'm_VSShrine.m_flMaxRange', '17.78m', '17.78m'))) == 2     # another foe
+
+
+def test_a_number_the_notes_give_with_a_unit_carries_it():
+    unit = lambda path, **kw: field_labels.describe(path, {}, **kw).get('unit')
+    assert unit('m_sModifer.m_vecModifierValues{MODIFIER_VALUE_FIRE_RATE}.m_valueMin') == '%'
+    assert unit('m_MapModCostBonuses.EItemSlotType_WeaponMod{4800}.flBonus') == '%'
+    assert not unit('m_MapModCostBonuses.EItemSlotType_Tech{4800}.flBonus')                 # flat Spirit Power
+    assert unit('m_flKillCheckWindow') == 's' and unit('m_flFirstBounceDetonateTimer') == 's'
+    assert unit('m_mapAbilityProperties.BounceGrace.m_strValue') == 's' and unit('m_mapAbilityProperties.DecayingResist.m_strValue') == '%'
+
+
+def test_the_notes_los_is_the_labels_line_of_sight():
+    from pipeline.match_values import words
+    label = field_labels.describe('m_mapAbilityProperties.RopeSnapNoLOSDuration.m_strValue', {})['label']
+    assert label == 'Rope Snap No Line of Sight Duration'
+    assert 'sight' in words(label) & words('Billy: Chain Gang time to break LOS increased by 0.1s')

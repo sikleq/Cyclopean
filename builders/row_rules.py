@@ -240,10 +240,38 @@ def _renamed_add(r: dict, added: list[dict], used: set[int]) -> dict | None:
         same = _same_value(r.get('old_s'), a.get('new_s'), r, a)
         if not same and (_unit_of(r.get('old_s')) != _unit_of(a.get('new_s')) or x is None or y is None):
             continue
-        s = _alike(r, a, RENAME_RATIO if same else RENAME_RATIO_CHANGED)
+        s = 1.0 if _known_rename(r, a) else _alike(r, a, RENAME_RATIO if same else RENAME_RATIO_CHANGED)
         if s > score:
             best, score = a, s
     return best
+
+
+# fields Valve renamed, read in the files by hand (audit 2026-12-24: a DEL and a NEW of one value, or of the "from 6 to 6.75" of
+# one line): the names have too little in common for `_alike` to see it. Removed part of the path -> what stands in its place
+KNOWN_RENAMES = (
+    ('m_projectileInfo.m_flGravityScale', 'm_mapWeaponInfos.primary.m_flBulletGravityScale'),
+    ('.DebuffDuration.', '.BleedDuration.'),                    # Serrated Knives
+    ('.MoveSpeedMax.', '.FloatMoveSpeed.'),                     # Ethereal Shift
+    ('.StompDamagePerMeter.', '.StompDamagePerMeterPrimary.'),  # Ground Strike 6 -> 6.75
+    ('.StaminaToRestore.', '.MaxStaminaRestore.'),              # Restorative Locket 2 -> 3
+    ('m_CrashModifier.m_flCollideRadius', 'm_flCollideRadius'),                          # Seismic Impact
+    ('m_GrabModifier.m_flFollowDistance', 'm_GrabModifier.m_flDragDistance'),            # Air Drop
+    ('m_GrabModifier.m_flLiftHeight', 'm_GrabModifier.m_flVerticalOffset'),
+    ('m_flPrimaryDropChance', 'm_flPowerupDropChance'),                                  # crates, 2026-09-29
+    # a trooper's numbers against each foe moved into a block a foe (2026-04-30)
+    ('m_flAttackShrineMaxRange', 'm_VSShrine.m_flMaxRange'),
+    ('m_flAttackTrooperMaxRange', 'm_VSTrooper.m_flMaxRange'),
+    ('m_flPlayerDPS', 'm_VSPlayer.m_flBaseDPS'),
+    ('m_flBarrackBossDPS', 'm_VSWatcher.m_flBaseDPS'),
+    ('m_flBarrackGuardianDamageResistPct', 'm_VSWatcher.m_flDamageResist'),
+    ('m_flT1BossDPSMaxResistTimeInSeconds', 'm_VSGuardian.m_flEndDPSTimeInSeconds'),
+    ('m_flT2BossDPSMaxResistTimeInSeconds', 'm_VSWalker.m_flEndDPSTimeInSeconds'),
+)
+
+
+def _known_rename(r: dict, a: dict) -> bool:
+    old, new = str(r.get('path') or ''), str(a.get('path') or '')
+    return any(was in old and old.replace(was, now) == new for was, now in KNOWN_RENAMES)
 
 
 _PCT_NAME = re.compile(r'percent|pct', re.I)

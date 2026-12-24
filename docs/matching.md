@@ -46,6 +46,7 @@ percent (Spiritual Overflow's Fire Rate 20% → 35%). `mark_moved_delays`: a Cha
 ability's own number is no change. `match.is_copy`: an entry that came or went while another with its name lives on reads
 "An old copy removed…". `line_fixes.json`, `landed_later`: a line whose change is in the files of a later window with other
 numbers; `blanket_lines.json`, `under`: the heading of a line that stands in the notes twice.
+Fields Valve renamed under another name altogether are listed in `row_rules.KNOWN_RENAMES` (read in the files by hand): one row or none.
 A field added, rolled back and added again within one window is NEW (`match_window.merge_ops`, `was_absent`).
 `semantics.TURNED` turns a tag by the entity: a channel that is the effect itself (Hyper Beam, Guided Owl, Singularity, Enchanter's
 Satchel …) is better longer, Aura of Suffering's Duration is the time to its full damage.

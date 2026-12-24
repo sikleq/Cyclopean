@@ -477,7 +477,8 @@ def words(text: str) -> set[str]:
     return out
 
 
-_COMPOUNDS = (('movespeed', {'move', 'speed'}), ('firerate', {'fire', 'rate'}))
+_COMPOUNDS = (('movespeed', {'move', 'speed'}), ('firerate', {'fire', 'rate'}),
+              ('los', {'sight'}))      # "time to break LOS" is Rope Snap No Line of Sight Duration (Chain Gang)
 
 
 _HP = re.compile(r'\bhp\b', re.I)
