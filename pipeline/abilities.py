@@ -33,7 +33,7 @@ HEADER_PROPS = (
     ('AbilityCastDelay', 'Cast time'),
     ('AbilityChannelTime', 'Channel'),
 )
-EMPTY = {'', '0', '0.0', '-1', '-1.0', '-2', 'None'}
+EMPTY = {'', '0', '0.0', '-1', '-1.0', '-2', 'None', '9999', '9999.0'}      # 9999 is "no limit": "Channel 9999s" was a stat
 # m_strCSSClass picks the property's icon in the in-game tooltip (icons/stats/prop/<class>);
 # a few spellings differ from the icon names
 CSS_ALIASES = {'movement_speed': 'move_speed', 'fireRate': 'fire_rate', 'ETechPower': 'tech_power',

@@ -26,7 +26,7 @@ notes (`patch_strip.tile_card`, `home_page.chip_card`, scripts.js `rowsHtml(eyeS
 
 Description changes (`text_rows`): tokens are words / marks / spaces compared without case, short equal gaps join
 changed stretches (`_marked`); `cosmetic` (same `wording`: case, punctuation, spacing, a key binding's spelling)
-reads "Wording fixed"; ≤ 300 characters open (`SHORT_DIFF`); the banner chip "renamed" / "description changed"
+reads "Wording fixed"; always closed; the banner chip "renamed" / "description changed"
 (`text_kind`, `.txt-chip`, hidden under a tag / eye filter). Status 'unmatched' has its mark ("?", `MARK_ART['question']`) and the patch page's check line counts it.
 
 `render.bool_move`: a yes / no field whose label reads as what holds (`_PREDICATE`: Can / Is / Has / Should / Uses /

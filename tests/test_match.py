@@ -881,3 +881,61 @@ def test_one_edit_in_the_modifiers_of_many_abilities_is_one_block():
              'm_GraveStoneModifier.m_modifierProvidedByAura.m_nAttributes']
     got = alike_in_modifiers([mk(f'c{i}', p) for i, p in enumerate(paths)])
     assert len(got) == 6 and {s[1] for s in got.values()} == {'m_nAttributes'}
+
+
+def test_a_line_for_listed_heroes_covers_these_heroes_only():
+    """Audit 2026-12-24: each of 2026-04-30's three lists was on all five heroes, Apollo's raise under "Reduced"."""
+    from pipeline.match import num
+    from pipeline.match_rules import global_delta_line, listed_heroes
+    cat = {f'heroes.vdata:{i}': {'kind': 'hero', 'id': i, 'name': n} for i, n in (('a', 'Bebop'), ('b', 'Mo & Krill'), ('c', 'Victor'))}
+    path = 'm_mapStandardLevelUpUpgrades.MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL'
+    ch = [MChange('heroes.vdata', i, path, 'change', 0.2, n, 'balance', 'hero', None, 'Bullet damage per boon', False, chain=[0.2, n])
+          for i, n in (('a', 0.18), ('b', 0.22), ('c', 0.18))]
+    line = 'Reduced bullet damage growth by 10% for the following heroes: Bebop'
+    assert listed_heroes(line, cat) == {'a'} and listed_heroes('Bullet damage growth reduced by 10%', cat) is None
+    assert [c.eid for c in global_delta_line(line, ch, cat, num) or []] in (['a'], [])
+    assert listed_heroes('Increased growth for the following heroes: Mo & Krill, Victor', cat) == {'b', 'c'}
+
+
+def test_an_investment_line_covers_its_own_tree_and_no_gun():
+    from pipeline.match import num
+    from pipeline.match_rules import global_line
+    mk = lambda path, eid='h': MChange('heroes.vdata', eid, path, 'change', 45, 38, 'balance', 'hero', None, 'x', False)
+    trees = [mk(f'm_MapModCostBonuses.EItemSlotType_{s}{{4800}}.flBonus') for s in ('Armor', 'Tech', 'WeaponMod')]
+    gun = MChange('abilities.vdata', 'w', 'm_mapWeaponInfos.primary.m_flBulletDamage', 'change', 10, 12, 'balance', 'weapon', None, 'x', False)
+    got = lambda t: [c.path.split('_')[2].split('{')[0] for c in global_line(t, trees + [gun], {}, num) or []]
+    assert got('Spirit investment tree 4.8k bonus rescaled') == ['Tech']
+    assert got('Vitality Investment Bonuses: Now grants an additional +12% Bonus Health at 4800 souls spent') == ['Armor']
+    assert got('Weapon Investment Bonuses: Now grants an additional +20% Weapon Damage at 4800 souls spent') == ['WeaponMod']
+
+
+def test_a_bounty_line_is_not_the_souls_a_level_needs():
+    """2026-06-30: an Urn line hid that every level got cheaper (5400 -> 4600 souls), 2,056 rows."""
+    from pipeline.match_rules import PROP_FAMILIES
+    paths = [p for ln, p, _ in PROP_FAMILIES if ln.search('urn bounty when deposited is worth 250')]
+    assert paths and not any(p.search('m_mapLevelInfo.10.m_unRequiredGold') for p in paths)
+    assert any(p.search('m_flGoldReward') for p in paths)
+
+
+def test_a_ceiling_is_no_percent_a_field_moved_by():
+    from pipeline.match_values import _PCT_LESS
+    assert not _PCT_LESS.search('The losing team now gains up to 25% more souls from troopers')
+    assert _PCT_LESS.search('Threadsap duration lasts 35% less').group('p') == '35'
+    assert _PCT_LESS.search('Haunted Souls secure rate is now up to 50% faster than baseline').group('p') == '50'
+
+
+def test_states_a_player_feels_have_words():
+    """Without words a change made only of them was on no page (Riposte's parry lock, build 6826)."""
+    from pipeline import flags
+    path = 'm_ImmobilizeModifier.m_nEnabledStateMask'
+    for bit in ('PARRY_DISABLED', 'HEALING_DISABLED', 'MOVEMENT_INPUT_DISABLED', 'MOD_NO_CLEANSE', 'SPRINT_DISABLED'):
+        assert flags.is_gameplay(path, None, f'MODIFIER_STATE_{bit}'), bit
+
+
+def test_a_grace_window_is_seconds_and_a_hud_timer_no_effect():
+    """Fable's audit of Apollo 2026-12-24: "Dash Grace Window 1.3 -> 1.8" had no unit (the notes: "+1.3s"), and "UI Recast effect
+    +can't be purged" was a BUFF of two abilities: that modifier is the HUD's timer."""
+    from pipeline.classify import category
+    from pipeline.field_labels import _TIME_FIELD
+    assert _TIME_FIELD.search('DashGraceWindow') and not _TIME_FIELD.search('WindowSize')
+    assert category('m_UIRecastModifier.m_nAttributes', None, 'MODIFIER_ATTRIBUTE_PERMANENT') == 'ui'

@@ -27,7 +27,7 @@ def test_unit_families_tiers_and_variants():
     assert merged_label(['Tier I · model 1', 'Tier I · model 2']) == 'Tier I'
     assert merged_label(['Tier I · model 1', 'Tier II · model 1']) == 'All tiers'
     assert merged_label(['Walker', 'weak', 'alt', 'alt weak'], 4) == 'All variants'
-    assert merged_label(['Walker', 'alt'], 4) == 'Walker · alt'
+    assert merged_label(['Walker', 'alt'], 4) == 'Walker, alt'
 
 
 def test_text_change_keys_read_as_names(monkeypatch):
@@ -279,7 +279,7 @@ def test_build_page_lists_cosmetics_groundwork(monkeypatch):
     monkeypatch.setattr(builds_pages, 'cosmetics', lambda: {'events': [ev, snd], 'heroes': {}})
     monkeypatch.setattr(builds_pages, 'names_by_id', lambda: {'hero_bookworm': 'Paige'})
     html = builds_pages.cosmetics_section(6711, '../')
-    assert 'Base body' in html and '>Paige</a>' in html and 'heroes/bookworm.html' in html and 'hero poster' in html
+    assert 'Base body' in html and '>Paige</a>' in html and 'heroes/paige.html' in html and 'hero poster' in html
     assert builds_pages.cosmetics_section(6710, '../') == ''
 
 

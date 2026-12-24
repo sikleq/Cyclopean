@@ -97,8 +97,7 @@
         var p = pctOf(first, last);
         var odir = td.getAttribute('data-odir');
         html += '<div class="t-overall">Overall: ' + fmtU(first, digits) + ' → ' + fmtU(last, digits) +
-          ' <span class="' + (odir ? 'dir-' + odir : dirClass(first, last, pol)) + '">(' + (p > 0 ? '+' : '') +
-          p.toFixed(1) + '%)</span></div>';
+          ' <span class="' + (odir ? 'dir-' + odir : dirClass(first, last, pol)) + '">(' + pctText(p) + ')</span></div>';
       }
       html += '<div class="t-rows">' + (hist.length ? list(hist, digits) : '') +
         (grow.length ? '<div class="t-grow">Added by one Spirit Power</div>' + list(grow, 5) : '') + '</div>';
@@ -118,7 +117,7 @@
         if (typeof h[2] === 'number' && typeof h[3] === 'number' && h[2] !== 0) {
           var q = pctOf(h[2], h[3]);
           if (Math.abs(q) >= 0.05) {
-            pill = '<span class="' + cls + ' pct" data-g="' + pctGrade(q) + '">' + (q > 0 ? '+' : '') + q.toFixed(1) + '%</span>';
+            pill = '<span class="' + cls + ' pct" data-g="' + pctGrade(q) + '">' + pctText(q) + '</span>';
           }
         }
         // fixed columns: date | was | → | now | % — a first value sits under "now" like every other row, "added"
@@ -183,6 +182,7 @@
 
   /* ---------- short tooltips for [data-tooltip]: one element, kept inside the viewport ---------- */
   safe('tooltip', function () {
+    var TIPPED = '[data-tooltip], .erow .tag, .news .tag, td .tag, li .tag';
     var tip = document.createElement('div');
     tip.className = 'tip';
     tip.id = 'tip';
@@ -212,7 +212,8 @@
     }
     function show(el) {
       // an eye that links its proof writes its words once, as its aria-label (common.mark: data-tooltip is empty)
-      var text = el.getAttribute('data-tooltip') || el.getAttribute('aria-label');
+      var text = el.getAttribute('data-tooltip') || el.getAttribute('aria-label') ||
+        el.textContent.charAt(0) + el.textContent.slice(1).toLowerCase();      // a tag's square: its word
       if (!text) return;
       // the words were written for a mouse: on a touch screen the first tap shows them, the second opens the build
       if (noHover) text = text.replace('click to open', 'tap again to open');
@@ -252,18 +253,18 @@
     // (a hidden tip disarms an eye link: its next tap shows the words again before it follows)
     function hide() { drop(); upBefore = null; tip.classList.remove('on'); }
     document.addEventListener('mouseover', function (ev) {
-      var el = ev.target.closest && ev.target.closest('[data-tooltip]');
+      var el = ev.target.closest && ev.target.closest(TIPPED);
       if (el && el !== current) show(el);
     });
     // a touch screen has no hover: its taps fire compatibility mouseout / focusout events, which hid the words and
     // disarmed an eye link between its two taps (CI's Linux Chromium, 2026-10-06) — there a tap elsewhere hides them
     document.addEventListener('mouseout', function (ev) {
       if (noHover) return;
-      var el = ev.target.closest && ev.target.closest('[data-tooltip]');
+      var el = ev.target.closest && ev.target.closest(TIPPED);
       if (el && !el.contains(ev.relatedTarget)) hide();
     });
     document.addEventListener('focusin', function (ev) {
-      var el = ev.target.closest && ev.target.closest('[data-tooltip]');
+      var el = ev.target.closest && ev.target.closest(TIPPED);
       if (el) show(el);
     });
     document.addEventListener('focusout', function () { if (!noHover) hide(); });
@@ -277,7 +278,7 @@
     // hover cards' rule, dyn-tip; review 2026-10-17)
     var upBefore = null;
     function touchStart(ev) {
-      var el = ev.target.closest && ev.target.closest('[data-tooltip]');
+      var el = ev.target.closest && ev.target.closest(TIPPED);
       upBefore = el && el === current ? el : null;
     }
     if (noHover) {
@@ -286,7 +287,7 @@
     }
     // (a band's "N not in notes" chip is such a link too: history_view._eye_chip)
     document.addEventListener('click', function (ev) {
-      var el = ev.target.closest && ev.target.closest('[data-tooltip]');
+      var el = ev.target.closest && ev.target.closest(TIPPED);
       if (el && noHover && el.matches('a.mark[href], a.eye-chip[href]') && upBefore !== el) {
         ev.preventDefault();
         show(el);

@@ -84,13 +84,13 @@ table.stats td .dash, .dash { color: var(--text-dimmer); }
    fills its row, or an empty one drew its line higher than the rest (owner 2026-12-23) */
 .hist-tip .t-rows { display: grid; grid-template-columns: auto auto auto auto auto; align-items: stretch; font-variant-numeric: tabular-nums; }
 .hist-tip ol { display: contents; list-style: none; }
-.hist-tip li .tag { min-width: 0; margin: calc(-1 * var(--sp-2)) 0; }
+.hist-tip li .tag { margin: calc(-1 * var(--sp-2)) 0; }
 .hist-tip li { display: contents; }
 .hist-tip li .o { text-align: right; color: var(--label); }
 .hist-tip li .arrow { padding: 0; }
 .hist-tip li .n { font-weight: var(--fw-semi); }
 .hist-tip li .n.dir-changed, .hist-tip li .n.dir-up, .hist-tip li .n.dir-down { color: var(--text-bright); }
-.hist-tip li .p { text-align: right; }
+.hist-tip li .p { text-align: center; }
 .hist-tip li .p .pct { margin-left: 0; }
 /* a step the notes left out (stat_eyes.py): the eye after its % */
 .hist-tip li .p .mark { width: 16px; height: 14px; margin-left: var(--sp-4); vertical-align: -2px; }

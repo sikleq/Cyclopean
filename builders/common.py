@@ -440,9 +440,32 @@ def img(src: str | None, alt: str = '', cls: str = '', glyph: str | None = None)
     return f'<img{c} src="{esc(src)}" alt="{esc(alt)}" loading="lazy">'
 
 
+def hero_addresses(heroes: list[dict]) -> dict[str, str]:
+    """{hero id: its page's name}: a hero a player can pick by the name in the game ("apollo", owner 2026-12-24), any other by
+    the files' name ("fencer"), which stays as a pointer for the first kind (entities_pages.old_addresses)."""
+    out: dict[str, str] = {}
+    live = ('EHeroDevState_Release', 'EHeroDevState_PreRelease')
+    for h in heroes:
+        if h.get('alive') and h.get('state') in live:
+            name = re.sub('[^a-z0-9]+', '-', display_name(h).lower()).strip('-')
+            if not name or name in out.values():
+                raise ValueError(f'no address of its own for {h["id"]}: {name!r}')
+            out[h['id']] = name
+    for h in heroes:
+        if h['id'] not in out:
+            code = h['id'].removeprefix('hero_')
+            out[h['id']] = f'{code}-files' if code in out.values() else code      # the picked hero's name wins the address
+    return out
+
+
+@lru_cache(maxsize=1)
+def _hero_addresses() -> dict[str, str]:
+    return hero_addresses([e for e in load_json('entities.json')['entities'] if e['file'] == 'heroes.vdata'])
+
+
 def slug(file: str, eid: str) -> str:
     if file == 'heroes.vdata':
-        return 'heroes/' + eid.removeprefix('hero_') + '.html'
+        return 'heroes/' + (_hero_addresses().get(eid) or eid.removeprefix('hero_')) + '.html'
     if file == 'abilities.vdata' and eid.startswith('upgrade_'):
         return 'items/' + eid.removeprefix('upgrade_') + '.html'
     if file == 'npc_units.vdata':
@@ -667,5 +690,7 @@ def band_title_html(row: dict) -> str:
     the dates jumped from band to band (visual pass 2026-10-17, round 2)."""
     name, date, follow = patch_parts(row)
     fu = '<span class="pfu">follow-up</span>' if follow else ''
-    what = f'<span class="pname">{esc(name)}</span>' if name else '<span class="pkind">Update</span>'
+    # gold is for an update with a name of its own; "Minor Update" is Valve's word for the rest
+    plain = ' plain' if name and name.lower() == 'minor update' else ''
+    what = f'<span class="pname{plain}">{esc(name)}</span>' if name else '<span class="pkind">Update</span>'
     return f'<span class="pdate">{esc(date)}</span>{what}{fu}'

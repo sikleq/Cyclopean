@@ -55,7 +55,7 @@ def test_strip_tiles_carry_a_card_of_what_the_patch_changed():
     assert [t[0] for t in d['t']] == ['p3', 'p2', 'p1'] and d['t'][1][2] is True       # strip order; a named patch
     pid, title, named, counts, hidden, groups, net = d['t'][0]
     assert counts == {'nerf': 4, 'buff': 1} and hidden == 3
-    assert net == 'nerf' and d['nets']['nerf'] == 'net nerf'        # the band's weighed net (weights.net_of)
+    assert net == 'nerf' and d['nets']['nerf'] == 'Net nerf'        # the band's weighed net (weights.net_of)
     # every group's counts add up to the tile; groups name their ability, carry its icon and ultimate flag
     total = {}
     for g in groups:
@@ -100,7 +100,7 @@ def test_band_title_stays_on_the_page_and_groups_have_a_plate(monkeypatch):
     # plain text: a click opens the band; the date leads (common.band_title_html, visual pass 2026-10-17 round 2)
     assert '<span class="bt"><span class="pdate">2026-03-01</span><span class="pkind">Update</span>' in band
     assert 'class="pnotes" href="../patches/p3.html#c-hero_atlas"' in band   # the archive on purpose, at Abrams
-    assert '<span class="ec-n">3 hidden changes</span>' in band         # the eye count scripts.js recounts
+    assert '<span class="ec-n">3</span>' in band         # the eye count scripts.js recounts
     assert html.count('class="hgroup has-ic') >= 3 and '<div class="hg-b">' in html
     # the gold corner marks the ultimate; no tooltip beside its written name (AGENTS.md, review 2026-10-04)
     assert '<span class="ab-ic ult"><' in html and 'data-tooltip="Ultimate"' not in html
@@ -278,12 +278,11 @@ def test_page_class_and_one_column_css():
     css = site_css()
     assert 'max-width: 1120px' not in css
     tag = css.split('\n.tag {')[1].split('}')[0]
-    assert 'clip-path' not in tag and 'var(--font-ui)' in tag and 'min-width: var(--tag-w)' in tag
+    # a square with the tag's icon, its word at no size (owner 2026-12-24: "the tags take a lot of room")
+    assert 'width: var(--tag-w); height: var(--tag-w)' in tag and 'font-size: 0' in tag and 'background: var(--f)' in tag
+    assert '--tag-w: 18px;' in css
     assert 'data-g' not in css.split('/* ---------- 06. Badges')[1].split('.tsum')[0]
     assert 'img.px' not in css.split('/* ---------- 03.')[0]       # the game's art is scaled smooth
-    # a row reads as a sentence: values right after the label (max-content), the % at the right edge
-    assert '.hblocks .erow { grid-template-columns: 22px var(--tag-w) minmax(0, max-content) minmax(150px, 1fr); }' in css
-    assert '.hblocks .erow .vals > .old:first-child:nth-last-child(2) { text-decoration: line-through' in css
 
 
 def test_home_feed_icons_carry_a_card():

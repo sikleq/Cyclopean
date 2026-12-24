@@ -35,7 +35,7 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   keeps all of this: no px font size in rules, builders or scripts.js (AGENTS.md has the rule).
 - One entity-card component for every change list (`builders/cards.py`): one header height everywhere
   (36px framed icon, name, ▲▼✦✕ counters and the 12-patch history strip `builders/trail.py` on one
-  line); rows on a grid status | tag | text | old → new with a % pill. Documented rows carry no mark (the
+  line); rows on a grid status | tag (a square) | text | old → new, %. Documented rows carry no mark (the
   normal case); hidden rows get an orange stripe. Engine plumbing rows fold into "Technical (N)" and are
   not counted in the patch summary; a field re-keyed between builds (DEL + NEW, same label) shows as one
   CHANGED row; a replaced upgrade tier (REWORK) puts both bonus lists on a muted full-width line, two
@@ -44,6 +44,15 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - Patch page first screen: tag tiles + proportion bar, released heroes hit (portrait, its two biggest
   counters of any tag below, all of them in the chip tooltip), one line of the notes check (zero items
   hidden), Older / Newer patch switcher.
+- **A history is one table a patch** (owner 2026-12-24, variant C; `site/css/26-history-rows.css`): left the ability (icon, name; it
+  sticks while its rows pass), right its rows: tag | label | was | → | now | %. Every arrow of a page stands in one line, whatever
+  the label's length. Four or more new values of one ability are ONE block under one NEW mark (`cards.new_values`: cells of label
+  and value, at most `NEWS_SHOWN` in sight, the gun's fields last); each cell stays a row the filters read. Valve's words are
+  the tooltip of the row's "?" mark (`evidence._valves_words`), not lines of their own. An ability's changed texts are one
+  closed line, "Description changed: base, T2". A sub-head has no counters. On a phone the values stand under their label.
+  Guard: `tests/test_history_rows.py`.
+- **A tag is a square** (owner 2026-12-24): `.tag` is `--tag-w` (18px) with the tag's icon on its fill; the word is in the markup
+  for a screen reader and shows on hover. The word stays where it is read: the filter buttons and a page head's facts.
 - Hero / item / unit pages ARE their history (owner, 2026-10-03: "closer to Sloppy"), in three columns
   (`common.page(cls='entity')` → `<main class="page entity">`, as wide as the window; `builders/entity_layout.py`): what it is
   today, OPEN (owner 2026-10-04: nothing folded by default) | head, History | the filter. Items, units and Game systems took the
@@ -261,8 +270,9 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   Game system pages carry the section's row with their own name in it, as heroes do, and no breadcrumb; no page has a second
   title over that row (it stays for screen readers). A day of Valve replies is the same band as a month of patches; a group
   heading on Units is the role heading of Heroes.
-- A hero's page is named as the files name the hero (`heroes/viper.html`); the name in the game (`heroes/vyper.html`,
-  `heroes/lady-geist.html`) is a redirect to it that keeps the anchor (`entities_pages.name_addresses`).
+- A hero's page is named as the game names the hero (`heroes/apollo.html`, `heroes/lady-geist.html`; `common.hero_addresses`,
+  owner 2026-12-24); the files' name (`heroes/fencer.html`) is a redirect to it that keeps the anchor
+  (`entities_pages.old_addresses`). A hero nobody can pick yet keeps the files' name.
 - Heroes index (`builders/heroes_grid.py`; the same redesign, it replaced one grid of tall portraits "no role, no
   counters" of 2026-10-01): a column per role in a fixed order (`ROLES`; a hero without a role goes to "Other"), inside it
   the game's sort names (`m_strHeroSortName`: The Doorman under D). A tile: the portrait, the name over a line in the

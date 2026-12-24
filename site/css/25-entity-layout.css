@@ -31,7 +31,7 @@
 .nw b { font-weight: var(--fw-semi); color: var(--text-bright); }
 .nw i { font-style: normal; color: var(--text-dim); }
 .nw b.spirit { color: var(--text-bright); }
-.nw .has-hist { cursor: help; text-decoration: underline dotted color-mix(in srgb, var(--text-dim) 60%, transparent); text-underline-offset: 3px; }
+.nw .has-hist, .ability-card .has-hist, .ep-now .sc-row .v.has-hist { cursor: help; text-decoration: underline dotted color-mix(in srgb, var(--text-dim) 60%, transparent); text-underline-offset: 3px; }
 .nw .grow { margin-left: var(--sp-1); font-size: var(--fs-2xs); line-height: 0; vertical-align: super; font-weight: var(--fw-medium); color: var(--spirit); }
 .ep-now section { break-inside: avoid; }
 
@@ -77,7 +77,7 @@
 .facts > span:not(.tag) { padding: 0 var(--sp-10); }
 .facts > * + span { border-left: var(--bw-1) solid var(--grid-strong); }
 .facts > span:first-child { padding-left: 0; }
-.facts > .tag { min-height: 0; margin-right: var(--sp-10); }
+.facts > .tag { gap: var(--sp-5); width: auto; height: auto; padding: var(--sp-4) var(--sp-6); margin-right: var(--sp-10); font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); }
 .facts .cat { color: var(--k); }
 .facts .dev { color: var(--dev); }
 .facts .cat::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }

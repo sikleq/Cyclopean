@@ -128,18 +128,19 @@ def test_no_vt323_anywhere():
         assert 'VT323' not in text and '--font-label' not in text and '--font-px-small' not in text, f.name
 
 
-def test_the_tag_badge_is_the_ui_font_at_11px():
-    """AGENTS.md: every tag badge in the UI font at 11px, one width. CHANGED, the longest word, came to 82.6px in IBM
-    Plex at 8px / 6px padding and .03em: it stood 3px out of the 80px column (measured on the built site with the
-    fonts; this test runs offline, so it keeps the measured spec)."""
-    tag = re.search(r'\n\.tag \{([^}]*)\}', CSS).group(1)
-    assert 'font: 600 var(--fs-xs)/1 var(--font-ui);' in tag and 'min-width: var(--tag-w);' in tag
-    assert 'padding: 4px 5px 3px 7px;' in tag and 'letter-spacing: .02em;' in tag
-    assert SCALE['xs'] == 11 and '--tag-w: 80px;' in CSS
-    assert 'grid-template-columns: 22px 80px' not in CSS          # every tag column is the badge's width
-    # the hover card's badges too (they were 10px)
-    card_tag = re.search(r'table\.dt-rows \.tag \{([^}]*)\}', CSS).group(1)
-    assert 'font' not in card_tag
+def test_a_tag_is_a_square_and_a_word_where_one_is_read(browser):
+    """Owner 2026-12-24: the tags took a lot of room and merged with the text — a square in every row; the word stays on
+    the filter buttons and in a head's facts, and in the markup for a screen reader."""
+    from builders.render import filter_tag, tag_badge
+    from test_perf_browser import _open
+    body = (f'<div class="erow"><span class="tg">{tag_badge("buff", "BUFF")}</span></div>{filter_tag("buff", 3, "data-f-tag")}'
+            f'<div class="facts">{tag_badge("del", "REMOVED")}</div>')
+    page, errors = _open(browser, body)
+    got = page.evaluate("""() => [...document.querySelectorAll('.tag')].map(t => { const r = t.getBoundingClientRect();
+        return [Math.round(r.width), Math.round(r.height), parseFloat(getComputedStyle(t).fontSize), t.textContent]; })""")
+    assert got[0] == [18, 18, 0, 'BUFF'] and got[1][2] == 13 and got[2][2] == 11 and got[1][0] > 30 and got[2][0] > 50, got
+    assert not errors
+    page.close()
 
 
 def test_builders_and_scripts_write_no_font_size():
@@ -256,7 +257,6 @@ def test_the_components_resolve_to_the_scale(browser, width):
     assert got['chip shr'] == ('IBM Plex Sans', 11)           # caps chip, the tags' size: "SHARED ×17 ABILITIES & ITEMS"
     assert got['u'] == ('IBM Plex Sans', 13)                  # a unit beside a number
     assert got['it-act'] == ('IBM Plex Sans', 11) and got['fx-tag'] == ('IBM Plex Sans', 11)   # VT323 14 / 13px
-    assert got['tag changed'] == ('IBM Plex Sans', 11) and got['tag nerf'] == ('IBM Plex Sans', 11)
     assert got['ht-n'] == ('Jersey 20', 20) and got['wb-name unnamed'] == ('IBM Plex Sans', 14)
     assert not errors
     page.close()

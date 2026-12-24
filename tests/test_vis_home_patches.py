@@ -173,7 +173,7 @@ def test_a_phone_patch_row_runs_its_tag_into_the_text(browser):
     tagged, plain = got
     # the plain row's text starts at the row's edge (no gutter); a tagged row's second line too, under its tag
     assert plain['first'] - plain['rowL'] < 16 and tagged['last'] - tagged['rowL'] < 16, got
-    assert tagged['first'] > tagged['last'] + 40                  # the first line starts after the tag
+    assert tagged['first'] > tagged['last'] + 20                  # the first line starts after the tag
     assert tagged['n'] <= 3 and plain['n'] <= 3, got
     assert not errors
     ctx.close()

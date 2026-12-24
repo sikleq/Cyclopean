@@ -1,0 +1,150 @@
+/* ---------- 26. An entity's history: one table a patch ---------- */
+/* (builders/history_view.py, cards.side_head / row / new_values; owner 2026-12-24, variant C: "many rows, unclear what is where,
+   the tags take a lot of room, too much scattered text"). Columns: the ability | its change's mark | the parameter | the eye or
+   Valve's "?" | was → now | %. The numbers stand one under another in every patch of the page */
+.hblocks { --hist-ab: 200px; --hist-vals: 260px; --hist-pct: 84px; }
+.hblocks .hpanel { font-size: var(--fs-sm); line-height: 18px; font-variant-numeric: tabular-nums; }
+.hblocks .hgroup + .hgroup { border-top: var(--bw-1) solid var(--line-bright); }
+.hblocks .hgroup.has-ic { display: grid; grid-template-columns: var(--hist-ab) minmax(0, 1fr); }
+.hg-b { min-width: 0; }
+.hblocks .hgroup.has-ic > .hg-b { display: grid; grid-template-columns: minmax(0, 1fr); }   /* one row beside a name of two lines */
+
+/* the ability: in sight while its rows go by */
+.hg-h { min-width: 0; padding: var(--sp-2) var(--sp-8); background: var(--bg-panel-2); border-right: var(--bw-1) solid var(--grid); }
+.hg-h .esub { position: sticky; top: calc(var(--nav-h) + var(--hist-bar-h, 0px) + 4px); gap: var(--sp-8); min-height: 24px; margin: 0; padding: 0; border: 0;
+  font: var(--fw-semi) var(--fs-base)/1.2 var(--font-ui); color: var(--brass); }
+.hg-h .ab-ic { width: 24px; height: 24px; padding: 0; background: var(--bg-panel-3); box-shadow: none; }
+.hg-h .ab-ic.ult::before { right: -4px; bottom: -2px; width: 10px; height: 10px; background: var(--bg-panel-2); }
+.hg-h .ab-ic.ult::after { right: -3px; bottom: -1px; width: 8px; height: 8px; }
+
+/* a row */
+.hblocks .erow { grid-template-columns: 34px minmax(0, 1fr) 28px calc(var(--hist-vals) + var(--hist-pct)); gap: 0; align-items: stretch;
+  min-height: var(--hist-row); padding: 0; font-size: inherit; line-height: inherit; }
+.hblocks .erow + .erow, .hblocks .erow + details, .hblocks details + .erow, .hblocks details + details,
+.hblocks .news + .erow, .hblocks .news + details, .hblocks details[open] > .erow { border-top: var(--bw-1) solid var(--grid); }
+.hblocks .erow:hover { background: var(--cell-hover); }
+.hblocks .erow.is-hidden { background: none; }
+.hblocks .erow.is-hidden:hover { background: var(--cell-hover); }
+.hblocks .erow.is-hidden::before, .hblocks .erow.st-mismatch::before, .hblocks .erow.st-unreleased::before { content: none; }
+.hblocks .erow > .tg { grid-column: 1; grid-row: 1; padding: var(--sp-5) 0 0; text-align: center; line-height: 0; }
+.hblocks .erow > .tx { grid-column: 2; grid-row: 1; padding: var(--sp-5) var(--sp-8); }
+.hblocks .erow > .st { grid-column: 3; grid-row: 1; padding: var(--sp-5) 0 0; text-align: center; line-height: 0; }
+.hblocks .erow > .vv { grid-column: 4; grid-row: 1; max-width: none; font-size: inherit; text-align: left; border-left: var(--bw-1) solid var(--grid); }
+.hblocks .erow.nov > .tx { grid-column: 2 / -1; }
+.hblocks .erow.nov.mk > .tx { grid-column: 2; }
+.hblocks .erow.nov > .vv { display: none; }
+
+/* was → now | %: every arrow in one line */
+.hblocks .erow .vals { font-size: inherit; }
+.hblocks .erow .vals:not(.wrap):not(.flags) { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) var(--hist-pct); height: 100%; }
+.hblocks .erow .vals:not(.wrap):not(.flags) > * { padding: var(--sp-5) 0; }
+.hblocks .erow .vals > .old { grid-column: 1; text-align: right; color: var(--text-dim); }
+.hblocks .erow .vals > .arrow { grid-column: 2; text-align: center; color: var(--text-dimmer); }
+.hblocks .erow .vals > .new { grid-column: 3; font-weight: var(--fw-semi); }
+.hblocks .erow .vals > .new.dash { font-weight: var(--fw-normal); color: var(--text-dimmer); }
+.hblocks .erow .vals:not(.wrap):not(.flags) > .pct, .hblocks .erow .vals > .pct-pad { display: block; grid-column: 4; width: auto; min-width: 0; margin: 0;
+  text-align: center; border-left: var(--bw-1) solid var(--grid); }
+.hblocks .erow .vals > .pct { font: inherit; font-weight: var(--fw-semi); color: var(--c); background: none; box-shadow: none; }
+.hblocks .erow .vals > .pct-pad::before { content: "\2014"; color: var(--text-dimmer); }
+/* what a set gained and lost: words with a comma, not chips */
+.hblocks .erow .vals.flags { display: block; max-width: none; padding: var(--sp-5) var(--sp-8); text-align: center; }
+.hblocks .erow .flag { padding: 0; font: inherit; font-weight: var(--fw-semi); text-transform: none; background: none; box-shadow: none; }
+.hblocks .erow .flag.add:not(.good):not(.bad) { color: var(--text-bright); }
+.hblocks .erow .flag + .flag::before { content: ", "; color: var(--text-dimmer); }
+.hblocks .erow:not(.rw) .vals.wrap { display: block; max-width: none; padding: var(--sp-5) var(--sp-8); text-align: center; }
+/* a rebuilt tier: its old bonuses over the new ones, in the values' place */
+.hblocks .erow.rw > .vv { grid-column: 4; padding: var(--sp-5) var(--sp-8); }
+.hblocks .erow.rw .vals.wrap { -webkit-line-clamp: 4; width: 100%; max-width: none; text-align: center; font-size: inherit; }
+.hblocks .erow.rw .vals .old { display: block; text-align: center; color: var(--text-dim); }
+.hblocks .erow.rw .vals .new { color: var(--text-main); }
+.hblocks .erow.rw .vals .old ~ .new { color: var(--tag-rework); }
+.hblocks .erow.drafts > .vv { grid-column: 2 / -1; grid-row: 2; border: 0; padding-top: 0; }
+.hblocks .erow.drafts > .tx { grid-column: 2; }
+
+/* what a text leaves quiet: the row is there, its number did not move */
+.hblocks .erow.st-text .tx, .hblocks .erow.shr-all .tx, .hblocks .erow.gone .tx { color: var(--text-dim); }
+.hblocks .erow:is(.st-untracked, .st-nodata, .st-repeated) .tx { color: var(--text-main); }
+.hblocks .erow.shr-all > .vv { border: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: var(--sp-14); }
+.hgroup.shr-band { background: var(--bg-panel-2); }
+.hblocks .has-ic ~ .shr-band .erow { margin-left: var(--hist-ab); }
+
+/* the mark after the parameter: the eye, or Valve's own words behind a "?" */
+.hblocks .erow .st .mark { width: 18px; height: 18px; filter: none; }
+.hblocks .erow .st .mark::before { width: 14px; height: 14px; }
+.hblocks :is(.st, .nw-t) .mark.described, .hblocks :is(.st, .nw-t) .mark.mismatch { --mk-on: "?"; width: 16px; height: 16px; margin-top: var(--sp-1); cursor: help;
+  font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); color: var(--brass); box-shadow: inset var(--ring-1) var(--brass-dim); }
+.hblocks :is(.st, .nw-t) .mark.mismatch { --mk-on: "!"; color: var(--tag-mismatch); box-shadow: inset var(--ring-1) var(--tag-mismatch); }
+.hblocks :is(.st, .nw-t) .mark.described::before, .hblocks :is(.st, .nw-t) .mark.mismatch::before { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; }
+
+/* an ability's new values: cells, the NEW mark once */
+.news { display: grid; grid-template-columns: 34px minmax(0, 1fr); }
+.news > .nw-t { grid-row: 1 / 3; padding-top: var(--sp-5); text-align: center; line-height: 0; }
+.hblocks .news > .nw-t .mark:is(.described, .mismatch) { display: flex; margin: var(--sp-12) auto 0; }
+.news .erow.st-described > .st { display: none; }
+.news > .nw-g, .news > .more { grid-column: 2; }
+.nw-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hblocks .nw-g > .erow { display: flex; align-items: baseline; border-top: 0; border-bottom: var(--bw-1) solid var(--grid); border-right: var(--bw-1) solid var(--grid); }
+.hblocks .nw-g > .erow > .tg { display: none; }
+.hblocks .nw-g > .erow > .tx { flex: 1 1 auto; min-width: 0; color: var(--text-dim); }
+.hblocks .nw-g > .erow > .st { order: 2; flex: none; align-self: center; padding: 0; }
+.hblocks .nw-g > .erow > .vv { order: 3; flex: none; border: 0; }
+.hblocks .nw-g > .erow .vals:not(.wrap):not(.flags) { display: block; padding: 0 var(--sp-12) 0 var(--sp-6); }
+.hblocks .nw-g > .erow .vals > .new { padding: 0; color: var(--text-bright); }
+.hblocks .nw-g > .erow .vals > .pct-pad { display: none; }
+.more > summary { padding: var(--sp-5) var(--sp-8); list-style: none; cursor: pointer; color: var(--patina); }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::before { content: "+"; display: inline-block; width: 14px; }
+.more[open] > summary::before { content: "\2212"; }
+.more > summary:hover { color: var(--patina-strong); }
+.hblocks details.fam > .nw-g > .erow { opacity: 1; }
+
+/* a text opens under its line */
+.hblocks .txt-diff { margin: 0 var(--sp-8) var(--sp-8) 42px; }
+.txt-part { margin: 0 0 var(--sp-4) 42px; color: var(--label); font-weight: var(--fw-semi); }
+
+.hblocks .pblock > .banner .bt .pname.plain { color: var(--text-dim); }
+/* the patch's line: the date, its name; what it did at the right, without frames */
+.hblocks .pblock, .hblocks .pblock[open] { margin-bottom: var(--sp-16); }
+.hblocks .pblock:not([open]) { margin-bottom: var(--sp-6); }
+.hblocks .pblock > .banner { min-height: 36px; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
+.hblocks .banner .bc { gap: var(--sp-6) var(--sp-14); font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); }
+.hblocks .banner .bc > .eye-chip { order: -1; }
+.hblocks .banner .bc > .chip, .hblocks .banner .bc > .net-chip, .hblocks .banner .bc > .pnotes { display: inline-flex; align-items: center; gap: var(--sp-5); margin: 0; padding: 0;
+  font: inherit; letter-spacing: 0; text-transform: none; white-space: nowrap; color: var(--c); background: none; box-shadow: none; }
+.hblocks .banner .bc > .chip { --c: var(--text-dim); }
+.hblocks .banner .bc > .eye-chip { --c: var(--eye); }
+.hblocks .banner .bc > .pnotes { --c: var(--patina); font-weight: var(--fw-medium); }
+.hblocks .banner .bc > .pnotes:hover, .hblocks .banner .bc > .pnotes:focus-visible, .hblocks .banner .bc > a.eye-chip:hover,
+.hblocks .banner .bc > a.eye-chip:focus-visible { color: var(--text-bright); }
+.hblocks .banner .eye-chip .mark, .hblocks .banner .eye-chip .mark::before { width: 14px; height: 14px; margin: 0; filter: none; }
+
+@media (pointer: coarse) {
+  .hblocks .banner .bc > .pnotes { padding: var(--sp-8) var(--sp-6); margin: calc(-1 * var(--sp-8)) calc(-1 * var(--sp-6)) calc(-1 * var(--sp-8)) calc(-1 * var(--sp-2)); }
+}
+@media (max-width: 1100px) {
+  .hblocks { --hist-ab: 150px; --hist-vals: 190px; --hist-pct: 64px; }
+  .nw-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* a phone: the ability is a line over its rows; the values go under their parameter */
+@media (max-width: 700px) {
+  .hblocks .hgroup.has-ic { grid-template-columns: minmax(0, 1fr); }
+  .hg-h { border-right: 0; }
+  .hg-h .esub { position: static; }
+  .hblocks .erow { grid-template-columns: 34px minmax(0, 1fr) 28px; }
+  .hblocks .erow > .vv, .hblocks .erow.rw > .vv { grid-column: 2 / -1; grid-row: 2; border-left: 0; }
+  .hblocks .erow > .tx { padding-bottom: 0; }
+  .hblocks .erow.nov > .tx { padding-bottom: var(--sp-5); }
+  .hblocks .erow .vals:not(.wrap):not(.flags) { display: flex; gap: var(--sp-6); padding: 0 var(--sp-8); }
+  .hblocks .erow .vals:not(.wrap):not(.flags) > * { padding: var(--sp-2) 0 var(--sp-5); }
+  .hblocks .erow .vals:not(.wrap):not(.flags) > .pct { margin-left: auto; border-left: 0; }
+  .hblocks .erow .vals > .pct-pad { display: none; }
+  .hblocks .erow.rw .vals.wrap > .arrow { padding-left: 0; }
+  .hblocks .erow .vals.flags, .hblocks .erow.rw .vals.wrap, .hblocks .erow.rw .vals .old { text-align: left; }
+  .hblocks .erow.rw > .vv, .hblocks .erow .vals.flags { padding-top: var(--sp-2); }
+  .hblocks .has-ic ~ .shr-band .erow { margin-left: 0; }
+  .nw-g { grid-template-columns: minmax(0, 1fr); }
+  .hblocks .erow.shr-all .shr-go { margin-left: 0; }
+  .hblocks .erow.shr-all > .vv, .hblocks .banner .bc > .shr-chip { display: none; }
+  .hblocks .nw-g > .erow > .tx { padding-bottom: var(--sp-5); }
+  .hblocks .txt-diff, .txt-part { margin-left: var(--sp-8); }
+}

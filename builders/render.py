@@ -82,7 +82,9 @@ def tag_of(c: dict) -> tuple[str, str]:
 
 
 def tag_badge(cls: str, text: str, el: str = 'span', attrs: str = '') -> str:
-    """THE tag badge — every BUFF / NERF / NEW / REMOVED on the site is this one markup: its word, one fill
+    """THE tag badge — every BUFF / NERF / NEW / REMOVED on the site is this one markup, drawn as a square with the tag's
+    icon (owner 2026-12-24: "the tags take a lot of room"); its word stays in the markup for a screen reader and the hover
+    (scripts.js `tooltip`), and shows on the filter buttons and in a head's facts. One fill
     (the size of a change is the % beside it, not the badge; owner 2026-10-04: two chips per row both shaded
     by size, and nine hand-made badges without the icon). The tag's pixel icon is the badge's CSS ::before
     (pixel_icons.tag_mask): an inline SVG per badge was ~600 copies of ten shapes on a hero page."""
@@ -601,6 +603,14 @@ def shown_pair(c: dict) -> tuple:
     return ('pair', old_s, new_s)
 
 
+def pct_words(p: float) -> str:
+    """"+3.5%", "+17%", "-40%": a tenth says something under 10% only (0.6s → 0.7s is +17%, not +16.7%); halves away from
+    zero, as scripts.js `pctText` rounds them."""
+    if abs(p) < 9.95:
+        return f'{p:+.1f}%'
+    return f'{"+" if p > 0 else "-"}{int(abs(p) + .5)}%'
+
+
 def vals_html(c: dict) -> str:
     op = c.get('op')
     if c.get('cat') in ('visual', 'audio', 'ui'):
@@ -614,6 +624,9 @@ def vals_html(c: dict) -> str:
                     f'<span class="new">{esc(v[2])}</span></span>')
         # folded Corrupted / Enhanced version: one list of bonuses, may wrap
         return f'<span class="vals wrap"><span class="{"new" if op == "add" else "old"}">{esc(v[2] or v[1])}</span></span>'
+    if v[0] == 'steps' and v[1] in ('now', 'no longer'):      # a yes / no field: in the was → now columns like any value
+        now = v[1] == 'now'
+        v = ('pair', '' if op == 'add' else 'no' if now else 'yes', 'yes' if now else 'no')
     if v[0] == 'steps':            # a list by the positions that moved (number_lists)
         return f'<span class="vals wrap"><span class="new">{esc(v[1])}</span></span>'
     if v[0] == 'flags':
@@ -627,10 +640,11 @@ def vals_html(c: dict) -> str:
     if op == 'add':
         return f'<span class="vals"><span class="new">{esc(new_s)}</span>{PCT_PAD}</span>'
     if op == 'remove':
-        return f'<span class="vals"><span class="old">{esc(old_s)}</span>{PCT_PAD}</span>'
+        return (f'<span class="vals gone"><span class="old">{esc(old_s)}</span><span class="arrow">→</span>'
+                f'<span class="new dash">—</span>{PCT_PAD}</span>')
     d = c.get('dir', 'changed')
     pct = c.get('pct')
-    pct_s = (f'<span class="pct dir-{esc(d)}" data-g="{pct_grade(pct)}">{pct:+.1f}%</span>'
+    pct_s = (f'<span class="pct dir-{esc(d)}" data-g="{pct_grade(pct)}">{pct_words(pct)}</span>'
              if isinstance(pct, (int, float)) else PCT_PAD)
     return (f'<span class="vals"><span class="old">{esc(old_s)}</span><span class="arrow">→</span>'
             f'<span class="new dir-{esc(d)}">{esc(new_s)}</span>{pct_s}</span>')

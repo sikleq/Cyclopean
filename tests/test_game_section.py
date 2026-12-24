@@ -290,7 +290,7 @@ def test_a_system_page_is_a_history_of_its_entries():
     # one edit spread over two breakables is ONE group naming both
     page = system_page('breakables', entries['breakables'], hist, {})
     crates = re.sub(r'<[^>]+>', ' ', page[page.index('id="history"'):])
-    assert crates.count('Primary Drop Chance') == 1 and 'Breakable (powerups) · Crate' in crates
+    assert crates.count('Primary Drop Chance') == 1 and 'Breakable (powerups), Crate' in crates
     # a rule for every hero is the part's own row, with how many it touches
     prog = system_page('progression', entries['progression'], hist, {})
     assert 'Level curve' in prog and 'all 61 heroes' in prog and 'shr-all' not in prog
@@ -588,7 +588,7 @@ def test_text_changes_are_rows_of_the_entity_never_counted():
                                          {'ent': key, 'part': 't2', 'old': '+2s Sleep Duration',
                                           'new': '-4s Cooldown'}])]}
     html = history_table([('heroes.vdata:hero_x', 'Base stats', None), (key, 'Sleep Dagger', None)], [], by_ent, {}, '../')
-    assert 'st-text' in html and 'Dream Dagger' in html and 'T2 description changed' in html
+    assert 'st-text' in html and 'Dream Dagger' in html and 'Description changed: T2' in html
     assert '<del>+2s Sleep Duration</del>' in html and '<ins>-4s Cooldown</ins>' in html
     # the band counts its one change, not the texts
     banner = html[html.index('<summary class="banner'):html.index('</summary>')]

@@ -8,7 +8,7 @@
    matrix date 13x14, a trail square 12x12, an ability card's History 51x15, a one-digit value 8x20) */
 @media (pointer: coarse) {
   .nav-brand { padding: var(--sp-7); margin: calc(-1 * var(--sp-7)); }
-  .banner .pnotes { padding: var(--sp-8) var(--sp-6); margin: calc(-1 * var(--sp-8)) calc(-1 * var(--sp-6)) calc(-1 * var(--sp-8)) calc(-1 * var(--sp-2)); }
+  .hblocks .banner .bc > .pnotes { padding: var(--sp-8) var(--sp-6); margin: calc(-1 * var(--sp-8)) calc(-1 * var(--sp-6)) calc(-1 * var(--sp-8)) calc(-1 * var(--sp-2)); }
   table.dyn thead tr.cols th.dd { overflow: visible; }
   table.dyn thead tr.cols th.dd > a { position: relative; display: inline-block; }
   table.dyn thead tr.cols th.dd > a::after { content: ""; position: absolute; left: -9px; right: -8px; top: -7px; bottom: -6px; }

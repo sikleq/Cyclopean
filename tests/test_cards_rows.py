@@ -45,7 +45,7 @@ def test_replaced_tier_row_gets_full_width_line():
     from builders.cards import change_rows
     html = change_rows([ch(op='remove', label='T2: Fire Rate', old_s='14', new_s=None),
                         ch(op='add', label='T2: Stun Duration', old_s=None, new_s='0.6')])
-    assert 'erow st-hidden is-hidden rw' in html and 'T2 upgrade' in html
+    assert 'erow st-hidden is-hidden mk rw' in html and 'T2 upgrade' in html
 
 
 def test_player_facing_is_the_one_counting_rule():
@@ -67,7 +67,7 @@ def test_added_entity_shows_a_summary_not_every_field():
     rows += [ch(op='add', path=f'm_mapLevelInfo.{i}.m_unRequiredGold', label=f'{i} › Required Gold', old_s=None,
                 new_s=str(i * 100)) for i in range(1, 30)]
     html = change_rows(rows, added=True)
-    assert 'Added to the game files · 31 fields' in html and 'Max Health' in html and 'Splatter' in html
+    assert 'Added to the game files, 31 fields' in html and 'Max Health' in html and 'Splatter' in html
     assert 'All fields (29)' in html
 
 
@@ -124,7 +124,7 @@ def test_two_fields_under_one_label_get_told_apart():
     rows = disambiguate([{'label': 'Healing Reduction', 'path': 'm_mapAbilityProperties.HealAmpReceivePenaltyPercent.m_strValue'},
                          {'label': 'Healing Reduction', 'path': 'm_mapAbilityProperties.HealAmpRegenPenaltyPercent.m_strValue'},
                          {'label': 'Cooldown', 'path': 'm_mapAbilityProperties.AbilityCooldown.m_strValue'}])
-    assert [r['label'] for r in rows] == ['Healing Reduction · receive', 'Healing Reduction · regen', 'Cooldown']
+    assert [r['label'] for r in rows] == ['Healing Reduction (receive)', 'Healing Reduction (regen)', 'Cooldown']
 
 
 def test_a_bare_namesake_gets_a_word_too():
@@ -134,18 +134,18 @@ def test_a_bare_namesake_gets_a_word_too():
     up = 'm_vecAbilityUpgrades[2].m_vecPropertyUpgrades{%s}.m_strBonus'
     rows = disambiguate([{'label': 'T3: Damage', 'path': up % 'Damage'},
                          {'label': 'T3: Damage', 'path': up % 'DamageHeavyMelee'}])
-    assert [r['label'] for r in rows] == ['T3: Damage · base', 'T3: Damage · heavy melee']
+    assert [r['label'] for r in rows] == ['T3: Damage (base)', 'T3: Damage (heavy melee)']
     prop = 'm_mapAbilityProperties.%s.m_strValue'
     rows = disambiguate([{'label': 'Spirit Power', 'path': prop % 'TechPower'},
                          {'label': 'Spirit Power', 'path': prop % 'BonusSpirit'}])
-    assert [r['label'] for r in rows] == ['Spirit Power · base', 'Spirit Power · bonus']
+    assert [r['label'] for r in rows] == ['Spirit Power (base)', 'Spirit Power (bonus)']
     rows = disambiguate([{'label': 'Spirit Power', 'path': prop % 'TechPower', 'op': 'change', 'new_s': '0'},
                          {'label': 'Spirit Power', 'path': prop % 'SpiritPower', 'op': 'add', 'new_s': '8'}])
-    assert [r['label'] for r in rows] == ['Spirit Power · old field', 'Spirit Power · new field']
+    assert [r['label'] for r in rows] == ['Spirit Power (old field)', 'Spirit Power (new field)']
     spread = 'm_mapWeaponInfos.primary.m_ShootSpreadPenaltyPerShotNormalization.%s'
     rows = disambiguate([{'label': 'Spread Normalization', 'path': spread % 'm_SpreadPerShotFactor'},
                          {'label': 'Spread Normalization', 'path': spread % 'm_FireRatePctRange'}])
-    assert [r['label'] for r in rows] == ['Spread Normalization · per shot factor', 'Spread Normalization · fire rate range']
+    assert [r['label'] for r in rows] == ['Spread Normalization (per shot factor)', 'Spread Normalization (fire rate range)']
     # the same row reads alike in a patch where its namesake did not move
     from builders.history_view import history_table
     p1 = {'id': 'p1', 'date': '2026-03-21', 'title': '03-21-2026 Update'}
@@ -156,7 +156,7 @@ def test_a_bare_namesake_gets_a_word_too():
                     (p2, [ch(key='c', label='T3: Damage', path=up % 'Damage', old_s='-35', new_s='-30')])]}
     html = history_table([(key, 'Puddle Punch', None)], ['Viscous'], by_ent, {}, '../')
     bands = html.split('id="history"')[1]            # the strip's hover-card data repeats the labels
-    assert bands.count('T3: Damage · base') == 2 and bands.count('T3: Damage · heavy melee') == 1
+    assert bands.count('T3: Damage (base)') == 2 and bands.count('T3: Damage (heavy melee)') == 1
     switch = {'cat': 'mechanic', 'label': 'Cooldown · Function Disabled', 'status': 'hidden', 'old_s': 'no', 'new_s': 'yes',
               'path': 'm_mapAbilityProperties.AbilityCooldown.m_subclassScaleFunction.m_bFunctionDisabled'}
     assert is_engine(switch)

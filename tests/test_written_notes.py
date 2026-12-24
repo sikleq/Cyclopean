@@ -79,8 +79,8 @@ def test_namesakes_and_sections_and_console_variables():
     assert n == len(rows) == body.count('<li>')               # the tab's number is what it lists
     assert 'Kelvin · Frozen Shelter: Radius increased from 5m to 6m' in text
     assert 'Kelvin · Frozen Shelter · trigger: Radius increased from 2m to 3m' in text
-    assert 'Decay: Incoming Healing · receive reduced from -55% to -35%' in text
-    assert 'Decay: Incoming Healing · regen reduced from -55% to -35%' in text
+    assert 'Decay: Incoming Healing (receive) reduced from -55% to -35%' in text
+    assert 'Decay: Incoming Healing (regen) reduced from -55% to -35%' in text
     heads = re.findall(r'<h3 class="gn-h">([^<]+)<span class="n">(\d+)', body)
     assert heads == [('Heroes', '2'), ('Items', '2'), ('Game rules &amp; map objects', '1'), ('Console variables', '1')]
     assert '<code>citadel_urn_time</code> increased from 30 to 45' in body

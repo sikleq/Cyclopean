@@ -250,7 +250,7 @@ def test_a_strip_card_says_the_net_of_the_patch(browser):
     page, errors = _open(browser, patch_strip(items))
     page.hover('.ps-tile[data-k="0"]')
     chip = page.locator('.dyn-tip.on .dt-counts .net-chip')
-    assert chip.count() == 1 and chip.text_content() == 'net buff' and 'net-buff' in chip.get_attribute('class')
+    assert chip.count() == 1 and chip.text_content() == 'Net buff' and 'net-buff' in chip.get_attribute('class')
     page.hover('.ps-tile[data-k="1"]')
     assert page.locator('.dyn-tip.on .dt-counts').count() == 1 and page.locator('.dyn-tip.on .net-chip').count() == 0
     assert not errors

@@ -155,9 +155,25 @@
     {
       "patch": "2026-11-26",
       "line": "Haunts Spirit Resist increased by 10%",
-      "why": "The camps' resist modifier was rebuilt: 'ability damage reduction 55%' went away and a Spirit Resist value (65%) came in its place, so no field moved by 10% for the matcher to find. Only the values of that modifier.",
+      "why": "The camps' resist modifier was rebuilt: 'ability damage reduction 45 / 45 / 55%' (weak, normal, strong camps) went away and a Spirit Resist value (55 / 55 / 65%) came in its place, so no field moved by 10% for the matcher to find. Only those values of that modifier.",
       "match": [
-        {"file": "npc_units.vdata", "path": "^m_vecIntrinsicModifiers\\{strong_neutral_bullet_armor\\}\\.m_vecScriptValues", "id": "^neutral_"}
+        {"file": "npc_units.vdata", "path": "^m_vecIntrinsicModifiers\\{(weak|normal|strong)_neutral_bullet_armor\\}\\.m_vecScriptValues\\{MODIFIER_VALUE_(ABILITY_DAMAGE_REDUCTION_PERCENT|TECH_RESIST)\\}", "id": "^neutral_"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Haunts Bullet Resist increased by 5%",
+      "why": "The same rebuilt modifier: 'bullet damage reduction 50 / 50 / 60%' became a Bullet Resist value (55 / 55 / 65%). Until the audit of 2026-12-24 the line was tied to every hero's bullet damage per boon.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_vecIntrinsicModifiers\\{(weak|normal|strong)_neutral_bullet_armor\\}\\.m_vecScriptValues\\{MODIFIER_VALUE_BULLET_(DAMAGE_REDUCTION_PERCENT|ARMOR_DAMAGE_RESIST)\\}", "id": "^neutral_"}
+      ]
+    },
+    {
+      "patch": "2026-06-30",
+      "line": "Reworked Boon reward table",
+      "why": "A boon comes with a level: the souls each level needs were rewritten (level 10: 5400 -> 4600). The line gives no numbers; before the audit of 2026-12-24 the Urn and Rift bounty lines had taken these rows by the word Gold.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_mapLevelInfo\\."}
       ]
     },
     {

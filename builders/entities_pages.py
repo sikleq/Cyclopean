@@ -1,13 +1,13 @@
 """Hero, item and unit pages + their index grids."""
 from __future__ import annotations
 
-import re
 from collections import defaultdict
 
 from .common import section_tabs as section_bar, display_name, entity_icon, esc, first_seen, glyph_for, img, load_json, page, slug, write
 from .brawl import DRAFT_SUBJECT, draft_row
 from .cards import gameplay_rows
 from .hero_page import _split_unit, _unit_html, hero_page, history_table, prop_values, stat_tables
+from .value_steps import Steps
 from .entity_layout import columns, entry_head, now_aside
 from .now_values import flow as now_flow, group as now_group
 from .render import KIND_LABEL, tag_badge
@@ -138,14 +138,15 @@ def item_page(it: dict, card: dict | None, by_ent, by_subject) -> str:
     info = card.get('item') if card else None
     sections = ''
     if card:
-        header = prop_values(header_only(card), rel)
+        steps = Steps(by_ent.get(f'abilities.vdata:{it["id"]}'))
+        header = prop_values(header_only(card), rel, steps, name)
         host = header_host(card.get('sections', [])) if header else None
         # a section: its text, the header values that are its own (header_host), its rows; an item without sections keeps
         # its values as one group without a name
         groups = [] if host is not None else [now_group('', header)]
         for i, s in enumerate(card.get('sections', [])):
             text = f'<div class="vg-desc">{esc(s["desc"])}</div>' if s.get('desc') else ''
-            groups.append(now_group(str(s.get('type') or ''), (header if i == host else []) + prop_values(s['props'], rel), text))
+            groups.append(now_group(str(s.get('type') or ''), (header if i == host else []) + prop_values(s['props'], rel, steps, name), text))
         sections = now_flow(groups)
     told: dict = {}
     history = history_table([(f'abilities.vdata:{it["id"]}', name, ic)], [name], by_ent, by_subject, rel,
@@ -231,18 +232,12 @@ def unit_attack_name(e: dict) -> str:
     return name_of(f"{e['file']}:{e['id']}", e)
 
 
-def name_addresses(peers: list[tuple[str, str]], taken: set[str]) -> dict[str, tuple[str, str]]:
-    """{'vyper.html': ('viper.html', 'Vyper')}: a hero's address by the name in the game beside the one by the files' name.
-    Typed by the name a reader knows, the page was a 404 (owner 2026-12-23). A real page is never overwritten."""
-    out: dict[str, tuple[str, str]] = {}
-    for href, name in peers:
-        alias = re.sub('[^a-z0-9]+', '-', name.lower()).strip('-') + '.html'
-        if alias in taken:
-            continue
-        if alias in out:
-            raise ValueError(f'two heroes share the address {alias}: {out[alias][1]}, {name}')
-        out[alias] = (href, name)
-    return out
+def old_addresses(pages: dict[str, tuple[str, str]]) -> dict[str, tuple[str, str]]:
+    """{'fencer.html': ('apollo.html', 'Apollo')}: a hero's old address, by the files' name, points to the page by the name in
+    the game (`pages`: hero id -> page, name), so saved links live. Another hero's page is never overwritten."""
+    real = {href for href, _ in pages.values()}
+    out = {hid.removeprefix('hero_') + '.html': page for hid, page in pages.items()}
+    return {old: page for old, page in out.items() if old not in real}
 
 
 def redirect_page(target: str, name: str) -> str:
@@ -363,15 +358,11 @@ def _build_heroes(ctx: dict, heroes: list[dict]) -> list[dict]:
     for e in ents.values():
         if pickup_owner(e['file'], e['id']):
             pickups[pickup_owner(e['file'], e['id'])].append(e)
-    # the heroes a player can pick: a page for each one's name too (name_addresses)
-    peers = [(slug(h['file'], h['id']).rpartition('/')[2], display_name(h))
-             for h in sorted(heroes, key=lambda h: display_name(h).lower())
-             if h.get('state') in ('EHeroDevState_Release', 'EHeroDevState_PreRelease') and h.get('alive')]
     for h in heroes:
         write(slug(h['file'], h['id']), hero_page(h, ctx['cards'], trow.get(h['id']), table['columns'], ctx['by_id'],
                                                   by_ent, by_subject, pickups.get(h['id'], [])))
-    taken = {slug(h['file'], h['id']).rpartition('/')[2] for h in heroes}
-    for alias, (href, name) in name_addresses(peers, taken).items():
+    for alias, (href, name) in old_addresses({h['id']: (slug(h['file'], h['id']).rpartition('/')[2], display_name(h))
+                                              for h in heroes}).items():
         write(f'heroes/{alias}', redirect_page(href, name))
     live = sorted((h for h in heroes if h.get('state') in ('EHeroDevState_Release', 'EHeroDevState_PreRelease')),
                   key=lambda h: h.get('name') or '')

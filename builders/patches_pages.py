@@ -406,7 +406,7 @@ def patch_page(p: dict, prev: dict | None, nxt: dict | None) -> str:
         links.append(f'<a href="{esc(build_href(b["file"], rel))}">{esc(num)}{nth}</a>')
     builds = ', '.join(links)
     link_text = 'official notes' if p.get('source') != 'announcement' else 'official announcement'
-    src = f' · <a href="{esc(p["url"])}" rel="noopener">{link_text}</a>' if p.get('url') else ''
+    src = f'<a class="src-link" href="{esc(p["url"])}" rel="noopener">{link_text}</a>' if p.get('url') else ''
     parts.append(f'<div class="meta muted">builds: {builds or "—"}{src}</div>')
 
     from .cards import gameplay_entities

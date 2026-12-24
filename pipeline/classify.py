@@ -165,7 +165,7 @@ def category(path: str, old, new) -> str:
         return 'streetbrawl'
     if TECHNICAL_RE.search(path) or TECH_EXTRA_RE.search(path):
         return 'technical'
-    if UI_EXTRA_RE.search(path) or UI_MORE_RE.search(path):
+    if UI_EXTRA_RE.search(path) or UI_MORE_RE.search(path) or 'm_UIRecastModifier' in path:     # the HUD's recast timer
         return 'ui'
     if VISUAL_EXTRA_RE.search(path):
         return 'visual'

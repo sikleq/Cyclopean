@@ -25,8 +25,9 @@ def test_text_and_note_rows_carry_a_neutral_badge():
     r1 = {'id': 'p1', 'date': '2026-01-01', 'title': '01-01-2026 Update'}
     line = {'text': 'X: Sliding uphill feels smoother', 'status': 'code', 'changes': []}
     page = history_table([('abilities.vdata:x', 'X', None)], ['X'], {}, {'x': [(r1, line)]}, '../')
-    assert 'class="erow st-code"><span class="st">' in page and '<span class="tag note-tag">NOTE</span>' in page
-    assert '.tag.note-tag { --c: var(--text-dimmer); }' in CSS
+    assert 'class="erow st-code nov"><span class="st">' in page and '<span class="tag note-tag">NOTE</span>' in page
+    from builders.pixel_icons import GRID, NOTE_ART, art_path, svg_mask      # lines of text, not a tag's icon
+    assert '.tag { --ti-content: ""; --ti: ' + svg_mask(art_path(NOTE_ART), GRID) + '; }' in CSS
     # no tag filter or counter takes it (scripts.js tagOf reads the filter tags only)
     js = site_js()
     assert "r.classList.contains('st-code') || r.classList.contains('st-text')" in js

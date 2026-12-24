@@ -251,7 +251,7 @@ def describe(path: str, tok: dict[str, str], entity: str = '', kind: str = '', s
 # Bullet Lifetime… 1,867 rows without "s"); a T1-T3 bonus or a corrupted value keeps its own unit. A time with
 # what it is of after it is one too ("Cooldown On Hit", "Time To Give Up", "Failed Execute Cooldown Penalty": 147
 # rows without "s", review 2026-10-05)
-_TIME_FIELD = re.compile(r'(Time|Duration|Delay|Interval|Cooldown|Lifetime|InSeconds)'
+_TIME_FIELD = re.compile(r'(Time|Duration|Delay|Interval|Cooldown|Lifetime|InSeconds|GraceWindow)'
                          r'(On[A-Z][a-z]\w*|To[A-Z][a-z]\w*|Penalty)?$')
 
 

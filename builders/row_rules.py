@@ -521,7 +521,7 @@ def combine_levels(rows: list[dict]) -> list[dict]:
             parts.append(fmt.format(val) if fmt else f'{what} {val}')
         side = 'new_s' if key[1] == 'add' else 'old_s'
         out.append({**whole[key][0], 'label': f'Level {key[0]} {"added" if key[1] == "add" else "removed"}',
-                    side: ' · '.join(parts), 'path': f'level:{key[0]}'})
+                    side: ', '.join(parts), 'path': f'level:{key[0]}'})
     return out
 
 

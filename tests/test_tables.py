@@ -560,12 +560,13 @@ def test_the_starting_stats_few_heroes_have_are_columns():
 def test_what_spirit_adds_stands_in_the_stats_own_cell():
     """Owner 2026-12-23: Venator's resists grow with Spirit (the game's panel: 0% and a purple × 0.122), the table had a
     dash in both cells. Every m_mapScalingStats entry of every hero is somewhere in the table."""
+    from builders.common import slug
     from builders.tables_pages import heroes_table
     t, rows = _heroes()
     html = heroes_table()
 
-    def cell(slug: str, key: str) -> str:
-        tr = next(r for r in html.split('<tr') if f'heroes/{slug}.html"' in r)
+    def cell(code: str, key: str) -> str:
+        tr = next(r for r in html.split('<tr') if slug('heroes.vdata', f'hero_{code}') + '"' in r)
         return re.search(rf'<td class="([^"]*)" data-col="{key}" data-sort="([^"]*)"[^>]*(?:\'[^\']*\'[^>]*)*>(.*?)</td>', tr).groups()
     for key in ('bullet_resist', 'spirit_resist'):
         cls, sort, text = cell('priest', key)

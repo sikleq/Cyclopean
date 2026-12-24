@@ -41,6 +41,15 @@ STATES = {
     'MOVEMENT_ABILITY_ACTIVATION_RESTRICTED': ('movement abilities restricted', 0),
     'PULLDOWN_TO_GROUND': ('pulled to the ground', 0), 'OUT_OF_GAME': ('out of the game', 0),
     'VISIBLE_TO_ENEMY': ('revealed to enemies', 0),
+    # without words a change made only of these was on no page: Itani Lo Sahn's heal lock (6316) and its debuff that can no
+    # longer be cleansed (6468), Riposte's parry lock (6826); audit 2026-12-24, 433 rows of 138 unlisted bits
+    'HEALING_DISABLED': ('no healing', 0), 'PARRY_DISABLED': ('no parrying', 0), 'SPRINT_DISABLED': ('no sprinting', 0),
+    'SHOOTING_DISABLED': ('no shooting', 0), 'SILENCED_HIDDEN': ('silenced', 0),
+    'MOVEMENT_INPUT_DISABLED': ('no movement input', 0), 'MOD_NO_CLEANSE': ("can't be cleansed", 0),
+    'DAMAGE_MOVEMENT_PENALTY_IMMUNE': ('no movement penalty from damage', 1), 'FORCE_CAN_PARRY': ('can always parry', 1),
+    'ADDITIONAL_AIR_MOVES': ('additional air moves', 1),
+    'GLOW_THROUGH_WALLS_TO_PROVIDER': ('seen through walls by its caster', 0),
+    'GLOW_THROUGH_WALLS_TO_ENEMY': ('seen through walls by enemies', 0),
 }
 # --- the same states in a modifier's DISABLED mask: what the holder cannot be put into while it lasts. Nouns,
 # under "Immune to": "Immune to +no dashing +disarmed" read as a double negative on Abrams, Yamato, Warden
@@ -73,9 +82,12 @@ BEHAVIOURS = {
     'PROJECTILE_PASS_THROUGH_WORLD': ('passes through walls', 1),
     'ALLOW_SELF_CAST': ('self-cast', 1), 'ALLOW_ALT_CAST': ('alt-cast', 1),
     'CHANNELLED': ('channelled', 0), 'MOVEMENT': ('movement ability', 0),
+    'NOT_SILENCABLE': ('usable while silenced', 1), 'COOLDOWN_ON_CHANNEL_END': ('cooldown starts when the channel ends', -1),
+    'DAMAGE_DOESNT_WAKE_FROM_SLEEP': ("its damage doesn't wake sleepers", 1), 'CLEAVE_DISABLED': ('no cleave', -1),
 }
 TARGET_FLAGS = {'PENETRATE_INVULNERABLE': ('pierces invulnerability', 1),
-                'ALLOW_SMALL_DEPLOYABLES': ('hits small deployables', 1)}
+                'ALLOW_SMALL_DEPLOYABLES': ('hits small deployables', 1),
+                'NO_INVIS': ("can't target the invisible", -1)}
 
 # field leaf -> (vocabulary, how an added bit counts: 'own' its own side, +1 / -1 every bit, 0 none)
 FIELDS = {

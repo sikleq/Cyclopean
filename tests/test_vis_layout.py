@@ -258,8 +258,8 @@ def test_on_a_touch_screen_the_way_up_shows_only_while_going_up(browser, tmp_pat
 
 
 def test_small_links_get_a_fingers_hit_area_and_keep_their_look(browser, tmp_path):
-    body = ('<div class="banner"><span class="bt">01-01-2026 Update</span><span class="bc">'
-            '<a class="pnotes" href="#p">patch ↗</a></span></div>'
+    body = ('<div class="hblocks"><div class="banner"><span class="bt">01-01-2026 Update</span><span class="bc">'
+            '<a class="pnotes" href="#p">patch ↗</a></span></div></div>'
             '<p>x <span class="trail"><a class="sq t-buff" href="#a"></a><span class="sq"></span>'
             '<a class="sq t-nerf cur" href="#b"></a></span> y</p>')
     sizes = {}

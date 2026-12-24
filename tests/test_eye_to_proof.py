@@ -289,11 +289,11 @@ def test_on_a_phone_the_chip_shows_its_words_then_opens_the_build(browser):
 
 def test_a_bands_chip_is_one_link(monkeypatch):
     from builders.history_view import _eye_chip
-    html = _eye_chip('all 2 hidden changes', 'Hidden change — build 6440 · click to open that build',
+    html = _eye_chip('2', '2 hidden changes', 'Hidden change — build 6440 · click to open that build',
                      '../builds/6440.html#r-1')
     assert html.startswith('<a class="chip eye-chip" href="../builds/6440.html#r-1" data-tooltip="Hidden change —')
-    assert html.count('<a ') == 1 and 'aria-label="all 2 hidden changes — Hidden change —' in html
-    assert _eye_chip('1 hidden change', 'w', None).startswith('<span class="chip eye-chip"><span class="mark hidden"')
+    assert html.count('<a ') == 1 and 'aria-label="2 hidden changes — Hidden change —' in html
+    assert _eye_chip('1', '1 hidden change', 'w', None).startswith('<span class="chip eye-chip"><span class="mark hidden"')
 
 
 def _token(css: str, name: str) -> tuple[float, ...]:
@@ -346,13 +346,13 @@ def test_a_filter_renames_the_bands_chip_with_its_count(browser, tmp_path, monke
     try:
         pg.goto((tmp_path / 'x' / 'page.html').as_uri())
         name = "() => document.querySelector('a.chip.eye-chip').getAttribute('aria-label')"
-        assert pg.evaluate(name).startswith('all 2 hidden changes — Hidden changes — in the game files')
+        assert pg.evaluate(name).startswith('2 hidden changes — Hidden changes — in the game files')
         pg.click('[data-f-tag="buff"]')
-        pg.wait_for_function("document.querySelector('.ec-n').textContent === '1 hidden change'")
+        pg.wait_for_function("document.querySelector('.ec-n').textContent === '1'")
         assert pg.evaluate(name).startswith('1 hidden change — Hidden changes — in the game files')
         pg.click('[data-f-tag="buff"]')
-        pg.wait_for_function("document.querySelector('.ec-n').textContent === 'all 2 hidden changes'")
-        assert pg.evaluate(name).startswith('all 2 hidden changes — ')
+        pg.wait_for_function("document.querySelector('.ec-n').textContent === '2'")
+        assert pg.evaluate(name).startswith('2 hidden changes — ')
     finally:
         ctx.close()
 

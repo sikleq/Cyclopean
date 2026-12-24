@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from .common import entity_icon, esc, hero_icon, json_attr, load_json, page, pretty_id, section_tabs, write
+from .common import entity_icon, esc, hero_icon, json_attr, load_json, page, pretty_id, section_tabs, slug, write
 from .stat_heads import DETAIL_GROUPS, DETAILS, GROUPS, UNUSED
 from .value_notes import note_parts
 
@@ -425,8 +425,8 @@ def heroes_table() -> str:
         ic = hero_icon(h['id'], rel)
         pre = '<span class="pre">PRE</span>' if h['state'] == 'prerelease' else ''
         img_html = f'<img class="px" src="{esc(ic)}" alt="" loading="lazy">' if ic else ''
-        return (f'<td class="name" data-col="name" data-sort="{esc(h["name"])}"><a href="{rel}heroes/'
-                f'{esc(h["id"].removeprefix("hero_"))}.html">{img_html}{esc(h["name"])}{pre}</a></td>')
+        return (f'<td class="name" data-col="name" data-sort="{esc(h["name"])}"><a href="{rel}{slug("heroes.vdata", h["id"])}">'
+                f'{img_html}{esc(h["name"])}{pre}</a></td>')
 
     cols = hero_columns(t)
     table = render_table(cols, [as_read(h, cols) for h in t['heroes']], name_cell, 'Hero', as_of=t.get('date'),

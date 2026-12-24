@@ -264,16 +264,23 @@ def test_a_toolbar_separator_never_hangs_at_a_lines_end(browser):
     ctx.close()
 
 
-def test_a_heros_page_answers_to_the_name_in_the_game():
-    """Owner 2026-12-23: heroes/vyper.html was a 404, the files call the hero "viper"."""
+def test_a_heros_page_is_named_as_the_game_names_the_hero():
+    """Owner 2026-12-23: heroes/vyper.html was a 404, the files call the hero "viper"; 2026-12-24: "not fencer, apollo, or both"."""
     import pytest
-    from builders.entities_pages import name_addresses
-    peers = [('viper.html', 'Vyper'), ('haze.html', 'Haze'), ('krill.html', 'Mo & Krill')]
-    taken = {'viper.html', 'haze.html', 'krill.html', 'ivy.html'}
-    assert name_addresses(peers, taken) == {'vyper.html': ('viper.html', 'Vyper'), 'mo-krill.html': ('krill.html', 'Mo & Krill')}
-    assert name_addresses([('tengu.html', 'Ivy')], taken) == {}                 # a real page is never overwritten
+    from builders.common import hero_addresses, slug
+    from builders.entities_pages import old_addresses
+
+    def hero(eid, name, state='Release', alive=True):
+        return {'id': eid, 'file': 'heroes.vdata', 'name': name, 'state': f'EHeroDevState_{state}', 'alive': alive}
+    got = hero_addresses([hero('hero_viper', 'Vyper'), hero('hero_krill', 'Mo & Krill'), hero('hero_ivy', 'Old Ivy', 'Dev'),
+                          hero('hero_tengu', 'Ivy'), hero('hero_boho', 'Boho', 'Dev')])
+    assert got == {'hero_viper': 'vyper', 'hero_krill': 'mo-krill', 'hero_tengu': 'ivy', 'hero_ivy': 'ivy-files', 'hero_boho': 'boho'}
+    pages = {hid: (f'{a}.html', a) for hid, a in got.items()}
+    assert old_addresses(pages) == {'viper.html': ('vyper.html', 'vyper'), 'krill.html': ('mo-krill.html', 'mo-krill'),
+                                    'tengu.html': ('ivy.html', 'ivy')}
     with pytest.raises(ValueError):
-        name_addresses([('a.html', 'Vyper'), ('b.html', 'Vyper')], set())
+        hero_addresses([hero('hero_a', 'Vyper'), hero('hero_b', 'Vyper')])
+    assert slug('heroes.vdata', 'hero_fencer') == 'heroes/apollo.html' and slug('heroes.vdata', 'hero_haze') == 'heroes/haze.html'
 
 
 def test_the_logo_is_a_file_of_its_own_on_every_depth():

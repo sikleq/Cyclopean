@@ -138,6 +138,11 @@
     });
   }
 
+  // "+3.5%", "+17%": a tenth says something under 10% only (builders/render.py pct_words)
+  function pctText(q) {
+    var a = Math.abs(q), sign = q > 0 ? '+' : q < 0 ? '-' : '';
+    return sign + (a < 9.95 ? a.toFixed(1) : Math.floor(a + 0.5)) + '%';
+  }
   function fmtNum(v, digits) {
     if (v === null || v === undefined || v === '') return '—';
     if (typeof v !== 'number') return String(v);

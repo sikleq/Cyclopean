@@ -456,6 +456,11 @@ Announced features (hidden-story review 2026-10-05):
   (`match_rules.EVENT_ALIASES`: "Tough Crates", "Bell Tower") or that the notes call otherwise
   (`EVENT_NAME_ALIASES`: "Shrooms" = Slum Shroom). The line links the event and is no longer
   unmatched / untracked. Only the event: the new entity's numbers stay hidden.
+- What a line over many entities may claim (audit 2026-12-24): a line "for the following heroes: X, Y" those heroes only
+  (`match_rules.listed_heroes`); an investment line its own tree (`_investment`) and no gun damage; a bounty line never the souls a
+  level needs (`m_mapLevelInfo`: it hid 2026-06-30's cheaper levels); a line with no subject and only a percent no field of another
+  stat (`names_other_stat`); "up to N% more" is a ceiling, no percent a field moved by. A post that holds its whole text twice is
+  read once (`news._once`).
 - Lines that announce a whole feature without numbers cover the changes
   `data/overrides/blanket_lines.json` scopes to them, by field and kind of operation, never a
   whole file (`match.blanket_lines`, each entry with its "why"; console variables only when a scope says
@@ -554,7 +559,7 @@ Name and description changes (`pipeline/entity_texts.py`, `builders/text_rows.py
   a window keeps first old → last new per entity and part, only when both sides have words and they read differently
   (markup or a token respelt is no change; a text that comes or goes with its entity is the entity's event).
 - `entities_pages._history` files them under `text:<key>`; `history_table` adds them to the entity's group in that band:
-  a rename is a row "Name  A → B", a description a fold "Description changed" (T1-T3: "T2 description changed") opening
+  a rename is a row "Name  A → B", its descriptions ONE closed fold "Description changed: base, T2" opening
   on the old and the new text, words that went struck through (`del`), words that came lit (`ins`).
 - Never counted (no tag, no eye, no counter, no strip tile); a tag or the eye filter hides them; a group of texts only is
   "Before release" when every other group of its band is. A hero renamed in development carries "was Slork" in its head

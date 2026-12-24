@@ -3,7 +3,8 @@
   /* rhythm */
   --px: 2px;                  /* pixel unit for frames */
   --nav-h: 64px;              /* 0 on a phone: the bar scrolls away there (12-utilities.css) */
-  --tag-w: 80px;              /* every tag badge one width (CHANGED, the longest, fits), so a row's text starts on one line */
+  --tag-w: 18px;              /* a tag's square */
+  --hist-row: 28px;           /* a row of a history */
   --gutter: 20px;
   --ctl-h: 28px;              /* every control of a bar: a button, a switch, a search box, a list (owner 2026-12-23) */
   --side-now: 236px;          /* the columns beside a hero's history: the numbers now, the filter */

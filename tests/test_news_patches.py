@@ -208,3 +208,13 @@ def test_a_patch_page_shows_the_edits_of_its_post():
     assert '>- ' not in html
     assert '<h2>Seen 2026-12-11</h2>' in html and '<del>' in html and '<ins>' in html
     assert 'DEL' in html and 'NEW' in html and 'Came &lt;b&gt;' in html
+
+
+def test_a_post_that_holds_its_text_twice_is_read_once():
+    """2026-03-10: 79 lines read as 158, every counter of the patch doubled."""
+    from pipeline.news import Notes, Section, _once
+    twice = Notes('T', '2026-03-10', 'u', 'forum', [Section('General', ['a', 'b', 'c'] * 2), Section('Items', ['x', 'x'])])
+    got = _once(twice)
+    assert got.sections[0].lines == ['a', 'b', 'c'] and got.sections[1].lines == ['x', 'x']      # one line twice is Valve's
+    plain = Notes('T', '2026-03-11', 'u', 'forum', [Section('General', ['a', 'b', 'a', 'c'])])
+    assert _once(plain).sections[0].lines == ['a', 'b', 'a', 'c']

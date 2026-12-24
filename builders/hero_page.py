@@ -12,6 +12,7 @@ from .now_values import Row, flow as now_flow, group as now_group
 from .render import tag_badge
 from .tables_pages import _fmt, hist_attrs
 from .value_notes import note_parts
+from .value_steps import Steps, tier_html
 
 SLOT_ORDER = ('Weapon_Primary', 'Weapon_Secondary', 'Signature_1', 'Signature_2', 'Signature_3', 'Signature_4')
 SLOT_LABEL = {'Weapon_Primary': 'Weapon', 'Weapon_Secondary': 'Alt weapon', 'Signature_1': 'Ability 1',
@@ -49,7 +50,7 @@ def _hist_attrs(row: dict, col: dict, name: str) -> tuple[str, str]:
     (tables_pages.hist_attrs), so steps the column's rounding cannot show drop here too (they had drifted:
     8 such steps sat on hero heads, python audit 2026-10-04); directed like the table's (tables_pages.directed)."""
     cls = ['spirit'] if col['key'] in row.get('spirit_scaled', []) else []
-    hcls, hattrs = hist_attrs(row['history'].get(col['key']), col['digits'], f'{name} · {col["label"]}',
+    hcls, hattrs = hist_attrs(row['history'].get(col['key']), col['digits'], f'{name}, {col["label"]}',
                               _recent_cutoff(), (row.get('odir') or {}).get(col['key']))
     return ' '.join(cls + hcls), f' data-pol="{col["pol"]}" data-digits="{col["digits"]}"' + hattrs
 
@@ -183,6 +184,27 @@ def prop_icon(css: str | None, rel: str) -> str:
     return f'<img class="pi" src="{esc(src)}" alt="" loading="lazy">' if src else '<span class="pi"></span>'
 
 
+# a value whose field names no icon (m_strCSSClass) takes the game's own icon of the same kind of stat: 519 of the cards' rows
+# stood without one beside rows with one (owner 2026-12-24). By the label's last words; a kind the game draws nowhere has none
+_KIND_ICON = ((r'cooldown|delay|recharge', 'cooldown'), (r'duration|time|lifetime|window|interval', 'duration'),
+              (r'slow', 'slow'), (r'radius', 'radius'), (r'range|distance|height|length|width', 'distance'),
+              (r'move speed|movement speed|flight speed|dash speed', 'move_speed'), (r'fire rate', 'fire_rate'),
+              (r'bullet resist.*', 'bullet_armor_up'), (r'spirit resist.*', 'tech_armor_up'), (r'spirit power.*', 'tech_power'),
+              (r'(?:max )?ammo', 'clipsize'), (r'barrier', 'combat_barrier'), (r'heal(?:ing)?|heal amount|health regen|lifesteal', 'healing'),
+              (r'(?:max |bonus )?health', 'health'), (r'stamina.*', 'stamina_recovery'), (r'weapon damage|bullet damage', 'bullet_damage'),
+              (r'melee damage', 'melee_damage'), (r'damage|damage per second|dps', 'damage'))
+
+
+def kind_icon(r: dict) -> str | None:
+    """The icon class of a card's row: the field's own, else its kind's (`_KIND_ICON`); a number Spirit raises is spirit
+    damage."""
+    if r.get('css'):
+        return r['css']
+    label = re.sub(r'\s*\(.*\)$|\s*%$', '', r['label'].lower())
+    got = next((ic for words, ic in _KIND_ICON if re.search(rf'(?:^|\s)(?:{words})$', label)), None)
+    return 'tech_damage' if got == 'damage' and r.get('scale') and not r.get('scale_by') else got
+
+
 def scale_html(r: dict) -> str:
     """"+0.5×Spirit", "−0.186×Spirit" (not "+-"), "+4×Boon" for what the coefficient really multiplies; '' without."""
     if not r.get('scale'):
@@ -191,36 +213,51 @@ def scale_html(r: dict) -> str:
             f'×{esc(r.get("scale_by") or "Spirit")}</span>')
 
 
-def prop_values(rows: list[dict], rel: str) -> list[Row]:
+def prop_values(rows: list[dict], rel: str, steps: Steps | None = None, name: str = '') -> list[Row]:
     """An item section's properties as rows of the "today" component (now_values): the tooltip's icon, the label,
     the value with its scaling under it, the game's colour for spirit / bullet damage and healing (`p-<css>`)."""
-    return [Row(esc(r['label']), f'{esc(r["value"])}{scale_html(r)}', prop_src(r.get('css'), rel),
-                cls=f'p-{esc(r.get("css") or "")}') for r in rows]
+    out = []
+    for r in rows:
+        at = steps.prop(r['prop'], f'{name}, {r["label"]}') if steps and r.get('prop') else ''
+        out.append(Row(esc(r['label']), f'{esc(r["value"])}{scale_html(r)}', prop_src(kind_icon(r), rel),
+                       cls=f'p-{esc(r.get("css") or "")}', vcls='has-hist' if at else '', attrs=at))
+    return out
 
 
-def prop_rows(rows: list[dict], rel: str) -> str:
+def prop_rows(rows: list[dict], rel: str, steps: Steps | None = None, name: str = '') -> str:
+    """`steps`: the entity's value_steps.Steps — a value that ever moved opens its history under the pointer."""
     out = []
     for r in rows:
         css = r.get('css') or ''
-        out.append(f'<tr class="p-{esc(css)}"><td>{prop_icon(css, rel)}{esc(r["label"])}</td>'
-                   f'<td class="v">{esc(r["value"])}{scale_html(r)}</td></tr>')
+        at = steps.prop(r['prop'], f'{name}, {r["label"]}') if steps and r.get('prop') else ''
+        value = f'<b class="has-hist"{at}>{esc(r["value"])}</b>' if at else esc(r['value'])
+        out.append(f'<tr class="p-{esc(css)}"><td>{prop_icon(kind_icon(r), rel)}{esc(r["label"])}</td>'
+                   f'<td class="v">{value}{scale_html(r)}</td></tr>')
     return ''.join(out)
 
 
-def ability_card(c: dict, rel: str, slot_label: str = '') -> str:
+def _hist(attrs: str) -> str:
+    return f' class="has-hist"{attrs}' if attrs else ''
+
+
+def ability_card(c: dict, rel: str, slot_label: str = '', moves: list | None = None) -> str:
+    """`moves`: the ability's rows of the History tab, [(patch row, changes)]: each number that ever moved shows its steps."""
+    name = display_name(c)
+    steps = Steps(moves)
     ic = entity_icon('abilities.vdata', c['id'], c['kind'], rel, c.get('name'), c.get('owner'))
     hdr = ''.join(f'<span class="chip p-{esc(h.get("css") or "")}">{prop_icon(h.get("css"), rel)}'
-                  f'{esc(h["label"])} <b>{esc(h["value"])}</b></span>' for h in c.get('header', []))
-    rows = prop_rows(c.get('important', []) + c.get('basic', []), rel)
+                  f'{esc(h["label"])} <b{_hist(steps.prop(h["prop"], f"{name}, {h['label']}") if h.get("prop") else "")}>'
+                  f'{esc(h["value"])}</b></span>' for h in c.get('header', []))
+    rows = prop_rows(c.get('important', []) + c.get('basic', []), rel, steps, name)
     table = f'<table class="kvt">{rows}</table>' if rows else ''
     desc = f'<div class="ac-desc">{esc(c["desc"])}</div>' if c.get('desc') else ''
     # a tier with neither text nor bonuses is not drawn: 97 bare "T1 / T2 / T3" lines sat on the cards of
     # heroes still in development (python audit 2026-10-04)
     tiers = ''.join(
         f'<div class="tier"><span class="tn">T{t["tier"]}</span><span class="tt">'
-        f'{esc(t["text"] or ", ".join(b["label"] + " " + b["value"] for b in t["bonuses"]))}</span></div>'
+        + tier_html(t['text'] or ', '.join(b['label'] + ' ' + b['value'] for b in t['bonuses']), t['tier'], t['bonuses'],
+                    steps, name) + '</span></div>'
         for t in c.get('tiers', []) if t.get('text') or t.get('bonuses'))
-    name = display_name(c)
     from .cards import ability_plate
     from .trail import trail_html
     last_html = last_change(c['id'])
@@ -287,7 +324,7 @@ def _owned_keys(hid: str, mine: list[dict], ents_by_id: dict, rel: str, skip: se
     for e in sorted(owned, key=rank):
         par = ents_by_id.get(parents.get(e['id'], ''))
         if par:
-            nm = f'{display_name(par)} · {e["id"][len(par["id"]) + 1:].replace("_", " ")}'
+            nm = f'{display_name(par)}, {e["id"][len(par["id"]) + 1:].replace("_", " ")}'
             ic = entity_icon('abilities.vdata', par['id'], par.get('kind', ''), rel, display_name(par), hid)
         else:
             nm = display_name(e)                 # its owner is this hero
@@ -475,7 +512,7 @@ def _now_cell(tag: str, row: dict, col: dict | None, name: str, digits: int, plu
     if v is None or (plus and not v):
         return ''
     cls, attrs = _hist_attrs(row, col, name)
-    grown, hcls, attrs = _growth(None if plus else (row.get('grow') or {}).get(col['key']), f'{name} · {col["label"]}',
+    grown, hcls, attrs = _growth(None if plus else (row.get('grow') or {}).get(col['key']), f'{name}, {col["label"]}',
                                  _recent_cutoff(), cls.split(), attrs)
     unit = '' if plus else _unit_html(_split_unit(col['label'])[1])
     text = f'{"+" if plus and v > 0 else ""}{_fmt(v, digits)}{unit}{grown}'
@@ -504,7 +541,7 @@ def _alt_section(row: dict, name: str) -> str:
     sub = {'values': alt.get('values') or {}, 'history': alt.get('history') or {}}
     cols = _alt_columns()
     lines = [f'<div class="nw one"><span>{esc(label)}</span>{cell}</div>' for key, label in ALT_NOW
-             if not at_default(sub, key) and (cell := _now_cell('b', sub, cols.get(key), f'{name} · Alt fire', min((cols.get(key) or {}).get('digits', 2), WEAPON_DIGITS)))]
+             if not at_default(sub, key) and (cell := _now_cell('b', sub, cols.get(key), f'{name}, Alt fire', min((cols.get(key) or {}).get('digits', 2), WEAPON_DIGITS)))]
     return f'<section><h3>Alt fire</h3>{"".join(lines)}</section>' if lines else ''
 
 
@@ -583,7 +620,7 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
         weapon_card, alt_card, gun = None, None, None
         table_row = {**table_row, 'weapon': None, 'weapon_name': None} if table_row else None
     alts = alt_guns(hid, gun, ents_by_id) if gun else []
-    abil_cards = [ability_card(c, rel, SLOT_LABEL.get(c.get('slot', ''), c.get('slot', '')))
+    abil_cards = [ability_card(c, rel, SLOT_LABEL.get(c.get('slot', ''), c.get('slot', '')), by_ent.get(f'abilities.vdata:{c["id"]}'))
                   for c in mine if str(c.get('slot', '')).startswith('Signature_') and has_content(c)]
     abil = ('<h2 class="vh">Abilities</h2><div class="ability-grid">' + ''.join(abil_cards) + '</div>') if abil_cards else ''
     # a hero in development: its gun's name, or that it has none yet, over its abilities; a playable one's is in "Now"

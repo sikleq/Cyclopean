@@ -207,7 +207,7 @@ PROP_FAMILIES: tuple[tuple[re.Pattern, re.Pattern, bool], ...] = (
     (re.compile(r'\bdurations?\b'), re.compile(r'Duration', re.I), True),
     (re.compile(r'investment'), re.compile(r'm_MapModCostBonuses'), False),
     (re.compile(r'\b(boon|level)s? at\b|\bextra (boon|level)\b|\blevels? (at|to)\b'), re.compile(r'm_mapLevelInfo'), False),
-    (re.compile(r'\bbount(y|ies)\b'), re.compile(r'Gold|Bounty|Reward|Souls', re.I), True),
+    (re.compile(r'\bbount(y|ies)\b'), re.compile(r'^(?!m_mapLevelInfo).*(?:Gold|Bounty|Reward|Souls)', re.I), True),
     (re.compile(r'respawn'), re.compile(r'spawn_time|Respawn', re.I), False),
 )
 # families whose words turn up in lines about something else: they cover a line with a number only
@@ -230,6 +230,11 @@ _GLOBAL = re.compile(r'\b(all|every|global(ly)?|across the board)\b', re.I)
 _ROUNDING = re.compile(r'nearest (multiple of )?(\d+(?:\.\d+)?)', re.I)
 
 
+def hero_of(c, cat: dict) -> str | None:
+    """The hero a change belongs to: itself, or the owner of the ability / gun."""
+    return c.eid if c.file == 'heroes.vdata' else (cat.get(f'{c.file}:{c.eid}') or {}).get('owner')
+
+
 def ratio_ok(old, new, pct: float, sign: int, num, unit: float = 1.0) -> bool:
     o, n = num(old), num(new)
     if o in (None, 0) or n is None:
@@ -241,14 +246,42 @@ def ratio_ok(old, new, pct: float, sign: int, num, unit: float = 1.0) -> bool:
     return any(abs(r - t) <= tol for t in targets)
 
 
+# "Reduced bullet damage growth by 10% for the following heroes: Bebop, Pocket, Vyper": these heroes and no other
+_THESE_HEROES = re.compile(r'\bfor (?:the following heroes|these heroes)\s*:\s*(.+)$', re.I)
+
+
+def listed_heroes(text: str, cat: dict) -> set[str] | None:
+    """The ids of the heroes a line lists, None when it lists none. Audit 2026-12-24: of 2026-04-30's three lists each was
+    on all six heroes, Apollo's raise under "Reduced … Bebop, Pocket, Vyper"."""
+    m = _THESE_HEROES.search(text)
+    if not m:
+        return None
+    said = {w.strip(' .').lower() for w in m.group(1).split(',')}
+    return {e['id'] for e in cat.values() if e.get('kind') == 'hero' and str(e.get('name') or '').lower() in said} or None
+
+
+# a shop investment line names its tree: "Vitality Investment bonus …" is no Weapon or Spirit step
+_TREES = ((re.compile(r'\bvitality\b'), 'EItemSlotType_Armor'), (re.compile(r'\bspirit\b'), 'EItemSlotType_Tech'),
+          (re.compile(r'\bweapon\b'), 'EItemSlotType_WeaponMod'))
+
+
+def _investment(low: str, path: str) -> bool:
+    slots = [slot for rx, slot in _TREES if rx.search(low)]
+    return not slots or any(f'.{slot}{{' in path for slot in slots)
+
+
 def global_line(text: str, changes: list, cat: dict, num) -> list | None:
     """Changes covered by a global line, or None when the line is not global."""
     low = text.lower()
+    heroes = listed_heroes(text, cat)
     for line_re, path_re, needs_global in PROP_FAMILIES:
         if not line_re.search(low):
             continue
         if needs_global and not _GLOBAL.search(low):
             return None
+        invest = 'investment' in low
+        if invest and line_re.pattern != 'investment':
+            continue          # "Weapon Investment Bonuses: Now grants an additional +20% Weapon Damage" is no gun's damage
         if line_re in NUMBER_FAMILIES and not _DIGIT.search(low):
             # respawn / gun damage words are everywhere: such a line needs a number ("Lowered volumes for
             # UI death notification sounds and respawn music" claimed every respawn field, P12 2026-10-02)
@@ -265,6 +298,10 @@ def global_line(text: str, changes: list, cat: dict, num) -> list | None:
             if c.cat != 'balance' or not path_re.search(c.path):
                 continue
             if path_re.pattern == 'Slow' and GROUND_DASH.search(c.path):
+                continue
+            if invest and not _investment(low, c.path):
+                continue
+            if heroes is not None and hero_of(c, cat) not in heroes:
                 continue
             if scope is not None and not scope(cat.get(f'{c.file}:{c.eid}', {}), c):
                 continue
@@ -353,13 +390,14 @@ def global_delta_line(text: str, changes: list, cat: dict, num) -> list | None:
     # every family the words fit counts ("Move speed and sprint speed reduced by 0.1" is two
     # stats); a family joins only with DELTA_MIN entities of its own, so one coincidence never does
     out: list = []
+    heroes = listed_heroes(text, cat)
     for line_re, path_re, keep in DELTA_FAMILIES:
         if not line_re.search(head):
             continue
         hit = [c for c in changes
                if c.cat == 'balance' and path_re.search(c.path) and keep(cat.get(f'{c.file}:{c.eid}', {}))
-               and any(moved(o, n) for o, n in c.steps())]
-        if len(hit) >= DELTA_MIN:
+               and any(moved(o, n) for o, n in c.steps()) and (heroes is None or hero_of(c, cat) in heroes)]
+        if len(hit) >= (DELTA_MIN if heroes is None else 1):
             out += [c for c in hit if c not in out]
     return out or None
 

@@ -323,8 +323,12 @@ def _line_numbers(ln: _Line) -> dict | None:
         need = 1 if need_word else 0
 
         def rank(cands, hits_):
+            # a line about nobody we know that only says a percent is of the stat it names: "Haunts Bullet Resist increased by
+            # 5%" took 54 heroes' "Bullet damage per boon" by the word "bullet" (audit 2026-12-24)
+            other = not subject and not pairs and by_pct is not None
             out = sorted(((score(c, rest, pairs, by_pct, lw, tier, hits_, granted), c) for c in cands
-                          if not need_word or label_words(c) & lw), key=lambda x: -x[0])
+                          if (not need_word or label_words(c) & lw) and not (other and names_other_stat(c, lw))),
+                         key=lambda x: -x[0])
             return out, (out[0][0] if out else 0)
 
         def enough(b) -> bool:
@@ -437,8 +441,10 @@ def _line_numbers(ln: _Line) -> dict | None:
         # the pairs a disagreement is judged on: outside parentheses, and a real change — "changed from
         # 0.2s cast delay to 0.2s post cast time" moves a value to another property, 0.2 = 0.2
         said = [(a, b) for a, b in parse_pairs(_PARENS.sub(' ', rest)) if a != b] if not granted else []
+        # a gun's "Base damage" is its Bullet Damage here too: "Holliday: Base damage reduced from 22 to 18", files 19.8
+        tokens = _tokens(rest) | ({'bullet'} if _BASE_DAMAGE.search(rest) else set())
         top = [c for s, c in scored
-               if num(c.old) is not None and mismatch_field(c, lw, own, _tokens(rest))
+               if num(c.old) is not None and mismatch_field(c, lw, own, tokens)
                and (not ability_hits or ent_key(c) in ability_hits)
                and half_match(c, said)]
         # not for a name found inside the line: by now its pool may be the whole patch

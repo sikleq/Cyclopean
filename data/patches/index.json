@@ -921,8 +921,8 @@
   "builds": 10,
   "counts": {
    "documented": 115,
-   "described": 32,
-   "hidden": 39,
+   "described": 33,
+   "hidden": 38,
    "unannounced": 0,
    "unreleased": 46
   },
@@ -1324,19 +1324,19 @@
   "date": "2025-05-08",
   "builds": 13,
   "counts": {
-   "documented": 95,
-   "described": 288,
-   "hidden": 1026,
+   "documented": 81,
+   "described": 302,
+   "hidden": 1025,
    "unannounced": 0,
-   "unreleased": 148
+   "unreleased": 158
   },
   "line_counts": {
-   "described": 33,
+   "described": 34,
    "unmatched": 64,
    "untracked": 236,
    "fix": 76,
    "heading": 59,
-   "documented": 62,
+   "documented": 61,
    "mismatch": 1,
    "code": 1
   },
@@ -1723,14 +1723,14 @@
    "unreleased": 0
   },
   "line_counts": {
-   "unmatched": 34,
+   "unmatched": 33,
    "documented": 170,
    "untracked": 1,
    "described": 27,
    "rounded": 7,
    "fix": 4,
    "heading": 1,
-   "mismatch": 2,
+   "mismatch": 3,
    "code": 1
   },
   "has_notes": true
@@ -2106,9 +2106,9 @@
    "unreleased": 0
   },
   "line_counts": {
-   "documented": 32,
-   "described": 8,
-   "fix": 2
+   "documented": 16,
+   "described": 4,
+   "fix": 1
   },
   "has_notes": true
  },
@@ -2125,11 +2125,11 @@
    "unreleased": 0
   },
   "line_counts": {
-   "documented": 108,
-   "unmatched": 12,
-   "described": 28,
-   "fix": 8,
-   "code": 2
+   "documented": 54,
+   "unmatched": 6,
+   "described": 14,
+   "fix": 4,
+   "code": 1
   },
   "has_notes": true
  },
@@ -2388,12 +2388,12 @@
    "described": 188,
    "hidden": 64,
    "unannounced": 0,
-   "unreleased": 0
+   "unreleased": 38
   },
   "line_counts": {
-   "unmatched": 22,
+   "unmatched": 21,
    "documented": 91,
-   "described": 27,
+   "described": 28,
    "untracked": 2,
    "fix": 1,
    "rounded": 1
@@ -2720,9 +2720,9 @@
   "line_counts": {
    "unmatched": 21,
    "heading": 4,
-   "described": 52,
+   "described": 54,
    "documented": 156,
-   "fix": 10,
+   "fix": 8,
    "rounded": 14,
    "untracked": 3,
    "code": 9
@@ -2775,15 +2775,15 @@
   "date": "2026-11-26",
   "builds": 1,
   "counts": {
-   "documented": 150,
-   "described": 172,
-   "hidden": 102,
+   "documented": 96,
+   "described": 234,
+   "hidden": 94,
    "unannounced": 0,
    "unreleased": 3
   },
   "line_counts": {
-   "described": 78,
-   "documented": 81,
+   "described": 79,
+   "documented": 80,
    "rounded": 1,
    "fix": 34,
    "unmatched": 14,

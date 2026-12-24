@@ -235,7 +235,7 @@ gameplay rows). `band_evidence(rows, anchor)` gives the band's chip its words an
 
 `common.mark(status, tip, href)`: with `href` the mark is `<a class="mark hidden">` in the tab order (until 2026-10-17
 a row's eye was `tabindex="-1"` and the keyboard reached no row's proof), its words written once as its `aria-label`
-(an empty `data-tooltip`; scripts.js `tooltip` reads the label). The band's "N hidden changes" chip is ONE link
+(an empty `data-tooltip`; scripts.js `tooltip` reads the label). The band's hidden changes chip (the eye and the number) is ONE link
 (`history_view._eye_chip`: `<a class="chip eye-chip">`, the words as its `data-tooltip`, "N hidden changes —
 words" as its name, renamed when a filter recounts it: scripts.js hist-filter `named`); without a build to open it is
 a span with the plain eye. In a band the notes never mentioned (`.all-hidden`) every row keeps a dimmed eye (opacity
@@ -277,8 +277,8 @@ scripts.js `build-src`: `#r-…` in the address (load or hashchange) opens that 
 and scrolls it under the site bar and the sticky search (`details.src { scroll-margin-top }`); `:target` lights it
 (`--eye-14`). A REWORK row's "more ▾" inside such a summary opens the list, not the source (rework-lines).
 
-Described rows keep Valve's line as the quiet "Patch notes" note under the group (`valve_notes`); documented rows
-need none. The patch archive's All changes rows keep the plain eye (2,598 hidden rows on City Never Sleeps' page).
+A described row's "?" says Valve's line on hover ("Patch notes: …", `evidence._valves_words`; the quoted lines under the rows went,
+owner 2026-12-24); documented rows need none. The patch archive's All changes rows keep the plain eye (2,598 hidden rows on City Never Sleeps' page).
 
 Description changes print what the game printed. `pipeline/entity_texts.with_values` gives every name /
 description / tier text change that holds "{s:Prop}" tokens a `vals` = `{'old': {token: value}, 'new': {…}}`: the
@@ -365,8 +365,8 @@ hist-tip: two negative values compare by size (−0.5 → −1 is +100%), "added
 `builders/weights.py`: (net, volume) of a set of rows (BUFF / NERF by min(|%|, 60)/20, NEW +1, DEL −1, the rest
 volume). `net_of(rows)` is THE net mark of what one patch did to one entity: 'buff' / 'nerf' / 'mix' by the weighed
 sum (`net_class`), '' when no row takes a side (only reworks, mechanics, plain changes). Every place that says it
-reads it: a history band's banner (`history_view._banner`: one quiet `.net-chip` after the counters — "net buff",
-"net nerf", "mixed" in the tag colours, `weights.net_chip`; hidden while a filter recounts the band,
+reads it: a history band's banner (`history_view._banner`: one quiet `.net-chip` after the counters — "Net buff",
+"Net nerf", "Mixed" in the tag colours, `weights.net_chip`; hidden while a filter recounts the band,
 `.hblocks.filtering`), the hover card of a strip tile (`strip_data` tile [6]), of a home feed icon (`_feed` card [4];
 the icon's underline `.lu.net-*` too, which counted a majority before) and of a change-matrix tile (`_collect` →
 `nets`, the cell's data [5]; the tile's "Buff vs nerf" class). The words come with each blob (`nets`:

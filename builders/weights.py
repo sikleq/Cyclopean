@@ -47,7 +47,7 @@ def net_class(net: float, volume: float) -> str:
     return 'net-buff' if net > 0 else 'net-nerf'
 
 
-NET_WORDS = {'buff': 'net buff', 'nerf': 'net nerf', 'mix': 'mixed'}
+NET_WORDS = {'buff': 'Net buff', 'nerf': 'Net nerf', 'mix': 'Mixed'}
 
 
 def weighed_rows(rows, in_dev: bool = False) -> list[dict]:
