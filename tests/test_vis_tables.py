@@ -477,7 +477,7 @@ def test_a_header_card_by_mouse_and_keyboard_beside_the_sort(browser, tmp_path):
         pg.locator(th).scroll_into_view_if_needed()
         pg.hover(th)
         lines = [x for x in pg.evaluate(_TIP).split('\n') if x]
-        assert lines[:2] == ['HP Regen (/s)', 'EBaseHealthRegen'] and 'one point of Spirit Power' in lines[2]
+        assert lines == ['HP Regen (/s)', 'Health restored every second.', 'EBaseHealthRegen']
         assert pg.get_attribute(th, 'aria-describedby') == 'tip'
         pg.click(th)
         assert pg.get_attribute(th, 'aria-sort') == 'descending' and pg.evaluate(_TIP)       # sorted, the card still up

@@ -12,7 +12,6 @@ from typing import NamedTuple
 
 DETAILS = 'Details'            # a column this table does not know yet
 UNUSED = 'Not in use'          # a column no hero has a value in today: its history stays readable
-GROWS = 'The small purple number is what one point of Spirit Power adds: .122 is 0.122.'     # spirit_scaling F35: value × flScale, added
 
 
 class Head(NamedTuple):
@@ -25,8 +24,9 @@ class Head(NamedTuple):
 
 
 H = Head
-_RATE = 'n ÷ (n × m_flIntraBurstCycleTime + m_flCycleTime), n = m_iBurstShotCount'
-_SPIN = '; a gun that spins up: m_flMaxSpinCycleTime for m_flCycleTime'
+# a field of several lines: the formula, then a line per case, its words before a colon (scripts.js tooltip)
+_RATE = 'n ÷ (n × m_flIntraBurstCycleTime + m_flCycleTime)\nn = m_iBurstShotCount'
+_SPIN = '\nGun that spins up: m_flCycleTime = m_flMaxSpinCycleTime'
 _LEVELS = 'boons (levels with m_bUseStandardUpgrade)'
 
 MAIN = (
@@ -46,13 +46,13 @@ MAIN = (
         H('fire_rate', 'Fire rate', 'Bonus to shots per second, in percent. No hero starts with one.'),
         H('clip', 'Ammo', 'Shots before a reload.'),                                    # the game's StatDesc_AmmoDesc
         H('reload', 'Reload', 'Time to reload. A gun loaded one bullet at a time: time to the first bullet.',  # F44
-          'm_reloadDuration; with m_bReloadSingleBullets: m_flReloadSingleBulletsInitialDelay + m_reloadDuration'),
+          'm_reloadDuration\nLoaded one by one (m_bReloadSingleBullets): m_flReloadSingleBulletsInitialDelay + m_reloadDuration'),
         H('reload_full', 'Full reload', 'Time to fill an empty clip.',
-          'm_reloadDuration; with m_bReloadSingleBullets: m_flReloadSingleBulletsInitialDelay + '
+          'm_reloadDuration\nLoaded one by one (m_bReloadSingleBullets): m_flReloadSingleBulletsInitialDelay + '
           'm_reloadDuration × m_iClipSize'),
         # crit_headshot F8, F28
         H('headshot', 'Headshot', 'What a headshot multiplies the damage by. A dash: the gun has no headshots.',
-          '1 + (m_flCritBonusStart − 1) × ECritDamageBonusScale; none when m_bCanCrit is false'),
+          '1 + (m_flCritBonusStart − 1) × ECritDamageBonusScale\nNo headshots: m_bCanCrit = false'),
         H('bullet_speed', 'Speed', 'How many metres a bullet flies in a second.', 'm_flBulletSpeed ÷ 39.37'),
         H('falloff_start', 'Falloff', 'Up to this distance a bullet deals its full damage.'),                 # F3
         H('falloff_end', 'Falloff end', 'From this distance on a bullet deals its least damage.'))),          # F3
@@ -255,11 +255,9 @@ def is_constant(key: str, heroes: list[dict]) -> bool:
     return len(said) <= 1 and (None not in ever or said <= {0})
 
 
-def described(col: dict, paths: dict[str, str], grows: bool = False) -> dict:
-    """The column with its short header, full name, field and sentence (render_table draws the header's card of them).
-    `grows`: some hero raises it with Spirit Power, so a purple number stands in its cells."""
+def described(col: dict, paths: dict[str, str]) -> dict:
+    """The column with its short header, full name, field and sentence (render_table draws the header's card of them)."""
     head = HEADS.get(col['key'])
-    what = head.what if head else ''
     return {**col, 'short': head.short if head else col.get('short'),
             'label': (head.name if head else '') or col['label'], 'kind': head.kind if head else '',
-            'field': field_of(col['key'], paths), 'what': f'{what} {GROWS}'.strip() if grows else what}
+            'field': field_of(col['key'], paths), 'what': head.what if head else ''}

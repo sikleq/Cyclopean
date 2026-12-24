@@ -94,14 +94,55 @@
             sec.classList.toggle('hidden-el', q !== '' && !any);
           });
         });
-        // a group of cards (Heroes: a role) with nothing found goes; while searching it shows only its cards
+        // a group of cards (Heroes: a role) with nothing found goes
         document.querySelectorAll('[data-search-group]').forEach(function (g) {
           var any = [].some.call(g.querySelectorAll(sel), function (el) { return !el.classList.contains('hidden-el'); });
           g.classList.toggle('hidden-el', q !== '' && !any);
-          g.classList.toggle('searching', q !== '');
         });
         input.dispatchEvent(new CustomEvent('searched'));
       }
+    });
+  });
+
+  /* ---------- type anywhere to search (Heroes): the letters stand big and see-through over the page; Enter opens the first
+     hit, Esc lets go. Letters typed in the Russian layout are read as the keys they stand on ---------- */
+  safe('type-find', function () {
+    var input = document.querySelector('.type-find input');
+    if (!input) return;
+    var sel = input.getAttribute('data-search-target');
+    var RU = 'йцукенгшщзхъфывапролджэячсмитьбю', EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.";
+    function hits() { return [].filter.call(document.querySelectorAll(sel), function (e) { return !e.classList.contains('hidden-el'); }); }
+    function letGo() {
+      input.value = '';
+      input.dispatchEvent(new Event('input'));
+      input.blur();
+    }
+    document.addEventListener('keydown', function (ev) {
+      if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape' && input.value) { letGo(); return; }
+      if (ev.key.length !== 1 || ev.key === ' ' || (ev.target.closest && ev.target.closest('input, select, textarea, dialog'))) return;
+      input.focus({ preventScroll: true });              // before the letter lands: it goes into the field
+    });
+    input.addEventListener('input', function () {
+      var v = input.value.replace(/[а-яё]/gi, function (c) { var i = RU.indexOf(c.toLowerCase()); return i < 0 ? c : EN.charAt(i); });
+      if (v !== input.value) input.value = v;
+      input.nextElementSibling.textContent = v;
+    });
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' || !input.value.trim()) return;
+      ev.preventDefault();
+      setTimeout(function () { var h = hits(); if (h.length) location.href = h[0].href; }, 130);      // after the search's own pause
+    });
+    input.addEventListener('searched', function () {
+      var q = input.value.trim();
+      input.classList.toggle('none', q !== '' && !hits().length);
+      if (q) window.scrollTo(0, 0);
+      // a hit inside a closed fold (heroes in development) opens it, and it closes again after
+      document.querySelectorAll('details.fold-group').forEach(function (d) {
+        var any = q !== '' && [].some.call(d.querySelectorAll(sel), function (e) { return !e.classList.contains('hidden-el'); });
+        if (any && !d.open) { d.open = true; d.setAttribute('data-found', ''); }
+        else if (!any && d.hasAttribute('data-found')) { d.open = false; d.removeAttribute('data-found'); }
+      });
     });
   });
 

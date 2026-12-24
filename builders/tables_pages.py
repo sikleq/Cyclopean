@@ -413,8 +413,7 @@ def hero_columns(t: dict) -> list[dict]:
             for c in laid_out(t['columns'] + adv_columns(heroes) + [
                 {**c, 'key': f'a.{c["key"]}', 'label': f'Alt Fire {c["label"]}'} for c in t.get('alt_columns') or ()
                 if c['key'] in ALT_SHOWN], HERO_LAYOUT)]
-    grown = {k for h in heroes for k, g in (h.get('grow') or {}).items() if g['now'] is not None}
-    return [described(c, paths, c['key'] in grown) for c in sorted(cols, key=_group_rank)]
+    return [described(c, paths) for c in sorted(cols, key=_group_rank)]
 
 
 def heroes_table() -> str:

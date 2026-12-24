@@ -1,5 +1,11 @@
 /* ---------- 13. Heroes index: a column per role (builders/heroes_grid.py) ---------- */
-.hroles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-24) var(--sp-20); }
+/* the search is no field (owner 2026-12-24): what is typed stands in the middle of the screen, big and see-through; the input
+   that takes the keys is never seen */
+.type-find { position: fixed; inset: 0; z-index: var(--z-nav); display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.type-find input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.type-find b { font: var(--fs-ghost)/1 var(--font-px); color: var(--text-bright); opacity: .4; white-space: pre; }
+.type-find input.none + b { color: var(--tag-nerf); }
+.hroles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-24) var(--sp-20); }
 .hrole { display: flex; flex-direction: column; min-width: 0; }
 .hrole > h2 { display: flex; align-items: center; gap: var(--sp-10); margin: 0 0 var(--sp-11); padding-bottom: var(--sp-6); color: var(--brass);
   border-bottom: var(--bw-1) solid var(--brass-dim); }
@@ -22,28 +28,8 @@
   font: var(--fw-semi) var(--fs-2xs)/1 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--bg-page); background: var(--dev);
   box-shadow: var(--drop-sm) var(--shadow); }
 .hgrid-cards.lab .hgcard { opacity: .8; }
-/* a role's least, average and most: at the columns' foot, level across the page, every row one line tall */
-.hrole > .hgrid-cards { margin-bottom: var(--sp-14); }
-.hr-stats { width: 100%; margin-top: auto; border-collapse: collapse; font-size: var(--fs-sm); background: var(--bg-panel); }
-.hr-stats th, .hr-stats td { padding: var(--sp-5) var(--sp-4); white-space: nowrap; text-align: center; border: var(--bw-1) solid var(--grid); font-variant-numeric: tabular-nums; }
-/* one height with a face and without: the five tables' lines stay level */
-.hr-stats td { height: 32px; }
-.hr-stats th { font-weight: var(--fw-semi); color: var(--text-dim); background: var(--bg-panel-2); }
-.hr-stats th:first-child, .hr-stats td:first-child { text-align: left; }
-/* vitality, gun, speed, the year's changes: a stronger line between them */
-.hr-stats tr.g > td { border-top-color: var(--grid-strong); }
-.hr-stats b { font-weight: var(--fw-semi); color: var(--text-bright); }
-.hr-stats img { width: 20px; height: 20px; margin-right: var(--sp-4); object-fit: contain; vertical-align: middle; }
-.hrole.searching .hr-stats { display: none; }
-@media (max-width: 1350px) {
-  .hroles { gap: var(--sp-22) var(--sp-16); }
-}
-/* five columns too narrow for the faces: the numbers alone (a face over its number made every line two) */
-@media (min-width: 1271px) and (max-width: 1560px) { .hr-stats img { display: none; } }
-/* room for a wider fallback font: without our web font the tables stood 17-29px over their columns */
-@media (min-width: 1271px) and (max-width: 1700px) { .hr-stats th, .hr-stats td { padding-left: var(--sp-2); padding-right: var(--sp-2); } }
-/* narrower, a table came out wider than its column: three roles a row */
-@media (max-width: 1270px) { .hroles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1350px) { .hroles { gap: var(--sp-22) var(--sp-16); } }
+@media (max-width: 1000px) { .hroles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* a phone: one role under another, three heroes a row */
 @media (max-width: 700px) {
   .hroles { grid-template-columns: minmax(0, 1fr); }

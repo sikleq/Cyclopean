@@ -50,26 +50,29 @@ table.dyn thead tr.cats th.dm > .ml.none { visibility: hidden; }
 table.dyn thead tr.cats th.dm.yr, table.dyn thead tr.cols th.dd.yr { border-left: var(--bw-2) solid var(--gold); }
 table.stats .col-gone { display: none; }
 /* heat by rank: cells and an item's stat chips (scripts.js heatmap) */
-table.stats td.hm-g1 { background-color: var(--heat-g1); }
-table.stats td.hm-g2 { background-color: var(--heat-g2); }
-table.stats td.hm-g3 { background-color: var(--heat-g3); }
-table.stats td.hm-g4 { background-color: var(--heat-g4); }
-table.stats td.hm-b1 { background-color: var(--heat-b1); }
-table.stats td.hm-b2 { background-color: var(--heat-b2); }
-table.stats td.hm-b3 { background-color: var(--heat-b3); }
-table.stats td.hm-b4 { background-color: var(--heat-b4); }
-/* a chip keeps the one fill every chip has; its rank is a bar along its foot in the same four steps (a maroon fill
+table.stats td.hm-1 { background-color: var(--heat-1); }
+table.stats td.hm-2 { background-color: var(--heat-2); }
+table.stats td.hm-3 { background-color: var(--heat-3); }
+table.stats td.hm-4 { background-color: var(--heat-4); }
+table.stats td.hm-5 { background-color: var(--heat-5); }
+table.stats td.hm-6 { background-color: var(--heat-6); }
+table.stats td.hm-7 { background-color: var(--heat-7); }
+table.stats td.hm-8 { background-color: var(--heat-8); }
+table.stats td.hm-9 { background-color: var(--heat-9); }
+/* on a colour the number is plain bright, not its family's */
+table.stats tbody td.hm-1, table.stats tbody td.hm-2, table.stats tbody td.hm-3, table.stats tbody td.hm-4, table.stats tbody td.hm-5, table.stats tbody td.hm-6, table.stats tbody td.hm-7, table.stats tbody td.hm-8, table.stats tbody td.hm-9 { color: var(--text-bright); }
+/* a chip keeps the one fill every chip has; its rank is a bar along its foot in the same nine steps (a maroon fill
    under a green Vitality number read as the category's colour, not the rank; review 2026-10-17) */
-table.stats .sc.hm-g1 { --heat-c: color-mix(in srgb, var(--tag-buff) 35%, transparent); }
-table.stats .sc.hm-g2 { --heat-c: color-mix(in srgb, var(--tag-buff) 55%, transparent); }
-table.stats .sc.hm-g3 { --heat-c: color-mix(in srgb, var(--tag-buff) 75%, transparent); }
-table.stats .sc.hm-g4 { --heat-c: var(--tag-buff); }
-table.stats .sc.hm-b1 { --heat-c: color-mix(in srgb, var(--tag-nerf) 35%, transparent); }
-table.stats .sc.hm-b2 { --heat-c: color-mix(in srgb, var(--tag-nerf) 55%, transparent); }
-table.stats .sc.hm-b3 { --heat-c: color-mix(in srgb, var(--tag-nerf) 75%, transparent); }
-table.stats .sc.hm-b4 { --heat-c: var(--tag-nerf); }
-table.stats .sc.hm-g1::before, table.stats .sc.hm-g2::before, table.stats .sc.hm-g3::before, table.stats .sc.hm-g4::before,
-table.stats .sc.hm-b1::before, table.stats .sc.hm-b2::before, table.stats .sc.hm-b3::before, table.stats .sc.hm-b4::before {
+table.stats .sc.hm-1 { --heat-c: var(--hue-1); }
+table.stats .sc.hm-2 { --heat-c: var(--hue-2); }
+table.stats .sc.hm-3 { --heat-c: var(--hue-3); }
+table.stats .sc.hm-4 { --heat-c: var(--hue-4); }
+table.stats .sc.hm-5 { --heat-c: var(--hue-5); }
+table.stats .sc.hm-6 { --heat-c: var(--hue-6); }
+table.stats .sc.hm-7 { --heat-c: var(--hue-7); }
+table.stats .sc.hm-8 { --heat-c: var(--hue-8); }
+table.stats .sc.hm-9 { --heat-c: var(--hue-9); }
+table.stats .sc.hm-1::before, table.stats .sc.hm-2::before, table.stats .sc.hm-3::before, table.stats .sc.hm-4::before, table.stats .sc.hm-5::before, table.stats .sc.hm-6::before, table.stats .sc.hm-7::before, table.stats .sc.hm-8::before, table.stats .sc.hm-9::before {
   content: ""; position: absolute; left: 1px; right: 1px; bottom: 1px; height: 2px; background: var(--heat-c); pointer-events: none; }
 table.stats td.sorted-col { background-image: linear-gradient(var(--sorted-col), var(--sorted-col)); }
 /* band rows (a category) and tier dividers stand aside while the table is sorted by a column */

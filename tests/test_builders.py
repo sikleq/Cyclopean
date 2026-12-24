@@ -190,7 +190,7 @@ def test_items_index_is_the_game_shop_matrix(monkeypatch):
 
 
 def _grid_heroes():
-    """Three Mystics (one pre-release), a Healer and a hero without a role, with stats."""
+    """Three Mystics (one pre-release), a Marksman and a hero without a role, with stats."""
     def hero(hid, name, state='EHeroDevState_Release'):
         return {'file': 'heroes.vdata', 'id': hid, 'name': name, 'state': state}
 
@@ -200,7 +200,7 @@ def _grid_heroes():
             hero('hero_atlas', 'Abrams', 'EHeroDevState_PreRelease'), hero('hero_new', 'Newcomer')]
     rows = {'hero_doorman': row('ECitadelHeroType_Mystic', 700, 50.0, 7.0, sort_name='Doorman', color=[237, 149, 60]),
             'hero_viscous': row('Mystic', 800, 60.0, 6.5), 'hero_atlas': row('Mystic', 9000, 1.0, 1.0),
-            'hero_ivy': row('Healer', 650, 40.0, 7.2)}
+            'hero_ivy': row('Marksman', 650, 40.0, 7.2)}
     return live, rows
 
 
@@ -209,19 +209,11 @@ def test_heroes_stand_in_a_column_per_role_in_the_games_order():
     from builders.heroes_grid import heroes_grid_html
     live, rows = _grid_heroes()
     html = heroes_grid_html(live, [], rows, '../')
-    assert re.findall(r'<h2>(\w+)<span class="n">(\d+)</span></h2>', html) == [('Mystic', '3'), ('Healer', '1'), ('Other', '1')]
+    assert re.findall(r'<h2>(\w+)<span class="n">(\d+)</span></h2>', html) == [('Mystic', '3'), ('Marksman', '1'), ('Other', '1')]
     names = re.findall(r'<span class="hg-nm">([^<]+)</span>', html)
     assert names == ['Abrams', 'The Doorman', 'Viscous', 'Ivy', 'Newcomer']      # nobody is dropped without a role
+    assert '<table' not in html                                                   # owner 2026-12-24
     assert 'style="--hero: rgb(237 149 60)"' in html and 'Pre-release' in html
-
-
-def test_a_roles_table_counts_released_heroes_only():
-    from builders.heroes_grid import heroes_grid_html
-    live, rows = _grid_heroes()
-    mystic, healer, other = heroes_grid_html(live, [], rows, '../').split('<section')[1:]
-    assert re.findall(r'<b>([\d.]+)</b>', mystic) == ['700', '750', '800', '50.0', '55.0', '60.0', '6.5', '6.8', '7.0']
-    assert re.findall(r'<th>([^<]*)</th>', mystic) == ['', 'Min', 'Avg', 'Max'] and '<td>Mystic' not in mystic
-    assert '<td><b>650</b></td>' in healer and '<table' not in other              # no values: no table
 
 
 def test_a_heroes_tile_carries_the_sums_of_its_matrix_row(monkeypatch):

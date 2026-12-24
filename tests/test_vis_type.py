@@ -20,9 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CSS = site_css()
 
 SCALE = {'2xs': 10, 'xs': 11, 'sm': 13, 'base': 14, 'md': 16, 'lg': 18, 'xl': 20, '2xl': 26, '3xl': 34, '4xl': 40,
-         'brand': 28}
+         'brand': 28, 'ghost': 160}
 UI_STEPS = {'2xs', 'xs', 'sm', 'base', 'md', 'lg', 'xl', '3xl'}   # xl: the back-to-top arrow; 3xl: a title date
-PX_STEPS = {'xl', '2xl', '3xl', '4xl'}                             # Jersey 20: never under 20px
+PX_STEPS = {'xl', '2xl', '3xl', '4xl', 'ghost'}                             # Jersey 20: never under 20px
 BRAND_STEPS = {'brand'}
 
 # The only sizes that are not steps: the shop draws the game's own panel at the game's sizes in its design px

@@ -29,6 +29,7 @@
   --fs-3xl: 34px;
   --fs-4xl: 40px;
   --fs-brand: 28px;
+  --fs-ghost: 160px;       /* what is typed on Heroes, over the page (Jersey 20) */
 
   /* weights */
   --fw-normal: 400;

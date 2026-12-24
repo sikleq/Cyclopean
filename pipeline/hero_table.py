@@ -583,11 +583,21 @@ def with_gone(vals: dict, seen: set[str], no_gun: bool) -> dict:
 COLUMN_FIELDS = {c.path.rsplit('.', 1)[-1] for c in COLUMNS if c.path}   # the last key of every column's field
 
 
+def grid_role(types: list[str], tok: dict[str, str]) -> str:
+    """The hero's role as players know it: the last of its m_eHeroType values (oldest first) that the game's hero grid has a
+    name for ("Citadel_HeroGrid_Mystic"). Healer, set on six heroes on 2026-10-30, has none: Dynamo stays a Mystic (owner
+    2026-12-24: only the game's categories). The day Valve names it, it counts. '' = no named role ever."""
+    named = {k.lower() for k in tok if k.lower().startswith('citadel_herogrid_')}
+    roles = [str(t or '').rsplit('_', 1)[-1] for t in types]
+    return next((r for r in reversed(roles) if f'citadel_herogrid_{r.lower()}' in named), '')
+
+
 def build() -> dict:
     t0 = time.time()
     series: dict[str, dict[str, list]] = {}    # hero -> col -> [[build, date, value], ...]
     alt_series: dict[str, dict[str, list]] = {}    # the same for the hero's alt fire (ALT_COLUMNS)
     first_seen: dict[str, list] = {}
+    types: dict[str, list[str]] = {}           # hero -> its m_eHeroType, build by build (repeats left out)
     released: dict[str, list] = {}             # hero -> [build, date] it became playable with a gun of its own
     last_heroes: dict = {}
     last_abilities: dict = {}
@@ -597,6 +607,9 @@ def build() -> dict:
         for hid, hero in heroes.items():
             if not hid.startswith('hero_') or not isinstance(hero, dict) or hero.get('_not_pickable'):
                 continue
+            kind = str(hero.get('m_eHeroType') or '')
+            if types.setdefault(hid, [kind])[-1] != kind:
+                types[hid].append(kind)
             vals = evaluate(hero, abilities, b.build, hid in borrowed)
             # the boons of THAT build (Haze: 11 in 2024-08, 35 today): the Boon Rewards card's "max at Boon N" and
             # every per-boon sum in the history are of their own build, not today's count
@@ -636,7 +649,7 @@ def build() -> dict:
             'id': hid,
             'name': loc.hero_name(tok, hid),
             'state': 'prerelease' if state == 'EHeroDevState_PreRelease' else 'release',
-            'type': str(hero.get('m_eHeroType') or '').rsplit('_', 1)[-1],      # ECitadelHeroType_Marksman
+            'type': grid_role(types.get(hid, []), tok),      # "Marksman"
             'complexity': hero.get('m_nComplexity'),
             # the hero grid's order in the game: the sort name ("The Doorman" sorts under D)
             'sort_name': _sort_name(tok, hero, hid),

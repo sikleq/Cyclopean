@@ -202,7 +202,8 @@ def test_list_rows_read_as_words():
         'Companion Abilities #1 › Companion'
 
 
-def test_the_footer_links_the_builds():
+def test_no_page_has_a_footer():
+    """Owner 2026-12-24: the line under every page (sources, "Not affiliated", archive links) goes from everywhere."""
     from builders.common import page
     html = page('t', '', '../', 'heroes')
-    assert 'href="../builds/index.html">Builds</a>' in html
+    assert '<footer' not in html and 'Not affiliated' not in html

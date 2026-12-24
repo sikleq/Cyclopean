@@ -2,6 +2,7 @@
 (builders/tables_pages.py)."""
 import json
 import re
+from pathlib import Path
 
 from pipeline.hero_table import evaluate
 from pipeline.unit_table import evaluate as unit_eval
@@ -526,6 +527,7 @@ def test_every_hero_stats_header_names_its_field():
     assert head.count(' data-field="') == len(cols) and head.count('<th data-col=') == len(cols)
     assert 'data-tooltip="Full-Spin Fire Interval (s)" data-field="m_flMaxSpinCycleTime"' in head
     assert '>Full spin<br>interval</th>' in head
+    assert 'small purple' not in head and 'Gun that spins up: m_flCycleTime = m_flMaxSpinCycleTime' in head      # owner 2026-12-24
     # each group stands once, or its header folds the wrong columns
     groups = [c['group'] for c in cols]
     assert len({g for g in groups}) == sum(1 for a, b in zip([None, *groups], groups) if a != b)
@@ -752,3 +754,16 @@ def test_the_melee_and_gravity_numbers_of_the_files():
     assert not [n for n, r in rows.items() if any(s[2] is None for s in r['history'].get('light_every') or ())]
     from pipeline.hero_table import MISSING, light_every
     assert light_every({'m_mapBoundAbilities': {'ESlot_Weapon_Melee': 'm'}}, {}, {'m': {}}) == MISSING
+
+
+def test_a_role_is_one_the_games_hero_grid_names():
+    """Owner 2026-12-24: "only the categories the game has". Healer is a value in heroes.vdata with no name in the grid."""
+    from pipeline.hero_table import grid_role
+    tok = {'Citadel_HeroGrid_Mystic': 'Mystic', 'Citadel_HeroGrid_Brawler': 'Brawler'}
+    t = 'ECitadelHeroType_'
+    assert grid_role([t + 'Brawler', t + 'Healer'], tok) == 'Brawler'
+    assert grid_role([t + 'Brawler', t + 'Mystic'], tok) == 'Mystic'
+    assert grid_role([t + 'Brawler', t + 'Healer'], {**tok, 'Citadel_HeroGrid_Healer': 'Healer'}) == 'Healer'
+    assert grid_role([t + 'Healer'], tok) == grid_role([''], tok) == grid_role([], tok) == ''
+    heroes = json.loads((Path(__file__).resolve().parent.parent / 'data/tables/heroes.json').read_text('utf-8'))['heroes']
+    assert {h['type'] for h in heroes} == {'Mystic', 'Brawler', 'Assassin', 'Marksman'}

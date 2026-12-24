@@ -74,15 +74,25 @@
   --cell-odd: color-mix(in srgb, var(--patina) 6%, var(--bg-panel));   /* solid table tints (cheap to scroll) */
   /* solid: a see-through hover let the cells scrolled under the sticky name column show through it */
   --cell-hover: color-mix(in srgb, var(--text-main) 7%, var(--bg-panel-3));
-  /* stats-table heatmap: 4 steps each way by rank in the column (the middle fifth stays plain) */
-  --heat-g1: color-mix(in srgb, var(--tag-buff) 7%, var(--bg-panel));
-  --heat-g2: color-mix(in srgb, var(--tag-buff) 13%, var(--bg-panel));
-  --heat-g3: color-mix(in srgb, var(--tag-buff) 20%, var(--bg-panel));
-  --heat-g4: color-mix(in srgb, var(--tag-buff) 29%, var(--bg-panel));
-  --heat-b1: color-mix(in srgb, var(--tag-nerf) 7%, var(--bg-panel));
-  --heat-b2: color-mix(in srgb, var(--tag-nerf) 13%, var(--bg-panel));
-  --heat-b3: color-mix(in srgb, var(--tag-nerf) 20%, var(--bg-panel));
-  --heat-b4: color-mix(in srgb, var(--tag-nerf) 29%, var(--bg-panel));
+  /* stats-table heatmap, worst to best: red, orange, gold, green, copper-teal (owner 2026-12-24: "only green and red show") */
+  --hue-1: var(--tag-nerf);
+  --hue-2: color-mix(in srgb, var(--tag-nerf) 50%, var(--team-amber));
+  --hue-3: var(--team-amber);
+  --hue-4: color-mix(in srgb, var(--team-amber) 45%, var(--gold));
+  --hue-5: var(--gold);
+  --hue-6: color-mix(in srgb, var(--gold) 45%, var(--tag-buff));
+  --hue-7: var(--tag-buff);
+  --hue-8: color-mix(in srgb, var(--tag-buff) 40%, var(--patina));
+  --hue-9: var(--patina);
+  --heat-1: color-mix(in srgb, var(--hue-1) 46%, var(--bg-panel));
+  --heat-2: color-mix(in srgb, var(--hue-2) 38%, var(--bg-panel));
+  --heat-3: color-mix(in srgb, var(--hue-3) 32%, var(--bg-panel));
+  --heat-4: color-mix(in srgb, var(--hue-4) 24%, var(--bg-panel));
+  --heat-5: color-mix(in srgb, var(--hue-5) 15%, var(--bg-panel));
+  --heat-6: color-mix(in srgb, var(--hue-6) 20%, var(--bg-panel));
+  --heat-7: color-mix(in srgb, var(--hue-7) 27%, var(--bg-panel));
+  --heat-8: color-mix(in srgb, var(--hue-8) 36%, var(--bg-panel));
+  --heat-9: color-mix(in srgb, var(--hue-9) 48%, var(--bg-panel));
   --sorted-col: color-mix(in srgb, var(--gold) 9%, transparent);   /* the column the table is sorted by */
   /* stat families' numbers on Item Stats (weapon / spirit / vitality / movement) */
   --fam-w: color-mix(in srgb, var(--weapon) 75%, var(--text-bright));

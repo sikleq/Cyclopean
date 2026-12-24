@@ -218,13 +218,21 @@
       if (noHover) text = text.replace('click to open', 'tap again to open');
       drop();
       current = el;
-      tip.textContent = text;
-      // a stats column's header: its full name, its field in the game files, what the number means (stat_heads.py)
+      // a stats column's header: its full name, what the number means, then under a line how the files name it, a row for
+      // each formula with its case before it ("Gun that spins up"; stat_heads.py)
       var field = el.getAttribute('data-field');
       tip.classList.toggle('card', !!field);
-      if (field) {
-        line('code', field);
+      if (!field) tip.textContent = text;
+      else {
+        tip.textContent = '';
+        line('b', text);
         if (el.hasAttribute('data-what')) line('p', el.getAttribute('data-what'));
+        field.split('\n').forEach(function (f, i) {
+          var m = /^([A-Z][a-z][^:=]*): (.+)$/.exec(f);
+          if (m) line('small', m[1]);
+          line('code', m ? m[2] : f);
+          if (!i) tip.lastChild.className = 'first';
+        });
         el.setAttribute('aria-describedby', tip.id);
       }
       tip.classList.add('on');

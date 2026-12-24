@@ -18,7 +18,7 @@
   .trail .sq { box-sizing: content-box; border: 6px solid transparent; margin: calc(-1 * var(--sp-6)); background-clip: padding-box !important; }
   .trail a.sq.cur { box-shadow: none; outline: var(--bw-1) solid var(--brass); outline-offset: -6px; }   /* the ring, as before */
   .trail a.sq:hover { outline-offset: -6px; }
-  .ac-hist, .ac-last, .lu-more, footer.site-foot a { padding-block: var(--sp-6); margin-block: calc(-1 * var(--sp-6)); }
+  .ac-hist, .ac-last, .lu-more { padding-block: var(--sp-6); margin-block: calc(-1 * var(--sp-6)); }
   .lu-more { padding-inline: var(--sp-8); margin-inline: calc(-1 * var(--sp-8)); }
   .sc-row .v.has-hist { padding: var(--sp-4) var(--sp-8); margin: calc(-1 * var(--sp-4)) calc(-1 * var(--sp-8)); }
 }
@@ -35,7 +35,6 @@
   .nav-inner > .nav-tabs { gap: 0; }
   .sec-tabs { column-gap: var(--sp-18); }
 }
-footer.site-foot { padding: var(--sp-24) var(--gutter) 40px; color: var(--text-dimmer); font-size: var(--fs-sm); border-top: var(--px) solid var(--line-soft); }
 
 /* notes written from the files (written_notes): Valve's sections, one line per change with its tag badge */
 h3.gn-h { margin: var(--sp-22) 0 var(--sp-8); }

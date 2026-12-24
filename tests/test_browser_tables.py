@@ -58,7 +58,17 @@ def test_heat_ranks_signed_values(browser):
     vals = [-30, 5, 10, 15, 20, 25, 30]
     page, _ = _open(browser, _toolbar('Item…', heat_on=True) + _stats_table({'Spirit': 1}, rows=7, values=vals))
     cls = page.evaluate("() => [...document.querySelectorAll('#t tbody td[data-col=\"Spirit0\"]')].map(td => td.className)")
-    assert 'hm-b4' in cls[0] and 'hm-g4' in cls[-1]
+    assert 'hm-1' in cls[0] and 'hm-9' in cls[-1] and 'hm-5' in cls[3]      # nine steps, worst to best
+
+
+def test_heat_leaves_the_common_value_plain(browser):
+    """Owner 2026-12-24: only green and red showed. Ranked by distinct values, the headshot factor of most heroes read red or
+    green; now what most rows have is plain and only the others are coloured."""
+    from builders.tables_pages import _toolbar
+    vals = [1.65] * 6 + [1.2, 1.4, 1.9]
+    page, _ = _open(browser, _toolbar('Hero…', heat_on=True) + _stats_table({'Spirit': 1}, rows=9, values=vals))
+    cls = page.evaluate("() => [...document.querySelectorAll('#t tbody td[data-col=\"Spirit0\"]')].map(td => (td.className.match(/hm-\\d/) || [''])[0])")
+    assert cls == [''] * 6 + ['hm-1', 'hm-2', 'hm-9']
 
 
 def _items_page(per_checked: bool = False) -> str:
@@ -100,8 +110,8 @@ def test_item_heat_ranks_within_a_tier(browser):
     10 / 30 / 50 (ranked), tier 2 only 20 / 40 (too few to rank) — over all five, 20 would be red."""
     page, _ = _open(browser, _items_page())
     heat = page.evaluate("""() => [...document.querySelectorAll('#items-table .sc[data-col="health_max"]')]
-      .map(c => (c.className.match(/hm-[gb]\\d/) || [''])[0])""")
-    assert heat == ['hm-b4', '', '', '', 'hm-g4']
+      .map(c => (c.className.match(/hm-\\d/) || [''])[0])""")
+    assert heat == ['hm-1', '', 'hm-5', '', 'hm-9']
 
 
 def test_history_tip_takes_the_steps_own_direction(browser):
@@ -177,3 +187,16 @@ def test_matrix_keeps_its_place_on_resize(browser):
     page.set_viewport_size({'width': 480, 'height': 844})
     page.wait_for_timeout(100)
     assert abs(page.evaluate(gap) - before) <= 1
+
+
+def test_a_headers_card_keeps_its_parts_apart(browser):
+    """Owner 2026-12-24: "a gun that spins up" ran into the formula in its colour. Name, meaning, a line, then a row per case."""
+    page, errors = _open(browser, '<p style="height:300px"></p><table class="stats"><thead><tr><th data-tooltip="Bullets / s" data-what="Shots per second." '
+                                  'data-field="n ÷ m_flCycleTime&#10;n = m_iBurstShotCount&#10;Gun that spins up: m_flCycleTime = m_flMax">x</th></tr></thead><tbody></tbody></table>')
+    page.hover('th')
+    got = page.evaluate("() => [...document.querySelectorAll('.tip.card.on > *')].map(e => [e.tagName, e.textContent, getComputedStyle(e).color])")
+    assert [g[:2] for g in got] == [['B', 'Bullets / s'], ['P', 'Shots per second.'], ['CODE', 'n ÷ m_flCycleTime'], ['CODE', 'n = m_iBurstShotCount'],
+                                    ['SMALL', 'Gun that spins up'], ['CODE', 'm_flCycleTime = m_flMax']]
+    colour = {g[0]: g[2] for g in got}
+    assert len(set(colour.values())) == 4 and not errors                                  # each part in its own colour
+    assert page.evaluate("getComputedStyle(document.querySelector('.tip.card code.first')).borderTopWidth") == '1px'

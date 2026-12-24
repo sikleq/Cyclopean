@@ -15,7 +15,7 @@ PHONE = {'viewport': {'width': 390, 'height': 844}, 'is_mobile': True, 'has_touc
 
 
 def _open(browser, tmp_path: Path, body: str, ctx_args: dict, wide: bool = True, cls: str = ''):
-    """A whole site page (nav, main, footer, the site's CSS and JS one level up), offline."""
+    """A whole site page (nav, main, the site's CSS and JS one level up), offline."""
     from builders.common import page
     return open_file(browser, tmp_path, page('X', body, '../', 'heroes', wide=wide, cls=cls), ctx_args)
 
@@ -46,7 +46,8 @@ def test_a_tables_header_lands_under_the_stuck_toolbar_at_the_pages_end(browser,
     """Hero Stats: a box 820px tall starting 270px down took its header row to -64px once the page scrolled to its end
     (the box's own sticky header goes with the box). On a desktop the toolbar now stays under the site bar and the box
     fits under both: on the first screen whole (its sideways scrollbar in sight), at the page's end right under them."""
-    ctx, pg, errors = _open(browser, tmp_path, _stats_page(), DESK)
+    after = '<p style="height: 90px"></p>'            # something below the table, or the page cannot scroll that far
+    ctx, pg, errors = _open(browser, tmp_path, _stats_page() + after, DESK)
     try:
         pg.wait_for_timeout(100)
         assert pg.evaluate("getComputedStyle(document.querySelector('main > .toolbar')).position") == 'sticky'
@@ -78,7 +79,7 @@ def test_on_a_phone_the_header_lands_at_the_top(browser, tmp_path):
 
 
 def test_a_page_of_several_tables_fits_each_under_the_bars():
-    """Unit Stats stacks five tables: only the page's last one leaves room for the footer, only the first one is
+    """Unit Stats stacks five tables: only the page's last one leaves room for what follows it, only the first one is
     held to the first screen (scripts.js table-fit)."""
     block = JS[JS.index("safe('table-fit'"):JS.index("safe('dyn-icons'")]
     assert "querySelectorAll('.table-fade > .table-scroll')" in block
@@ -123,9 +124,6 @@ def test_wide_pages_start_where_the_brand_does(browser, tmp_path):
             pg.set_viewport_size({'width': w, 'height': 1080})
             inner = pg.evaluate('document.body.clientWidth')          # less the scroll bar
             assert _rect(pg, 'main > .toolbar')['right'] == _rect(pg, '.nav-inner')['right'] - 20 == inner - 20
-        foot = pg.evaluate("(() => { const f = document.querySelector('footer.site-foot');"
-                           " return f.getBoundingClientRect().left + parseFloat(getComputedStyle(f).paddingLeft); })()")
-        assert foot == 20
         assert not errors
     finally:
         ctx.close()
@@ -221,7 +219,7 @@ def test_a_chip_without_an_icon_has_no_empty_slot():
 
 
 def test_a_chips_rank_is_a_bar_not_its_fill(browser, tmp_path):
-    body = ('<table class="stats"><tbody><tr><td><span class="sc f-v hm-b4" id="c"><b>+30</b> <i>Bonus Health</i>'
+    body = ('<table class="stats"><tbody><tr><td><span class="sc f-v hm-1" id="c"><b>+30</b> <i>Bonus Health</i>'
             '</span><span class="sc f-w" id="d"><b>+8%</b> <i>Weapon Damage</i></span></td></tr></tbody></table>')
     ctx, pg, errors = _open(browser, tmp_path, body, DESK)
     try:
@@ -339,22 +337,61 @@ def test_a_sections_strip_reaches_the_edges_without_widening_the_page(browser, t
             ctx.close()
 
 
+def test_typing_anywhere_on_heroes_finds_a_hero(browser, tmp_path):
+    """Owner 2026-12-24: no field, not even while typing: the letters stand see-through in the middle of the screen."""
+    from builders.heroes_grid import heroes_grid_html, type_find
+    live = [{'file': 'heroes.vdata', 'id': f'hero_{n.lower()}', 'name': n, 'state': 'EHeroDevState_Release'} for n in ('Ivy', 'Haze')]
+    lab = [{'file': 'heroes.vdata', 'id': 'hero_boho', 'name': 'Boho', 'state': 'EHeroDevState_Dev'}]
+    ctx, pg, errors = _open(browser, tmp_path, type_find('.hgcard', 'Search heroes') + heroes_grid_html(live, lab, {}, '../'), DESK)
+    try:
+        shown = "[...document.querySelectorAll('.hgcard')].filter(e => e.checkVisibility({contentVisibilityAuto: true}) && e.querySelector('.hg-nm').innerText)"
+        shown += ".map(e => e.querySelector('.hg-nm').innerText)"
+        seen = """() => { const b = document.querySelector('.type-find b'), r = b.getBoundingClientRect(), s = getComputedStyle(b);
+          return [b.textContent, Math.abs(r.left + r.right - document.documentElement.clientWidth) < 20 && Math.abs(r.top + r.bottom - innerHeight) < 4,
+                  s.opacity < .6 && r.height > 100, getComputedStyle(document.querySelector('.type-find input')).opacity]; }"""
+        top = "document.querySelector('.hroles').getBoundingClientRect().top"
+        at = pg.evaluate(top)
+        assert pg.evaluate(seen)[0] == '' and pg.evaluate(shown) == ['Haze', 'Ivy']
+        pg.keyboard.press('Space')
+        assert pg.evaluate(seen)[0] == ''                                           # Space still scrolls
+        pg.keyboard.type('haz')
+        pg.wait_for_timeout(250)
+        assert pg.evaluate(seen) == ['haz', True, True, '0']
+        assert pg.evaluate(shown) == ['Haze'] and pg.evaluate(top) == at           # over the page: nothing moved
+        pg.keyboard.press('Escape')
+        pg.wait_for_timeout(250)
+        assert pg.evaluate(seen)[0] == '' and pg.evaluate(shown) == ['Haze', 'Ivy']
+        for c in 'шмн':                                                             # "ivy" typed in the Russian layout
+            pg.keyboard.insert_text(c) if pg.evaluate("document.activeElement.tagName") == 'INPUT' else (pg.focus('.type-find input'), pg.keyboard.insert_text(c))
+        pg.wait_for_timeout(250)
+        assert pg.evaluate(seen)[0] == 'ivy' and pg.evaluate(shown) == ['Ivy']
+        pg.keyboard.press('Escape')
+        pg.keyboard.type('boh')
+        pg.wait_for_timeout(250)
+        assert pg.evaluate(shown) == ['Boho']                                       # the fold opens for its hit
+        pg.keyboard.press('Escape')
+        pg.wait_for_timeout(250)
+        assert not pg.evaluate("document.querySelector('details.fold-group').open") and not errors
+    finally:
+        ctx.close()
+
+
 def test_a_search_leaves_only_the_roles_with_a_hit(browser, tmp_path):
-    """Searching a hero on a phone left him under the other roles' tables, off the screen."""
+    """Searching a hero on a phone left him under the other roles, off the screen."""
     from builders.heroes_grid import heroes_grid_html
     live = [{'file': 'heroes.vdata', 'id': f'hero_{n.lower()}', 'name': n, 'state': 'EHeroDevState_Release'} for n in ('Ivy', 'Haze')]
-    rows = {'hero_ivy': {'type': 'Healer', 'values': {'hp': 1, 'dps': 1, 'move': 1}},
-            'hero_haze': {'type': 'Assassin', 'values': {'hp': 1, 'dps': 1, 'move': 1}}}
+    rows = {'hero_ivy': {'type': 'Marksman'},
+            'hero_haze': {'type': 'Assassin'}}
     body = '<div class="toolbar"><input type="search" data-search-target=".hgcard"></div>' + heroes_grid_html(live, [], rows, '../')
     ctx, pg, errors = _open(browser, tmp_path, body, PHONE)
     try:
-        shown = "[...document.querySelectorAll('.hrole h2, .hr-stats')].filter(e => e.offsetParent).map(e => e.tagName + e.innerText.slice(0, 4))"
-        assert len(pg.evaluate(shown)) == 4
+        shown = "[...document.querySelectorAll('.hrole h2')].filter(e => e.offsetParent).map(e => e.tagName + e.innerText.slice(0, 4))"
+        assert len(pg.evaluate(shown)) == 2
         pg.fill('input[type=search]', 'haz')
         pg.wait_for_timeout(200)
-        assert pg.evaluate(shown) == ['H2Assa']                 # the one role, without its table
+        assert pg.evaluate(shown) == ['H2Assa']
         pg.fill('input[type=search]', '')
         pg.wait_for_timeout(200)
-        assert len(pg.evaluate(shown)) == 4 and not errors
+        assert len(pg.evaluate(shown)) == 2 and not errors
     finally:
         ctx.close()

@@ -2,7 +2,7 @@
   /* the box scrolls inside (its header row sticks to the box's top) and the page around it scrolls too: a box as tall
      as the screen took its header under the site bar once the page scrolled on (Hero Stats: 270px down, 820px tall,
      its header at -64px at the page's end; review 2026-10-17). So a box is never taller than the room under the site
-     bar and a stuck toolbar; the page's last table also leaves room for what follows it (the footer), so at the
+     bar and a stuck toolbar; the page's last table also leaves room for what follows it, so at the
      page's end its header row sits right under the bars; on a desktop the page's first table also ends on the first
      screen, its sideways scrollbar in sight without scrolling the page (review 2026-10-06). A resize refits it: a new
      width always, a new height on a desktop only (a phone's URL bar comes and goes while the page scrolls) */

@@ -240,46 +240,6 @@ def test_a_phone_shows_three_heroes_and_two_units_a_row(browser):
     ctx.close()
 
 
-def test_a_roles_table_stays_inside_its_column(browser, monkeypatch):
-    """2026-12-23: Min, Average and Max side by side came out wider than one of five columns on a 1110px screen."""
-    from builders.heroes_grid import ROLES, heroes_grid_html
-    heroes = [{'file': 'heroes.vdata', 'id': f'hero_{r}_{i}', 'name': r, 'state': 'EHeroDevState_Released'}
-              for r in ROLES for i in (1, 2)]
-    # the widest numbers of every line, each with a face (one hero has the most, one the least)
-    def values(i):
-        return {'hp': 880 + i, 'hp_lvl': 68 + i, 'hp_regen': 3.25 + i, 'dps': 142.2 + i, 'dps_max': 264.8 + i, 'clip': 66 + i,
-                'move': 8.2 + i, 'sprint': 3.2 + i}
-    rows = {h['id']: {'type': h['name'], 'values': values(int(h['id'][-1]))} for h in heroes}
-    monkeypatch.setattr('builders.heroes_grid.hero_icon', lambda hid, rel: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'/%3E")
-    ctx, page, errors = _open(browser, heroes_grid_html(heroes, [], rows, '../'), width=1110, height=900)
-    assert page.locator('.hr-stats').first.locator('tr').count() == 9 and page.locator('.hr-stats img').count() == 5 * 8 * 2
-    # our font and a wide one: a visitor whose web font did not load (the CI too) had tables 17px over their columns
-    for width, font in [(w, f) for f in ('', 'Verdana, "DejaVu Sans", sans-serif') for w in (390, 1110, 1271, 1561, 1600)]:
-        page.set_viewport_size({'width': width, 'height': 900})
-        page.evaluate("f => f && document.documentElement.style.setProperty('--font-ui', f)", font)
-        got = page.evaluate("""() => [...document.querySelectorAll('.hr-stats')].map(t =>
-          t.getBoundingClientRect().width - t.parentElement.getBoundingClientRect().width)""")
-        assert len(got) == len(ROLES) and max(got) <= 1, (width, font, got)
-        lines = page.evaluate("() => [...document.querySelectorAll('.hr-stats tr + tr')].map(r => r.offsetHeight)")
-        assert max(lines) <= 34 and max(lines) - min(lines) <= 1, (width, lines)          # one line each, all level
-    assert not errors
-    ctx.close()
-
-
-def test_a_roles_table_names_a_hero_only_when_the_number_is_theirs(monkeypatch):
-    """Four assassins have 695 health; the table showed Calico's face as if it were hers alone (2026-12-23)."""
-    from builders import heroes_grid
-    monkeypatch.setattr(heroes_grid, 'hero_icon', lambda hid, rel: f'{hid}.webp')
-    heroes = [{'file': 'heroes.vdata', 'id': i, 'name': i, 'state': 'EHeroDevState_Release'} for i in ('a', 'b', 'c')]
-    rows = {i: {'values': {'hp': hp, 'hp_regen': r}} for i, hp, r in (('a', 695, 1), ('b', 695, 1.75), ('c', 740, 2.5))}
-    html = heroes_grid._role_table(heroes, rows, '../')
-    lines = dict(re.findall(r'<tr(?: class=g)?><td>([^<]+)</td>(.*?)</tr>', html))
-    # no line for a stat nobody has, none for the year's buffs and nerfs (owner 2026-12-23: take them out)
-    assert list(lines) == ['Health', 'Regen']
-    assert re.findall(r'src="(\w)|<b>([\d.]+)', lines['Health']) == [('', '695'), ('', '710'), ('c', ''), ('', '740')]
-    assert re.findall(r'src="(\w)|<b>([\d.]+)', lines['Regen']) == [('a', ''), ('', '1'), ('', '1.75'), ('c', ''), ('', '2.5')]
-
-
 def test_a_long_proof_wraps_inside_its_row(browser):
     """City Never Sleeps scrolled 59px sideways: "Added to the game files Initial Spawn Time 180s, ..." could not wrap."""
     row = ('<div class="erow st-described"><span class="st"></span><span class="tg"></span><span class="tx">Bell Tower</span><span class="vv">'

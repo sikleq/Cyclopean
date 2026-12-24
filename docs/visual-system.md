@@ -162,7 +162,7 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   `mouseleave` is ignored on touch).
 - Touch screens (`@media (pointer: coarse)`, styles.css section 10) give links drawn under 24px a finger's hit area
   without changing their look: padding taken back by a negative margin (`.pnotes`, `.ac-hist`, `.ac-last`, `.lu-more`,
-  footer links, `.nav-brand`, `.sc-row .v.has-hist`), a transparent border with `background-clip: padding-box` for
+  `.nav-brand`, `.sc-row .v.has-hist`), a transparent border with `background-clip: padding-box` for
   trail squares (`.trail` gets `vertical-align: -6px` so its line keeps its height; the current square's ring becomes
   an outline at -6px), an `::after` box for a matrix date. On `(hover: none)` the back-to-top button is 32px at 6px
   from the corner, 0.72 opaque, and scripts.js `hist-filter` shows it only while the page goes up (≥ 6px moves). The
@@ -268,10 +268,11 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   the game's sort names (`m_strHeroSortName`: The Doorman under D). A tile: the portrait, the name over a line in the
   hero's colour (`m_colorUI` as `--hero` — the one approved exception to ":root tokens only"), a bar of the last year's
   changes by tag, the sums of the hero's row in Hero changes (`dynamics_page.year_counts`); no eye and no "Buff vs nerf"
-  switch (owner, the same day). Under a role one table, Min | Avg | Max (released heroes
-  only), eight lines in three groups: health, HP per boon, regen; DPS, Max DPS, ammo; move speed, sprint (`STATS`; the last
-  year's buffs and nerfs went, owner 2026-12-23; numbers nearly a whole role shares, like stamina, are left out). A number has the face of its hero, none
-  when several heroes share it, and no faces at all where five columns are narrow (1271 to 1560px). A search hides the roles without a hit and the tables (`data-search-group`).
+  switch (owner, the same day). No table under a role (owner 2026-12-24). The roles are the four
+  the game's hero grid has names for (`Citadel_HeroGrid_*`): a hero whose `m_eHeroType` is Healer, which has none, keeps
+  its last named role (`pipeline/hero_table.grid_role`). No search field (owner 2026-12-24): what is typed
+  anywhere stands big and see-through in the middle of the screen (`heroes_grid.type_find`, `scripts.js` type-find; Enter opens the first hit, Esc lets go, the
+  Russian layout is read by its keys), and the browser's own Ctrl+F finds the names. A search hides the roles without a hit (`data-search-group`).
 - Index cards on a phone (below 600px): Heroes three a row (`.hgrid-cards`), the roles one under another; Units
   and Game two a row (`.grid.units`, 56px icon).
 - Unit families (`builders/unit_families.py`, owner 2026-10-03: "many identical units, only the tier
@@ -371,7 +372,7 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - Navigation (2026-10-03, owner: "closer to Sloppy"): the bar is Heroes | Items | Units | Game; each section has
   the same three sub-tabs (`common.SECTION_TABS`): its index, its stats table (Hero / Item / Unit Stats; Game: Game / Game rules / Game changes)
   and its change matrix. Patches, builds, the calendar and Notes vs files are still built but off the
-  bar: the footer's "Patch archive" and the date banners lead there. A matrix tile and the home feed open
+  bar: the date banners lead there. A matrix tile and the home feed open
   the entity's own page at that patch (`#p-<patch id>` on every history block; scripts.js opens it).
 - Home (`builders/home_page.py`): the three sections as tiles, then "Latest changes" — for each of the
   last 4 updates with gameplay changes, the heroes, items and units it touched as icons (count, net
@@ -431,7 +432,7 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   on neither; `_tiles(extra=)`). Units 22 = the Units index's 22 cards. Every table box (`.table-fade > .table-scroll`: stats tables and change matrices) is fitted by scripts.js
   `table-fit` (dyn-scroll keeps only the width fit and the scroll to the newest end): at most the room under the
   site bar and a stuck toolbar (`main > .toolbar` when its computed position is sticky) minus 16px; the page's last
-  table (what follows it < a third of the screen) also leaves room for what follows (main's padding, the footer),
+  table (what follows it < a third of the screen) also leaves room for what follows (main's padding),
   so at the page's end its header row sits right under the bars; on a desktop (≥ 760px) the page's first table
   also ends on the first screen. Never shorter than 300px. Refit at `load`, when the fonts are in, on a new width,
   and on a height-only resize on a desktop only (a phone's URL bar comes and goes). Stats tables: every sortable header shows a quiet two-way arrow, the sorted one
@@ -446,7 +447,7 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - A stats table's header (owner 2026-12-23): the name is centred both ways, the sort arrow stands in the cell's own right
   padding (as much at the left); Hero Stats' head is two lines high with "Details" off too, so opening them moves no row; the
   header's card stands over the whole head, never on the group's row.
-- Page shell: every page fills the window with `--gutter` (20px) at each side, the site bar and the footer too, so the
+- Page shell: every page fills the window with `--gutter` (20px) at each side, the site bar too, so the
   title, toolbar and table start at the brand's x (owner 2026-12-23; before, 1680px centred). No `max-width` on `.page`.
 - Palette: `--text-dimmer` #85918b (4.5:1 on every panel up to `--bg-panel-3`; was #6b7772, 3.2:1).
 - Switches (`.switch`, a `data-toggle-class` checkbox) look like every other button ("One button" above).
@@ -501,8 +502,12 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   chip is a 2px bar along its foot (`--heat-c`, `.sc.hm-*::before`); the chip's fill stays the one every chip has. On a
   phone (≤ 760px) the chips run in one line from the column's left edge and the Tier column is hidden (`col-groups`
   recounts the spans on a turn across 760px).
-- Heatmap (all stats tables, scripts.js `heatmap`): graded by rank — each column's distinct values (by
-  size) ranked 0..1, the middle fifth plain, then 4 steps of green / red (`--heat-g1..4`, `--heat-b1..4`);
+- A Hero Stats header's card (`.tip.card`): the full name, what it means, then under a line the files' words, a row per
+  formula with its case in grey over it ("Gun that spins up"; `stat_heads.py` breaks a field with a newline). It never
+  explains the purple number: few heroes have one (owner 2026-12-24).
+- Heatmap (all stats tables, scripts.js `heatmap`): nine steps from the worst to the best (`--heat-1..9`: red, orange,
+  gold, green, copper-teal; chips `--hue-1..9`), by how many rows of the column a value beats, equal ones sharing a place;
+  the value more than half the rows have stays plain (owner 2026-12-24: only green and red showed);
   an item's stat chip ranks with its column and shows it as a bar. On by default on Item Stats (`_toolbar(heat_on=True)`), a
   switch elsewhere. The sorted column has a gold header and a faint gold wash (`td.sorted-col`). Values rank with their sign (a drawback is the worst, not the biggest); a table with
   `data-heat-by="tier"` (Item Stats) ranks within each row's tier, except with "Souls per point" on.

@@ -179,7 +179,7 @@ a hover card is `contain` as well.
 - **List labels** (`builders/list_labels.py`, in `gameplay_rows`): "value #3 › Lane Name" → "Lane 3 › Lane Name" (by
   `LIST_NOUNS`), Street Brawl's per-round lists "Buy Time #5" → "Buy Time, round 5", "Vitality purchase bonus, tier 3:
   value" → "…, tier 3".
-- Console variables placed (`data/overrides/game_systems.json`, `_why_convars_2026_11_13`); the footer links Builds.
+- Console variables placed (`data/overrides/game_systems.json`, `_why_convars_2026_11_13`).
 
 ## Hero / unit stats
 

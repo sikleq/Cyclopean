@@ -143,11 +143,3 @@ def test_one_call_forgets_every_builders_cache():
     assert {n for n, _ in cached} >= {'builders.archive', 'builders.evidence', 'builders.trail', 'builders.stat_eyes'}
     assert all(v.cache_info().currsize == 0 for _, v in cached)
     assert caches.clear_all() == len(cached)
-
-
-def test_footer_links_are_a_comma_list_without_dot_separators():
-    """The owner's rule (2026-10-29): no `·` separators; the footer had grown 'Builds</a> ·<a' with a lost space."""
-    from builders.common import page
-    foot = re.search(r'<footer class="site-foot">.*?</footer>', page('t', '<p>x</p>'), re.S).group(0)
-    assert '·' not in foot
-    assert '</a>, <a' in foot

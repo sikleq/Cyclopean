@@ -377,16 +377,15 @@ def _build_heroes(ctx: dict, heroes: list[dict]) -> list[dict]:
                   key=lambda h: h.get('name') or '')
     other = sorted((h for h in heroes if h not in live), key=lambda h: h.get('name') or '')
     from .dynamics_page import hero_entries, matrix_html, tag_totals, toolbar, year_counts
-    from .heroes_grid import heroes_grid_html, pre_release_switch
+    from .heroes_grid import heroes_grid_html, pre_release_switch, type_find
     from . import shared_page
     shared = shared_page.shared_entities(list(ents.values()))
     has_shared = shared_page.has_history(shared, by_ent)
     if has_shared:          # jump, dash, parry… live in Game › Movement & combat now; the old address points there
         write(f'heroes/{shared_page.HREF}', shared_page.redirect())
+    switch = pre_release_switch(live)
     body = ('<h1 class="vh">Heroes</h1>' + sub_tabs('heroes', 'index') +
-            '<div class="toolbar hg-top' + ('' if pre_release_switch(live) else ' bare') + '"><input type="search" placeholder="Hero…" '
-            'aria-label="Search heroes" data-search-target=".hgcard">'
-            f'{pre_release_switch(live)}</div>'
+            type_find('.hgcard', 'Search heroes') + (f'<div class="toolbar">{switch}</div>' if switch else '')
             + heroes_grid_html(live, other, trow, rel, {h['id']: year_counts(f'hero:{h["id"]}') for h in live}))
     # every tab of a section is one width (the full one, like its stats table and change matrix): the title and the
     # tabs no longer jump when a tab is changed (low items, review 2026-10-06)

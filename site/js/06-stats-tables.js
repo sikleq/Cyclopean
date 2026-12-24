@@ -105,7 +105,7 @@
   safe('heatmap', function () {
     var btn = document.querySelector('[data-heatmap]');
     if (!btn) return;
-    var CLS = ['hm-g1', 'hm-g2', 'hm-g3', 'hm-g4', 'hm-b1', 'hm-b2', 'hm-b3', 'hm-b4'];
+    var CLS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return 'hm-' + n; });
     // every table on the page (units come as one table per group), ranked within itself
     function all() {
       document.querySelectorAll('table.stats').forEach(function (table) { heat(table, btn.checked); });
@@ -115,9 +115,9 @@
     window.__reheat = function () { if (btn.checked) all(); };
     // on by default where the page says so (Item Stats); a box the browser restored on "back" counts too
     if (btn.checked) all();
-    /* graded by rank (Sloppy's mana table): each column's distinct values ranked, the middle fifth left
-       plain, then 4 steps of green (better) or red (worse) — a binary +-14% hid the spread. An item's stat
-       chip ranks with its column. Values rank with their sign, as the column sorts: a stat column holds
+    /* nine steps from the worst (red) to the best (teal) by how many rows of the column a value beats, equal ones sharing
+       a place: the value most rows have stays plain, so what stands out is what differs (owner 2026-12-24; ranked by
+       distinct values, a common one read red). An item's stat chip ranks with its column. Values rank with their sign, as the column sorts: a stat column holds
        bonuses, so a negative one (Spirit Sap's -30 Spirit Power, Weighted Shots' -14% Stamina Recovery
        drawback) is the worst, not the biggest (by size they read deep green, review 2026-10-04).
        A table with data-heat-by="tier" ranks within each row's tier (items of one price); "Souls per
@@ -140,14 +140,13 @@
         var list = cols[k];
         var uniq = Array.from(new Set(list.map(function (x) { return x[0]; }))).sort(function (a, b) { return a - b; });
         if (uniq.length < 3) return;
-        var at = {};
-        uniq.forEach(function (v, i) { at[v] = i / (uniq.length - 1); });
+        var n = list.length, less = {}, same = {}, sum = 0;
+        list.forEach(function (x) { same[x[0]] = (same[x[0]] || 0) + 1; });
+        uniq.forEach(function (v) { less[v] = sum; sum += same[v]; });
         list.forEach(function (x) {
-          var r = x[2] < 0 ? 1 - at[x[0]] : at[x[0]];
-          var off = Math.abs(r - 0.5) - 0.1;
-          if (off <= 0) return;
-          var step = Math.min(4, Math.ceil(off / 0.4 * 4));
-          x[1].classList.add((r > 0.5 ? 'hm-g' : 'hm-b') + step);
+          if (same[x[0]] > n / 2) return;
+          var r = (less[x[0]] + (same[x[0]] - 1) / 2) / (n - 1);
+          x[1].classList.add('hm-' + (1 + Math.round(8 * (x[2] < 0 ? 1 - r : r))));
         });
       });
     }
