@@ -6,10 +6,10 @@ def test_a_description_diff_marks_words_not_confetti():
     """Review 2026-10-05: Active Reload 2025-05-19 struck "Rate, Bullet Lifesteal." and re-added the same words when
     only "Move Speed" came; Unstoppable's "Immune" → "immune" was a change; a band of a text change only read empty;
     "infront" → "in front" looked like no change at all."""
-    from builders.text_rows import _marked, cosmetic, text_kind, text_rows
-    old, new = _marked('Grants Fire Rate, Bullet Lifesteal.', 'Grants Fire Rate, Bullet Lifesteal and Move Speed.')
+    from builders.text_rows import marked, cosmetic, text_kind, text_rows
+    old, new = marked('Grants Fire Rate, Bullet Lifesteal.', 'Grants Fire Rate, Bullet Lifesteal and Move Speed.')
     assert '<del>' not in old and new.count('<ins>') == 1 and 'Move Speed' in new.split('<ins>')[1]
-    old, new = _marked('Immune to stuns', 'immune to stuns')
+    old, new = marked('Immune to stuns', 'immune to stuns')
     assert '<del>' not in old and '<ins>' not in new
     assert cosmetic('Press [[Iv attack]] to fire', 'Press [Attack] to fire') and not cosmetic('infront', 'in front')
     assert not cosmetic('+20 Damage', '+20% Damage')

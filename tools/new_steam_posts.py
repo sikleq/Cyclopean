@@ -1,7 +1,9 @@
-"""Print the ids of Steam announcements that data/notes/steam.json does not hold yet (nothing when there are none).
+"""Print the ids of Steam announcements that data/notes/steam.json does not hold yet or holds with another text (nothing
+when there are none).
 
 The update-data workflow's cheap check pipes the Steam News API's newest posts in: a patch-notes post Valve makes
-after the last game build used to wait for the next build (data audit 2026-11-13). Bad or empty input prints nothing:
+after the last game build used to wait for the next build (data audit 2026-11-13), and so did an edit of a post, whose
+first text is then lost (2026-12-24; the url needs maxlength=0). A post stored without text is no changelog: skipped. Bad or empty input prints nothing:
 a Steam outage must not start a data run.
 
     curl -s '<GetNewsForApp url>' | python3 tools/new_steam_posts.py data/notes/steam.json
@@ -14,9 +16,10 @@ from pathlib import Path
 
 
 def new_ids(feed: dict, known: list[dict]) -> list[str]:
-    have = {str(it.get('gid')) for it in known}
+    have = {str(it.get('gid')): it.get('contents') for it in known}
     items = ((feed or {}).get('appnews') or {}).get('newsitems') or []
-    return sorted(str(it['gid']) for it in items if it.get('gid') and str(it['gid']) not in have)
+    return sorted(str(it['gid']) for it in items if it.get('gid')
+                  and (str(it['gid']) not in have or (have[str(it['gid'])] and it.get('contents') and it['contents'] != have[str(it['gid'])])))
 
 
 def main() -> int:

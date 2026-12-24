@@ -171,3 +171,40 @@ def test_a_fix_in_the_code_no_note_names_is_a_hidden_row_with_the_days_it_was_re
         code_fixes.fix_events('x', '2026-12-19', {}, {'x': [{'entity': 'a:b', 'build': 1, 'label': 'l', 'reported': '2026-01-01',
                                                            'proof': 'p'}]})
     assert code_fixes.load()['2026-12-19'][0]['entity'] == 'abilities.vdata:upgrade_siphon_bullets'
+
+
+def test_an_edit_of_a_post_is_kept_line_by_line(tmp_path, monkeypatch):
+    """Steam keeps no old text: "Fixed it's" became "Fixed its" 12 days after the post and nothing said so."""
+    from pipeline import news, post_edits
+    lines = [f'[*] Haze: Damage increased from {i} to {i + 1}' for i in range(6)]
+    post = {'gid': '7', 'title': 'Minor Update - 01-02-2026', 'url': 'https://x/7', 'date': 1767312000, 'feedname': 's'}
+    monkeypatch.setattr(news, 'OUT', tmp_path / 'steam.json')
+    monkeypatch.setattr(post_edits, 'OUT', tmp_path / 'edits.json')
+    texts = [chr(10).join(lines + ["[*] Fixed it's falloff", '[*] Gone line entirely']),
+             chr(10).join(lines + ['[*] Fixed its falloff', '[/*]', '[*] A new one of other words'])]
+    for t in (texts[0], texts[0], texts[1], texts[1]):          # the same text again is no edit
+        monkeypatch.setattr(news, 'fetch', lambda t=t: [{**post, 'contents': t}])
+        news.refresh()
+    [e] = post_edits.load()
+    assert (e['gid'], e['url']) == ('7', 'https://x/7')
+    assert e['lines'] == [["Fixed it's falloff", 'Fixed its falloff'], ['Gone line entirely', None], [None, 'A new one of other words']]
+    assert news.bbcode_lines(texts[1])[-2] == 'Fixed its falloff'      # "[/*]" is a tag, no line
+
+
+def test_an_edited_post_starts_a_data_run_and_a_marketing_one_does_not():
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location('nsp', Path(__file__).resolve().parent.parent / 'tools' / 'new_steam_posts.py')
+    nsp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(nsp)
+    known = [{'gid': '1', 'contents': 'a'}, {'gid': '2', 'contents': ''}, {'gid': '3', 'contents': 'c'}]
+    feed = {'appnews': {'newsitems': [{'gid': '1', 'contents': 'b'}, {'gid': '2', 'contents': 'prose'}, {'gid': '3', 'contents': 'c'}]}}
+    assert nsp.new_ids(feed, known) == ['1']
+
+
+def test_a_patch_page_shows_the_edits_of_its_post():
+    from builders.patches_pages import edits_panel
+    html = edits_panel([{'seen': '2026-12-11', 'lines': [["- Fixed it's falloff", '- Fixed its falloff'], ['Gone', None], [None, 'Came <b>']]}])
+    assert '>- ' not in html
+    assert '<h2>Seen 2026-12-11</h2>' in html and '<del>' in html and '<ins>' in html
+    assert 'DEL' in html and 'NEW' in html and 'Came &lt;b&gt;' in html

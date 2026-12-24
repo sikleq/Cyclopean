@@ -306,6 +306,7 @@ details.txt > summary .erow .tx::before { content: "+"; display: inline-block; w
 details.txt[open] > summary .erow .tx::before { content: "\2212"; }
 .txt-diff { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) var(--sp-18); margin: 0 var(--sp-14) var(--sp-8) 48px;
   font-size: var(--fs-sm); line-height: 1.45; }
+.tab-panel > .txt-diff { margin: 0 0 var(--sp-18); font-size: var(--fs-base); }      /* a patch page's "Post edits" */
 .txt-diff p { margin: 0; padding: var(--sp-6) var(--sp-10); background: var(--bg-panel-2); }
 .txt-diff .txt-old { color: var(--text-dim); }
 .txt-diff del { color: var(--tag-del); text-decoration-color: var(--arrow); }

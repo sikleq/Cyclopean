@@ -355,6 +355,30 @@ def _bar(c: dict) -> str:
     return f'<div class="bar">{seg}</div>'
 
 
+@lru_cache(maxsize=1)
+def _post_edits() -> dict[str, list[dict]]:
+    from pipeline import post_edits
+    out: dict[str, list[dict]] = {}
+    for e in post_edits.load():
+        out.setdefault(e['url'], []).append(e)
+    return out
+
+
+def edits_panel(edits: list[dict]) -> str:
+    """What Valve changed in the post after it was out (data/notes/edits.json): by the day we saw it, the old line beside the
+    new one with the words that differ marked, as a description's change."""
+    from .render import tag_badge
+    from .text_rows import marked
+    out = []
+    for e in edits:
+        rows = []
+        for a, b in ([re.sub(r'^[-•*]\s*', '', x or '') for x in pair] for pair in e['lines']):      # the post's own bullets
+            old, new = marked(a, b) if a and b else (esc(a), esc(b))
+            rows.append(f'<p class="txt-old">{old or tag_badge("new", "NEW")}</p><p class="txt-new">{new or tag_badge("del", "DEL")}</p>')
+        out.append(f'<h2>Seen {esc(e["seen"])}</h2><div class="txt-diff">{"".join(rows)}</div>')
+    return ''.join(out)
+
+
 def patch_page(p: dict, prev: dict | None, nxt: dict | None) -> str:
     rel = '../'
     # copies: the patch record is the build's shared archive (builders/archive.py), never written into
@@ -420,6 +444,9 @@ def patch_page(p: dict, prev: dict | None, nxt: dict | None) -> str:
         # list of files; review 2026-10-17)
         tabs.append(('notes', 'Notes from the files', n_changes,
                      _key_changes(p, rel) + _generated_notes(p)))
+    edits = _post_edits().get(str(p.get('url') or '').split('#')[0]) or []
+    if edits:
+        tabs.append(('edits', 'Post edits', sum(len(e['lines']) for e in edits), edits_panel(edits)))
     from .render import clear_button
     # the eye filter keeps exactly the rows its number counts (patch_counts; it kept 1024 rows under 776)
     eye_btn = (f'<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#changes" '

@@ -1,0 +1,30 @@
+[
+ {
+  "gid": "1848664643342973",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643342973",
+  "title": "Ranked - Beta Season 2",
+  "seen": "2026-11-05",
+  "lines": [
+   [
+    "To summarize, both of these rank adjustments are being made as a two-step operation. The first is taking everyone's existing ranks and redistributing the curve as described above. Second is taking the new post-redistribution numbers and applying the soft reset of ranks by about -1 badge on average. The final result of this is going to be different for everyone, some may gain ranks despite the soft reset and move may get moved down slightly more.",
+    "To summarize, both of these rank adjustments are being made as a two-step operation. The first is taking everyone's existing ranks and redistributing the curve as described above. Second is taking the new post-redistribution numbers and applying the soft reset of ranks by about -1 badge on average. The final result of this is going to be different for everyone, some may gain ranks despite the soft reset and others may get moved down slightly more."
+   ]
+  ]
+ },
+ {
+  "gid": "1850460852986472",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852986472",
+  "title": "Minor Update - 11-26-2026",
+  "seen": "2026-12-11",
+  "lines": [
+   [
+    "- Violet: Living Ink - Fixed it's bullet damage having falloff",
+    "- Violet: Living Ink - Fixed its bullet damage having falloff"
+   ],
+   [
+    "- Yamato: Shadow Tranformation - Fixed issues casting your other abilities as the transformation ends",
+    "- Yamato: Shadow Transformation - Fixed issues casting your other abilities as the transformation ends"
+   ]
+  ]
+ }
+]

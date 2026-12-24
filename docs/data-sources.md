@@ -78,6 +78,10 @@ buckets, bot difficulty, HUD button hints, spline tangents, recoil seeds.
 
 - Steam News API: `ISteamNews/GetNewsForApp/v2/?appid=1422450&feeds=steam_community_announcements`,
   BBCode, from 2024-10-24 → `data/notes/steam.json` (merged, never shrinks).
+- Edits of a post after it is out: `pipeline/post_edits.py` → `data/notes/edits.json` (old line, new line, the day we saw it).
+  Steam gives the time of the last edit, never the old text, so an edit made before our first fetch is unknown. The update
+  workflow compares the five newest posts with the stored text every 15 minutes (`tools/new_steam_posts.py`). The patch page has
+  them in the tab "Post edits".
 - Forum `forums.playdeadlock.com/forums/changelog.10/` (all changelogs from May 2024) sits behind a
   browser challenge: threads were imported verbatim with a real browser into `data/notes/forum/<date>[-n].txt`
   (line 1 title, line 2 URL, then the text). Author follow-ups are appended after `[ Follow-up <date> ]`;

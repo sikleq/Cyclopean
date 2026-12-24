@@ -15,7 +15,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
-from . import tracker
+from . import post_edits, tracker
 
 APPID = 1422450
 API = ('https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/'
@@ -51,6 +51,8 @@ def refresh() -> list[dict]:
         # marketing posts (hero reveals, events) keep title + link only
         if it.get('contents') and not is_changelog_text(bbcode_lines(it['contents'])):
             it['contents'] = ''
+    # Valve rewords a post without saying so: what it said before is only here (pipeline/post_edits.py)
+    post_edits.add(post_edits.edits_between({it['gid']: it for it in old}, by_gid, datetime.now(timezone.utc).strftime('%Y-%m-%d')))
     merged = sorted(by_gid.values(), key=lambda it: it['date'])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(merged, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
@@ -79,7 +81,7 @@ class Notes:
                 yield s.title, ln
 
 
-_TAG_RE = re.compile(r'\[/?(?:b|i|u|p|h\d|list|olist|url[^\]]*|img[^\]]*|previewyoutube[^\]]*|hr|strike|spoiler|quote[^\]]*|code|table|tr|td|th)\]', re.I)
+_TAG_RE = re.compile(r'\[/?(?:\*|b|i|u|p|h\d|list|olist|url[^\]]*|img[^\]]*|previewyoutube[^\]]*|hr|strike|spoiler|quote[^\]]*|code|table|tr|td|th)\]', re.I)
 _IMAGE_LINE = re.compile(r'^\{STEAM_CLAN(_LOC)?_IMAGE\}\S*$|^https?://\S+\.(jpe?g|png|gif|webp)$', re.I)
 _SECTION_RE = re.compile(r'^\[\s*(.+?)\s*\]$')
 # other section heads posts use: "General Changes ==", "== Gameplay ==", an all-caps line ("RANKED

@@ -47,9 +47,9 @@ jobs:
           last=$(cat data/tracker_head.txt 2>/dev/null || echo none)
           echo "head=$head" >> "$GITHUB_OUTPUT"
           # a patch-notes post Valve made after the last build waited for the next build (data audit 2026-11-13):
-          # a Steam announcement whose id data/notes/steam.json does not hold starts the run too; a Steam outage
+          # a Steam announcement data/notes/steam.json does not hold, or holds with another text, starts the run too; a Steam outage
           # says nothing (no run)
-          news=$(curl -fsS --max-time 20 'https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=1422450&count=5&maxlength=1&feeds=steam_community_announcements&format=json' \
+          news=$(curl -fsS --max-time 20 'https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=1422450&count=5&maxlength=0&feeds=steam_community_announcements&format=json' \
                  | python3 tools/new_steam_posts.py data/notes/steam.json || true)
           if [ "$head" != "$last" ] || [ -n "$news" ] || [ "${{ inputs.force }}" = "true" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"; echo "tracker $last -> $head; new Steam posts: ${news:-none}"

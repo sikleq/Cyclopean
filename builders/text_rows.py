@@ -109,7 +109,7 @@ def cosmetic(a: str, b: str) -> bool:
     return wording(a) == wording(b)
 
 
-def _marked(a: str, b: str) -> tuple[str, str]:
+def marked(a: str, b: str) -> tuple[str, str]:
     """(old html, new html): the words only the old text has in <del>, only the new one's in <ins>. Compared
     without case; a space, a comma or a short word between two changed stretches joins them, so the result reads
     "−and +, … and Move Speed" rather than confetti; a lone space or mark is never wrapped."""
@@ -164,7 +164,7 @@ def text_rows(texts: list[dict], hero: str | None = None, changes: list[dict] | 
                     f'<span class="new">{esc(b)}</span></span>')
             out.append(row('text', tag, esc(label), vals))
             continue
-        old, new = _marked(a, b)
+        old, new = marked(a, b)
         if cosmetic(a, b):
             # the wording only ("infront" → "in front", a key binding spelled the new way): one quiet line, still
             # there — the owner wants every change, but it is no description change
