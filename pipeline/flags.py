@@ -93,6 +93,15 @@ PROJECTILE = {
     'StartDetonateTimeOnHitWorld': ('its fuse starts on hitting the world', 0),
     'StartDetonateTimeOnHitTarget': ('its fuse starts on hitting a target', 0), 'BounceOffWall': ('bounces off walls', 0),
     'DontTravelThroughPortals': ("doesn't go through portals", 0),
+    'DetonateOnHitIgnoreArmingTime': ('explodes on hitting even before it arms', 0),
+    'DetonateWhenReachingTrackedPosition': ('explodes on reaching the tracked spot', 0),
+    'HitWhenReachingTrackedPosition': ('hits on reaching the tracked spot', 0),
+    'LocationTrackingOnTargetDeath': ("flies on to the target's last spot if it dies", 0),
+    'AllowHitOnNonTrackedTargets': ('can hit others than its target', 0),
+    'ValidateTargetLineOfSight': ('needs line of sight to its target', 0),
+    'ClearVelocityOnHitTarget': ('stops on hitting a target', 0), 'ClearVelocityOnHitWorld': ('stops on hitting the world', 0),
+    # left out, the engine's own housekeeping (test_every_projectile_flag…): DisableRemoveOn*, DisableTouchOnHit,
+    # NotTurnTowardVelocity, TouchAllEntitiesEachTick, DisableTriggerProjectileImpactBehavior
 }
 TARGET_FLAGS = {'PENETRATE_INVULNERABLE': ('pierces invulnerability', 1),
                 'ALLOW_SMALL_DEPLOYABLES': ('hits small deployables', 1),

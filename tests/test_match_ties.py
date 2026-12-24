@@ -370,3 +370,35 @@ def test_the_notes_los_is_the_labels_line_of_sight():
     label = field_labels.describe('m_mapAbilityProperties.RopeSnapNoLOSDuration.m_strValue', {})['label']
     assert label == 'Rope Snap No Line of Sight Duration'
     assert 'sight' in words(label) & words('Billy: Chain Gang time to break LOS increased by 0.1s')
+
+
+def test_what_a_percent_gains_is_percent():
+    tok = {'bonusfirerate_postfix': '%', 'cooldown_postfix': 's'}
+    unit = lambda path, **kw: field_labels.describe(path, tok, **kw).get('unit') or ''
+    grows = 'm_mapAbilityProperties.%s.m_subclassScaleFunction.m_flStatScale'
+    assert unit(grows % 'BonusFireRate') == '%'
+    assert unit(grows % 'MaxBonusBulletDamage') == '%'          # Kinetic Carbine: flat base, percent growth
+    assert unit('m_mapAbilityProperties.MaxBonusBulletDamage.m_strValue') == ''
+    assert unit(grows % 'Damage') == '' and unit(grows % 'Cooldown') == ''
+    tier = 'm_vecAbilityUpgrades[2].m_vecPropertyUpgrades{BonusFireRate%s}.%s'
+    assert unit(tier % ('|EAddToScale', 'm_strBonus'), kind='ability') == '%'
+    assert unit(tier % ('|EMultiplyScale', 'm_strBonus'), kind='ability') == ''
+    assert unit(tier % ('', 'm_strStreetBrawlBonus'), kind='ability') == '%'
+
+
+def test_every_projectile_flag_of_the_data_has_words():
+    import gzip
+    import json
+    import re
+    from pathlib import Path
+    from pipeline import flags
+    seen = set()
+    for f in (Path(__file__).parents[1] / 'data/patches').glob('*.json.gz'):
+        seen |= set(re.findall(r'PBF_([A-Za-z]+)', json.dumps(json.loads(gzip.decompress(f.read_bytes())))))
+    assert len(seen) > 10
+    plumbing = {'DisableRemoveOnTouchTrackedTarget', 'DisableRemoveOnDoneTracking', 'DisableTouchOnHit', 'NotTurnTowardVelocity',
+                'TouchAllEntitiesEachTick', 'DisableTriggerProjectileImpactBehavior'}
+    assert seen - set(flags.PROJECTILE) - plumbing == set()
+    from builders.render import _short_flag, readable_value
+    assert _short_flag('PBF_DisableTouchOnHit') == readable_value('PBF_DisableTouchOnHit') == 'disable touch on hit'
+    assert readable_value('MODIFIER_VALUE_TECH_POWER') == 'Spirit Power'

@@ -5,6 +5,7 @@ import re
 from functools import lru_cache
 
 from pipeline import flags as flag_rules
+from pipeline.field_labels import game_words
 from pipeline.semantics import SHOP_SLOT
 
 from .common import esc, glyph_for, ids_to_names, visual
@@ -375,6 +376,8 @@ def _short_flag(f: str) -> str:
     named = ids_to_names(f)
     if named != f:
         return named
+    if f.startswith('PBF_'):                    # an unlisted projectile flag: "pbf disabletouchonhit" until 2026-12-24
+        return _CAMEL.sub(' ', f.removeprefix('PBF_')).lower()
     return _FLAG_PREFIX.sub('', f).replace('_', ' ').lower()
 
 
@@ -406,7 +409,9 @@ def readable_value(s: str) -> str:
             return SHOP_SLOT[m.group(1)]        # the shop's words: "Tech" is Spirit, "Armor" Vitality
         return ' '.join(w for w in _CAMEL.split(m.group(1)) if w)
     if _CAPS_VALUE.match(s):
-        return _CAPS_PREFIX.sub('', s).replace('_', ' ').title()
+        return game_words(_CAPS_PREFIX.sub('', s).replace('_', ' ').title())
+    if s.startswith('PBF_'):
+        return _short_flag(s)
     m = _FILE_VALUE.match(s)
     if m:
         return m.group(1)

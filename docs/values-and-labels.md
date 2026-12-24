@@ -140,5 +140,6 @@ load (`readable_labels` → `field_labels.readable_label`, idempotent) until the
 ## Units the game does not print (audit 2026-12-24)
 
 A field the notes write with a `%` or an `s` carries it though no tooltip does: ability properties in `field_labels._PCT_PROP` /
-`_SEC_PROP`, other fields in `_PCT_FIELD` / `_SEC_FIELD`, each named after its values were read. Investment bonuses: Weapon is a
-percent; Spirit is flat, Vitality changed units over time, so both stay bare.
+`_SEC_PROP`, other fields in `_PCT_FIELD` / `_SEC_FIELD`, each named after its values were read. A growth ("spirit scaling", "boon scaling") and a Street Brawl bonus of a percent property are percent too; a scaling
+multiplier is not. Every `PBF_*` projectile flag a player can notice has words in `flags.PROJECTILE`, the rest are plumbing (test). Investment bonuses: Weapon is a
+percent; Spirit is flat, Vitality was a percent, then flat health (2025-12-16 to 2026-03-21), then a percent again, so both stay bare.

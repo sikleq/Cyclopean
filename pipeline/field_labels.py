@@ -56,6 +56,11 @@ _GAME_WORDS = ((re.compile(r'\bBullet Armor Damage (Resist|Reduction)\b'), 'Bull
                (re.compile(r'\bL(?:OS|os)\b'), 'Line of Sight'),
                (re.compile(r'\bMax HPDPS\b'), 'Max Health Damage per Second'),
                (re.compile(r'\bNPCCD\b'), 'NPC Cooldown'),
+               (re.compile(r'\bIs Buildup\b'), 'Builds Up'),
+               (re.compile(r'\bRemap Speed To Wall Jump Velocity Distance\b'), 'Wall Jump Velocity Distance by Speed'),
+               (re.compile(r'\bRemap Capturers To Capture Time\b'), 'Capture Time by Number of Capturers'),
+               (re.compile(r'\bRemove Provided Modifier On Aura Removal\b'), 'Effect Ends With the Aura'),
+               (re.compile(r'\bFilter Ability Name\b'), 'Only for the Ability'),
                (re.compile(r'\bGold Orb(s?)\b'), r'Soul Orb\1'),
                (re.compile(r'\bGold Kill\b'), 'Kill Souls'),
                (re.compile(r'\bPer Gold\b'), 'Per Soul'),
@@ -148,11 +153,13 @@ _PCT_PROP = re.compile(r'^(HealthThreshold|SlideResist|VictimDamagePenalty|Bulle
                        r'TrailingTeamBonus(ArmorDamage|Tech|Debuff)Resist|AttackSpeedMult|CooldownReductionPctOnOthers|HealMaxHealthPercent)$')
 _SEC_PROP = re.compile(r'^(DropOffTimer|GracePeriod|MinTimeBeforeDestroy|TickRate|CooldownBetweenCards|BounceGrace|(Barrier|Fire|Silence)Window|'
                        r'MaxCooldownReductionsFromHits|LeechGroundLifetimePerMinute|ChannelTimeForMax(Immobilize|Debuff))$')
+# flat, with a growth in percent of the weapon's damage: the game prints "+{s:MaxBonusBulletDamage_scale}% Damage Scaling"
+_PCT_GROWTH = re.compile(r'^(Max|Min)BonusBulletDamage$')
 # the same for the fields outside the ability properties: the notes give their numbers with a % or an "s" (135 rows a reader
 # saw bare, audit 2026-12-24)
 _PCT_FIELD = re.compile(r'(^m_flLaserDPSMaxHealth|PercentageSpeedIncrease|\{MODIFIER_VALUE_FIRE_RATE\}\.m_value(Min|Max)?|'
                         r'\{MODIFIER_VALUE_(AMMO_CLIP_SIZE_PERCENT|COOLDOWN_REDUCTION_PERCENTAGE)\}\.m_value(Min|Max)?|'
-                        r'^m_sModifer\.m_fl(CooldownReduction|FireRate)|^m_fl(Primary|Secondary|Powerup)DropChance|DamageReductionForTroopers|'
+                        r'^m_sModifer\.m_fl(CooldownReduction|FireRate)|^m_fl(Primary|Secondary|Powerup)DropChance|DamageReductionForTroopers|^m_flTrooperDamageResistPct|'
                         r'EItemSlotType_WeaponMod\W.*\.flBonus|m_flMissingPctRegen\.m_flBase|m_flRegenMaxHealthPercent\.m_flBase|^m_flMaxReduction|'
                         r'\{MODIFIER_VALUE_[A-Z_]*_RESISTANCE\}\.m_value|m_BulletResist|BonusPercentPerMinute|m_flResistMaxAt(Start|End)|'
                         r'PctGrowthPerMinute|GrowthPctPerMin|m_ShrinesDownBuffModifier\.m_flDamageScale)$')
@@ -306,7 +313,7 @@ _TIMED_GROUPS = ('streetbrawl', 'weapon', 'unit', 'other', 'property', 'powerup'
 # a share whose field name says so and no tooltip gives a unit (review 2026-10-05: "Non Hero Heal Pct — → 40",
 # "Boss Damage Percent Outgoing 40 → 30", 336 + 193 rows): a trailing word is the value's unit; inside a label it
 # becomes "%" ("Damage Growth % Per Min"). The value is not scaled: "Cooldown Reduction Percentage 0.75" is 0.75%
-# (the Golden Statue), and a scaling coefficient is never a percent ("Deal Max Health Damage Pct (spirit scaling)
+# (the Golden Statue), and a scaling coefficient is a percent only when its property is one ("Deal Max Health Damage Pct (spirit scaling)
 # 0.035"). A share kept as a fraction is FRACTION by its field (`_FRACTION_FIELD`, `_FRACTION_PROP`).
 _PCT_TAIL = re.compile(r'\s+(?:Pct|Percent|Percentage)$')
 # named a percent and kept as a multiplier: Flight's 1.0 took the place of a target of 8.13 m/s, not of 1%
@@ -389,7 +396,10 @@ def _describe_raw(path: str, tok: dict[str, str], entity: str = '', kind: str = 
             return {'label': f'{label} (Street Brawl)', 'meters': False, 'group': 'streetbrawl', 'prop': prop, 'src': src,
                     'unit': prop_unit(tok, prop, token), 'speed_m': speed_prop(prop)}
         if rest.endswith('m_flStatScale'):
-            return {'label': f'{label} (spirit scaling)', 'meters': False, 'group': 'scaling', 'prop': prop, 'src': src}
+            # what a percent gains is percent too: "Secondary Fire Weapon Damage 35% + 1%/boon to 40% + 1.3%/boon"
+            unit = '%' if prop_unit(tok, prop, token) == '%' or _PCT_GROWTH.search(prop) else ''
+            return {'label': f'{label} (spirit scaling)', 'meters': False, 'group': 'scaling', 'prop': prop, 'src': src,
+                    **({'unit': unit} if unit else {})}
         return {'label': f'{label} · {humanize(rest.rsplit(".", 1)[-1])}', 'meters': False, 'group': 'property-meta',
                 'prop': prop, 'src': src}
     m = _TIER_RE.match(path)
@@ -421,7 +431,10 @@ def _describe_raw(path: str, tok: dict[str, str], entity: str = '', kind: str = 
         # label both rows folded into nothing and build 6916 read "0 gameplay changes"
         prefix = (f'T{tier}' if kind in ('ability', 'ability_other', '', 'weapon', 'melee', 'shared')
                   else ('Enhanced' if tier == 1 else f'Upgrade entry #{tier}') if kind == 'item' else 'Upgrade')
-        unit = '%' if 'EMultiplyBase' in parts else '' if scaling or field != 'm_strBonus' else prop_unit(tok, prop, token)
+        unit = '%' if 'EMultiplyBase' in parts else prop_unit(tok, prop, token)
+        if scaling or field != 'm_strBonus':        # a growth or a Street Brawl bonus of a percent is percent; a multiplier is not
+            of_percent = (unit == '%' or scaling and _PCT_GROWTH.search(prop)) and 'EMultiplyScale' not in parts and field in ('m_strBonus', 'm_strStreetBrawlBonus')
+            unit = '%' if of_percent else ''
         # a flat bonus to a travel speed is engine units/s like the speed (Lunge's T3 Dash Speed +550)
         plain = field == 'm_strBonus' and not scaling and 'EMultiplyBase' not in parts
         speed = plain and prop_speed(prop, unit)
@@ -645,7 +658,7 @@ def plain_label(path: str) -> dict | None:
     if m:
         stage = 'early game' if m.group(2) == 'Min' else 'late game'
         # only a trailing _PERCENT: '_PERCENTAGE' left "Cooldown Reductionage" (audit 2026-10-01)
-        what = re.sub(r'_PERCENT(AGE)?$', '', m.group(1)).replace('_', ' ').title()
+        what = game_words(re.sub(r'_PERCENT(AGE)?$', '', m.group(1)).replace('_', ' ').title())
         # a sprint / move speed bonus is engine units (78.74 -> 118.11 is 2 -> 3 m/s)
         return {'label': f'Powerup: {what} ({stage})', 'meters': SPEED if 'SPEED' in m.group(1) and 'PERCENT' not in m.group(1)
                 else False, 'group': 'powerup'}
