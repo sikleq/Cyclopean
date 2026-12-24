@@ -24,8 +24,9 @@
 .switch input:focus-visible + .track { outline: var(--bw-2) solid var(--text-bright); outline-offset: 2px; }
 .switch .n { color: var(--text-dimmer); font-weight: var(--fw-medium); }
 #heroes-grid:not(.show-pre) .hgcard.pre { display: none; }
-#units-grid:not(.show-gone) .card.gone { display: none; }
-#units-grid:not(.show-helpers) .helper-group { display: none; }
+/* a search (scripts.js type-find) looks behind the switches too: `finding` */
+#units-grid:not(.show-gone, .finding) .card.gone { display: none; }
+#units-grid:not(.show-helpers, .finding) .helper-group { display: none; }
 /* the helper group counts and shows its removed entries itself (the two switches never overlap) */
 #units-grid.show-helpers .helper-group .card.gone { display: flex; }
 details.fold-group > summary { cursor: pointer; list-style: none; }

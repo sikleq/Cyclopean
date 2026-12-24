@@ -132,9 +132,9 @@ class Shop:
 
 def board(rows: list[tuple[str, str, str]], cls: str, head: str = '') -> str:
     """One board of the shop: (tier, what stands under it, the cards' html) per line, `head` over them."""
-    body = ''.join(f'<div class="gs-row"><div class="gs-tier"><b>{tier}</b><span{" class=souls" if under.isdigit() else ""}>{under}</span></div>{cols}</div>'
+    body = ''.join(f'<div class="gs-row" data-search-group><div class="gs-tier"><b>{tier}</b><span{" class=souls" if under.isdigit() else ""}>{under}</span></div>{cols}</div>'
                    for tier, under, cols in rows)
-    return f'<div class="gs-board {cls}">{head}{body}</div>'
+    return f'<div class="gs-board {cls}" data-search-group>{head}{body}</div>'
 
 
 def _head() -> str:
@@ -161,7 +161,7 @@ def broker_page(s: Shop, broker: list[dict]) -> str:
         mine = [e for e in broker if s.tier_of(e) == t]
         if mine:
             rows.append((f'Tier {t}', clock(s.cards[mine[0]['id']]['item']['broker']), _cols(s, t, mine)))
-    return (f'<section class="gs-page b" data-page="b" hidden><p class="gs-note">{esc(BROKER_NOTE)}</p>'
+    return (f'<section class="gs-page b" data-page="b" data-search-group hidden><p class="gs-note">{esc(BROKER_NOTE)}</p>'
             f'{board(rows, "three", _head())}</section>')
 
 
@@ -180,8 +180,8 @@ def all_page(s: Shop, brawl: list[dict], gone: list[dict], unsold: list[dict] = 
     for title, items, tier, cls in (('Not for sale', unsold, None, ''), ('Removed or disabled', removed, 1, ' gone'),
                                     ('Never released', unreleased, 1, ' gone')):
         if items:
-            out.append(f'<h2 class="gs-shelf">{title}</h2><div class="gs-board extra{cls}"><div class="gs-col">'
-                       f'{s.cards_html(sorted(items, key=_name), tier)}</div></div>')
+            out.append(f'<div data-search-group><h2 class="gs-shelf">{title}</h2><div class="gs-board extra{cls}"><div class="gs-col">'
+                       f'{s.cards_html(sorted(items, key=_name), tier)}</div></div></div>')
     return f'<section class="gs-page all" data-page="all" hidden>{"".join(out)}</section>'
 
 

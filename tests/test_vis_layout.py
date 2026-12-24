@@ -376,6 +376,71 @@ def test_typing_anywhere_on_heroes_finds_a_hero(browser, tmp_path):
         ctx.close()
 
 
+def _typed(pg, keys: str) -> None:
+    pg.keyboard.type(keys)
+    pg.wait_for_timeout(250)
+
+
+def test_typing_on_items_looks_through_the_whole_shop_and_gives_the_tab_back(browser, tmp_path):
+    """A category's page is open; the item stands in another one, on the Broker's page or among the removed."""
+    from builders.heroes_grid import type_find
+    from builders.shop_page import shop_html
+    slots = {'Alpha Rounds': 'WeaponMod', 'Echo Shard': 'Tech', 'Old Echo': 'Armor', 'Nutcracker': 'WeaponMod'}
+    items = [{'file': 'abilities.vdata', 'id': f'upgrade_{n.split()[-1].lower()}', 'name': n, 'kind': 'item', 'tier': 'EModTier_2',
+              'slot': f'EItemSlotType_{slot}', 'alive': n != 'Old Echo'} for n, slot in slots.items()]
+    cards = {'upgrade_nutcracker': {'item': {'tier': 2, 'slot': 'WeaponMod', 'broker': 5}}}
+    shop, _ = shop_html(items, cards, '../')
+    ctx, pg, errors = _open(browser, tmp_path, type_find('.gcard', 'Search items') + shop, DESK)
+    shown = "[...document.querySelectorAll('.gcard')].filter(e => e.getClientRects().length).map(e => e.querySelector('.gc-nm').textContent)"
+    lines = "[...document.querySelectorAll('.gs-tier, .gs-shelf')].filter(e => e.getClientRects().length).length"
+    tab = "document.querySelector('.gs-tab.on').getAttribute('data-gs')"
+    try:
+        assert pg.evaluate(tab) == 'w' and pg.evaluate(shown) == ['Alpha Rounds']
+        _typed(pg, 'echo')
+        assert pg.evaluate(shown) == ['Echo Shard', 'Old Echo'] and pg.evaluate(lines) == 2      # its tier, the removed shelf
+        pg.keyboard.press('Escape')
+        pg.wait_for_timeout(250)
+        assert pg.evaluate(tab) == 'w' and pg.evaluate(shown) == ['Alpha Rounds']                # the tab is back
+        _typed(pg, 'nut')
+        assert pg.evaluate(shown) == ['Nutcracker']
+        _typed(pg, 'zz')
+        assert pg.evaluate(shown) == [] and pg.evaluate("document.querySelector('.type-find input').className") == 'none'
+        assert not errors
+    finally:
+        ctx.close()
+
+
+def test_typing_on_units_finds_what_the_switch_hides(browser, tmp_path):
+    from builders.entities_pages import _units_index
+    unit = lambda n, kind, alive=True: {'file': 'npc_units.vdata', 'id': f'npc_{n.lower()}', 'name': n, 'kind': kind, 'alive': alive}
+    fams = {n: [unit(n, k, a)] for n, k, a in (('Walker', 'building', True), ('Guardian', 'building', True), ('Trooper', 'trooper', True),
+                                               ('Oldwalk', 'trooper', False))}
+    ctx, pg, errors = _open(browser, tmp_path, _units_index(fams, '../'), DESK)
+    shown = "[...document.querySelectorAll('#units-grid .nm')].filter(e => e.getClientRects().length).map(e => e.textContent)"
+    heads = "[...document.querySelectorAll('.grid-group-title')].filter(e => e.getClientRects().length).length"
+    try:
+        assert 'Oldwalk' not in pg.evaluate(shown) and not pg.evaluate("document.querySelectorAll('.toolbar input[type=search]').length")
+        _typed(pg, 'gua')
+        assert pg.evaluate(shown) == ['Guardian'] and pg.evaluate(heads) == 1                    # an empty group's heading goes
+        pg.keyboard.press('Escape')
+        _typed(pg, 'walk')
+        assert sorted(pg.evaluate(shown)) == ['Oldwalk', 'Walker']
+        pg.keyboard.press('Escape')
+        pg.wait_for_timeout(250)
+        assert 'Oldwalk' not in pg.evaluate(shown) and not errors
+    finally:
+        ctx.close()
+
+
+def test_items_units_and_game_have_no_search_field(browser):
+    from tests.helpers import ROOT
+    for name in ('items', 'units', 'game'):
+        src = ROOT / 'dist' / name / 'index.html'
+        if src.exists():
+            html = src.read_text('utf-8')
+            assert 'class="type-find"' in html and 'type="search"' not in html, name
+
+
 def test_a_search_leaves_only_the_roles_with_a_hit(browser, tmp_path):
     """Searching a hero on a phone left him under the other roles, off the screen."""
     from builders.heroes_grid import heroes_grid_html

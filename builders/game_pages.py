@@ -198,8 +198,9 @@ def index_page(entries: dict, hist: dict) -> str:
         cards.append(f'<a class="card px-frame game-card" href="{esc(s.href)}" data-search="{esc(s.name.lower())}">'
                      f'{icon_html(s, rel)}<span class="nm">{esc(s.name)}</span>'
                      f'<span class="sub">{esc(plural(n, "change"))}</span>{when}</a>')
-    body = ('<h1 class="vh">Game</h1>' + section_tabs('index') +
-            '<div class="toolbar bare"><input type="search" placeholder="System…" data-search-target=".game-card"></div>'
+    from .heroes_grid import type_find
+    body = ('<h1 class="vh">Game</h1>' + section_tabs('index')
+            + type_find('.game-card', 'Search game systems') +
             f'<div class="grid units game-grid">{"".join(cards)}</div>')
     return page('Game', body, rel, SECTION, wide=True,            # one width for the section's tabs
                 description='Deadlock: every change to the game rules, map objects, souls, respawn and the Soul Urn, '

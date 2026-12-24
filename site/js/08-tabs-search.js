@@ -104,14 +104,17 @@
     });
   });
 
-  /* ---------- type anywhere to search (Heroes): the letters stand big and see-through over the page; Enter opens the first
+  /* ---------- type anywhere to search (Heroes, Items, Units, Game): the letters stand big and see-through over the page; Enter opens the first
      hit, Esc lets go. Letters typed in the Russian layout are read as the keys they stand on ---------- */
   safe('type-find', function () {
     var input = document.querySelector('.type-find input');
     if (!input) return;
     var sel = input.getAttribute('data-search-target');
     var RU = 'йцукенгшщзхъфывапролджэячсмитьбю', EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.";
-    function hits() { return [].filter.call(document.querySelectorAll(sel), function (e) { return !e.classList.contains('hidden-el'); }); }
+    // found and drawn: an item stands on its category's page and on All Items, one of them out of sight
+    function hits() {
+      return [].filter.call(document.querySelectorAll(sel), function (e) { return !e.classList.contains('hidden-el') && e.getClientRects().length; });
+    }
     function letGo() {
       input.value = '';
       input.dispatchEvent(new Event('input'));
@@ -135,14 +138,16 @@
     });
     input.addEventListener('searched', function () {
       var q = input.value.trim();
-      input.classList.toggle('none', q !== '' && !hits().length);
       if (q) window.scrollTo(0, 0);
+      // what a switch hides (Units: removed, helpers) is found too
+      document.querySelectorAll('[data-find-all]').forEach(function (g) { g.classList.toggle('finding', q !== ''); });
       // a hit inside a closed fold (heroes in development) opens it, and it closes again after
       document.querySelectorAll('details.fold-group').forEach(function (d) {
         var any = q !== '' && [].some.call(d.querySelectorAll(sel), function (e) { return !e.classList.contains('hidden-el'); });
         if (any && !d.open) { d.open = true; d.setAttribute('data-found', ''); }
         else if (!any && d.hasAttribute('data-found')) { d.open = false; d.removeAttribute('data-found'); }
       });
+      input.classList.toggle('none', q !== '' && !hits().length);
     });
   });
 

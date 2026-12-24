@@ -398,11 +398,12 @@ def _build_items(ctx: dict, items: list[dict]) -> None:
         write(slug(it['file'], it['id']), item_page(it, cards.get(it['id']), by_ent, ctx['by_subject']))
     # laid out like the game's shop: tiers x Weapon / Spirit / Vitality (builders/shop_page.py)
     from .dynamics_page import item_entries, matrix_html, tag_totals, toolbar
+    from .heroes_grid import type_find
     from .shop_page import shop_html
     shop, tips = shop_html(items, cards, rel)
     write('items/shop-tips.json', tips)          # the tooltips, loaded on the first hover
     body = ('<h1 class="vh">Items</h1>' + sub_tabs('items', 'index') +
-            '<div class="toolbar bare"><input type="search" placeholder="Item…" data-search-target=".gcard"></div>' + shop)
+            type_find('.gcard', 'Search items') + shop)
     entries = item_entries(items, cards, rel)
     n_gone = drawn_extra(entries)
     write('items/changes.html', page('Item changes', '<h1 class="vh">Item changes</h1>' + sub_tabs('items', 'changes')
@@ -444,6 +445,7 @@ def _build_units(ctx: dict, units: list[dict]) -> tuple[dict, list[tuple]]:
 
 def _units_index(fams: dict, rel: str) -> str:
     """The Units index body: a card per family by group, the Removed and helpers switches."""
+    from .heroes_grid import type_find
     from .unit_families import tier_of
     groups = []
     for kind, title in UNIT_GROUPS:
@@ -460,7 +462,7 @@ def _units_index(fams: dict, rel: str) -> str:
             cards_html.append(_card({**ms[0], 'name': n}, entity_icon(ms[0]['file'], ms[0]['id'], kind, rel), sub))
         # the Hideout's toys, the bots' brain, effect-only entries: behind their own switch
         wrap = ' class="helper-group"' if kind == 'helper' else ''
-        groups.append(f'<div{wrap}><div class="grid-group-title">{esc(title)}</div><div class="grid units">'
+        groups.append(f'<div{wrap} data-search-group><div class="grid-group-title">{esc(title)}</div><div class="grid units">'
                       + ''.join(cards_html) + '</div></div>')
     # the two switches count apart (round 3: "Removed 39" and "Unnamed & helpers 65" overlapped)
     n_gone = sum(1 for ms in fams.values() if not ms[0].get('alive') and _unit_group(ms) != 'helper')
@@ -473,7 +475,6 @@ def _units_index(fams: dict, rel: str) -> str:
         f'<label class="switch"><input type="checkbox" data-toggle-class="{cls}" data-target="#units-grid">'
         f'<span class="track"></span>{label} <span class="n">{n}</span></label>'
         for cls, label, n in (('show-gone', 'Removed', n_gone), ('show-helpers', helpers_label, n_helpers)) if n)
-    gone_switch = f'<span class="sep"></span>{gone_switch}' if gone_switch else ''
     return ('<h1 class="vh">Units</h1>' + sub_tabs('units', 'index')
-            + f'<div class="toolbar"><input type="search" placeholder="Unit…" data-search-target=".card">{gone_switch}</div>'
-            + f'<div id="units-grid">{"".join(groups)}</div>')
+            + type_find('#units-grid .card', 'Search units') + (f'<div class="toolbar bare">{gone_switch}</div>' if gone_switch else '')
+            + f'<div id="units-grid" data-find-all>{"".join(groups)}</div>')

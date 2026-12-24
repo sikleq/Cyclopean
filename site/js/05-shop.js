@@ -112,6 +112,20 @@
       play('page_' + pick(6), 0.35);
     }
     tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('data-gs'), true); }); });
+    // what is typed (type-find) is looked for in the whole shop: All Items and the Broker's page stand open while it is, and
+    // the tab that was open comes back after (a category's own page answered "none" for an item of another)
+    var find = document.querySelector('.type-find input'), before = '';
+    if (find) find.addEventListener('searched', function () {
+      var q = find.value.trim(), now = root.getAttribute('data-gs-tab');
+      if (q) {
+        if (now !== 'all') { before = now; show('all', false); }
+        pages.forEach(function (p) { if (p.getAttribute('data-page') === 'b') { p.hidden = false; fit(p); } });
+      } else {
+        show(before || now, false);
+        before = '';
+      }
+    });
+    tabs.forEach(function (t) { t.addEventListener('click', function () { before = ''; }); });
     function hashTab() { return Object.keys(HASH).filter(function (k) { return '#' + HASH[k] === location.hash; })[0]; }
     show(hashTab() || stored(TAB_KEY) || 'w', false);
     window.addEventListener('hashchange', function () { if (hashTab()) show(hashTab(), false); });

@@ -282,7 +282,9 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   the game's hero grid has names for (`Citadel_HeroGrid_*`): a hero whose `m_eHeroType` is Healer, which has none, keeps
   its last named role (`pipeline/hero_table.grid_role`). No search field (owner 2026-12-24): what is typed
   anywhere stands big and see-through in the middle of the screen (`heroes_grid.type_find`, `scripts.js` type-find; Enter opens the first hit, Esc lets go, the
-  Russian layout is read by its keys), and the browser's own Ctrl+F finds the names. A search hides the roles without a hit (`data-search-group`).
+  Russian layout is read by its keys), and the browser's own Ctrl+F finds the names. Items, Units and Game search the same way
+  (owner 2026-12-24): Items looks through the whole shop (All Items and the Broker's page open while typing, the tab comes back
+  after), Units behind its switch too (`data-find-all`). A search hides the roles without a hit (`data-search-group`).
 - Index cards on a phone (below 600px): Heroes three a row (`.hgrid-cards`), the roles one under another; Units
   and Game two a row (`.grid.units`, 56px icon).
 - Unit families (`builders/unit_families.py`, owner 2026-10-03: "many identical units, only the tier
