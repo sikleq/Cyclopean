@@ -16,6 +16,7 @@ $Repo = 'sikleq/Cyclopean'
 $TaskName = 'CyclopeanTrackerWatch'
 $LogDir = Join-Path $env:LOCALAPPDATA 'cyclopean'
 $Log = Join-Path $LogDir 'watch_tracker.log'
+. (Join-Path $PSScriptRoot 'publish_icons.ps1')
 
 function Write-Log([string]$msg) {
     New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
@@ -100,6 +101,8 @@ function Update-Icons {
     }
     New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
     $py = (Get-Command python).Source
+    $gitLog = Join-Path $LogDir 'icons_git.log'
+    '' | Set-Content $gitLog
     $extractLog = Join-Path $LogDir 'extract_icons.log'   # not $log: names are case-insensitive and Write-Log reads $Log
     Push-Location $root
     try {
@@ -107,18 +110,19 @@ function Update-Icons {
         # exit 1 with its summary line = some art is not in the installed game yet (Steam lags the tracker): keep
         # what exists, icons/build.json says which build it is, and pytest decides. No summary = a real crash.
         if ($LASTEXITCODE -ne 0 -and -not (Select-String -LiteralPath $extractLog -Pattern '^icons: \d+ stored' -Quiet)) {
-            Write-Log "icons: extract_icons crashed ($LASTEXITCODE) for $key (see extract_icons.log)"; $key | Set-Content $failed; return
+            Write-Log "icons: extract_icons crashed ($LASTEXITCODE) for $key (see extract_icons.log), icons/ put back"
+            Undo-IconEdits $root $gitLog; $key | Set-Content $failed; return
         }
         git add -A icons
         if (-not (git status --porcelain icons | Out-String).Trim()) { Write-Log "icons: build $ver, nothing changed"; $key | Set-Content $stamp; return }
         & $py -m pytest -q *> (Join-Path $LogDir 'icons_pytest.log')
         if ($LASTEXITCODE -ne 0) {
-            git reset -q; Write-Log "icons: pytest red after extract for $key, nothing committed (icons_pytest.log); changes stay in the tree"
+            Undo-IconEdits $root $gitLog
+            Write-Log "icons: pytest red after extract for $key, nothing committed (icons_pytest.log), icons/ put back"
             $key | Set-Content $failed; return
         }
-        git commit -q -m "data: icons build $ver" -- icons
-        git push -q origin main
-        if ($LASTEXITCODE -ne 0) { Write-Log "icons: committed but push failed for $key"; $key | Set-Content $failed; return }
+        $done = Publish-Icons $root $ver $gitLog
+        if ($done -ne 'pushed') { Write-Log "icons: $done for $key (see icons_git.log)"; $key | Set-Content $failed; return }
         Write-Log "icons: build $ver committed and pushed"
         $key | Set-Content $stamp
         & $py build_site.py *> (Join-Path $LogDir 'build_site.log')

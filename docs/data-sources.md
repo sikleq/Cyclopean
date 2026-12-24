@@ -108,7 +108,10 @@ buckets, bot difficulty, HUD button hints, spline tangents, recoil seeds.
 - It runs by itself (2026-12-15): `tools/watch_tracker.ps1` (`Update-Icons`) starts it once per pair (installed
   `steam.inf` ClientVersion, tracker HEAD) when Steam is not mid-update, no game runs and main is clean and in sync;
   on a green `pytest` it commits and pushes only `icons/` (`data: icons build N`). A failed run is remembered in
-  `%LOCALAPPDATA%\cyclopean\icons_failed.txt` and not repeated until a build changes. A re-encode of an unchanged
+  `%LOCALAPPDATA%\cyclopean\icons_failed.txt` and not repeated until a build changes; the tracked files of `icons/` go back
+  to HEAD, so the task never waits for its own leftovers (a failed push keeps the commit). The commit is
+  `tools/publish_icons.ps1`, its output in `icons_git.log` (2026-12-24: without a console and with its output not in a file
+  the pre-commit secret scanner crashed, and the log said "committed and pushed" with no commit). A re-encode of an unchanged
   picture is skipped (`_same_pixels`, tolerance 16 levels) so a new libwebp does not rewrite hundreds of files.
 - `icons/build.json` (written by the extractor) is the game build the pictures were cut from. While it is older than
   the data's build, and by at most 3 days, `tests/test_vis_art.py` does not demand the new hero's art (Steam has not
