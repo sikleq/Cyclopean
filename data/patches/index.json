@@ -212,7 +212,7 @@
   "counts": {
    "documented": 62,
    "described": 36,
-   "hidden": 36,
+   "hidden": 34,
    "unannounced": 0,
    "unreleased": 0
   },
@@ -355,15 +355,15 @@
   "counts": {
    "documented": 95,
    "described": 61,
-   "hidden": 16,
+   "hidden": 14,
    "unannounced": 0,
    "unreleased": 2
   },
   "line_counts": {
-   "unmatched": 24,
+   "unmatched": 25,
    "untracked": 28,
    "fix": 18,
-   "documented": 86,
+   "documented": 85,
    "described": 25,
    "rounded": 1
   },
@@ -928,9 +928,9 @@
   },
   "line_counts": {
    "untracked": 40,
-   "unmatched": 28,
+   "unmatched": 29,
    "fix": 18,
-   "described": 30,
+   "described": 29,
    "documented": 103,
    "rounded": 1,
    "code": 1
@@ -1024,8 +1024,8 @@
   "builds": 12,
   "counts": {
    "documented": 145,
-   "described": 118,
-   "hidden": 88,
+   "described": 119,
+   "hidden": 86,
    "unannounced": 0,
    "unreleased": 31
   },
@@ -1466,8 +1466,8 @@
    "unreleased": 8
   },
   "line_counts": {
-   "described": 28,
-   "documented": 78,
+   "described": 29,
+   "documented": 77,
    "unmatched": 16,
    "fix": 13,
    "rounded": 1
@@ -2075,15 +2075,15 @@
   "builds": 1,
   "counts": {
    "documented": 588,
-   "described": 723,
-   "hidden": 157,
+   "described": 721,
+   "hidden": 159,
    "unannounced": 0,
    "unreleased": 0
   },
   "line_counts": {
-   "unmatched": 67,
+   "unmatched": 70,
    "documented": 476,
-   "described": 293,
+   "described": 290,
    "untracked": 3,
    "fix": 9,
    "rounded": 21,
@@ -2163,15 +2163,15 @@
   "builds": 8,
   "counts": {
    "documented": 43,
-   "described": 7,
-   "hidden": 17,
+   "described": 8,
+   "hidden": 16,
    "unannounced": 0,
    "unreleased": 0
   },
   "line_counts": {
    "documented": 39,
-   "unmatched": 2,
-   "described": 5,
+   "described": 6,
+   "unmatched": 1,
    "code": 1
   },
   "has_notes": true
@@ -2345,15 +2345,15 @@
   "builds": 8,
   "counts": {
    "documented": 1,
-   "described": 14,
-   "hidden": 26,
+   "described": 12,
+   "hidden": 28,
    "unannounced": 0,
    "unreleased": 0
   },
   "line_counts": {
-   "unmatched": 6,
+   "unmatched": 7,
    "heading": 2,
-   "described": 6,
+   "described": 5,
    "documented": 2
   },
   "has_notes": true
@@ -2546,15 +2546,15 @@
   "builds": 13,
   "counts": {
    "documented": 0,
-   "described": 675,
-   "hidden": 506,
+   "described": 679,
+   "hidden": 502,
    "unannounced": 0,
    "unreleased": 262
   },
   "line_counts": {
    "untracked": 161,
-   "described": 8,
-   "unmatched": 33,
+   "described": 9,
+   "unmatched": 32,
    "fix": 4
   },
   "has_notes": true

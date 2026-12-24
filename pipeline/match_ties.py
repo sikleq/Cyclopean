@@ -151,6 +151,11 @@ def closest(c: MChange, good: list[str], names: dict[str, list[str]]) -> list[st
                 lambda t: prop <= rules.expand_label_words(_tokens(body(t)))):
         kept = [t for t in good if own(t)]
         good = kept or good
+    if len(good) > 1 and c.op == 'change':      # a value that came may stand on both lines: the aura that went, the runner's own resist
+        # "Bullet Shield …" and "Spirit Shield increased from 200 to 250" for Spirit Shield Health: most of its words
+        name = _tokens((c.label or '').rpartition('›')[2])
+        said = [len(name & rules.expand_label_words(_tokens(body(t)))) for t in good]
+        good = [t for t, k in zip(good, said) if k == max(said)]
     return good
 
 

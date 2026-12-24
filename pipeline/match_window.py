@@ -140,6 +140,31 @@ def mark_inherited_defaults(changes: list[MChange], cat: dict[str, dict]) -> Non
 _SCALES_WITH = re.compile(r'\([^()]* scaling')
 
 
+def fired_as_bullet(changes: list[MChange]) -> list[MChange]:
+    """An ability whose projectile the game now fires as a bullet (CITADEL_ABILITY_BEHAVIOR_PROJECTILE_FIRED_AS_BULLET): its
+    speed moved from `m_projectileInfo.m_flSpeed` to the gun block, which held the template's unused 10000 until then. One
+    change, projectile speed -> bullet speed, or none: "Crow Familiar projectile speed increased from 3500 to 4750"
+    (2024-12-06) read as a hidden nerf 254m/s -> 120.65m/s beside a deletion, and Pulse Grenade (2024-06-13) as a nerf
+    where 1600 stayed 1600."""
+    was = {(c.file, c.eid): c for c in changes if c.path == _PROJECTILE_SPEED and c.op == 'remove' and num(c.old)}
+    out, gone = [], set()
+    for c in changes:
+        moved = c.path == _BULLET_SPEED and c.op == 'change' and num(c.old) == _GUN_TEMPLATE_SPEED
+        p = was.get((c.file, c.eid)) if moved else None
+        if p is not None:
+            gone.add(id(p))
+            if num(p.old) == num(c.new):
+                continue
+            c.old, c.chain = p.old, [p.old, *c.chain[1:]]
+        out.append(c)
+    return [c for c in out if id(c) not in gone]
+
+
+_PROJECTILE_SPEED = 'm_projectileInfo.m_flSpeed'
+_BULLET_SPEED = 'm_mapWeaponInfos.primary.m_flBulletSpeed'
+_GUN_TEMPLATE_SPEED = 10000
+
+
 def mark_moved_delays(changes: list[MChange]) -> int:
     """A charge delay an upgrade gave that is the ability's own from now on (build 6894: Smoke Bomb 0s -> 7s, its T2's 7s
     gone): the delay only counts with the charge the same upgrade still gives, so nothing changed for a player. Both
@@ -355,6 +380,7 @@ def window_changes(p: Patch, cat: dict[str, dict], tok: dict[str, str]) -> tuple
         if sw:
             era = {'speed_m': c.speed_m}
             c.old_unit, c.unit = (labels.display_unit(era, {'unit': u}) for u in sw)
+    changes = fired_as_bullet(changes)
     mark_retyped(changes)
     mark_availability_moves(changes)
     mark_dud_guns(changes)

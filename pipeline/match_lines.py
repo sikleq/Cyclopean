@@ -698,6 +698,10 @@ def _fix_or(result: dict, text: str) -> dict:
     return result
 
 
+_MINUTES_ON_LINE = re.compile(rf'\bto\s+{_NUM}\s*min(?:ute)?s?\b', re.I)
+_TIME_FIELD_NAME = re.compile(r'time|delay|duration|interval|minute', re.I)
+
+
 def _old_from_notes(c: MChange, pairs: list[tuple[float, float]], text: str = '',
                     siblings: list[MChange] | None = None) -> None:
     """A field that appeared with the value Valve says it was raised TO: before, the game used its
@@ -713,6 +717,10 @@ def _old_from_notes(c: MChange, pairs: list[tuple[float, float]], text: str = ''
     # was read as engine units and shown 0.508m (Rule, Ratannia!, 2026-10-30)
     suffix = re.sub(rf'^\s*{_NUM}\s*', '', c.new) if isinstance(c.new, str) else ''
     if _METRES_ON_LINE.search(text) and suffix != 'm':
+        return
+    # "grow stronger (from 10 minutes to 40 minutes)" is when, not how much: the late Spirit Power, new at 40, read 10 -> 40
+    # (2024-11-21; two rows of the powerups)
+    if _MINUTES_ON_LINE.search(text) and not _TIME_FIELD_NAME.search(c.path):
         return
     removed_values = {num(s.old) for s in siblings or () if s.eid == c.eid and s.op == 'remove' and num(s.old) is not None}
     olds = {a for a, b in pairs if abs(b - num(c.new)) < 1e-9 and a != b}

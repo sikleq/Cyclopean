@@ -360,7 +360,22 @@
       "match": [
         {"id": ".", "path": "m_flAbilityChance"}
       ]
-    }
+    },
+    {"patch": "2024-07-11", "line": "Urn bounty increased from 900 + 200/min to 1500 + 200/min", "why": "The souls of the Urn, not the sprint of its runner.", "match": [{"id": "^ability_golden_idol$", "path": "BonusSprintSpeed"}]},
+    {"patch": "2024-11-07", "line": "Abrams: Reverted Melee attack speed reduction", "why": "The momentum after a charge has its own line.", "match": [{"id": "^citadel_ability_bull_charge$", "path": "^m_flEndChargeVelocityScale$"}]},
+    {"patch": "2024-11-07", "line": "Abrams: Shoulder Charge can now again use left/right strafe", "why": "The momentum after a charge has its own line.", "match": [{"id": "^citadel_ability_bull_charge$", "path": "^m_flEndChargeVelocityScale$"}]},
+    {"patch": "2024-11-21", "line": "Abrams: Siphon Life range now scales with Spirit Power", "why": "The range, not the damage: that has its own line.", "match": [{"id": "^citadel_ability_bull_heal$", "path": "LifeDrainPerSecond"}]},
+    {"patch": "2024-11-21", "line": "Grey Talon: Immobilizing Trap now tethers targets rather than rooting them", "why": "The T2 bonus has its own line.", "match": [{"id": "^ability_immobilize_trap$", "path": "^m_vecAbilityUpgrades"}]},
+    {"patch": "2024-11-21", "line": "Grey Talon: Immobilizing Trap tether duration increased 1.25s to 1.5s", "why": "The base duration, not the T2 bonus nor the radius.", "match": [{"id": "^ability_immobilize_trap$", "path": "^m_vecAbilityUpgrades|TetherRadius"}]},
+    {"patch": "2024-11-21", "line": "Grey Talon: Immobilizing Trap slow now starts immediately for 30%", "why": "The slow, not the tether.", "match": [{"id": "^ability_immobilize_trap$", "path": "Tether"}]},
+    {"patch": "2026-03-06", "line": "Seven: Power Surge duration no longer scales with spirit power", "why": "Only the scaling of the duration; the damage scalings moved without a word.", "match": [{"id": "^ability_power_surge$", "path": "^(?!.*AbilityDuration)"}]},
+    {"patch": "2026-03-06", "line": "McGinnis: Spectral Wall that is midcast will now fire", "why": "Where the T3 turrets stand.", "match": [{"id": "^citadel_ability_fissure_wall$", "path": "m_flSentryDistanceFromWall"}]},
+    {"patch": "2026-03-06", "line": "McGinnis: Spectral Wall segments can now be destroyed", "why": "Where the T3 turrets stand.", "match": [{"id": "^citadel_ability_fissure_wall$", "path": "m_flSentryDistanceFromWall"}]},
+    {"patch": "2026-03-06", "line": "McGinnis: Spectral Wall applies it's slow to enemies", "why": "Where the T3 turrets stand.", "match": [{"id": "^citadel_ability_fissure_wall$", "path": "m_flSentryDistanceFromWall"}]},
+    {"patch": "2026-05-28", "line": "Urn no longer provides the +35% Bullet and Spirit Resist aura", "why": "The runner's own resist has its own line.", "match": [{"id": "^ability_golden_idol$", "path": "TrailingTeamBonusArmorDamageResist"}]},
+    {"patch": "2026-06-04", "line": "Both teams can progress at the same time", "why": "The extra sprint of the team behind has its own line.", "match": [{"id": "^ability_golden_idol$", "path": "TrailingTeamBonusSprintSpeed"}]},
+    {"patch": "2026-06-04", "line": "The Urn runner now gets their normal 35% bonus bounty", "why": "A bounty; the sprint and the debuff resist have their own lines.", "match": [{"id": "^ability_golden_idol$", "path": "TrailingTeamBonus(SprintSpeed|DebuffResist)"}]},
+    {"patch": "2026-06-04", "line": "Urn comeback resistance now also grants +35% Debuff Resistance", "why": "A resistance, not the souls of a comeback (130 a player gone, 155 on the drop-off).", "match": [{"id": "^(ability_golden_idol|citadel_idol_cashin)$", "path": "^m_iComebackBounty$"}]}
   ],
   "tag": [
     {

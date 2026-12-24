@@ -2,7 +2,7 @@
 from builders import row_rules
 from pipeline import classify, field_labels, flags, match_rules, semantics
 from pipeline.match_score import ent_key
-from pipeline.match_ties import drop_looks, own_line_only, stated_values, states, untie
+from pipeline.match_ties import closest, drop_looks, own_line_only, stated_values, states, untie
 from pipeline.match_values import MChange
 
 
@@ -402,3 +402,70 @@ def test_every_projectile_flag_of_the_data_has_words():
     from builders.render import _short_flag, readable_value
     assert _short_flag('PBF_DisableTouchOnHit') == readable_value('PBF_DisableTouchOnHit') == 'disable touch on hit'
     assert readable_value('MODIFIER_VALUE_TECH_POWER') == 'Spirit Power'
+
+
+def test_of_two_lines_with_the_same_numbers_a_change_keeps_the_one_with_its_words():
+    bullet, spirit = 'Veil Walker: Bullet Shield increased from 200 to 250', 'Veil Walker: Spirit Shield increased from 200 to 250'
+    for label, own in (('Spirit Shield Health', spirit), ('Bullet Shield Health', bullet)):
+        assert closest(change(label=label, old=200, new=250, op='change', unit=''), [bullet, spirit], {}) == [own]
+    # a value that came may belong to both: the aura that went and the runner's own resist (2026-05-28)
+    aura, own = 'Urn no longer provides the +35% Spirit Resist aura for the behind team', 'Urn runner now gains +35% Spirit Resist'
+    assert closest(change(label='Trailing Team Bonus Spirit Resist', new=35), [aura, own], {}) == [aura, own]
+    base, bonus = 'Vindicta: Assassinate base damage reduced from 120 to 100', 'Vindicta: Assassinate bonus damage reduced from 120 to 100'
+    assert closest(change(label='Max Bonus Damage', old=120, new=100, op='change'), [base, bonus], {}) == [bonus]
+
+
+def test_minutes_on_a_line_are_no_old_value():
+    from pipeline.match_lines import _old_from_notes
+    text = 'Powerups now start weaker and grow stronger (from 10 minutes to 40 minutes)'
+    power = change(path='m_sModifer.m_vecModifierValues{MODIFIER_VALUE_TECH_POWER}.m_valueMax', new=40, unit='')
+    _old_from_notes(power, [(10.0, 40.0)], text)
+    assert power.op == 'add' and power.old is None
+    when = change(path='m_flMatchTimeMinsForLevel2Pickups', new=40, unit='')
+    _old_from_notes(when, [(10.0, 40.0)], text)
+    assert when.op == 'change' and when.old == 10
+
+
+def _speeds(projectile, gun_was, gun_now, eid='citadel_ability_hornet_sting'):
+    return [change(path='m_projectileInfo.m_flSpeed', old=projectile, new=None, op='remove', eid=eid, unit=''),
+            change(path='m_mapWeaponInfos.primary.m_flBulletSpeed', old=gun_was, new=gun_now, op='change', eid=eid, unit='')]
+
+
+def test_a_projectile_fired_as_a_bullet_keeps_its_own_old_speed():
+    from pipeline.match import change_json
+    from pipeline.match_window import fired_as_bullet
+    # "Crow Familiar projectile speed increased from 3500 to 4750": the gun block's 10000 was never used
+    (c,) = fired_as_bullet(_speeds(3500, 10000, 4750))
+    assert (c.op, c.old, c.new, change_json(c)['dir']) == ('change', 3500, 4750, 'buff')
+    assert fired_as_bullet(_speeds(1600, 10000, 1600)) == []             # Pulse Grenade: nothing changed
+    assert len(fired_as_bullet(_speeds(3500, 9000, 4750))) == 2          # a gun with a speed of its own
+    other = _speeds(3500, 10000, 4750)
+    other[0].eid = 'ability_other'
+    assert len(fired_as_bullet(other)) == 2
+
+
+def test_the_rows_of_the_last_audit_stand_on_their_own_lines():
+    """The 18 rows the audit left open (2026-12-24), in the data the site is built from."""
+    from builders import archive
+
+    def lines_of(pid, eid, path):
+        keys = {c['key'] for e in archive.patch(pid)['entities'] if e['id'] == eid for c in e['changes'] if c.get('path') == path}
+        assert keys, (pid, eid, path)
+        return [ln['text'] for s in archive.patch(pid)['sections'] for ln in s['lines'] if keys & set(ln['changes'])]
+
+    prop = 'm_mapAbilityProperties.%s.m_strValue'
+    for pid, eid, path, words in (
+            ('2024-10-24', 'upgrade_veil_walker', prop % 'TechShieldMaxHealth', 'Spirit Shield'),
+            ('2024-11-21', 'ability_immobilize_trap', 'm_vecAbilityUpgrades[1].m_vecPropertyUpgrades{TetherDuration}.m_strBonus', 'T2 changed'),
+            ('2024-12-06', 'citadel_ability_hornet_sting', 'm_mapWeaponInfos.primary.m_flBulletSpeed', 'projectile speed'),
+            ('2026-03-25', 'ability_nano_dash', prop % 'ImpactDamage', 'base damage'),
+            ('2026-06-04', 'ability_golden_idol', prop % 'TrailingTeamBonusSprintSpeed', '+4m to +5m'),
+            ('2026-06-04', 'ability_golden_idol', prop % 'TrailingTeamBonusDebuffResist', 'Debuff Resistance'),
+            ('2026-09-29', 'neutral_sinners_sacrifice', 'm_flMiniGameFastChance', 'variable timings')):
+        got = lines_of(pid, eid, path)
+        assert len(got) == 1 and words in got[0], (pid, got)
+    surge = 'm_mapAbilityProperties.BonusPerChain.m_subclassScaleFunction.m_flStatScale'
+    assert lines_of('2026-03-06', 'ability_power_surge', surge) == []
+    powers = [c for e in archive.patch('2024-11-21')['entities'] if e['id'] == 'casting_powerup_pickup' for c in e['changes']
+              if 'TECH_POWER' in str(c.get('path')) and c['path'].endswith('m_valueMax')]
+    assert powers and all(c['op'] == 'add' for c in powers)

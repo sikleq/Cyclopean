@@ -180,7 +180,11 @@ Audit of the patch pages (2026-10-01):
   inside a window kept its first category and showed "Explosion Radius 0 · NEW");
 - a field that appears with the value Valve says it was raised to takes the notes' old value
   (`match_lines._old_from_notes`: "Headshot stack count increased from +2 to +3" while the files only gained
-  `HeadshotStacks = 3` is a BUFF 2 → 3, not a NEW);
+  `HeadshotStacks = 3` is a BUFF 2 → 3, not a NEW); never out of minutes ("from 10 minutes to 40 minutes" gave the late
+  Spirit Power powerup an old value of 10), unless the field is a time;
+- an ability whose projectile the game now fires as a bullet has one speed row, from `m_projectileInfo` to the gun block, or
+  none (`match_window.fired_as_bullet`: Crow Familiar 88.9 → 120.65m/s is Valve's "from 3500 to 4750"; it read as a hidden
+  nerf from the template's unused 254m/s);
 - a tier's scaling bonus names what it scales with (`field_labels.scaling_suffix`: "(weapon damage
   scaling)" for `EBaseWeaponDamageIncrease`, spirit otherwise); numbers below 1 keep 4 significant
   digits (0.0003 → 0.00035 read "0.0003 → 0.0003");
@@ -483,7 +487,8 @@ Announced features (hidden-story review 2026-10-05):
   - `own_line_only`: when one of a change's lines gives its numbers, the lines that give others let it go (499 such ties: Assassinate
     T2 also carried "All objectives now take 50% less damage"). A line left with nothing is unmatched. Of several lines with the
     right numbers, the one that writes out the entity's name wins, then the one with the whole property (`closest`: "Rejuv duration
-    reduced from 4 to 3 minutes" is not Metal Skin's 4s → 3s, the Bullet Shield's 200 → 250 not the Spirit Shield's).
+    reduced from 4 to 3 minutes" is not Metal Skin's 4s → 3s, the Bullet Shield's 200 → 250 not the Spirit Shield's),
+    then, for a "was → now" row, the one with most words of its label.
   - `drop_looks`: a line about a sound, an effect, an animation or a panel holds no gameplay change ("Now plays a sound every time
     a stack is gained" held Heal Per Stack 30 → 20, which nobody announced).
   - `untie` and `match.tag_by_words`: what no rule can tell, one by one in `data/overrides/line_fixes.json`: `not_this_line` (the line
