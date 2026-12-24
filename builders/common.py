@@ -672,7 +672,7 @@ def patch_title_text(row: dict) -> str:
     """Plain text for tooltips and <title>: 'City Never Sleeps · 2026-09-29', '2026-09-16 update'."""
     name, date, follow = patch_parts(row)
     out = f'{name} · {date}' if name else f'{date} update'
-    return out + (' · follow-up' if follow else '')
+    return out + (', follow-up' if follow else '')
 
 
 def patch_title_html(row: dict) -> str:

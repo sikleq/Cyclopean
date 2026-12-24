@@ -59,6 +59,10 @@
       return '<div class="dt-counts">' + pips.join('') + '</div>';
     }
     function valsHtml(old, now, tag) {
+      // two short values stand on both sides of the arrow, one arrow under another in every row of the card
+      if (old && now && String(old).length <= 12 && String(now).length <= 12) {
+        return '<span class="dt-pair"><span>' + txt(old) + '</span><i>→</i><b class="t-' + tag + '">' + txt(now) + '</b></span>';
+      }
       return old && now ? txt(old) + '<i>→</i><b class="t-' + tag + '">' + txt(now) + '</b>'
         : '<b class="t-' + tag + '">' + txt(now || old) + '</b>';
     }
@@ -78,7 +82,7 @@
       if (o.rows) html += '<table class="dt-rows">' + o.rows + '</table>';
       // a touch screen's first tap showed this card: the second opens it (as the tooltip module words an eye's link)
       var foot = o.foot && noHover ? o.foot.replace(/^click/, 'tap again') : o.foot;
-      if (foot) html += '<div class="dt-foot">' + (o.more > 0 ? '+' + o.more + ' more · ' : '') + txt(foot) + '</div>';
+      if (foot) html += '<div class="dt-foot">' + (o.more > 0 ? '+' + o.more + ' more, ' : '') + txt(foot) + '</div>';
       return html;
     }
     function total(counts) { var n = 0; Object.keys(counts).forEach(function (t) { n += counts[t]; }); return n; }
@@ -148,8 +152,8 @@
           // a rule for all is counted apart from the tile's counts: its group says its own number
           // (history_view.strip_data: the ref's fifth element), as the band's "+38 for all heroes" chip
           var n = ref[4] ? total(g[1]) : 0;
-          html += '<tr class="dt-grp"><td colspan="3">' + (ref[1] ? '<span class="dt-ic' + (ref[3] ? ' ult' : '') +
-            '"><img src="' + attr(ref[1]) + '" alt=""></span>' : '') + txt(ref[0]) +
+          html += '<tr class="dt-grp"><td class="dt-gi">' + (ref[1] ? '<span class="dt-ic' + (ref[3] ? ' ult' : '') +
+            '"><img src="' + attr(ref[1]) + '" alt=""></span>' : '') + '</td><td class="dt-gn" colspan="2">' + txt(ref[0]) +
             (n ? '<span class="dt-every">' + n + ' ' + (n === 1 ? 'change' : 'changes') + '</span>' : '') + '</td></tr>';
         }
         rows.forEach(function (s) {

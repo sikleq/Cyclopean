@@ -144,3 +144,49 @@ def test_one_call_forgets_every_builders_cache():
     assert {n for n, _ in cached} >= {'builders.archive', 'builders.evidence', 'builders.trail', 'builders.stat_eyes'}
     assert all(v.cache_info().currsize == 0 for _, v in cached)
     assert caches.clear_all() == len(cached)
+
+
+_TEXT_BOX = """sel => [...document.querySelectorAll(sel)].map(e => { const r = document.createRange(); r.selectNodeContents(e);
+  const q = r.getBoundingClientRect(); return [q.left, q.right]; })"""
+
+
+def test_a_patch_card_has_one_left_edge_and_one_line_of_arrows(browser):
+    """Owner 2026-12-24, "crooked inside": the date stood at the right over nothing, the ability's name, "All heroes" and the
+    fields each started at an edge of their own, and no arrow stood under another."""
+    from builders.history_view import patch_strip, tile_card
+    from test_perf_browser import _open
+    own = {'op': 'change', 'cat': 'balance', 'label': 'Bullet Damage', 'old_s': '6.76', 'new_s': '6.42', 'dir': 'nerf', 'pct': -5.0,
+           'status': 'documented', 'path': 'x'}
+    rule = {**own, 'label': 'Stamina Cooldown', 'old_s': '5.26s', 'new_s': '5s', 'dir': 'buff', 'shared_all': True}
+    hdr = [{'id': f'p{i}', 'date': f'2026-0{i}-01', 'title': f'0{i}-01-2026 Update'} for i in (1, 2)]
+    card = tile_card([(('Trade Secret', '../icons/x.png', 'x', 0, 0), [own]), (('All heroes', '', '', 0, 1), [rule])])
+    page, errors = _open(browser, patch_strip([('p2', hdr[1], {'nerf': 1}, 0, card, 'nerf'), ('p1', hdr[0], {'nerf': 1}, 0, card, '')]))
+    page.hover('.ps-tile[data-k="0"]')
+    names = [x[0] for x in page.evaluate(_TEXT_BOX, '.dyn-tip.on :is(.dt-gn, .dt-field)')]
+    assert len(names) == 4 and max(names) - min(names) <= 1
+    arrows = [x[0] for x in page.evaluate(_TEXT_BOX, '.dyn-tip.on .dt-pair i')]
+    assert len(arrows) == 2 and max(arrows) - min(arrows) <= 1
+    date, counts = (page.evaluate(_TEXT_BOX, f'.dyn-tip.on {s}')[0][0] for s in ('.dt-patch', '.dt-counts'))
+    assert abs(date - counts) <= 1 and not errors
+
+
+def test_a_bands_numbers_stand_round_one_axis_and_its_date_over_the_names(browser):
+    """Owner 2026-12-24: a value that only came stood right of the arrows, the counters of the rules for all at the far right,
+    the panel 2px out of its banner."""
+    from builders.cards import change_row
+    from builders.render import tag_badge
+    from test_perf_browser import _open
+    c = {'key': 'a', 'file': 'abilities.vdata', 'id': 'a', 'path': 'x', 'cat': 'balance', 'label': 'Cooldown', 'dir': 'nerf', 'pct': 16.0,
+         'grad': 2, 'status': 'documented', 'builds': [1]}
+    rows = (change_row({**c, 'op': 'change', 'old_s': '95s', 'new_s': '110s'}, source=False)
+            + change_row({**c, 'op': 'add', 'old_s': '—', 'new_s': '55%'}, source=False))
+    page, errors = _open(browser, '<div id="history" class="hblocks"><details class="pblock" open><summary class="banner"><span class="bt">'
+                         '<span class="pdate">2026-06-30</span></span></summary><div class="hpanel"><div class="hgroup has-ic"><div class="hg-h">'
+                         f'<div class="esub"><span class="ab-ic">{tag_badge("new", "NEW")}</span><span class="nm">Swap</span></div></div>'
+                         f'<div class="hg-b">{rows}</div></div></div></details></div>', width=1440)
+    mid = lambda box: (box[0] + box[1]) / 2                                       # noqa: E731
+    arrow = mid(page.evaluate(_TEXT_BOX, '.vals .arrow')[0])
+    lone = mid(page.evaluate(_TEXT_BOX, '.vals > .new:first-child')[0])
+    assert abs(arrow - lone) <= 1
+    assert abs(page.evaluate(_TEXT_BOX, '.pdate')[0][0] - page.evaluate(_TEXT_BOX, '.nm')[0][0]) <= 1
+    assert '-2px' not in page.eval_on_selector('.hpanel', 'e => getComputedStyle(e).boxShadow') and not errors

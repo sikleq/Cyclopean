@@ -237,8 +237,10 @@ details.src:target > .src-b { box-shadow: inset var(--ring-1) var(--eye-53); }
    rows beside it (Sloppy's ability block) */
 .hpanel {
   background: var(--bg-panel);
-  box-shadow: 0 2px 0 var(--edge), -2px 0 0 var(--edge), 2px 0 0 var(--edge), var(--drop-lg) var(--shadow-deep);
+  box-shadow: 0 2px 0 var(--edge), var(--drop-lg) var(--shadow-deep);
 }
+/* the frame goes round the banner too: the panel's own stood 2px out of it on both sides (owner 2026-12-24) */
+.hblocks .pblock[open] { box-shadow: -2px 0 0 var(--edge), 2px 0 0 var(--edge); }
 .hgroup.flash { box-shadow: inset var(--ring-2) var(--patina); }
 .h2row { display: flex; align-items: center; gap: var(--sp-16); }
 .h2row .px-btn { margin-top: var(--sp-10); }

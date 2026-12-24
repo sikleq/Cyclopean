@@ -32,7 +32,9 @@ table.dyn th.name { text-align: center; }
 /* whole, never cropped: a Game system's tall mark is the same icon here as on its row (review 2026-10-17) */
 .dt-head img { width: 28px; height: 28px; object-fit: contain; background: var(--bg-panel-4); }
 .dt-name { font: var(--fw-semi) var(--fs-base)/1.1 var(--font-ui); color: var(--name); }
-.dt-patch { margin-left: auto; font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--label); }
+/* beside a name the date stands at the right, alone it starts the card at the left edge everything else has */
+.dt-name + .dt-patch { margin-left: auto; }
+.dt-patch { font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--label); }
 .dt-patch.named { color: var(--gold); }
 .dt-counts { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-12); margin-bottom: var(--sp-8); }
 .dt-counts .pip { font-size: var(--fs-base); }
@@ -47,6 +49,10 @@ table.dt-rows td:last-child { border-right: 0; }
    digits (Walker's "12880 → 8" + "000", review 2026-10-05); a word breaks only when it alone is too wide */
 .dt-vals { white-space: normal; overflow-wrap: break-word; color: var(--label); font-variant-numeric: tabular-nums; }
 .dt-vals i { font-style: normal; color: var(--arrow); padding: 0 var(--sp-3); }
+.dt-pair { display: grid; grid-template-columns: minmax(max-content, 1fr) 20px minmax(max-content, 1fr); }
+.dt-pair > span { text-align: right; }
+.dt-pair > i { padding: 0; text-align: center; }
+.dt-pair > b { text-align: left; }
 .dt-vals b.t-buff { color: var(--tag-buff); }
 .dt-vals b.t-nerf { color: var(--tag-nerf); }
 .dt-vals b.t-new { color: var(--tag-new); }
@@ -59,15 +65,18 @@ table.dt-rows td:last-child { border-right: 0; }
 .dt-eye { display: flex; align-items: center; gap: var(--sp-6); margin: calc(-1 * var(--sp-2)) 0 var(--sp-8); font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--eye); }
 .dt-eye .mark, .dt-e .mark, .dt-eye .mark::before, .dt-e .mark::before { width: 14px; height: 14px; flex: none; }
 .dt-e { display: inline-flex; vertical-align: -2px; margin-right: var(--sp-4); color: var(--eye); }
-table.dt-rows tr.dt-grp td { padding: var(--sp-7) var(--sp-6) var(--sp-4); text-align: left; font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--name); border-right: 0; }
+table.dt-rows tr.dt-grp td { padding: var(--sp-7) var(--sp-6) var(--sp-4); text-align: left; vertical-align: middle; font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--name); border-right: 0; }
 /* a rule for all's own number in a strip tile's card (it is not in the tile's counts) */
 table.dt-rows tr.dt-grp .dt-every { margin-left: var(--sp-8); font-weight: var(--fw-medium); color: var(--text-dimmer); }
-.dt-ic { display: inline-flex; position: relative; width: 22px; height: 22px; padding: var(--sp-2); margin-right: var(--sp-7); vertical-align: -6px;
+.dt-ic { display: inline-flex; position: relative; width: 22px; height: 22px; padding: var(--sp-2); vertical-align: middle;
   background: var(--bg-panel-4); box-shadow: var(--ring-1) var(--frame-line); }
 .dt-ic img { width: 100%; height: 100%; object-fit: contain; }
 .dt-ic.ult::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 7px; height: 7px; background: var(--gold);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-table.dt-rows td.dt-tg { width: 1%; padding-left: 0; }
+/* one column for the ability's icon and its changes' marks, one left edge for every name under it; what a rule for all says has no icon
+   and keeps the column (owner 2026-12-24: "crooked inside") */
+table.dt-rows td.dt-tg, table.dt-rows tr.dt-grp td.dt-gi { width: 30px; box-sizing: border-box; padding-left: 0; padding-right: var(--sp-8); text-align: center; }
+table.dt-rows td.dt-tg + td.dt-field, table.dt-rows tr.dt-grp td.dt-gn { padding-left: var(--sp-8); }
 /* the field gets a fair share of the card: "Min Sleep Time" wrapped in a cramped column while the values had ~200px to
    spare, a rework's long list taking the width (visual pass 2026-10-17, round 2) */
 table.dt-rows td.dt-tg + td.dt-field { min-width: 10em; }

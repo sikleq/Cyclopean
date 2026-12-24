@@ -10,7 +10,7 @@
 .hblocks .hgroup.has-ic > .hg-b { display: grid; grid-template-columns: minmax(0, 1fr); }   /* one row beside a name of two lines */
 
 /* the ability: in sight while its rows go by */
-.hg-h { min-width: 0; padding: var(--sp-2) var(--sp-8); background: var(--bg-panel-2); border-right: var(--bw-1) solid var(--grid); }
+.hg-h { min-width: 0; padding: var(--sp-2) var(--sp-8) var(--sp-2) var(--sp-10); background: var(--bg-panel-2); border-right: var(--bw-1) solid var(--grid); }
 .hg-h .esub { position: sticky; top: calc(var(--nav-h) + var(--hist-bar-h, 0px) + 4px); gap: var(--sp-8); min-height: 24px; margin: 0; padding: 0; border: 0;
   font: var(--fw-semi) var(--fs-base)/1.2 var(--font-ui); color: var(--brass); }
 .hg-h .ab-ic { width: 24px; height: 24px; padding: 0; background: var(--bg-panel-3); box-shadow: none; }
@@ -41,6 +41,8 @@
 .hblocks .erow .vals > .old { grid-column: 1; text-align: right; color: var(--text-dim); }
 .hblocks .erow .vals > .arrow { grid-column: 2; text-align: center; color: var(--text-dimmer); }
 .hblocks .erow .vals > .new { grid-column: 3; font-weight: var(--fw-semi); }
+/* a value that only came or only went stands in the middle, where the arrows are */
+.hblocks .erow .vals:not(.wrap):not(.flags) > .new:first-child, .hblocks .erow .vals:not(.wrap):not(.flags) > .old:only-child { grid-column: 1 / 4; text-align: center; }
 .hblocks .erow .vals > .new.dash { font-weight: var(--fw-normal); color: var(--text-dimmer); }
 .hblocks .erow .vals:not(.wrap):not(.flags) > .pct, .hblocks .erow .vals > .pct-pad { display: block; grid-column: 4; width: auto; min-width: 0; margin: 0;
   text-align: center; border-left: var(--bw-1) solid var(--grid); }
@@ -64,7 +66,10 @@
 /* what a text leaves quiet: the row is there, its number did not move */
 .hblocks .erow.st-text .tx, .hblocks .erow.shr-all .tx, .hblocks .erow.gone .tx { color: var(--text-dim); }
 .hblocks .erow:is(.st-untracked, .st-nodata, .st-repeated) .tx { color: var(--text-main); }
-.hblocks .erow.shr-all > .vv { border: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: var(--sp-14); }
+.hblocks .erow.shr-all > .vv { display: flex; align-items: center; justify-content: center; padding-right: var(--hist-pct); }
+/* its link, wrapped to a second line, starts where the words do */
+.hblocks .erow.shr-all > .tx { display: flex; flex-wrap: wrap; column-gap: var(--sp-8); }
+.hblocks .erow.shr-all .shr-go { margin-left: 0; }
 .hgroup.shr-band { background: var(--bg-panel-2); }
 .hblocks .has-ic ~ .shr-band .erow { margin-left: var(--hist-ab); }
 
@@ -106,7 +111,9 @@
 /* the patch's line: the date, its name; what it did at the right, without frames */
 .hblocks .pblock, .hblocks .pblock[open] { margin-bottom: var(--sp-16); }
 .hblocks .pblock:not([open]) { margin-bottom: var(--sp-6); }
-.hblocks .pblock > .banner { min-height: 36px; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
+.hblocks .pblock > .banner { min-height: 36px; padding: var(--sp-4) var(--sp-14) var(--sp-4) var(--sp-10); }
+/* its sign over the icons, its date over the names: 10 + 24 + 8 */
+.hblocks .pblock > summary .bt::before { width: 24px; margin-right: var(--sp-8); text-align: center; }
 .hblocks .banner .bc { gap: var(--sp-6) var(--sp-14); font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); }
 .hblocks .banner .bc > .eye-chip { order: -1; }
 .hblocks .banner .bc > .chip, .hblocks .banner .bc > .net-chip, .hblocks .banner .bc > .pnotes { display: inline-flex; align-items: center; gap: var(--sp-5); margin: 0; padding: 0;

@@ -596,6 +596,9 @@ Game cards inset theirs.
   direction (`data-odir`), from the game field the column reads. Computed columns have no field: scripts.js judges by
   the column's polarity, with the sign. A table's values are one tab stop (roving tabindex): Tab enters at the value
   visited last (else the first shown one), ←/→ move in reading order, ↑/↓ to the same column in the nearest shown row.
+- **One axis, one edge** (owner 2026-12-24): in a history band a value that only came or went stands in the middle, where the
+  arrows are; the banner's date starts over the ability names; the frame goes round banner and panel. In a patch's hover card
+  icons and tags share one column, every name one left edge, short values stand on both sides of the arrow (`.dt-pair`).
 - **A History row's whole way** (`builders/row_trails.py`, owner 2026-12-24): a row's value whose field moved more than once
   opens the same table. The row carries a number (`data-f`), the steps stand once per page in `script.trail-data`; only the
   pointer opens it (the steps are the page's own rows). The numbers of a Game page's side column have their history too.
