@@ -34,6 +34,7 @@ def _groups(slot: dict, order: dict, meta: dict, names: list[str], hints: dict |
     the same merge into one group (unit families). `every_href`: system id -> the Game page's band of this patch
     (the link row of a rule for every hero, cards.every_rows)."""
     from .cards import entity_rows, row
+    from .row_trails import bare
     from .render import note_badge
     groups: list[dict] = []
     texts = slot.get('texts', {})
@@ -68,9 +69,11 @@ def _groups(slot: dict, order: dict, meta: dict, names: list[str], hints: dict |
         # the same rows on another member: one group, both named (a family, a Game system); on any page the same rows
         # under the same name are one group too (review 2026-10-05: Holliday's "Weapon (shotgun)" twice, Kelvin's
         # "Frozen Shelter" twice with one row each)
-        same = next((g for g in groups if g['rows'] == rows and (merge or meta[g['keys'][0]][0] == nm)), None)
+        same = next((g for g in groups if bare(g['rows']) == bare(rows) and (merge or meta[g['keys'][0]][0] == nm)), None)
         if same:
             same['keys'].append(key)
+            if same['rows'] != rows:            # the same step on two different ways: the group shows neither
+                same['rows'] = bare(rows)
             if merge:
                 # its rows are counted with the group's: an edit they share once, an entity each that came or went
                 # (render.same_change: four new sketch pickups are four changes)

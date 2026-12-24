@@ -155,7 +155,8 @@ def test_a_bare_namesake_gets_a_word_too():
                           ch(key='b', label='T3: Damage', path=up % 'DamageHeavyMelee')]),
                     (p2, [ch(key='c', label='T3: Damage', path=up % 'Damage', old_s='-35', new_s='-30')])]}
     html = history_table([(key, 'Puddle Punch', None)], ['Viscous'], by_ent, {}, '../')
-    bands = html.split('id="history"')[1]            # the strip's hover-card data repeats the labels
+    # the strip's hover-card data and the fields' steps (row_trails) repeat the labels
+    bands = html.split('id="history"')[1].split('<script')[0]
     assert bands.count('T3: Damage (base)') == 2 and bands.count('T3: Damage (heavy melee)') == 1
     switch = {'cat': 'mechanic', 'label': 'Cooldown · Function Disabled', 'status': 'hidden', 'old_s': 'no', 'new_s': 'yes',
               'path': 'm_mapAbilityProperties.AbilityCooldown.m_subclassScaleFunction.m_bFunctionDisabled'}

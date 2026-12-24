@@ -112,13 +112,19 @@ def change_row(c: dict, source: bool = True) -> str:
     reported = f' <span class="reported">{reported_words(days)}</span>' if days is not None else ''
     html = row(c.get('status', 'hidden'), tag_html(c),
                wbr_ids(esc(c.get('label'))) + reported + shared_chip(c) + revert_chip(c),
-               vals_html(c), extra, tip=tip, href=href, late=late)
+               _with_trail(c, vals_html(c)), extra, tip=tip, href=href, late=late)
     # a build page's row: its source a click away and its anchor (the eye on an entity page lands here)
     aid, src = row_source(c) if source else (None, '')
     if not src:
         return html
     ident = f' id="{aid}"' if aid else ''
     return f'<details class="src"{ident}><summary>{html}</summary>{src}</details>'
+
+
+def _with_trail(c: dict, vals: str) -> str:
+    """The value cell, its field's number on it when the page's history has the field's other steps (row_trails)."""
+    at = c['trail'].attr(c) if c.get('trail') else ''
+    return vals.replace('<span class="vals', f'<span{at} class="vals', 1) if at else vals
 
 
 def revert_chip(c: dict) -> str:

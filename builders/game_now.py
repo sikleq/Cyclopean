@@ -98,10 +98,11 @@ def snapshot_values(key: str, h: list) -> list[tuple[str, str, str]]:
     return [(label, value, moved.get(label, '')) for label, value in rows]
 
 
-def entry_panels(groups: list[list[tuple]], hist: dict, cat: dict) -> list[tuple[list[str], list[tuple[str, str, str]]]]:
+def entry_panels(groups: list[list[tuple]], hist: dict, cat: dict, facts: dict | None = None
+                 ) -> list[tuple[list[str], list[tuple[str, str, str]]]]:
     """([names], values) of the system's entries that have numbers today, in part order (`groups`: each part's
     [(key, name, icon kind)]); entries with the same numbers are one panel (twelve breakables share one edit); the
-    `NOW_PANELS` most recently tuned are kept."""
+    `NOW_PANELS` most recently tuned are kept. `facts` gets the entry whose history each panel's first name has."""
     panels: dict[tuple, tuple[list[str], list, str]] = {}     # (label, value)s -> (names, values, newest move)
     for got in groups:
         for key, name, _ in got:
@@ -114,6 +115,8 @@ def entry_panels(groups: list[list[tuple]], hist: dict, cat: dict) -> list[tuple
             same = tuple((k, v) for k, v, _ in vals)          # the same numbers, whenever each last moved
             names, first, newest = panels.get(same, ([], vals, ''))
             panels[same] = (names + [name], first, max(newest, *(d for _, _, d in vals)))
+            if facts is not None:
+                facts.setdefault(id(first), key)
     keep = sorted(panels, key=lambda k: panels[k][2], reverse=True)[:NOW_PANELS]
     return [(names, vals) for k, (names, vals, _) in panels.items() if k in keep]
 
@@ -122,8 +125,16 @@ def _panel(title: str, rows: str, cls: str = '') -> str:
     return f'<section class="stat-panel{cls}"><h3>{esc(title)}</h3>{rows}</section>'
 
 
-def _value_rows(vals: list[tuple[str, str, str]]) -> list[Row]:
-    return [Row(esc(label), esc(v)) for label, v, _ in vals]
+def _value_rows(vals: list[tuple[str, str, str]], h: list | None = None) -> list[Row]:
+    """`h`: the entry's history; a number that moved shows its steps under the pointer (value_steps)."""
+    from .row_rules import player_facing
+    from .value_steps import Steps
+    steps = Steps([(row, [c for c in player_facing(ch) if c.get('status') != 'unreleased']) for row, ch in h or ()])
+    out = []
+    for label, v, _ in vals:
+        at = steps.attrs(label, label, by_label=True)
+        out.append(Row(esc(label), esc(v), vcls='has-hist' if at else '', attrs=at))
+    return out
 
 
 def _convar_rows(got: list[tuple[str, dict]]) -> str:
@@ -154,9 +165,10 @@ def now_block(sys_id: str, parts: dict, hist: dict, cat: dict) -> str:
     """The system's "Now" column: its entries' numbers (and the events' dates). `parts`: game_pages.collect's entries of the
     system. '' when the data has no value of them today."""
     order = [p.id for p in system(sys_id).parts]
-    return now_flow(_event_groups(sys_id) +
-                    [now_group(merged_label(names), _value_rows(vals))
-                     for names, vals in entry_panels([parts[p] for p in order if p in parts], hist, cat)])
+    whose: dict[int, str] = {}
+    panels = entry_panels([parts[p] for p in order if p in parts], hist, cat, whose)
+    return now_flow(_event_groups(sys_id) + [now_group(merged_label(names), _value_rows(vals, hist.get(whose[id(vals)])))
+                                             for names, vals in panels])
 
 
 def convar_block(sys_id: str, convars: dict) -> str:

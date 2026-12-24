@@ -148,3 +148,6 @@
   .hblocks .nw-g > .erow > .tx { padding-bottom: var(--sp-5); }
   .hblocks .txt-diff, .txt-part { margin-left: var(--sp-8); }
 }
+
+/* a value whose field moved more than once: its whole way under the pointer (row_trails) */
+.vals[data-f] { cursor: help; }

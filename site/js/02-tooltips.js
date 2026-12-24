@@ -2,7 +2,24 @@
   /* drawn once per cell (moving between a cell's children redrew it: 2 forced layouts a move), also on
      keyboard focus: the values take the tab order, the tip describes the focused one */
   safe('hist-tip', function () {
-    if (!document.querySelector('[data-hist]')) return;
+    if (!document.querySelector('[data-hist], script.trail-data')) return;
+    /* a History row's value names its field by number, the fields' steps stand once in the page's blob
+       (builders/row_trails.py), read on the first hover. No tab stops: a page has hundreds, and the steps are its rows */
+    var trails = null;
+    function valueAt(target) {
+      if (!target.closest) return null;
+      var td = target.closest('[data-hist]') || target.closest('[data-f]');
+      if (!td || td.hasAttribute('data-hist')) return td;
+      if (!trails) {
+        var blob = document.querySelector('script.trail-data');
+        try { trails = JSON.parse(blob ? blob.textContent : '[]'); } catch (e) { trails = []; }
+      }
+      var f = trails[+td.getAttribute('data-f')];
+      if (!f) return null;
+      var set = { title: f[0], hist: JSON.stringify(f[1]), unit: f[2], odir: f[3], digits: '4' };
+      Object.keys(set).forEach(function (k) { td.setAttribute('data-' + k, set[k]); });
+      return td;
+    }
     var tip = document.createElement('div'), current = null;
     tip.className = 'hist-tip px-frame bright';
     tip.id = 'hist-tip';
@@ -160,7 +177,7 @@
       return (pol > 0 ? b > a : b < a) ? 'dir-buff' : 'dir-nerf';
     }
     document.addEventListener('mouseover', function (ev) {
-      var td = ev.target.closest && ev.target.closest('[data-hist]');
+      var td = valueAt(ev.target);
       // a value's note icon has words of its own (value_notes): one tip at a time
       if (td && ev.target.closest('.val-note')) { hide(); return; }
       if (td) show(td);

@@ -30,6 +30,7 @@ from .text_rows import TEXT_PREFIX
 # re-exported here for their callers
 from .patch_strip import (CUE_GAP, GROUP_SAMPLES, STRIP_MAX, TILE_SAMPLES, WHOLE_PCT, WHOLE_TAGS, _NET_COLOUR, _rank,  # noqa: F401
                           month_cues, patch_strip, strip_bar, strip_data, tile_card, tile_colour)
+from .row_trails import Trails
 from .history_groups import (CONVARS_KEY, _dev_only, _drop_prefix, _groups, _namesakes, every_groups, every_name,  # noqa: F401
                              every_sig, id_tail, split_every)
 
@@ -150,6 +151,14 @@ def history_table(keys: list[tuple[str, str, str | None]], names: list[str], by_
         for key, ch in slot['ch'].items():
             every.setdefault(key, []).extend(ch)
     hints = {key: history_hints(ch) for key, ch in every.items()}
+    trails = Trails()
+    for key in every:
+        # work before release is no step of a released field's way
+        mine = [(slot, [c for c in slot['ch'][key] if (in_dev or c.get('status') != 'unreleased') and not is_every(c)])
+                for slot in per_patch.values() if key in slot['ch']]
+        trail = trails.of([(slot['row'], player_facing(ch)) for slot, ch in mine], meta[key][0])
+        for slot, _ in mine:
+            slot['ch'][key] = [{**c, 'trail': trail} for c in slot['ch'][key]]
     blocks, facts = [], {'tags': set(), 'hidden': 0, 'dev': 0, 'areas': set(), 'abs': set()}
     year = None
     years: list[tuple[int, str, list[str]]] = []          # (its place in blocks, the year, its bands' kinds)
@@ -196,7 +205,7 @@ def history_table(keys: list[tuple[str, str, str | None]], names: list[str], by_
         facts_out['strip'], strip = strip, ''
         facts_out['strip_tiles'] = len(facts.get('strip', [])) > 1     # patch_strip draws tiles for two or more
     cls = 'hblocks' + (' show-dev' if in_dev else '')
-    return f'{heading}{strip}{bar}<div id="history" class="{cls}">{"".join(blocks)}</div>'
+    return f'{heading}{strip}{bar}<div id="history" class="{cls}">{"".join(blocks)}</div>{trails.blob()}'
 
 
 def head_strip(told: dict) -> str:

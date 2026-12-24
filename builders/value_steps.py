@@ -23,6 +23,18 @@ def _parts(text) -> tuple[float, str] | None:
     return (float(m.group(1).replace('−', '-').replace(',', '')), m.group(2)) if m else None
 
 
+def overall(steps: list[list]) -> str:
+    """The side of a field's whole way, from a step that has one: a cooldown that fell is a buff, so 30 → 27 → 29 is one."""
+    if not steps or steps[0][2] is None or steps[-1][3] is None:
+        return 'changed'
+    up = next(((s[3] > s[2]) == (s[4] == 'buff') for s in steps
+               if s[4] != 'changed' and None not in (s[2], s[3]) and s[2] != s[3]), None)
+    first, last = steps[0][2], steps[-1][3]
+    if up is None or first == last:
+        return 'changed'
+    return 'buff' if (last > first) == up else 'nerf'
+
+
 class Steps:
     """The steps of one entity's fields: `moves` = its [(patch row, changes)] (entities_pages._history), oldest first."""
 
@@ -59,7 +71,7 @@ class Steps:
             return ''
         unit = next(iter(units), '')
         return (json_attr('data-hist', steps) + (json_attr('data-grow', more) if more else '')
-                + f' data-title="{esc(title)}" data-digits="{DIGITS}"' + (f' data-unit="{esc(unit)}"' if unit else ''))
+                + f' data-title="{esc(title)}" data-digits="{DIGITS}" data-odir="{overall(steps)}"' + (f' data-unit="{esc(unit)}"' if unit else ''))
 
     def prop(self, prop: str, title: str) -> str:
         base = f'm_mapAbilityProperties.{prop}'

@@ -596,6 +596,9 @@ Game cards inset theirs.
   direction (`data-odir`), from the game field the column reads. Computed columns have no field: scripts.js judges by
   the column's polarity, with the sign. A table's values are one tab stop (roving tabindex): Tab enters at the value
   visited last (else the first shown one), ←/→ move in reading order, ↑/↓ to the same column in the nearest shown row.
+- **A History row's whole way** (`builders/row_trails.py`, owner 2026-12-24): a row's value whose field moved more than once
+  opens the same table. The row carries a number (`data-f`), the steps stand once per page in `script.trail-data`; only the
+  pointer opens it (the steps are the page's own rows). The numbers of a Game page's side column have their history too.
 - **Eye links** (`common.mark` with `href`, `history_view._eye_chip`): every eye that opens a build is a link in the
   tab order, a band's "N hidden changes" chip is one link named "count — words" (renamed when a filter recounts);
   touch: the first tap shows the words ("tap again to open"), the second opens the build. A build page's row is a
