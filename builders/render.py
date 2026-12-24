@@ -57,7 +57,7 @@ def _availability_tag(c: dict) -> str:
 
 def _tag(c: dict) -> str:
     op, d = c.get('op'), c.get('dir')
-    if op == 'rework':
+    if op == 'rework' or c.get('rebuilt'):
         return 'rework'
     if c.get('cat') == 'availability':
         return _availability_tag(c)

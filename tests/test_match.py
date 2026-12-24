@@ -939,3 +939,48 @@ def test_a_grace_window_is_seconds_and_a_hud_timer_no_effect():
     from pipeline.field_labels import _TIME_FIELD
     assert _TIME_FIELD.search('DashGraceWindow') and not _TIME_FIELD.search('WindowSize')
     assert category('m_UIRecastModifier.m_nAttributes', None, 'MODIFIER_ATTRIBUTE_PERMANENT') == 'ui'
+
+
+def test_a_percent_that_names_nobody_is_no_heros_ability():
+    """2026-10-30: "Breakables growth values reduced by 10%" was tied to Mo & Krill's spirit scaling 1.49 -> 1.34."""
+    from pipeline.match_score import players_own
+    cat = {'abilities.vdata:burrow': {'kind': 'ability', 'owner': 'hero_krill'}, 'abilities.vdata:locket': {'kind': 'item'},
+           'abilities.vdata:zip': {'kind': 'ability_other'}}
+    mk = lambda eid: MChange('abilities.vdata', eid, 'm_x', 'change', 1.49, 1.34, 'balance', 'ability', None, 'x', False)
+    assert [players_own(mk(e), cat) for e in ('burrow', 'locket', 'zip')] == [True, True, False]
+    from pipeline.match_score import without_coincidences
+    assert [c.eid for c in without_coincidences([mk('burrow'), mk('zip')], cat)] == ['zip']
+    guns = {f'abilities.vdata:g{i}': {'kind': 'weapon', 'owner': 'hero_x'} for i in range(6)}
+    assert len(without_coincidences([mk(f'g{i}') for i in range(6)], guns)) == 6      # "All hero guns' reload time -5%"
+
+
+def test_time_until_an_effect_is_there_is_better_short():
+    for path, better in (('m_mapAbilityProperties.TimeToMaxDistance.m_strValue', -1), ('m_mapAbilityProperties.BuildupTime.m_strValue', -1),
+                         ('m_mapAbilityProperties.BrewTime.m_strValue', -1), ('m_BambooModifier.m_flImmuneDuration', -1),
+                         ('m_unMinHeroUnlockPoints', -1), ('m_mapAbilityProperties.ImmunityDuration.m_strValue', 1)):
+        assert semantics.polarity(path) == better, path
+
+
+def test_a_renamed_target_bit_is_no_change():
+    from pipeline import flags
+    old, new = 'CITADEL_UNIT_TARGET_TROPHY_FRIENDLY | CITADEL_UNIT_TARGET_ALL_ENEMY', 'CITADEL_UNIT_TARGET_PICKUP_FRIENDLY | CITADEL_UNIT_TARGET_ALL_ENEMY'
+    assert flags.bits(old) == flags.bits(new) and not flags.is_gameplay('m_nAbilityTargetTypes', old, new)
+
+
+def test_a_street_brawl_value_has_its_propertys_unit():
+    from pipeline.field_labels import describe
+    d = describe('m_mapAbilityProperties.AbilityDuration.m_strStreetBrawlValue', {'abilityduration_postfix': 's'})
+    assert d['unit'] == 's' and d['label'].endswith('(Street Brawl)')
+    assert describe('m_mapAbilityProperties.MoveCooldown.m_strStreetBrawlValue', {})['unit'] == 's'
+
+
+def test_two_lines_do_not_move_a_build_to_another_patch(monkeypatch):
+    from types import SimpleNamespace
+    from pipeline import match
+    row = {'build': 6410, 'date': '2026-03-24', 'file': 'x'}
+    for lines, moved in ((2, 0), (3, 1)):
+        prev, cur = SimpleNamespace(id='a', notes=1, builds=[]), SimpleNamespace(id='b', notes=1, builds=[row])
+        monkeypatch.setattr(match.patches_mod, 'ambiguous_builds', lambda ps, p=prev, c=cur: [(row, p, c)])
+        monkeypatch.setattr(match.patches_mod, 'gameplay_fields', lambda r: 15)
+        monkeypatch.setattr(match, 'documented_lines', lambda p, r, cat, n=lines: n if p.id == 'a' else 0)
+        assert match.reassign_ambiguous([prev, cur], {}) == moved

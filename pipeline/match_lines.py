@@ -13,7 +13,7 @@ from . import match_rules as rules
 from .classify import GAMEPLAY_CATS
 from .match_score import (INLINE_NAME_MAX_KEYS, Subject, _BASE_DAMAGE, _LABEL_FILLER, _LOOSE_PCT, _MINUTES, _SECONDS,
                           _SPAWN_TIMER, _names_moved, _same_kind, ent_key, inline_alias, inline_names, label_words,
-                          list_hits, mismatch_field, name_index, names_other_stat, names_whole_property, pair_hits,
+                          list_hits, mismatch_field, name_index, names_other_stat, names_whole_property, pair_hits, without_coincidences,
                           pct_close, resolve_subject, score, system_alias, system_lines_pools, system_pools,
                           twin_hits, verb_sign)
 from .match_values import (APPROX, GENERIC_WORDS, HERO_STAT_WORDS, MChange, SYNONYM_ONLY, WEAPON_WORDS, _BY_RE,
@@ -21,6 +21,7 @@ from .match_values import (APPROX, GENERIC_WORDS, HERO_STAT_WORDS, MChange, SYNO
                            _NUM, _PARENS, _PCT_LESS, _SWAP_LINE, _TIER_NAME, _TIER_RE, _numeric, _same_way, _stems,
                            _tokens, data_values, exact_pair, expand_words, granted_pair, half_match, list_match, num,
                            parse_pairs, topic_words, two_sided, words)
+from .match_ties import drop_looks, own_line_only, stated_values
 from .patches import Patch
 
 
@@ -64,6 +65,8 @@ def annotate(p: Patch, changes: list[MChange], cat: dict[str, dict], tok: dict[s
             probe = f'{head}: {text}' if head and not own_prefix else text
             res = annotate_line(probe, cs, be, idx, cat, tok, rescale, pools)
             res['text'] = text
+            if mode:
+                res['_mode'] = True
             if res['status'] == 'unmatched':
                 topic = rules.untracked_topic(text.split(':', 1)[1] if own_prefix else text, sec.title,
                                               has_subject=bool(res.get('subject')))
@@ -72,7 +75,12 @@ def annotate(p: Patch, changes: list[MChange], cat: dict[str, dict], tok: dict[s
                     res['topic'] = topic
             out_lines.append(res)
         sections.append({'title': sec.title, 'lines': out_lines})
+    stated_values(sections, changes, idx, lambda ln: bool(ln.get('_mode')))
     post_pass(changes, by_ent)
+    drop_looks(sections, changes)
+    own_line_only(sections, changes, idx)
+    for ln in (x for s in sections for x in s['lines']):
+        ln.pop('_mode', None)
     return sections
 
 
@@ -94,6 +102,19 @@ _NO_LONGER = re.compile(r'\b(no longer|removed)\b', re.I)
 _OLD_TIER = re.compile(r'\b(old|previous|former)\s+T[1-3]\b.*\bbase\b', re.I)
 
 
+# maps of a hero's separate stats: one stat is a feature, the map is not ("Light melee base damage reduced by 20%" took
+# every hero's new Air Dash Distance, 196 rows; "Fire rate now scales with Spirit Power" 15 others)
+_STAT_MAPS = {'m_mapScalingStats', 'm_mapStartingStats', 'm_mapStandardLevelUpUpgrades', 'm_mapLevelInfo'}
+
+
+def _feature(path: str) -> str:
+    root = rules.cluster_root(path)
+    if root not in _STAT_MAPS:
+        return root
+    # one fire rate per spirit, written as a percent and as bullets per second (Grey Talon 0.25 and 0.00625)
+    return '.'.join(path.split('.')[:2]).replace('ERoundsPerSecond', 'EFireRate')
+
+
 def post_pass(changes: list[MChange], by_ent: dict[str, list[MChange]]) -> None:
     """Rules that look at matches as a whole (audit patterns 2 and 7)."""
     for c in list(changes):
@@ -101,11 +122,11 @@ def post_pass(changes: list[MChange], by_ent: dict[str, list[MChange]]) -> None:
             continue
         line = c.lines[0]
         # 7: a feature added in one go: the matched field's siblings (added/removed together)
-        root = rules.cluster_root(c.path)
+        root = _feature(c.path)
         mode = bool(_STREET_BRAWL.search(line))
         for sib in by_ent.get(ent_key(c), []):
             if sib.status == 'hidden' and sib.cat in GAMEPLAY_CATS and sib.op in ('add', 'remove') \
-                    and rules.cluster_root(sib.path) == root \
+                    and (_feature(sib.path) == root or root.startswith(sib.path + '.')) \
                     and (mode or not classify_mod.STREET_BRAWL_VALUE.search(sib.path)):
                 sib.status = 'described'
                 sib.lines.append(line)
@@ -114,7 +135,7 @@ def post_pass(changes: list[MChange], by_ent: dict[str, list[MChange]]) -> None:
         # Silence Lock Time removed kept the eye (owner 2026-10-30: "described another way, not hidden"). Tuned
         # numbers stay hidden; a field that came or went with a number of its own only when the line says something
         # went away (the audit's real finds: Walker's new 30% trooper factor, Kinetic Pulse's new T2 +8s)
-        if c.status == 'described':
+        if c.status == 'described' and rules.cluster_root(c.path) not in _STAT_MAPS:
             gone = bool(_NO_LONGER.search(line))
             for sib in by_ent.get(ent_key(c), []):
                 if sib.status == 'hidden' and sib.cat in GAMEPLAY_CATS and sib.op in ('add', 'remove') \
@@ -308,6 +329,7 @@ def _line_numbers(ln: _Line) -> dict | None:
     """A line with numbers: the best-scored fields (its subject's, a game system's, the whole patch's), or a
     disagreement between the notes and the files (mismatch). The result, or None to try its words."""
     text, changes, by_ent, subject, rest, lw = ln.text, ln.changes, ln.by_ent, ln.subject, ln.rest, ln.lw
+    cat = ln.cat
     pairs, by_pct, by_at, tier, granted, fix_line = ln.pairs, ln.by_pct, ln.by_at, ln.tier, ln.granted, ln.fix_line
     pool, ability_hits, result = ln.pool, ln.ability_hits, ln.result
     # an inline name or alias whose entity did not move at all still gets the whole-patch pass below (the Dash
@@ -327,7 +349,8 @@ def _line_numbers(ln: _Line) -> dict | None:
             # 5%" took 54 heroes' "Bullet damage per boon" by the word "bullet" (audit 2026-12-24)
             other = not subject and not pairs and by_pct is not None
             out = sorted(((score(c, rest, pairs, by_pct, lw, tier, hits_, granted), c) for c in cands
-                          if (not need_word or label_words(c) & lw) and not (other and names_other_stat(c, lw))),
+                          if (not need_word or label_words(c) & lw)
+                          and not (other and names_other_stat(c, lw))),
                          key=lambda x: -x[0])
             return out, (out[0][0] if out else 0)
 
@@ -411,6 +434,12 @@ def _line_numbers(ln: _Line) -> dict | None:
                              and pct_close(c, by_pct, sign, rate, True)]
             if pairs and not granted:
                 hits += twin_hits(scored, hits, pairs, lw, tier)
+            if not subject and not pairs and by_pct is not None:
+                hits = without_coincidences(hits, cat)
+                if not hits:
+                    return None
+            # before `_old_from_notes` rewrites a hit: "Target count increased from 1 to 2" read as rounded (58 lines)
+            rounded = pairs and not granted and not any(exact_pair(c, pairs) for c in hits)
             for c in hits:
                 c.status = 'documented'
                 c.lines.append(text)
@@ -427,7 +456,6 @@ def _line_numbers(ln: _Line) -> dict | None:
                         c.status = 'described'
                         c.lines.append(text)
             # a "now grants +N" value is stated exactly; its invented 0 is not a rounding
-            rounded = pairs and not granted and not any(exact_pair(c, pairs) for c in hits)
             result['status'] = 'fix' if fix_line else 'rounded' if rounded else 'documented'
             result['changes'] = [c.key for c in hits]
             if rounded:

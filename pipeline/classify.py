@@ -106,7 +106,7 @@ TECH_EXTRA_RE = re.compile(r'((^|\.)(m_eScaleStatFilter|m_eUpgradeType)$|m_flHul
                            r'm_flBurstSpeedDuration|m_flOrbSpawnDelayM(in|ax)|m_vecDependentAbilities|'
                            # physics / netcode / NPC steering, not a number a player plays against
                            # (a heavy melee's turn rate is how far a swing can be steered: gameplay)
-                           r'DamageForce|MaxLagCompensation|HullCapsule|ClipCapsule|navHull|Squad|Strafe|'
+                           r'KillerPlane|CurlNoise|SineAmplitude|DamageForce|MaxLagCompensation|HullCapsule|ClipCapsule|navHull|Squad|Strafe|'
                            r'(?<!HeavyMeleeMax)TurnRate|'
                            # the number that keys a table row (flatten.NUMERIC_ID_FIELDS) is the row's name
                            r'\{\d+\}\.(nGoldThreshold|m_nTier)$|'
@@ -160,6 +160,11 @@ def _value_kind(v) -> str | None:
     return None
 
 
+# a hero's multiplier written out as × 1 changes nothing: "Headshot Damage Taken × 1" on 36 heroes (audit 2026-12-24)
+NEUTRAL_ONE_RE = re.compile(r'^m_mapStartingStats\.E(CritDamage(Received|Bonus)Scale|Tech(Duration|Range)|Hero(Bullet|Spirit)'
+                            r'LifestealEffectiveness)$|^m_mapStandardLevelUpUpgrades\.MODIFIER_VALUE_BOON_COUNT$')
+
+
 def category(path: str, old, new) -> str:
     if STREET_BRAWL_RE.search(path) and not STREET_BRAWL_VALUE.search(path):
         return 'streetbrawl'
@@ -173,6 +178,8 @@ def category(path: str, old, new) -> str:
         return 'meta'
     # a property added with value 0 (or a 0 removed) is scaffolding for an upgrade
     if (old is None and _zero(new)) or (new is None and _zero(old)):
+        return 'technical'
+    if (old is None and new in (1, '1', 1.0) or new is None and old in (1, '1', 1.0)) and NEUTRAL_ONE_RE.search(path):
         return 'technical'
     if WIRING_RE.search(path):
         return 'mechanic' if old is not None and new is not None else 'technical'

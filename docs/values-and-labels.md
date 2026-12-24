@@ -55,8 +55,9 @@ number, the icon goes and the build log warns.
 
 ## Labels and units (`pipeline/semantics.py`, enrich 33)
 
-`field_label_tables.boss_field`: a trooper's flat fields against a boss in the m_VS words ("Damage Resist at most vs
-Guardian"; T1 Guardian, T2 Walker, T3 Patron, barracks = Base Guardian). `game_words`: "Phase 1", "Distance",
+`field_label_tables.boss_field`: a trooper's flat fields against a boss in the m_VS words ("DPS vs Guardian", "Guardian
+Resist vs Troopers at the end"; T1 Guardian, T2 Walker, T3 Patron, barracks = Base Guardian); its `…DPSBaseResist` / `…DPSMaxResist` are the BOSS's resist to the trooper (Valve's lines of
+2024-10-24 and 2025-05-19). A coefficient's label says the stat it grew with in its own build (`match_window._window_change`). `game_words`: "Phase 1", "Distance",
 "NPC", "AoE". An aura's container (`m_modifierProvidedByAura`) drops out; container / flag words match any
 case; CamelCase keys without m_ read as words.
 

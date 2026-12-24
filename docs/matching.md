@@ -38,6 +38,18 @@ in the order of a list: `render.TAG_ORDER`. The badge never repeats the percenta
 The data keeps finer words: a row's `dir` is still `up` / `down` on a shared object (its percent goes with the sign) and its `cat`
 `mechanic` / `availability`; only `render.tag_of` turns them into a tag.
 
+Where a name says the opposite of what the field does, Valve's own words decide (`semantics.POLARITY_RULES`, each with its line):
+"regen increased from 14s to 16s (this is a nerf)". `OWN_DOWNSIDE` is the holder's or an ally's own penalty (Life Drain's self slow),
+`ITEM_LOWER_BETTER` what is so on shop items only (Buildup Per Shot: "Buildup is now 15% harder" is the number going up).
+`match_window.given_another_way`: a bonus that went from always on to conditional or back in one field is a REWORK without a
+percent (Spiritual Overflow's Fire Rate 20% → 35%). `mark_moved_delays`: a Charge Delay an upgrade gave that became the
+ability's own number is no change. `match.is_copy`: an entry that came or went while another with its name lives on reads
+"An old copy removed…". `line_fixes.json`, `landed_later`: a line whose change is in the files of a later window with other
+numbers; `blanket_lines.json`, `under`: the heading of a line that stands in the notes twice.
+`semantics.TURNED` turns a tag by the entity: a channel that is the effect itself (Hyper Beam, Guided Owl, Singularity, Enchanter's
+Satchel …) is better longer, Aura of Suffering's Duration is the time to its full damage.
+One stat kept in two fields reads once (`row_rules.drop_twins`: "Radius 15%" beside "Ability Range 15%").
+
 On hero and patch pages changes are grouped: patch or hero → one header per ability (icon, name, tag
 counters) → its rows without the name repeated. Abilities re-created under a new id borrow the icon of
 their namesake with the same owner (`common.entity_icon`).
@@ -461,6 +473,28 @@ Announced features (hidden-story review 2026-10-05):
   level needs (`m_mapLevelInfo`: it hid 2026-06-30's cheaper levels); a line with no subject and only a percent no field of another
   stat (`names_other_stat`); "up to N% more" is a ceiling, no percent a field moved by. A post that holds its whole text twice is
   read once (`news._once`).
+- The last looks at a window's ties (`pipeline/match_ties.py`, audit of every change by a second reader, 2026-12-24: 700 findings):
+  - `stated_values`: a hidden change becomes the line's when the line names its entity by its own name, gives every number of the
+    change (not "by N%") and names its whole property ("Rapid Recharge: Now gains +12% Weapon Damage (T1 Extra Charge gives +6%)").
+    A field that came with a bare 1, 2 or 3 is not trusted. A tier's bonus needs its tier on the line. "Damage Resistance" is both
+    the bullet's and the spirit's.
+  - `own_line_only`: when one of a change's lines gives its numbers, the lines that give others let it go (499 such ties: Assassinate
+    T2 also carried "All objectives now take 50% less damage"). A line left with nothing is unmatched. Of several lines with the
+    right numbers, the one that writes out the entity's name wins, then the one with the whole property (`closest`: "Rejuv duration
+    reduced from 4 to 3 minutes" is not Metal Skin's 4s → 3s, the Bullet Shield's 200 → 250 not the Spirit Shield's).
+  - `drop_looks`: a line about a sound, an effect, an animation or a panel holds no gameplay change ("Now plays a sound every time
+    a stack is gained" held Heal Per Stack 30 → 20, which nobody announced).
+  - `untie` and `match.tag_by_words`: what no rule can tell, one by one in `data/overrides/line_fixes.json`: `not_this_line` (the line
+    shares a word or a number with the rows and speaks of something else) and `tag` (BUFF / NERF by Valve's words). The other way
+    round, a line that is about a hidden row, is an entry of `blanket_lines.json`.
+- A line with no subject and only a percent claims a rule, not a coincidence: fewer than `match_score.RULE_MIN` = 5 entities that moved by
+  it are dropped (`without_coincidences`). A build moves to a neighbouring patch only by `match.REASSIGN_MIN_LINES` = 3 lines.
+- Lines over a whole class (`match_rules.PROP_FAMILIES`): "Base ammo", "Ability base damage" and "Ultimate cooldowns" are global without "all";
+  a clip rounds either way (8 → 9 is "+5%"), "~8%" may round to a five (40 → 35); "Neutrals soul values" is every camp unless it says a
+  size, with health and respawn when named; dash slows go with the dash line, not the move slow one.
+- A hero's stat maps are not one feature (`match_lines._feature`): "Light melee base damage reduced by 20%" took every hero's new Air Dash
+  Distance. A multiplier written out as × 1 is technical (`classify.NEUTRAL_ONE_RE`).
+- Work on sounds, looks and menus names itself by its verb (`match_rules._WORKED_ON`: "Updated bounce pad sound"): untracked, not unmatched.
 - Lines that announce a whole feature without numbers cover the changes
   `data/overrides/blanket_lines.json` scopes to them, by field and kind of operation, never a
   whole file (`match.blanket_lines`, each entry with its "why"; console variables only when a scope says

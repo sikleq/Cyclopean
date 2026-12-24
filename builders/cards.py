@@ -170,6 +170,8 @@ def family_rows(rows: list[dict]) -> str:
         if fam in done:
             continue
         done.add(fam)
+        # by the number, not as text: 1,600 stood after 16,000 (audit 2026-12-24)
+        group = sorted(group, key=lambda c: [int(n.replace(',', '')) for n in _NUM_IN_LABEL.findall(str(c.get('label', '')))])
         html.append(_family_row(fam, group))
     return ''.join(html)
 

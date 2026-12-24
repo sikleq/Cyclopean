@@ -199,6 +199,2520 @@
       "match": [
         {"file": "generic_data.vdata", "path": "^m_vecGoldPerRound$", "id": "^m_StreetBrawl$"}
       ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "The health is redistributed into boons",
+      "why": "The line says where the 8% went: every hero's health per boon rose (Abrams 49 -> 51). The words name base health only, so 40 rows kept the eye.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_mapStandardLevelUpUpgrades\\.MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL$"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Haunts abilities now do 30% more damage",
+      "why": "The rest of the camps' attacks, x1.3 like the others (curved bomb 72.6 -> 94.4, laser beams 110 -> 143): their entries are citadel_neutral_curved_bomb_* and citadel_neutral_laser_*.",
+      "match": [
+        {"file": "modifiers.vdata", "path": "Damage|DPS", "id": "^citadel_neutral_(curved_bomb|laser)"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Midboss damage increased by 30%",
+      "why": "The Mid-Boss charge is an ability of its own (120 -> 156 and its scaling 0.6093 -> 0.7921, both x1.3).",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.Damage\\.", "id": "^super_neutral_charge$"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "applying a 50% slow and preventing stamina usage",
+      "why": "Movement Slow 40% -> 50%: the line gives the new value only.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.SlowPercent\\.m_strValue$", "id": "^ability_fencer_riposte$"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "takes 5 hits from a melee trooper to break it",
+      "why": "Trooper Melee Hits 5 on the drawn blocker, a unit of its own.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_nTrooperMeleeHits$", "id": "^citadel_artist_strokeblocker$"}
+      ]
+    },
+    {
+      "patch": "2026-10-30",
+      "line": "Steam Vents now increase stamina regeneration by 150%",
+      "why": "The vents' effect lives in a modifier the files call invis_bush: Stamina Regen Per Second 150%.",
+      "match": [
+        {"file": "modifiers.vdata", "path": "STAMINA_REGEN_PER_SECOND_PERCENTAGE", "id": "^modifier_invis_bush$"}
+      ]
+    },
+    {
+      "patch": "2026-10-30",
+      "line": "Healing Nova: Now scales with Spirit Power (1.1) instead of Boons (6)",
+      "why": "The scaling of Total HP Regen 6 -> 1.1: the notes give the new number first.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.TotalHealthRegen\\.m_subclassScaleFunction\\.", "id": "^upgrade_health_nova$"}
+      ]
+    },
+    {
+      "patch": "2026-10-30",
+      "line": "more than 50 degrees above or below their view",
+      "why": "Buildup Look Angle Vertical 50, a new field; the line was tied to the build-up time.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.BuildupLookAngleVertical\\.", "id": "^ability_nurse_fear$"}
+      ]
+    },
+    {
+      "patch": "2026-10-30",
+      "line": "Power Slash - Spirit scaling increased by 6% (base and T3)",
+      "why": "The base scaling 1.85 -> 1.96 beside the T3 one the matcher took.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.FullChargeDamage\\.m_subclassScaleFunction\\.", "id": "^citadel_ability_power_slash$"}
+      ]
+    },
+    {
+      "patch": "2026-10-30",
+      "line": "T3 now also lets the shot bounce once off a wall",
+      "why": "The two new fields of that bounce.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_flWallRicochet", "id": "^ability_charged_shot$"}
+      ]
+    },
+    {
+      "patch": "2026-11-29",
+      "line": "Troopers now deal increased damage to objectives after 10m",
+      "why": "The line's 10m, 30m and +25% are the three new fields 600s, 1800s and 25%.",
+      "match": [
+        {"file": "generic_data.vdata", "path": "^m_flTrooperObjectiveDamageBonus", "id": "^m_ObjectiveParams$"}
+      ]
+    },
+    {
+      "patch": "2026-11-29",
+      "line": "Reduced horizontal distance of the knockback",
+      "why": "Pommel Knock Back Speed 6.35 -> 3.81 m/s (\"knockback\" is one word in the notes, two in the files).",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_flPommelKnockBackSpeed$", "id": "^ability_fencer_riposte$"}
+      ]
+    },
+    {
+      "patch": "2026-11-29",
+      "line": "now start at 25% of their full value on first hit",
+      "why": "Min Effectiveness 25%, a new field.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.MinEffectivenessPercent\\.", "id": "^ability_icebeam$"}
+      ]
+    },
+    {
+      "patch": "2026-11-27",
+      "line": "Heavy Melee now takes 0.1s less time to play out",
+      "why": "Charge Time 0.55 -> 0.45 of the heavy attack.",
+      "match": [
+        {"file": "abilities.vdata", "path": "BabaBenchMeleeAttack_Heavy\\.m_flChargeTime$", "id": "^ability_baba_bench_melee$"}
+      ]
+    },
+    {
+      "patch": "2024-06-06",
+      "line": "Bullet damage falloff now maxes out at ~65m instead of ~70m",
+      "why": "Audit of every change 2026-12-24, read against the line: Many abilities & items (43) / Falloff End: 68.58m -> 62.61m.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapWeaponInfos\\.primary\\.m_flDamageFalloffEndRange$", "ops": ["change"]}
+      ]
+    },
+    {
+      "patch": "2024-07-11",
+      "line": "Golden Statues Weapon Damage bonus increased from 2% to 3% (level 2 from 3% to 4%)",
+      "why": "Audit of every change 2026-12-24, read against the line: wp_permanent_pickup / Effect › Baseattack Damage: 2% -> 3%; wp_permanent_pickup_lv2 / Effect › Baseattack Damage: 3% -> 4%.",
+      "match": [
+        {"file": "misc.vdata", "path": "^m_sModifer\\.m_vecScriptValues\\{MODIFIER_VALUE_BASEATTACK_DAMAGE_PERCENT\\}\\.m_value$", "ops": ["change"], "id": "^wp_permanent_pickup$"},
+        {"file": "misc.vdata", "path": "^m_sModifer\\.m_vecScriptValues\\{MODIFIER_VALUE_BASEATTACK_DAMAGE_PERCENT\\}\\.m_value$", "ops": ["change"], "id": "^wp_permanent_pickup_lv2$"}
+      ]
+    },
+    {
+      "patch": "2024-08-01",
+      "line": "Bullet damage falloff now maxes out at ~60m instead of ~65m",
+      "why": "Audit of every change 2026-12-24, read against the line: Many abilities & items (43) / Falloff End: 62.61m -> 57.51m.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapWeaponInfos\\.primary\\.m_flDamageFalloffEndRange$", "ops": ["change"]}
+      ]
+    },
+    {
+      "patch": "2024-07-11",
+      "line": "Debuff Remover: T3 Vitality Item that upgrades from Debuff Reducer. Removes debuffs fully",
+      "why": "Audit of every change 2026-12-24, read against the line: Debuff Remover / Move Speed: 2m/s -> 3m/s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.ActiveBonusMoveSpeed\\.m_strValue$", "ops": ["change"], "id": "^upgrade_reduce_debuff_duration$"}
+      ]
+    },
+    {
+      "patch": "2024-07-18",
+      "line": "Spirit Strike: Passive replaced. Now causes your melee against heroes to deal +30 Spirit",
+      "why": "Audit of every change 2026-12-24, read against the line: Spirit Strike / Duration: 18s -> 8s; Spirit Strike / Spirit Power: 18 -> 0.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.AbilityDuration\\.m_strValue$", "ops": ["change"], "id": "^upgrade_acolytes_glove$"},
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.TechPower\\.m_strValue$", "ops": ["change"], "id": "^upgrade_acolytes_glove$"}
+      ]
+    },
+    {
+      "patch": "2024-07-18",
+      "line": "Silence Glyph: Now reduces Spirit Resist instead of providing Spirit Amplification",
+      "why": "Audit of every change 2026-12-24, read against the line: Silence Glyph / Spirit Amp: 12% -> —.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.ShreddersTechAmp\\.m_strValue$", "ops": ["remove"], "id": "^upgrade_targeted_silence$"}
+      ]
+    },
+    {
+      "patch": "2024-07-18",
+      "line": "Lady Geist: Soul Exchange can be cast on enemies that are lower health. It will always",
+      "why": "Audit of every change 2026-12-24, read against the line: ability_health_swap / Min Health Received: — -> 30%.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.MinHealthTakenPct\\.m_strValue$", "ops": ["add"], "id": "^ability_health_swap$"}
+      ]
+    },
+    {
+      "patch": "2024-07-18",
+      "line": "Lash: Grapple weapon damage is now added into the T2 instead of in the base",
+      "why": "Audit of every change 2026-12-24, read against the line: Grapple / Weapon Damage: 6 -> 0; Grapple / Bonus Duration: 10s -> 0s; Grapple / T2: Bonus Duration: — -> 10s; Grapple / T2: Weapon Damage: — -> 6.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.WeaponDamageBonus\\.m_strValue$", "ops": ["change"], "id": "^citadel_ability_lash$"},
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.WeaponDamageBonusDuration\\.m_strValue$", "ops": ["change"], "id": "^citadel_ability_lash$"},
+        {"file": "abilities.vdata", "path": "^m_vecAbilityUpgrades\\[1\\]\\.m_vecPropertyUpgrades\\{WeaponDamageBonusDuration\\}\\.m_strBonus$", "ops": ["add"], "id": "^citadel_ability_lash$"},
+        {"file": "abilities.vdata", "path": "^m_vecAbilityUpgrades\\[1\\]\\.m_vecPropertyUpgrades\\{WeaponDamageBonus\\}\\.m_strBonus$", "ops": ["add"], "id": "^citadel_ability_lash$"}
+      ]
+    },
+    {
+      "patch": "2024-08-01",
+      "line": "Movement Powerup: Zipline bonus increased from 30% to 50%",
+      "why": "Audit of every change 2026-12-24, read against the line: movement_powerup_pickup / Effect › Zip Line Speed: 30% -> 50%.",
+      "match": [
+        {"file": "misc.vdata", "path": "^m_sModifer\\.m_vecScriptValues\\{MODIFIER_VALUE_ZIP_LINE_SPEED_PERCENTAGE\\}\\.m_value$", "ops": ["change"], "id": "^movement_powerup_pickup$"}
+      ]
+    },
+    {
+      "patch": "2024-08-01",
+      "line": "Torment: Now has a regular cooldown that is reduced by cooldown reduction",
+      "why": "Audit of every change 2026-12-24, read against the line: Torment Pulse / Cooldown: 0s -> 1.5s; Torment Pulse / Pulse Interval: 1.5s -> —.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.AbilityCooldown\\.m_strValue$", "ops": ["change"], "id": "^upgrade_tech_damage_pulse$"},
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.DamagePulseInterval\\.m_strValue$", "ops": ["remove"], "id": "^upgrade_tech_damage_pulse$"}
+      ]
+    },
+    {
+      "patch": "2024-08-01",
+      "line": "Pocket: Affliction damage is dealt over 18s instead of 16s (same total damage, lower DPS)",
+      "why": "Audit of every change 2026-12-24, read against the line: synth_affliction / Damage Per Second: 26 -> 23; synth_affliction / T3: Damage Per Second: 30 -> 27.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.DPS\\.m_strValue$", "ops": ["change"], "id": "^synth_affliction$"},
+        {"file": "abilities.vdata", "path": "^m_vecAbilityUpgrades\\[2\\]\\.m_vecPropertyUpgrades\\{DPS\\}\\.m_strBonus$", "ops": ["change"], "id": "^synth_affliction$"}
+      ]
+    },
+    {
+      "patch": "2024-08-15",
+      "line": "Walkers now require you to be within 30m to deal damage to them",
+      "why": "Audit of every change 2026-12-24, read against the line: alt_npc_boss_tier2 / Invulnerability aura range: — -> 30.48m; npc_boss_tier2 / Invulnerability aura range: — -> 30.48m.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_flInvulModifierRange$", "ops": ["add"], "id": "^alt_npc_boss_tier2$"},
+        {"file": "npc_units.vdata", "path": "^m_flInvulModifierRange$", "ops": ["add"], "id": "^npc_boss_tier2$"}
+      ]
+    },
+    {
+      "patch": "2024-08-15",
+      "line": "Colossus: Slow now affects stamina distances",
+      "why": "Audit of every change 2026-12-24, read against the line: Colossus / Dash Distance: — -> -25%.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.GroundDashReductionPercent\\.m_strValue$", "ops": ["add"], "id": "^upgrade_colossus$"}
+      ]
+    },
+    {
+      "patch": "2024-08-29",
+      "line": "Sharpshooter: No longer provides bonus headshot damage",
+      "why": "Audit of every change 2026-12-24, read against the line: Sharpshooter / Head Shot Bonus Damage: 100 -> —; Sharpshooter / Cooldown: 3s -> —.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.HeadShotBonusDamage\\.m_strValue$", "ops": ["remove"], "id": "^upgrade_sharpshooter$"},
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.HeadShotCooldown\\.m_strValue$", "ops": ["remove"], "id": "^upgrade_sharpshooter$"}
+      ]
+    },
+    {
+      "patch": "2024-08-29",
+      "line": "Quicksilver: No longer has +10% Reload Time",
+      "why": "Audit of every change 2026-12-24, read against the line: Quicksilver Reload / Reload Time: 10% -> —.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.ReloadSpeedMultipler\\.m_strValue$", "ops": ["remove"], "id": "^upgrade_quick_silver$"}
+      ]
+    },
+    {
+      "patch": "2024-09-12",
+      "line": "All ability and item cooldowns increased by 6% globally",
+      "why": "Audit of every change 2026-12-24, read against the line: Bullet Dance / T2: Cooldown: -40s -> -38s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_vecAbilityUpgrades\\[1\\]\\.m_vecPropertyUpgrades\\{AbilityCooldown\\}\\.m_strBonus$", "ops": ["change"], "id": "^ability_bullet_flurry$"}
+      ]
+    },
+    {
+      "patch": "2024-09-12",
+      "line": "Shield regeneration time reduced from 60s to 50s",
+      "why": "Audit of every change 2026-12-24, read against the line: modifier_bullet_shield_tracker / Cooldown On Break: 60s -> 50s; modifier_magic_shield_tracker / Cooldown On Break: 60s -> 50s; modifier_shield_tracker_base / Cooldown On Break: 60s -> 50s.",
+      "match": [
+        {"file": "modifiers.vdata", "path": "^flCooldownOnBreak$", "ops": ["change"], "id": "^modifier_bullet_shield_tracker$"},
+        {"file": "modifiers.vdata", "path": "^flCooldownOnBreak$", "ops": ["change"], "id": "^modifier_magic_shield_tracker$"},
+        {"file": "modifiers.vdata", "path": "^flCooldownOnBreak$", "ops": ["change"], "id": "^modifier_shield_tracker_base$"}
+      ]
+    },
+    {
+      "patch": "2024-09-12",
+      "line": "Taking non-dot damage while on a rope slows you by 30%",
+      "why": "Audit of every change 2026-12-24, read against the line: citadel_ability_climb_rope / Climb Rope Slow On Hit › % Multiplier Start: — -> -30.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_ClimbRopeSlowOnHitModifier\\.m_flPercentageMultiplierStart$", "ops": ["add"], "id": "^citadel_ability_climb_rope$"}
+      ]
+    },
+    {
+      "patch": "2024-09-12",
+      "line": "Warden: You gain 50% bullet resistance during the 2s ult channel",
+      "why": "Audit of every change 2026-12-24, read against the line: Last Stand / Bullet Resist: — -> 50%.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.BulletResist\\.m_strValue$", "ops": ["add"], "id": "^ability_warden_riot_protocol$"}
+      ]
+    },
+    {
+      "patch": "2024-09-26",
+      "line": "Added new hero, Mirage.",
+      "why": "Audit of every change 2026-12-24, read against the line: Mirage / In Development: yes -> no.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_bInDevelopment$", "ops": ["change"], "id": "^hero_mirage$"}
+      ]
+    },
+    {
+      "patch": "2024-09-26",
+      "line": "Added a Soul Generator (like the one in hero sandbox) in the respawn area. Starts",
+      "why": "Audit of every change 2026-12-24, read against the line: citadel_herotest_orbspawner / First Spawn Time: — -> 180s; citadel_herotest_orbspawner / Souls Value: — -> 10.",
+      "match": [
+        {"file": "misc.vdata", "path": "^m_flFirstSpawnTime$", "ops": ["add"], "id": "^citadel_herotest_orbspawner$"},
+        {"file": "misc.vdata", "path": "^m_iGoldValue$", "ops": ["add"], "id": "^citadel_herotest_orbspawner$"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Players now need to be within 19m (above the ramp) to attack a Lane Guardian",
+      "why": "Audit of every change 2026-12-24, read against the line: alt_npc_boss_tier1 / Invulnerability Range: — -> 19m; npc_barrack_boss / Invulnerability Range: — -> 19m; npc_boss_tier1 / Invulnerability Range: — -> 19m.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_flInvulRange$", "ops": ["add"], "id": "^alt_npc_boss_tier1$"},
+        {"file": "npc_units.vdata", "path": "^m_flInvulRange$", "ops": ["add"], "id": "^npc_barrack_boss$"},
+        {"file": "npc_units.vdata", "path": "^m_flInvulRange$", "ops": ["add"], "id": "^npc_boss_tier1$"}
+      ]
+    },
+    {
+      "patch": "2024-09-26",
+      "line": "Viscous: The Cube cleanse is now part of the T2",
+      "why": "Audit of every change 2026-12-24, read against the line: The Cube / T2: Purge Debuffs: — -> 1.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_vecAbilityUpgrades\\[1\\]\\.m_vecPropertyUpgrades\\{PurgeDebuffs\\}\\.m_strBonus$", "ops": ["add"], "id": "^viscous_restorative_goo$"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Teleporters now grant +3 m/s for 5s after arriving at the other side",
+      "why": "Audit of every change 2026-12-24, read against the line: Teleporting / Speed Bonus › Movement Speed Max: — -> 3m/s; Teleporting / Speed Bonus › Duration: — -> 5s.",
+      "match": [
+        {"file": "modifiers.vdata", "path": "^m_SpeedBonusModifier\\.m_vecScriptValues\\{MODIFIER_VALUE_MOVEMENT_SPEED_MAX\\}\\.m_value$", "ops": ["add"], "id": "^citadel_modifier_teleport$"},
+        {"file": "modifiers.vdata", "path": "^m_SpeedBonusModifier\\.m_flDuration$", "ops": ["add"], "id": "^citadel_modifier_teleport$"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Abrams: Seismic Impact now allows for some very minor movement to help nudge around small",
+      "why": "Audit of every change 2026-12-24, read against the line: Seismic Impact / Hover Input Speed Max: — -> 5.08m/s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_flHoverInputSpeedMax$", "ops": ["add"], "id": "^citadel_ability_bull_leap$"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Warden: Last Stand channel duration reduced from 2.2s to 2s",
+      "why": "Audit of every change 2026-12-24, read against the line: Last Stand / Cast Delay: 2.25s -> 2s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.AbilityCastDelay\\.m_strValue$", "ops": ["change"], "id": "^ability_warden_riot_protocol$"}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Medic Trooper heal now has 2 charges; time between casts is 6s [does not consume a charge",
+      "why": "Audit of every change 2026-12-24, read against the line: ability_medic_trooper_heal / Charges: 0 -> 2; ability_medic_trooper_heal / Charge Delay: 0s -> 6s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.AbilityCharges\\.m_strValue$", "ops": ["change"], "id": "^ability_medic_trooper_heal$"},
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.AbilityCooldownBetweenCharge\\.m_strValue$", "ops": ["change"], "id": "^ability_medic_trooper_heal$"}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Shrine/Patron no longer have Soul/AP bounties",
+      "why": "Audit of every change 2026-12-24, read against the line: m_ObjectiveParams / Patron Phase 1 Kill Souls: 325 -> 0; m_ObjectiveParams / Shrines Kill Souls: 325 -> 0.",
+      "match": [
+        {"file": "generic_data.vdata", "path": "^m_nPatronPhase1GoldKill$", "ops": ["change"], "id": "^m_ObjectiveParams$"},
+        {"file": "generic_data.vdata", "path": "^m_nShrinesGoldKill$", "ops": ["change"], "id": "^m_ObjectiveParams$"}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Walkers now have resist vs troopers starting at 60% and ending at -30% at 14 minutes",
+      "why": "Audit of every change 2026-12-24, read against the line: Many units (21) / Damage Resist at start vs Walker: 0% -> 60%.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_flT2BossDPSBaseResist$", "ops": ["change"]}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Mid Boss respawn timer decreases with subsequent boss kills, from 7 to 7/6/5 minutes",
+      "why": "Audit of every change 2026-12-24, read against the line: neutral_camp_midboss / Spawn Interval Change: — -> -60; neutral_camp_midboss / Spawn Interval Min: — -> 300.",
+      "match": [
+        {"file": "misc.vdata", "path": "^m_iSpawnIntervalChange$", "ops": ["add"], "id": "^neutral_camp_midboss$"},
+        {"file": "misc.vdata", "path": "^m_iSpawnIntervalMin$", "ops": ["add"], "id": "^neutral_camp_midboss$"}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Increased speed Urn walks back",
+      "why": "Audit of every change 2026-12-24, read against the line: modifier_citadel_idol_walkback / Fast Speed: 4.45m/s -> 7.11m/s.",
+      "match": [
+        {"file": "modifiers.vdata", "path": "^m_flFastSpeed$", "ops": ["change"], "id": "^modifier_citadel_idol_walkback$"}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "If the Urn hasn't been delivered within 90 seconds of pickup time, it now drains your",
+      "why": "Audit of every change 2026-12-24, read against the line: Drop Soul Urn / Time To Damage: — -> 90s; Drop Soul Urn / Max Health Damage: — -> 0.01; Drop Soul Urn / Damage Tick Rate: — -> 1.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_flTimeToDamage$", "ops": ["add"], "id": "^ability_golden_idol$"},
+        {"file": "abilities.vdata", "path": "^m_flMaxHealthDamage$", "ops": ["add"], "id": "^ability_golden_idol$"},
+        {"file": "abilities.vdata", "path": "^m_flDamageTickRate$", "ops": ["add"], "id": "^ability_golden_idol$"}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Grey Talon: Rain of Arrows strafe speed with stamina increased by 30%",
+      "why": "Audit of every change 2026-12-24, read against the line: Rain of Arrows / Air Jump/Dash Distance: — -> 30%.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.AirMoveIncreasePercent\\.m_strValue$", "ops": ["add"], "id": "^ability_power_jump$"}
+      ]
+    },
+    {
+      "patch": "2024-10-27",
+      "line": "Bebop: Sticky Bomb now gives stacks based on dying heroes hurt by Sticky Bomb damage with",
+      "why": "Audit of every change 2026-12-24, read against the line: Sticky Bomb / Kill Check Window: — -> 12.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.KillCheckWindow\\.m_strValue$", "ops": ["add"], "id": "^citadel_ability_sticky_bomb$"}
+      ]
+    },
+    {
+      "patch": "2024-11-07",
+      "line": "Abrams: Reverted Melee attack speed reduction",
+      "why": "Audit of every change 2026-12-24, read against the line: Melee / Heavy melee › Cooldown On Hit: 1.03s -> 0.9s; Melee / Air heavy melee › Cooldown On Hit: 1.03s -> 0.9s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAttacks\\.EAttackType_Heavy\\.m_flCooldownOnHit$", "ops": ["change"], "id": "^citadel_ability_melee_bull$"},
+        {"file": "abilities.vdata", "path": "^m_mapAttacks\\.EAttackType_HeavyAir\\.m_flCooldownOnHit$", "ops": ["change"], "id": "^citadel_ability_melee_bull$"}
+      ]
+    },
+    {
+      "patch": "2024-11-07",
+      "line": "Troopers now take 28% more damage from Guardians",
+      "why": "Audit of every change 2026-12-24, read against the line: Many units (20) / Damage Resist vs Guardian: 28% -> 0%.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_flT1BossDamageResistPct$", "ops": ["change"]}
+      ]
+    },
+    {
+      "patch": "2024-11-07",
+      "line": "Walker armor loss over time now happens at 16m instead of 14m",
+      "why": "Audit of every change 2026-12-24, read against the line: Many units (21) / Time to most Damage Resist vs Walker: 840s -> 960s.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_flT2BossDPSMaxResistTimeInSeconds$", "ops": ["change"]}
+      ]
+    },
+    {
+      "patch": "2024-11-07",
+      "line": "Haze: Bullet Dance no longer hits 2 targets",
+      "why": "Audit of every change 2026-12-24, read against the line: Bullet Dance / Targets Hit Per Shot: 2 -> 1.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.TargetsPerTick\\.m_strValue$", "ops": ["change"], "id": "^ability_bullet_flurry$"}
+      ]
+    },
+    {
+      "patch": "2024-11-07",
+      "line": "Lash: Ground Strike now pulls enemies to the ground with you (similar to Stone Form",
+      "why": "Audit of every change 2026-12-24, read against the line: Ground Strike / Drag › Force Distance Scale: — -> 10.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_DragModifier\\.m_flForceDistScale$", "ops": ["add"], "id": "^citadel_ability_lash_down_strike$"}
+      ]
+    },
+    {
+      "patch": "2024-11-07",
+      "line": "Ivy: Watcher's Covenant Bullet Lifesteal spirit scaling increased from 0.2 to 0.3",
+      "why": "Audit of every change 2026-12-24, read against the line: Watcher's Covenant / Bullet Lifesteal (spirit scaling): 0.18 -> 0.3.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.BulletLifestealPercent\\.m_subclassScaleFunction\\.m_flStatScale$", "ops": ["change"], "id": "^citadel_ability_tangotether$"}
+      ]
+    },
+    {
+      "patch": "2024-11-21",
+      "line": "Now starts at \"+10% Fire Rate and +30% Ammo\" and ends at \"30% Fire Rate and +60% Ammo\"",
+      "why": "Audit of every change 2026-12-24, read against the line: Gun / Powerup: Fire Rate (early game): — -> 10.",
+      "match": [
+        {"file": "misc.vdata", "path": "^m_sModifer\\.m_vecModifierValues\\{MODIFIER_VALUE_FIRE_RATE\\}\\.m_valueMin$", "ops": ["add"], "id": "^gun_powerup_pickup$"}
+      ]
+    },
+    {
+      "patch": "2024-11-21",
+      "line": "Silencer: Reworked item. Passively builds up on enemies, silencing for 2s and then",
+      "why": "Audit of every change 2026-12-24, read against the line: Silencer / Silence Duration: — -> 2s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.SilenceDuration\\.m_strValue$", "ops": ["add"], "id": "^upgrade_proc_silence$"}
+      ]
+    },
+    {
+      "patch": "2024-11-21",
+      "line": "Seven: Storm Cloud now causes you to levitate up and down a little bit in a cycle rather",
+      "why": "Audit of every change 2026-12-24, read against the line: Storm Cloud / Oscillate Frequency: — -> 1.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_flOscillateFrequency$", "ops": ["add"], "id": "^citadel_ability_storm_cloud$"}
+      ]
+    },
+    {
+      "patch": "2025-01-27",
+      "line": "Sinclair: Vexing Bolt T2 updated to remove base fire rate debuff, add as t2 upgrade,",
+      "why": "Audit of every change 2026-12-24, read against the line: Vexing Bolt / Debuff Duration: 5s -> 0s; Vexing Bolt / Fire Rate Slow: 15% -> 0%.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.DebuffDuration\\.m_strValue$", "ops": ["change"], "id": "^ability_magician_magicbolt$"},
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.FireRateSlow\\.m_strValue$", "ops": ["change"], "id": "^ability_magician_magicbolt$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Patron HP reduced from 10k to 7.5k",
+      "why": "Audit of every change 2026-12-24, read against the line: alt_npc_boss_tier3 / Health: 10000 -> 7500; npc_boss_tier3 / Health: 10000 -> 7500.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_nMaxHealth$", "ops": ["change"], "id": "^alt_npc_boss_tier3$"},
+        {"file": "npc_units.vdata", "path": "^m_nMaxHealth$", "ops": ["change"], "id": "^npc_boss_tier3$"}
+      ]
+    },
+    {
+      "patch": "2025-01-17",
+      "line": "Added Holliday",
+      "why": "Audit of every change 2026-12-24, read against the line: Holliday / In Development: yes -> no; Holliday / Available In Hero Labs: yes -> —.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_bInDevelopment$", "ops": ["change"], "id": "^hero_astro$"},
+        {"file": "heroes.vdata", "path": "^m_bAvailableInHeroLabs$", "ops": ["remove"], "id": "^hero_astro$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Frenzy: Now builds from Berserker. Grants Berserker passive. Increases bonus per stack",
+      "why": "Audit of every change 2026-12-24, read against the line: Frenzy / Bonus Health: 200 -> 150.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.BonusHealth\\.m_strValue$", "ops": ["change"], "id": "^upgrade_fervor$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Ethereal Shift: Allows you to float around slowly (2 m/s)",
+      "why": "Audit of every change 2026-12-24, read against the line: Ethereal Shift / Move Speed: 0m/s -> 2m/s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.MoveSpeedMax\\.m_strValue$", "ops": ["change"], "id": "^upgrade_self_bubble$"}
+      ]
+    },
+    {
+      "patch": "2025-03-13",
+      "line": "Level 3 Weapon Power reduced from 7% to 6%",
+      "why": "Audit of every change 2026-12-24, read against the line: wp_permanent_pickup_lv3 / Effect › Baseattack Damage: 7% -> 6%.",
+      "match": [
+        {"file": "misc.vdata", "path": "^m_sModifer\\.m_vecScriptValues\\{MODIFIER_VALUE_BASEATTACK_DAMAGE_PERCENT\\}\\.m_value$", "ops": ["change"], "id": "^wp_permanent_pickup_lv3$"}
+      ]
+    },
+    {
+      "patch": "2025-04-17",
+      "line": "Medic Trooper: Cooldown reduced from 35s to 6s (this was the previous setup before)",
+      "why": "Audit of every change 2026-12-24, read against the line: ability_medic_trooper_heal / Charges: 3 -> 1; ability_medic_trooper_heal / Cooldown: 35s -> 6s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.AbilityCharges\\.m_strValue$", "ops": ["change"], "id": "^ability_medic_trooper_heal$"},
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.AbilityCooldown\\.m_strValue$", "ops": ["change"], "id": "^ability_medic_trooper_heal$"}
+      ]
+    },
+    {
+      "patch": "2025-02-25",
+      "line": "Soul Orb lifetime in the air reduced significantly.",
+      "why": "Audit of every change 2026-12-24, read against the line: xp_orb_spawner / Life Time: 2s -> 0.7s; xp_orb_trooper / Life Time: 2s -> 0.7s.",
+      "match": [
+        {"file": "misc.vdata", "path": "^m_flLifeTime$", "ops": ["change"], "id": "^xp_orb_spawner$"},
+        {"file": "misc.vdata", "path": "^m_flLifeTime$", "ops": ["change"], "id": "^xp_orb_trooper$"}
+      ]
+    },
+    {
+      "patch": "2025-01-19",
+      "line": "Wraith: Telekinesis up/down motion now lasts 0.25s longer and moves a little bit higher",
+      "why": "Audit of every change 2026-12-24, read against the line: Telekinesis / Lift › Rise Time: 0.75s -> 1s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_LiftModifier\\.m_flRiseTime$", "ops": ["change"], "id": "^citadel_ability_psychic_lift$"}
+      ]
+    },
+    {
+      "patch": "2025-05-08",
+      "line": "Powerups now start scaling up from 5 min rather than from 10 min.",
+      "why": "Audit of every change 2026-12-24, read against the line: Casting / Effect › Time Min: 10 -> 5; Movement / Effect › Time Min: 10 -> 5; Survival / Effect › Time Min: 10 -> 5.",
+      "match": [
+        {"file": "misc.vdata", "path": "^m_sModifer\\.m_flTimeMin$", "ops": ["change"], "id": "^casting_powerup_pickup$"},
+        {"file": "misc.vdata", "path": "^m_sModifer\\.m_flTimeMin$", "ops": ["change"], "id": "^movement_powerup_pickup$"},
+        {"file": "misc.vdata", "path": "^m_sModifer\\.m_flTimeMin$", "ops": ["change"], "id": "^survival_powerup_pickup$"}
+      ]
+    },
+    {
+      "patch": "2025-05-08",
+      "line": "Base Bullet Damage spirit power scaling reduced from 0.09 to 0.07.",
+      "why": "Audit of every change 2026-12-24, read against the line: Grey Talon / Bullet Damage per Spirit: 0.12 -> 0.07.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_mapScalingStats\\.EBulletDamage\\.flScale$", "ops": ["change"], "id": "^hero_orion$"}
+      ]
+    },
+    {
+      "patch": "2025-05-19",
+      "line": "Vyper: Now has -20% Crit Bonus Scale (like Kelvin)",
+      "why": "Audit of every change 2026-12-24, read against the line: Vyper / Headshot Damage Bonus ×: 1 -> 0.8.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_mapStartingStats\\.ECritDamageBonusScale$", "ops": ["change"], "id": "^hero_viper$"}
+      ]
+    },
+    {
+      "patch": "2025-06-17",
+      "line": "Guardian and Walker total bounty is now split with all nearby players (including players",
+      "why": "Audit of every change 2026-12-24, read against the line: m_ObjectiveParams / Near Player Split: — -> 40%.",
+      "match": [
+        {"file": "generic_data.vdata", "path": "^m_NearPlayerSplitPct$", "ops": ["add"], "id": "^m_ObjectiveParams$"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "Infernus: Afterburn DPS reduced by 13% (still affected by the global base reductions as",
+      "why": "Audit of every change 2026-12-24, read against the line: Afterburn / Damage Per Second: 15 -> 12.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.DPS\\.m_strValue$", "ops": ["change"], "id": "^ability_afterburn$"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "Lash: Ground Strike damage height reduced from 3.3m to 3m",
+      "why": "Audit of every change 2026-12-24, read against the line: Ground Strike / Stomp Vertical Threshold: 130 -> 118.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.StompVerticalThreshold\\.m_strValue$", "ops": ["change"], "id": "^citadel_ability_lash_down_strike$"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "Veilwalker: Heal now scales with boons (+3)",
+      "why": "Audit of every change 2026-12-24, read against the line: Veil Walker / Heal On Veil (boon scaling): — -> 3.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.HealOnVeil\\.m_subclassScaleFunction\\.m_flStatScale$", "ops": ["add"], "id": "^upgrade_veil_walker$"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "Mid Boss shield regeneration changed from 100 + 8/min to 50 + 7/min",
+      "why": "Audit of every change 2026-12-24, read against the line: midboss_modifier_damage_resistance / Damage Resistance Per Second: 100 -> 50.",
+      "match": [
+        {"file": "modifiers.vdata", "path": "^m_flDamageResistancePerSecond$", "ops": ["change"], "id": "^midboss_modifier_damage_resistance$"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "Spirit bonus based on souls spent in the tree is increased by 25%",
+      "why": "Audit of every change 2026-12-24, read against the line: All heroes (53) / Spirit investment at 7,200 souls: bonus: 25 -> 32.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_MapModCostBonuses\\.EItemSlotType_Tech\\{7200\\}\\.flBonus$", "ops": ["change"]}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "The following abilities now do 50% damage to objectives: Last Stand, Storm Cloud, Hyper",
+      "why": "Audit of every change 2026-12-24, read against the line: Heavy Barrage / Boss Damage Scale: 100% -> 50%; Hyper Beam / Boss Damage Scale: 100% -> 50%; Last Stand / Boss Damage Scale: 100% -> 50%; Storm Cloud / Boss Damage Scale: 100% -> 50%.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_flBossDamageScale$", "ops": ["change"], "id": "^citadel_ability_rocket_barrage$"},
+        {"file": "abilities.vdata", "path": "^m_flBossDamageScale$", "ops": ["change"], "id": "^citadel_ability_bebop_laser_beam$"},
+        {"file": "abilities.vdata", "path": "^m_flBossDamageScale$", "ops": ["change"], "id": "^ability_warden_riot_protocol$"},
+        {"file": "abilities.vdata", "path": "^m_flBossDamageScale$", "ops": ["change"], "id": "^citadel_ability_storm_cloud$"}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "Slight reduction to the amount of turning you can do while performing a heavy melee",
+      "why": "Audit of every change 2026-12-24, read against the line: Many abilities & items (24) / Heavy Melee Max Turn Rate: — -> 700.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_flHeavyMeleeMaxTurnRate$", "ops": ["add"]}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "Adding a debuff that makes you climb ropes 40% slower for 4s after you've taken player",
+      "why": "Audit of every change 2026-12-24, read against the line: citadel_ability_climb_rope / Climb Rope Slow From Recent Damage › % Multiplier Start: — -> 40.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_ClimbRopeSlowFromRecentDamageModifier\\.m_flPercentageMultiplierStart$", "ops": ["add"], "id": "^citadel_ability_climb_rope$"}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "Movespeed Slow when shooting reduced from -30% to -25%",
+      "why": "Audit of every change 2026-12-24, read against the line: Many abilities & items (81) / Move Speed while Shooting: 70% -> 75%.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapWeaponInfos\\.primary\\.m_flShootMoveSpeedPercent$", "ops": ["change"]}
+      ]
+    },
+    {
+      "patch": "2025-08-28",
+      "line": "Billy: Bashdown impact center is now slightly closer to Billy",
+      "why": "Audit of every change 2026-12-24, read against the line: Bashdown / Place Distance In Front Of Caster: 7m -> 6.2m.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.PlaceDistanceInFrontOfCaster\\.m_strValue$", "ops": ["change"], "id": "^ability_punkgoat_ult$"}
+      ]
+    },
+    {
+      "patch": "2025-09-04",
+      "line": "Seven: Incoming crit resistance reduced from -35% to -25%",
+      "why": "Audit of every change 2026-12-24, read against the line: Seven / Headshot Damage Taken ×: 0.65 -> 0.75.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_mapStartingStats\\.ECritDamageReceivedScale$", "ops": ["change"], "id": "^hero_gigawatt$"}
+      ]
+    },
+    {
+      "patch": "2025-10-02",
+      "line": "Paige: Rallying Charge both damage & healing now grows as the horses travel, up to a max",
+      "why": "Audit of every change 2026-12-24, read against the line: Rallying Charge / Max Amp Distance: — -> 350m.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.MaxAmpDistance\\.m_strValue$", "ops": ["add"], "id": "^ability_bookworm_knightcharge$"}
+      ]
+    },
+    {
+      "patch": "2025-10-02",
+      "line": "Vyper: Screwjab Dagger damage changed from 50 (+1) to 50 (+0.65) and 25 (+0.33) per stack",
+      "why": "Audit of every change 2026-12-24, read against the line: Screwjab Dagger / Damage (spirit scaling): 1 -> 0.65.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.Damage\\.m_subclassScaleFunction\\.m_flStatScale$", "ops": ["change"], "id": "^ability_viper_debuffdagger$"}
+      ]
+    },
+    {
+      "patch": "2025-10-05",
+      "line": "Victor: Aura of Suffering MinDPS, MaxDPS and spirit scaling increased by ~5-6%",
+      "why": "Audit of every change 2026-12-24, read against the line: Aura of Suffering / Max DPS: 75 -> 80; Aura of Suffering / Minimum DPS: 15 -> 16.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.MaxDPS\\.m_strValue$", "ops": ["change"], "id": "^ability_frank_painaura$"},
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.MinDPS\\.m_strValue$", "ops": ["change"], "id": "^ability_frank_painaura$"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Bebop: Hyperbeam T2 increased from +90 to +120",
+      "why": "Audit of every change 2026-12-24, read against the line: Hyper Beam / T2: Damage Per Second: 90 -> 108.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_vecAbilityUpgrades\\[1\\]\\.m_vecPropertyUpgrades\\{DPS\\}\\.m_strBonus$", "ops": ["change"], "id": "^citadel_ability_bebop_laser_beam$"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Reduced all AP damage upgrades by 10%",
+      "why": "Audit of every change 2026-12-24, read against the line: Fire Scarabs / T3: Max HP Steal Per Bullet: 70 -> 63; Power Surge / T3: Damage on Jump: 12 -> 11.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_vecAbilityUpgrades\\[2\\]\\.m_vecPropertyUpgrades\\{HealthSteal\\}\\.m_strBonus$", "ops": ["change"], "id": "^mirage_fire_beetles$"},
+        {"file": "abilities.vdata", "path": "^m_vecAbilityUpgrades\\[2\\]\\.m_vecPropertyUpgrades\\{BonusPerChain\\}\\.m_strBonus$", "ops": ["change"], "id": "^ability_power_surge$"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Casting Buff spirit power increased from 15>40 to 15->65",
+      "why": "Audit of every change 2026-12-24, read against the line: Casting / Powerup: Tech Power (late game): 40 -> 65.",
+      "match": [
+        {"file": "misc.vdata", "path": "^m_sModifer\\.m_vecModifierValues\\{MODIFIER_VALUE_TECH_POWER\\}\\.m_valueMax$", "ops": ["change"], "id": "^casting_powerup_pickup$"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Cultist Sacrifice: Now provides Weapon Damage instead of Fire Rate",
+      "why": "Audit of every change 2026-12-24, read against the line: Cultist Sacrifice / Weapon Damage: — -> 8%; Cultist Sacrifice / Weapon Damage (boon scaling): — -> 0.7.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.BaseAttackDamagePercent\\.m_strValue$", "ops": ["add"], "id": "^upgrade_non_player_bonus_sacrifice$"},
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.BaseAttackDamagePercent\\.m_subclassScaleFunction\\.m_flStatScale$", "ops": ["add"], "id": "^upgrade_non_player_bonus_sacrifice$"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Focus Lens: Now reduces Spirit Resistance by 12% and reduces Spirit Power by 30 for 12s",
+      "why": "Audit of every change 2026-12-24, read against the line: Focus Lens / Resist Reduction Duration: — -> 12s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.ResistReductionDuration\\.m_strValue$", "ops": ["add"], "id": "^upgrade_focus_lens$"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Walker on the Side Lanes now have same HP as Midlane (rather than ~37% less)",
+      "why": "Audit of every change 2026-12-24, read against the line: alt_npc_boss_tier2_weak / Health: 5800 -> 12880; npc_boss_tier2_weak / Health: 5800 -> 12880.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_nMaxHealth$", "ops": ["change"], "id": "^alt_npc_boss_tier2_weak$"},
+        {"file": "npc_units.vdata", "path": "^m_nMaxHealth$", "ops": ["change"], "id": "^npc_boss_tier2_weak$"}
+      ]
+    },
+    {
+      "patch": "2025-12-03",
+      "line": "Walkers and Mid Boss now have +15% Bullet Resistance and -15% HP",
+      "why": "Audit of every change 2026-12-24, read against the line: npc_boss_tier2 / Health: 8000 -> 6800; npc_super_neutral / Starting Health: 14000 -> 11900.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_nMaxHealth$", "ops": ["change"], "id": "^npc_boss_tier2$"},
+        {"file": "npc_units.vdata", "path": "^m_iStartingHealth$", "ops": ["change"], "id": "^npc_super_neutral$"}
+      ]
+    },
+    {
+      "patch": "2025-12-16",
+      "line": "Killing both enemy shrines will now make all of your troopers stronger (30% hp and 30%",
+      "why": "Audit of every change 2026-12-24, read against the line: Many units (22) / Shrines Down Buff › Damage Scale: — -> 30; Many units (22) / Shrines Down Buff › Health Scale: — -> 1.3.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_ShrinesDownBuffModifier\\.m_flDamageScale$", "ops": ["add"]},
+        {"file": "npc_units.vdata", "path": "^m_ShrinesDownBuffModifier\\.m_flHealthScale$", "ops": ["add"]}
+      ]
+    },
+    {
+      "patch": "2025-12-16",
+      "line": "Neutrals spirit resistance increased by 5%",
+      "why": "Audit of every change 2026-12-24, read against the line: neutral_trooper_normal / Passive › Ability Damage Reduction: 40% -> 45%.",
+      "match": [
+        {"file": "npc_units.vdata", "path": "^m_vecIntrinsicModifiers\\{normal_neutral_bullet_armor\\}\\.m_vecScriptValues\\{MODIFIER_VALUE_ABILITY_DAMAGE_REDUCTION_PERCENT\\}\\.m_value$", "ops": ["change"], "id": "^neutral_trooper_normal$"}
+      ]
+    },
+    {
+      "patch": "2025-12-29",
+      "line": "Bebop: Sticky Bomb Spirit Scaling increased from 1.1 to 1.5",
+      "why": "Audit of every change 2026-12-24, read against the line: Sticky Bomb / Damage (spirit scaling): 1.12 -> 1.5.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.Damage\\.m_subclassScaleFunction\\.m_flStatScale$", "ops": ["change"], "id": "^citadel_ability_sticky_bomb$"}
+      ]
+    },
+    {
+      "patch": "2026-01-30",
+      "line": "Fire Rate increases and reductions from most abilities and items are reduced globally by",
+      "why": "Audit of every change 2026-12-24, read against the line: Active Reload / Fire Rate: 25% -> 22%; Flog / T3: Fire Rate Slow: 35% -> 30%.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.BonusFireRate\\.m_strValue$", "ops": ["change"], "id": "^upgrade_active_reload$"},
+        {"file": "abilities.vdata", "path": "^m_vecAbilityUpgrades\\[2\\]\\.m_vecPropertyUpgrades\\{FireRateSlow\\}\\.m_strBonus$", "ops": ["change"], "id": "^ability_lash_flog$"}
+      ]
+    },
+    {
+      "patch": "2026-04-30",
+      "line": "Souls required for boons after 13.2k/15k/17k/+2k per boon to 13.2k/14.5k/+1.5k per boon",
+      "why": "Audit of every change 2026-12-24, read against the line: All heroes (64) / Level 19: souls needed: 15000 -> 14500.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_mapLevelInfo\\.19\\.m_unRequiredGold$", "ops": ["change"]}
+      ]
+    },
+    {
+      "patch": "2026-04-30",
+      "line": "The following abilities have -15% radius in Street Brawl: Bookwyrm, Flame Dash, Essence",
+      "why": "Audit of every change 2026-12-24, read against the line: Entangling Thorns / Radius (Street Brawl): 6m -> 5.1m.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.Radius\\.m_strStreetBrawlValue$", "ops": ["add"], "id": "^citadel_ability_tengu_urn$"}
+      ]
+    },
+    {
+      "patch": "2026-05-22",
+      "line": "After 35s (aggregate time held per team), the carrier will start taking 5% Max HP damage",
+      "why": "Audit of every change 2026-12-24, read against the line: Drop Soul Urn / Max Health Damage: 0.015 -> 0.05; Drop Soul Urn / Time To Damage: 45s -> 35s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_flMaxHealthDamage$", "ops": ["change"], "id": "^ability_golden_idol$"},
+        {"file": "abilities.vdata", "path": "^m_flTimeToDamage$", "ops": ["change"], "id": "^ability_golden_idol$"}
+      ]
+    },
+    {
+      "patch": "2026-03-21",
+      "line": "Mina: Fixed various issues with Nox Nostra bats not hitting things properly (DPS values",
+      "why": "Audit of every change 2026-12-24, read against the line: Nox Nostra / Damage: 5.6 -> 4.75.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.Damage\\.m_strValue$", "ops": ["change"], "id": "^ability_vampirebat_batswarm$"}
+      ]
+    },
+    {
+      "patch": "2026-06-30",
+      "line": "Dash Jump input window increased from 0.2s to 0.25s duration (start time: 0.3s to end",
+      "why": "Audit of every change 2026-12-24, read against the line: Jump / Dash Jump End Time: 0.5s -> 0.55s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_flDashJumpEndTime$", "ops": ["change"], "id": "^citadel_ability_jump$"}
+      ]
+    },
+    {
+      "patch": "2026-06-30",
+      "line": "Shiv: Killing Blow now has the T3 \"recast within 20s on a hero kill\" as part of the base",
+      "why": "Audit of every change 2026-12-24, read against the line: Killing Blow / Recast Window: 0s -> 20s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.RecastWindow\\.m_strValue$", "ops": ["change"], "id": "^citadel_ability_shiv_killing_blow$"}
+      ]
+    },
+    {
+      "patch": "2026-06-30",
+      "line": "All ultimate base and upgrade cooldowns nerfed by 15% (rounded to the nearest multiple of",
+      "why": "Audit of every change 2026-12-24, read against the line: The Great Homonculus! / Cooldown: 127s -> 145s; Traveler / Cooldown (Street Brawl): 95s -> 110s.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.AbilityCooldown\\.m_strValue$", "ops": ["change"], "id": "^ability_magician_shadowclone$"},
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.AbilityCooldown\\.m_strStreetBrawlValue$", "ops": ["change"], "id": "^mirage_teleport$"}
+      ]
+    },
+    {
+      "patch": "2026-06-30",
+      "line": "Street Brawl: Fixed Enhanced Sharpshooter and Enhanced Spiritual Overflow not maintaining",
+      "why": "Audit of every change 2026-12-24, read against the line: Sharpshooter / Enhanced: Weapon Damage: — -> 15%.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_vecAbilityUpgrades\\[0\\]\\.m_vecPropertyUpgrades\\{BaseAttackDamagePercent\\}\\.m_strBonus$", "ops": ["add"], "id": "^upgrade_sharpshooter$"}
+      ]
+    },
+    {
+      "patch": "2026-07-28",
+      "line": "Pocket: Affliction DPS reduced by ~6% (also reduces the spirit scaling and the upgrades)",
+      "why": "Audit of every change 2026-12-24, read against the line: Affliction / Damage Per Second (spirit scaling): 0.22 -> 0.21.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.DPS\\.m_subclassScaleFunction\\.m_flStatScale$", "ops": ["change"], "id": "^synth_affliction$"}
+      ]
+    },
+    {
+      "patch": "2026-07-28",
+      "line": "Lady Geist: Life Drain DPS reduced to provide the same effective heal as before but with",
+      "why": "Audit of every change 2026-12-24, read against the line: Life Drain / Damage Per Second: 32 -> 24.",
+      "match": [
+        {"file": "abilities.vdata", "path": "^m_mapAbilityProperties\\.LifeDrainPerSecond\\.m_strValue$", "ops": ["change"], "id": "^ability_life_drain$"}
+      ]
+    },
+    {
+      "patch": "2026-09-16",
+      "line": "Unstable Rift comeback resist max values now scale over the course of the game.",
+      "why": "Audit of every change 2026-12-24, read against the line: citadel_koth_cashin / Comeback Aura › Resist Max At Start: — -> 10.",
+      "match": [
+        {"file": "misc.vdata", "path": "^m_ComebackAuraModifier\\.m_modifierProvidedByAura\\.m_flResistMaxAtStart$", "ops": ["add"], "id": "^citadel_koth_cashin$"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Haunts abilities now do 30% more damage",
+      "why": "Audit of every change 2026-12-24, read against the line: citadel_neutral_self_bomb / Self Cast › Damage: 220 -> 286.",
+      "match": [
+        {"file": "modifiers.vdata", "path": "^m_SelfCastModifier\\.m_flDamage$", "ops": ["change"], "id": "^citadel_neutral_self_bomb$"}
+      ]
+    },
+    {
+      "patch": "2024-08-29",
+      "line": "AP is now added to the following Soul levels",
+      "why": "The level table laid out again: ability points at 5,200, 8,000 … souls, the levels between and past them moved with it.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_mapLevelInfo\\.", "ops": ["add", "remove", "change"]}
+      ]
+    },
+    {
+      "patch": "2024-08-29",
+      "line": "Added ropes to some buildings",
+      "why": "Every hero got the Climb Rope ability in the kit.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_mapBoundAbilities\\.ESlot_Ability_ClimbRope$", "ops": ["add"]}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Missing AP from above is redistributed along souls reward line",
+      "why": "The level table laid out again: ability points and boons at more levels, four new levels at the end.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_mapLevelInfo\\.", "ops": ["add", "remove", "change"]}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "Heroes now have different dash speeds",
+      "why": "The dash moved from one shared ability to every hero: the same distance (10 m, 8 m in the air), a duration by bucket.",
+      "match": [
+        {"file": "heroes.vdata", "path": "^m_mapStartingStats\\.E(Air|Ground)Dash(DistanceInMeters|Duration)$", "ops": ["add"]}
+      ]
+    },
+    {
+      "patch": "2024-06-06",
+      "line": "Movement Speed powerup sprint speed increased from 2 to 4",
+      "why": "Audit 2026-12-24, read against the line: move_speed_pickup / Effect › Sprint Boost: 80 -> 160.",
+      "match": [
+        {"path": "m_flSprintBoost$", "id": "^move_speed_pickup$"}
+      ]
+    },
+    {
+      "patch": "2024-06-06",
+      "line": "Rejuv buff no longer increases your ammo",
+      "why": "Audit 2026-12-24, read against the line: Rejuvenation Credit / Bonus Clip Size: 30 -> 0.",
+      "match": [
+        {"path": "m_flBonusClipSize", "id": "^modifier_citadel_respawn_credit$"}
+      ]
+    },
+    {
+      "patch": "2024-06-06",
+      "line": "Vindicta: Fixed being unable to move while scoped in with Assassinate",
+      "why": "Audit 2026-12-24, read against the line: Assassinate / Move Speed: 0.254m/s -> 4m/s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.MoveSpeed\\.m_strValue", "id": "^citadel_ability_hornet_snipe$"}
+      ]
+    },
+    {
+      "patch": "2024-06-06",
+      "line": "Crouch movespeed increased from 4 to 4.75",
+      "why": "Audit 2026-12-24, read against the line: Mo & Krill / Crouch Speed: 3.6 -> 4.75.",
+      "match": [
+        {"path": "ECrouchSpeed", "id": "^hero_krill$"}
+      ]
+    },
+    {
+      "patch": "2024-06-06",
+      "line": "Strong neutrals HP reduced by 20%",
+      "why": "Audit 2026-12-24, read against the line: neutral_gargoyle / Health: 2200 -> 1760.",
+      "match": [
+        {"path": "^m_nMaxHealth$", "id": "^neutral_gargoyle$"}
+      ]
+    },
+    {
+      "patch": "2024-06-06",
+      "line": "Strong neutrals souls bounty reduced by 20%",
+      "why": "Audit 2026-12-24, read against the line: neutral_gargoyle / Soul Bounty: 275 -> 220.",
+      "match": [
+        {"path": "^m_flGoldReward$", "id": "^neutral_gargoyle$"}
+      ]
+    },
+    {
+      "patch": "2024-06-27",
+      "line": "Vindicta: Fixed Crow Familiar T1 only bouncing to 1 additional target instead of 2",
+      "why": "Audit 2026-12-24, read against the line: Crow Familiar / T1: Target Bounce Count: 2 -> 3.",
+      "match": [
+        {"path": "TargetBounceCount", "id": "^citadel_ability_hornet_sting$"}
+      ]
+    },
+    {
+      "patch": "2024-06-27",
+      "line": "McGinnis: Mini Turret damage reduced by up to 30% at 35m (now has bullet falloff from 20m",
+      "why": "Audit 2026-12-24, read against the line: Mini Turret / Falloff Start: 50.8m -> 20m.",
+      "match": [
+        {"path": "FalloffStartRange", "id": "^citadel_ability_shieldedsentry$"}
+      ]
+    },
+    {
+      "patch": "2024-07-04",
+      "line": "After 25 minutes, the Golden Statue bonuses that drop are slightly stronger:",
+      "why": "Audit 2026-12-24, read against the line: ammo_permanent_pickup_lv2 / Added to the game files:  -> ; cd_permanent_pickup_lv2 / Added to the game files:  -> ; firerate_permanent_pickup_lv2 / Added to the game files:  -> ; hp_permanent_pickup_lv2 / Added to the game files:  ->  and 2 more.",
+      "match": [
+        {"path": "^@add$", "id": "_permanent_pickup_lv2$"}
+      ]
+    },
+    {
+      "patch": "2024-07-04",
+      "line": "After 25 minutes, the Golden Statue bonuses that drop are slightly stronger:",
+      "why": "Audit 2026-12-24, read against the line: citadel_breakable_item_container / Pickups lv2 ammo permanent pickup lv2 › Pickup Weight: — -> 1; citadel_breakable_item_container / Pickups lv2 cd permanent pickup lv2 › Pickup Weight: — -> 1; citadel_breakable_item_container / Pickups lv2 firerate permanent pickup lv2 › Pickup Weight: — -> 1; citadel_breakable_item_container / Pickups lv2 hp permanent pickup lv2 › Pickup Weight: — -> 2 and 8 more.",
+      "match": [
+        {"path": "^m_vecPickups_lv2", "id": "^citadel_breakable_"}
+      ]
+    },
+    {
+      "patch": "2024-07-11",
+      "line": "Guardian health increased by 10%",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier1 / Health: 4600 -> 5000; npc_boss_tier1 / Health: 4600 -> 5000.",
+      "match": [
+        {"path": "^m_nMaxHealth$", "id": "^(alt_)?npc_boss_tier1$"}
+      ]
+    },
+    {
+      "patch": "2024-07-11",
+      "line": "Capture radius for breakable drops increased very slightly",
+      "why": "Audit 2026-12-24, read against the line: Many map objects (19) / Pickup Radius: 1.78m -> 2.16m.",
+      "match": [
+        {"path": "^m_flPickupRadius$"}
+      ]
+    },
+    {
+      "patch": "2024-07-11",
+      "line": "Debuff Remover: T3 Vitality Item that upgrades from Debuff Reducer. Removes debuffs fully",
+      "why": "Audit 2026-12-24, read against the line: Debuff Remover / Weapon Damage: 15% -> 20%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.BaseAttackDamagePercent", "id": "^upgrade_reduce_debuff_duration$"}
+      ]
+    },
+    {
+      "patch": "2024-07-11",
+      "line": "Majestic Leap: Added a brief period before you can press the hotkey again to prevent",
+      "why": "Audit 2026-12-24, read against the line: Majestic Leap / Slam Enabled Time: — -> 0.4s.",
+      "match": [
+        {"path": "m_flSlamEnabledTime", "id": "^upgrade_rocket_booster$"}
+      ]
+    },
+    {
+      "patch": "2024-07-11",
+      "line": "Abrams: Shoulder Charge distance increased by 15%",
+      "why": "Audit 2026-12-24, read against the line: Shoulder Charge / Duration: 1.3s -> 1.2s; Shoulder Charge / T2: Duration: 0.6s -> 0.5s.",
+      "match": [
+        {"path": "AbilityDuration.*(m_strValue|m_strBonus)$", "id": "^citadel_ability_bull_charge$"}
+      ]
+    },
+    {
+      "patch": "2024-07-18",
+      "line": "Melee Lifesteal: Works against creeps for 25% effectiveness",
+      "why": "Audit 2026-12-24, read against the line: Melee Lifesteal / Non Hero Heal: — -> 25%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.NonHeroHealPct", "id": "^upgrade_lifestrike_gauntlets$"}
+      ]
+    },
+    {
+      "patch": "2024-07-18",
+      "line": "Lifestrike: Works against creeps for 25% effectiveness",
+      "why": "Audit 2026-12-24, read against the line: Lifestrike / Non Hero Heal: — -> 25%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.NonHeroHealPct", "id": "^upgrade_boxing_glove$"}
+      ]
+    },
+    {
+      "patch": "2024-08-01",
+      "line": "Soul Orbs now fly out in different initial directions before floating up. There is a",
+      "why": "Audit 2026-12-24, read against the line: xp_orb_trooper / Killer Plane Horizontal Decay Rate: — -> 15; xp_orb_trooper / Killer Plane Horizontal Speed: — -> 2.29m/s.",
+      "match": [
+        {"path": "KillerPlaneHorizontal", "id": "^xp_orb"}
+      ]
+    },
+    {
+      "patch": "2024-08-01",
+      "line": "Added a new hero, Viscous. He's green.",
+      "why": "Audit 2026-12-24, read against the line: Viscous / In Development: yes -> no.",
+      "match": [
+        {"path": "m_bInDevelopment", "id": "^hero_viscous$"}
+      ]
+    },
+    {
+      "patch": "2024-08-15",
+      "line": "Bebop: Hyper Beam turn rate improved by 10%",
+      "why": "Audit 2026-12-24, read against the line: Hyper Beam / Tracking Speed: 49.5 -> 55.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.TrackingSpeed", "id": "^citadel_ability_bebop_laser_beam$"}
+      ]
+    },
+    {
+      "patch": "2024-08-15",
+      "line": "Bebop: Exploding Uppercut now has a slight angle limitation to prevent straight-up",
+      "why": "Audit 2026-12-24, read against the line: Exploding Uppercut / Max Pitch Up: — -> -80.",
+      "match": [
+        {"path": "m_flMaxPitchUp", "id": "^citadel_ability_uppercut$"}
+      ]
+    },
+    {
+      "patch": "2024-08-15",
+      "line": "Walkers now require you to be within 30m to deal damage to them",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier2_weak / Invulnerability aura range: — -> 30.48m; npc_boss_tier2_weak / Invulnerability aura range: — -> 30.48m.",
+      "match": [
+        {"path": "^m_flInvulModifierRange$", "id": "npc_boss_tier2"}
+      ]
+    },
+    {
+      "patch": "2024-08-15",
+      "line": "Ivy: Now has a new ultimate ability, Air Drop. Take flight with an Ally (or self-cast to",
+      "why": "Audit 2026-12-24, read against the line: Air Drop / Barrier: — -> 200; Air Drop / Movement Slow: — -> 35%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.(AirDropBulletShield|SlowPercent)\\.m_strValue", "id": "^citadel_ability_tengu_airlift$"}
+      ]
+    },
+    {
+      "patch": "2024-08-15",
+      "line": "Viscous: Puddle Punch now deals light melee damage and is affected by melee items",
+      "why": "Audit 2026-12-24, read against the line: Puddle Punch / Damage: 80 -> 0.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.Damage\\.m_strValue", "id": "^viscous_telepunch$"}
+      ]
+    },
+    {
+      "patch": "2024-08-15",
+      "line": "Viscous: Goo Ball can now only stun and damage a target once every 1.5s, up from once",
+      "why": "Audit 2026-12-24, read against the line: Goo Ball / Damage Prevention › Duration: 1s -> 1.5s.",
+      "match": [
+        {"path": "^m_DamagePreventionModifier\\.m_flDuration$", "id": "^viscous_goo_bowling_ball$"}
+      ]
+    },
+    {
+      "patch": "2024-08-15",
+      "line": "Viscous: Goo Ball acceleration lowered a bit",
+      "why": "Audit 2026-12-24, read against the line: Goo Ball / Speed Accel: 600 -> 450.",
+      "match": [
+        {"path": "^m_flSpeedAccel$", "id": "^viscous_goo_bowling_ball$"}
+      ]
+    },
+    {
+      "patch": "2024-08-29",
+      "line": "Added wall jumping (does not consume stamina, requires input direction away from the",
+      "why": "Audit 2026-12-24, read against the line: Jump / Wall Jump Normal Speed: — -> 10.16m/s; Jump / Wall Jump Speed: — -> 15.24m/s.",
+      "match": [
+        {"path": "^m_flWallJump(Normal)?Speed$", "id": "^citadel_ability_jump$"}
+      ]
+    },
+    {
+      "patch": "2024-08-29",
+      "line": "Urn delivery sprint bonus increased from +2 to +3",
+      "why": "Audit 2026-12-24, read against the line: Drop Soul Urn / Trailing Team Bonus Sprint Speed: 4m/s -> 5m/s.",
+      "match": [
+        {"path": "TrailingTeamBonusSprintSpeed", "id": "^ability_golden_idol$"}
+      ]
+    },
+    {
+      "patch": "2024-09-01",
+      "line": "Viscous: Puddle Punch now knocks people less high into the air",
+      "why": "Audit 2026-12-24, read against the line: Puddle Punch / Toss Speed: 17.78m/s -> 15.88m/s.",
+      "match": [
+        {"path": "TossSpeed", "id": "^viscous_telepunch$"}
+      ]
+    },
+    {
+      "patch": "2024-09-01",
+      "line": "Viscous: Base clip reduced from 24 to 20, Alt Fire now requires 5 bullets",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_viscous_set_2 / Ammo per Shot: 6 -> 5.",
+      "match": [
+        {"path": "m_iAmmoConsumedPerShot", "id": "^citadel_weapon_viscous_set"}
+      ]
+    },
+    {
+      "patch": "2024-09-01",
+      "line": "Rope activation range increased from 2.2m to 2.4m",
+      "why": "Audit 2026-12-24, read against the line: citadel_ability_climb_rope / Activate Range: 2.29m -> 2.4m.",
+      "match": [
+        {"path": "^m_flActivateRange$", "id": "^citadel_ability_climb_rope$"}
+      ]
+    },
+    {
+      "patch": "2024-09-12",
+      "line": "Orbs now favor the claimer rather than the denier when both impact within a very narrow",
+      "why": "Audit 2026-12-24, read against the line: xp_orb / Orb Claim Window: — -> 0; xp_orb_idol_dropoff / Orb Claim Window: — -> 0; xp_orb_objective / Orb Claim Window: — -> 0; xp_orb_player_kill / Orb Claim Window: — -> 0 and 2 more.",
+      "match": [
+        {"path": "m_flOrbClaimWindow", "id": "^xp_orb"}
+      ]
+    },
+    {
+      "patch": "2024-09-12",
+      "line": "Souls from bosses now appear much more spread out",
+      "why": "Audit 2026-12-24, read against the line: xp_orb_objective / Orb Spawn Offset Random XYZ: 0m -> 1.63m.",
+      "match": [
+        {"path": "m_flOrbSpawnOffsetRandomXYZ", "id": "^xp_orb_objective$"}
+      ]
+    },
+    {
+      "patch": "2024-09-12",
+      "line": "Lash: Ground Slam now allows you to turn during the descent",
+      "why": "Audit 2026-12-24, read against the line: Ground Strike / Track Amount: — -> 150.",
+      "match": [
+        {"path": "m_flTrackAmount", "id": "^citadel_ability_lash_down_strike$"}
+      ]
+    },
+    {
+      "patch": "2024-09-12",
+      "line": "Inhibitor: Fixed damage reduction on bullets not being reduced by a percentage properly",
+      "why": "Audit 2026-12-24, read against the line: Inhibitor / Outgoing Bullet Damage Penalty: -40% -> —.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.OutgoingBulletDamagePenaltyPercent\\.m_strValue", "id": "^upgrade_inhibitor$"}
+      ]
+    },
+    {
+      "patch": "2024-09-12",
+      "line": "All ability and item cooldowns increased by 6% globally",
+      "why": "Audit 2026-12-24, read against the line: Affliction / T1: Cooldown: -30s -> -28s; Alchemical Flask / T3: Cooldown: -7s -> -6.5s; Arctic Beam / T1: Cooldown: -8s -> -7.5s; Binding Word / T2: Cooldown: -20s -> -19s and 45 more.",
+      "match": [
+        {"path": "AbilityCooldown\\}\\.m_strBonus$"}
+      ]
+    },
+    {
+      "patch": "2024-09-26",
+      "line": "Fixed jumping between ziplines consuming stamina",
+      "why": "Audit 2026-12-24, read against the line: Jump / Zipline Refund Window: — -> 0.2.",
+      "match": [
+        {"path": "m_flZiplineRefundWindow", "id": "^citadel_ability_jump$"}
+      ]
+    },
+    {
+      "patch": "2024-09-26",
+      "line": "Warp Stone: Casting while on the ground will no longer stop the player in place, will try",
+      "why": "Audit 2026-12-24, read against the line: Warp Stone / Teleport Distance: 3.05m -> —; Warp Stone / Velocity Scale: — -> 0.75.",
+      "match": [
+        {"path": "^m_fl(VelocityScale|TeleportDistance)$", "id": "^upgrade_warp_stone$"}
+      ]
+    },
+    {
+      "patch": "2024-09-26",
+      "line": "Knockdown: Now causes enemies to fall down faster",
+      "why": "Audit 2026-12-24, read against the line: Stunned / Gravity Scale: — -> 2.",
+      "match": [
+        {"path": "m_flGravityScale", "id": "^modifier_citadel_knockdown$"}
+      ]
+    },
+    {
+      "patch": "2024-09-26",
+      "line": "Grey Talon: Arrow cycle time reduced from 0.4s to 0.45s (overall dps unchanged)",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_archer_set / Bullet Damage: 22 -> 24.75.",
+      "match": [
+        {"path": "m_mapWeaponInfos\\.primary\\.m_flBulletDamage$", "id": "^citadel_weapon_archer_set$"}
+      ]
+    },
+    {
+      "patch": "2024-09-26",
+      "line": "Kelvin: Headshot bonus damage reduced by 20%",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_kelvin_set / Crit Scale: — -> -20%.",
+      "match": [
+        {"path": "CritScalePercent\\.m_strValue", "id": "^citadel_weapon_kelvin_set$"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Guardian damage vs players increased by 20%",
+      "why": "Audit 2026-12-24, read against the line: npc_barrack_boss / DPS vs Heroes: 88 -> 106.",
+      "match": [
+        {"path": "m_flPlayerDPS", "id": "^npc_barrack_boss$"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Guardians now take 70% less damage from troopers at the start of the game; this reduces",
+      "why": "Audit 2026-12-24, read against the line: Many units (15) / DPS vs Guardian: 36 -> —; Many units (21) / Base DPS vs Guardian: — -> 10; Many units (21) / End DPS vs Guardian: — -> 47; Many units (21) / End DPS Time vs Guardian: — -> 600s.",
+      "match": [
+        {"path": "^m_flT1BossDPS(Base|Max|MaxTimeInSeconds)?$"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Golden Statues now have a tier 3 upgrade at 25 minutes (+2.5% Fire Rate, +8% Ammo, 1.5%",
+      "why": "Audit 2026-12-24, read against the line: citadel_breakable_item_container / Pickups lv3 ammo permanent pickup lv3 › Pickup Weight: — -> 1; citadel_breakable_item_container / Pickups lv3 cd permanent pickup lv3 › Pickup Weight: — -> 1; citadel_breakable_item_container / Pickups lv3 firerate permanent pickup lv3 › Pickup Weight: — -> 1; citadel_breakable_item_container / Pickups lv3 hp permanent pickup lv3 › Pickup Weight: — -> 2 and 8 more.",
+      "match": [
+        {"path": "^m_vecPickups_lv3", "id": "^citadel_breakable_"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Golden Statues now have a tier 3 upgrade at 25 minutes (+2.5% Fire Rate, +8% Ammo, 1.5%",
+      "why": "Audit 2026-12-24, read against the line: ammo_permanent_pickup_lv3 / Added to the game files:  -> ; cd_permanent_pickup_lv3 / Added to the game files:  -> ; firerate_permanent_pickup_lv3 / Added to the game files:  -> ; hp_permanent_pickup_lv3 / Added to the game files:  ->  and 2 more.",
+      "match": [
+        {"path": "^@add$", "id": "_permanent_pickup_lv3$"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Grey Talon: Fixed Guided Owl colliding with nearby objects during cast",
+      "why": "Audit 2026-12-24, read against the line: Guided Owl / World Collide Grace Window: — -> 0.5s.",
+      "match": [
+        {"path": "m_flWorldCollideGraceWindow", "id": "^ability_guided_arrow$"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Alchemical Fire: Now behaves like other grenades and does not bounce off walls",
+      "why": "Audit 2026-12-24, read against the line: Alchemical Fire / Projectile › Speed: 40.64m/s -> 20.32m/s; Alchemical Fire / Projectile › Up Speed: 0 -> 2.54m/s; Alchemical Fire / Projectile › Vertical Aim Bias: 10 -> —.",
+      "match": [
+        {"path": "^m_projectileInfo\\.m_fl", "id": "^upgrade_thermal_detonator$"}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Backdoor protection detection range for troopers increased (harder to kill troopers",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier2 / Backdoor Protection Range: — -> 69.85m; alt_npc_boss_tier2_weak / Backdoor Protection Range: — -> 69.85m; npc_boss_tier2 / Backdoor Protection Range: — -> 69.85m; npc_boss_tier2_weak / Backdoor Protection Range: — -> 69.85m.",
+      "match": [
+        {"path": "m_flBackDoorProtectionRange", "id": "npc_boss_tier2"}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Guardian attack range requirement changed from 20m to requiring you are above the ramp on",
+      "why": "Audit 2026-12-24, read against the line: npc_barrack_boss / Invulnerability Range: 20m -> 24m.",
+      "match": [
+        {"path": "m_flInvulRange", "id": "^npc_barrack_boss$"}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Ethereal Shift: Active now grants +3 Movespeed for 5 seconds after returning",
+      "why": "Audit 2026-12-24, read against the line: Ethereal Shift / Buff Duration: — -> 5s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.BuffDuration\\.m_strValue", "id": "^upgrade_self_bubble$"}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Surge of Power: When the passive procs, you no longer get slowed when shooting (similar",
+      "why": "Audit 2026-12-24, read against the line: Surge of Power / Move While Zoomed Speed Penalty Reduction: — -> 100%.",
+      "match": [
+        {"path": "MoveWhileZoomedSpeedPenaltyReductionPercent\\.m_strValue", "id": "^upgrade_magic_storm$"}
+      ]
+    },
+    {
+      "patch": "2024-10-24",
+      "line": "Mystic Reach: Ability Range reduced from 18% to 15%",
+      "why": "Audit 2026-12-24, read against the line: Mystic Reach / Radius: 16% -> 15%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.TechRadiusMultiplier\\.m_strValue", "id": "^upgrade_magic_reach$"}
+      ]
+    },
+    {
+      "patch": "2024-11-07",
+      "line": "Fixed Troopers resistance against Base Guardians not working properly",
+      "why": "Audit 2026-12-24, read against the line: Many units (21) / Damage Resist vs Base Guardian: 0% -> 67.5%.",
+      "match": [
+        {"path": "m_flBarrackGuardianDamageResistPct"}
+      ]
+    },
+    {
+      "patch": "2024-11-07",
+      "line": "Vindicta: Assassinate starts at 25% power instead of 50% power",
+      "why": "Audit 2026-12-24, read against the line: Assassinate / No Charge Damage: — -> 25%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.MinChargeDamagePercent\\.m_strValue", "id": "^citadel_ability_hornet_snipe$"}
+      ]
+    },
+    {
+      "patch": "2024-11-13",
+      "line": "Vindicta: Assassinate damage reduced by 5%",
+      "why": "Audit 2026-12-24, read against the line: Assassinate / Damage: 140 -> 130; Assassinate / Max Bonus Damage: 145% -> 135%.",
+      "match": [
+        {"path": "Damage\\w*\\.m_strValue$", "id": "^citadel_ability_hornet_snipe$"}
+      ]
+    },
+    {
+      "patch": "2024-11-21",
+      "line": "Powerups now start weaker and grow stronger (from 10 minutes to 40 minutes)",
+      "why": "Audit 2026-12-24, read against the line: Casting / Powerup: Cooldown Reduction (late game): — -> 25.5; Casting / Powerup: Cooldown Reduction (early game): — -> 15; Casting / Powerup: Tech Power (late game): 10 -> 40; Casting / Powerup: Tech Power (early game): — -> 20 and 16 more.",
+      "match": [
+        {"path": "m_vecModifierValues\\{.*\\.m_value(Min|Max)?$", "id": "_powerup_pickup$"}
+      ]
+    },
+    {
+      "patch": "2024-11-21",
+      "line": "Silencer: Reworked item. Passively builds up on enemies, silencing for 2s and then",
+      "why": "Audit 2026-12-24, read against the line: Silencer / Immunity Duration: 4s -> 12s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.(ImmunityDuration|SilenceDuration)\\.m_strValue", "id": "^upgrade_proc_silence$"}
+      ]
+    },
+    {
+      "patch": "2024-11-21",
+      "line": "Mo & Krill: Combo now pulls the target closer to you over time",
+      "why": "Audit 2026-12-24, read against the line: Combo / On target › Target Pos Distance: — -> 2.54m.",
+      "match": [
+        {"path": "m_flTargetPosDistance", "id": "^ability_ult_combo$"}
+      ]
+    },
+    {
+      "patch": "2024-11-21",
+      "line": "McGinnis: Mini Turrets cycle time reduced from 0.5 to 0.25 (DPS unchanged)",
+      "why": "Audit 2026-12-24, read against the line: Mini Turret / Bullet Damage: 25 -> 12.5.",
+      "match": [
+        {"path": "m_mapWeaponInfos\\.primary\\.m_flBulletDamage$", "id": "^citadel_ability_shieldedsentry$"}
+      ]
+    },
+    {
+      "patch": "2024-11-21",
+      "line": "Warden: Fire Rate spirit scaling reduced from 0.3 to 0.25",
+      "why": "Audit 2026-12-24, read against the line: Warden / Bullets per sec per Spirit: 0.012 -> 0.01.",
+      "match": [
+        {"path": "ERoundsPerSecond", "id": "^hero_warden$"}
+      ]
+    },
+    {
+      "patch": "2026-09-16",
+      "line": "Warden: Fire Rate spirit scaling reduced from 0.25 to 0.21",
+      "why": "Audit 2026-12-24, read against the line: Warden / Bullets per sec per Spirit: 0.01 -> 0.008.",
+      "match": [
+        {"path": "ERoundsPerSecond", "id": "^hero_warden$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Downed Patron HP reduced from 18k to 13.5k",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier3 / Phase 2 Health: — -> 13500; npc_boss_tier3 / Phase 2 Health: — -> 13500.",
+      "match": [
+        {"path": "^m_nPhase2Health$", "id": "npc_boss_tier3$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Patron HP grows by 250/Min starting 20 min",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier3 / Objective Health Growth Phase 1 › Growth Per Minute: — -> 250; alt_npc_boss_tier3 / Objective Health Growth Phase 1 › Growth Start Time In Minutes: — -> 20; npc_boss_tier3 / Objective Health Growth Phase 1 › Growth Per Minute: — -> 250; npc_boss_tier3 / Objective Health Growth Phase 1 › Growth Start Time In Minutes: — -> 20.",
+      "match": [
+        {"path": "^m_ObjectiveHealthGrowthPhase1\\.m_i", "id": "npc_boss_tier3$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Downed Patron HP grows by 450/Min starting 20 min (overall, these are -25% HP at 20 min,",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier3 / Objective Health Growth Phase 2 › Growth Per Minute: — -> 450; npc_boss_tier3 / Objective Health Growth Phase 2 › Growth Per Minute: — -> 450.",
+      "match": [
+        {"path": "^m_ObjectiveHealthGrowthPhase2\\.m_iGrowthPerMinute", "id": "npc_boss_tier3$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Reverted: - Troopers now do 20% more damage to each other",
+      "why": "Audit 2026-12-24, read against the line: Many units (15) / DPS vs Troopers: 42 -> 35.",
+      "match": [
+        {"path": "^m_flTrooperDPS$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Reverted: - Guardians now take 25% more damage from troopers/players",
+      "why": "Audit 2026-12-24, read against the line: Many units (15) / DPS vs Guardian: 45 -> 36.",
+      "match": [
+        {"path": "^m_flT1BossDPS$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Reverted: - Guardians now deal 25% more damage to troopers",
+      "why": "Audit 2026-12-24, read against the line: Many units (20) / Damage Resist vs Guardian: -25% -> 0%.",
+      "match": [
+        {"path": "^m_flT1BossDamageResistPct$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Pocket: Affliction DPS reduced from 27 to 12",
+      "why": "Audit 2026-12-24, read against the line: Affliction / Damage Per Second: 23 -> 12.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.DPS\\.m_strValue", "id": "^synth_affliction$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Crippling Headshot: The headshot debuff will now stack from different sources,",
+      "why": "Audit 2026-12-24, read against the line: Crippling Headshot / Diminishing Multiplier: — -> 0.5.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.DiminishingMultiplier\\.m_strValue", "id": "^upgrade_banshee_slugs$"}
+      ]
+    },
+    {
+      "patch": "2025-01-17",
+      "line": "Added Vyper",
+      "why": "Audit 2026-12-24, read against the line: Vyper / Available In Hero Labs: yes -> —; Vyper / In Development: yes -> no.",
+      "match": [
+        {"path": "^m_b(InDevelopment|AvailableInHeroLabs)$", "id": "^hero_viper$"}
+      ]
+    },
+    {
+      "patch": "2025-01-17",
+      "line": "Added Calico",
+      "why": "Audit 2026-12-24, read against the line: Calico / Available In Hero Labs: yes -> —; Calico / In Development: yes -> no.",
+      "match": [
+        {"path": "^m_b(InDevelopment|AvailableInHeroLabs)$", "id": "^hero_nano$"}
+      ]
+    },
+    {
+      "patch": "2025-01-17",
+      "line": "Added The Magnificent Sinclair",
+      "why": "Audit 2026-12-24, read against the line: THE MAGNIFICENT SINCLAIR / Available In Hero Labs: yes -> —; THE MAGNIFICENT SINCLAIR / In Development: yes -> no.",
+      "match": [
+        {"path": "^m_b(InDevelopment|AvailableInHeroLabs)$", "id": "^hero_magician$"}
+      ]
+    },
+    {
+      "patch": "2025-01-27",
+      "line": "Sinclair: Vexing Bolt damage mechanics reworked, increases damage as the bolt travels,",
+      "why": "Audit 2026-12-24, read against the line: Vexing Bolt / Assistant Damage: 80 -> —; Vexing Bolt / Assistant Damage: — -> 50%; Vexing Bolt / Damage: 110 -> —; Vexing Bolt / Max Damage: — -> 150 and 8 more.",
+      "match": [
+        {"path": "Damage.*(m_strValue|m_strBonus)$", "id": "^ability_magician_magicbolt$"}
+      ]
+    },
+    {
+      "patch": "2025-01-27",
+      "line": "Calico: Ava now gets slowed by 30% for 1s anytime she takes damage",
+      "why": "Audit 2026-12-24, read against the line: Ava / Enemy Damage Speed Penalty: — -> 50; Ava / Speed Lost Duration: — -> 1.5s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.(SpeedLostDuration|EnemyDamageSpeedPenalty)\\.m_strValue", "id": "^ability_nano_catform$"}
+      ]
+    },
+    {
+      "patch": "2025-02-25",
+      "line": "Neutrals soul values reduced by 10% (overall camp count and frequency has been increased).",
+      "why": "Audit 2026-12-24, read against the line: Many units (8) / Bounty Growth per Minute: 1.2 -> 1.08; neutral_base / Soul Bounty: 110 -> 100; neutral_gargoyle / Soul Bounty: 210 -> 190; neutral_sinners_sacrifice / Soul Bounty: 330 -> 300 and 8 more.",
+      "match": [
+        {"path": "^m_flGoldReward", "id": "^neutral_"}
+      ]
+    },
+    {
+      "patch": "2025-02-25",
+      "line": "Reduced horizontal movement of soul orbs from troopers.",
+      "why": "Audit 2026-12-24, read against the line: xp_orb_spawner / Killer Plane Horizontal Speed X: 1.65m/s -> 0.508m/s; xp_orb_trooper / Killer Plane Horizontal Speed X: 1.65m/s -> 0.508m/s.",
+      "match": [
+        {"path": "m_flKillerPlaneHorizontalSpeed", "id": "^xp_orb"}
+      ]
+    },
+    {
+      "patch": "2025-02-25",
+      "line": "Fixed Gun Powerup not scaling Ammo to 60% as intended.",
+      "why": "Audit 2026-12-24, read against the line: Gun / Powerup: Ammo Clip Size (late game): 30 -> 60.",
+      "match": [
+        {"path": "AMMO_CLIP_SIZE", "id": "^gun_powerup_pickup$"}
+      ]
+    },
+    {
+      "patch": "2025-02-25",
+      "line": "Fixed Walker stomp sometimes not hitting nearby units on an elevation.",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier2 / Stomp Impact Height: 6m -> 9m; alt_npc_boss_tier2_weak / Stomp Impact Height: 6m -> 9m; npc_boss_tier2 / Stomp Impact Height: 6m -> 9m; npc_boss_tier2_weak / Stomp Impact Height: 6m -> 9m.",
+      "match": [
+        {"path": "StompImpactHeight", "id": "tier2"}
+      ]
+    },
+    {
+      "patch": "2025-03-13",
+      "line": "Cold Front: No longer does double damage to creeps",
+      "why": "Audit 2026-12-24, read against the line: Cold Front / NPC Damage Mult: 2 -> 1.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.NPCDamageMult\\.m_strValue", "id": "^upgrade_cold_front$"}
+      ]
+    },
+    {
+      "patch": "2025-03-16",
+      "line": "Fixed a bug with Neutral bounty later in the game being reduced by more than the initial",
+      "why": "Audit 2026-12-24, read against the line: Many units (10) / Bounty Growth per Minute: 0.92 -> 1.08.",
+      "match": [
+        {"path": "m_flGoldRewardBonusPercentPerMinute"}
+      ]
+    },
+    {
+      "patch": "2025-05-08",
+      "line": "Affliction: DPS increased from 10 to 30.",
+      "why": "Audit 2026-12-24, read against the line: Affliction / Damage Per Second: 12 -> 30.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.DPS\\.m_strValue", "id": "^synth_affliction$"}
+      ]
+    },
+    {
+      "patch": "2025-05-08",
+      "line": "Affliction: T3 increased from +10 DPS to +20 DPS.",
+      "why": "Audit 2026-12-24, read against the line: Affliction / T3: Damage Per Second: 12 -> 20.",
+      "match": [
+        {"path": "\\{DPS\\}\\.m_strBonus", "id": "^synth_affliction$"}
+      ]
+    },
+    {
+      "patch": "2025-05-08",
+      "line": "Healing area turrets' damage increased by 20%.",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_base_defense_turret / Bullet Damage: 120 -> 144.",
+      "match": [
+        {"path": "m_flBulletDamage$", "id": "^citadel_weapon_base_defense_turret$"}
+      ]
+    },
+    {
+      "patch": "2025-05-08",
+      "line": "Shields have been reworked and are now called Barriers. They are no longer multiple",
+      "why": "Audit 2026-12-24, read against the line: Reactive Barrier / Bullet Shield Health: 350 -> —; Reactive Barrier / Spirit Shield Health: 200 -> —.",
+      "match": [
+        {"path": "(Bullet|Tech|Spirit)\\w*MaxHealth\\.m_strValue", "id": "^upgrade_vex_barrier$"}
+      ]
+    },
+    {
+      "patch": "2025-05-19",
+      "line": "Distance allowed to shoot Shrines increased by 7m",
+      "why": "Audit 2026-12-24, read against the line: destroyable_building / Ranged Armor › Invuln Range: 22.86m -> 30.48m; destroyable_building / Ranged Armor › Range Max: 25.4m -> 33.02m; destroyable_building / Ranged Armor › Range Min: 25.4m -> 33.02m.",
+      "match": [
+        {"path": "^m_RangedArmorModifier\\.m_fl(InvulnRange|RangeMax|RangeMin)$", "id": "^destroyable_building$"}
+      ]
+    },
+    {
+      "patch": "2025-05-27",
+      "line": "Headshot Booster: Now requires the center pellet hit the head hitbox to count",
+      "why": "Audit 2026-12-24, read against the line: Headshot Booster / Proc Chance: — -> 100%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.ProcChance\\.m_strValue", "id": "^upgrade_headshot_booster$"}
+      ]
+    },
+    {
+      "patch": "2025-05-27",
+      "line": "Headhunter: Now requires the center pellet hit the head hitbox to count",
+      "why": "Audit 2026-12-24, read against the line: Headhunter / Proc Chance: — -> 100%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.ProcChance\\.m_strValue", "id": "^upgrade_headhunter$"}
+      ]
+    },
+    {
+      "patch": "2025-05-27",
+      "line": "Vortex Web: Adjusted cast arc to be more similar to other grenades",
+      "why": "Audit 2026-12-24, read against the line: Vortex Web / Projectile › Speed: 53.34m/s -> 45.72m/s; Vortex Web / Projectile › Vertical Aim Bias: 10 -> 7.",
+      "match": [
+        {"path": "^m_projectileInfo\\.", "id": "^upgrade_aoe_root$"}
+      ]
+    },
+    {
+      "patch": "2025-06-17",
+      "line": "Walker HP increased by 10%",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier2_weak / Health: 4500 -> 5000; npc_boss_tier2_weak / Health: 4500 -> 5000.",
+      "match": [
+        {"path": "^m_nMaxHealth$", "id": "npc_boss_tier2_weak"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "Infernus: Flame Dash T2 DPS reduced by 10%",
+      "why": "Audit 2026-12-24, read against the line: Flame Dash / Damage Per Second: 40 -> 33.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.DPS\\.m_strValue", "id": "^ability_flame_dash$"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "Small neutral camp bounty increased by 15%",
+      "why": "Audit 2026-12-24, read against the line: neutral_trashbug / Soul Bounty: 38 -> 44; npc_super_neutral_herotest / Soul Bounty: 38 -> 44.",
+      "match": [
+        {"path": "^m_flGoldReward$", "id": "^(neutral_trashbug|npc_super_neutral_herotest)$"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "Seven: Storm Cloud DPS reduced by 10%",
+      "why": "Audit 2026-12-24, read against the line: Storm Cloud / Damage Per Second: 115 -> 95.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.DPS\\.m_strValue", "id": "^citadel_ability_storm_cloud$"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "McGinnis: Heavy Barrage DPS increased by 6%",
+      "why": "Audit 2026-12-24, read against the line: Heavy Barrage / Damage Per Rocket: 23 -> 22.5.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.DamagePerRocket\\.m_strValue", "id": "^citadel_ability_rocket_barrage$"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "Bullet Cycle Time for all heroes increased by 5% (effectively reduces gun DPS globally by",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_engineer_set / Spun-up Fire Interval: 0.08s -> 0.084s.",
+      "match": [
+        {"path": "m_flMaxSpinCycleTime", "id": "^citadel_weapon_engineer_set$"}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "Objectives no longer have 20-25% Spirit Resistance",
+      "why": "Audit 2026-12-24, read against the line: Many units (6) / Passive › Ability Damage Reduction: 30% -> 0%; alt_npc_boss_tier2 / Passive › Ability Damage Reduction: 25% -> 0%; alt_npc_boss_tier2_weak / Passive › Ability Damage Reduction: 25% -> 0%; npc_boss_tier2 / Passive › Ability Damage Reduction: 25% -> 0% and 2 more.",
+      "match": [
+        {"path": "ABILITY_DAMAGE_REDUCTION_PERCENT"}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "Update the Zipline Knockdown to make the players go straight down and not start the stun",
+      "why": "Audit 2026-12-24, read against the line: Hyperline / Zipline Knockdown Up Impulse: — -> 400; citadel_ability_trooper_zip_line / Zipline Knockdown Up Impulse: — -> 400.",
+      "match": [
+        {"path": "m_flZiplineKnockdownUpImpulse"}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "Neutrals bounty increased by 15% (strong neutrals +25%)",
+      "why": "Audit 2026-12-24, read against the line: neutral_gargoyle / Soul Bounty: 180 -> 225; neutral_trooper_strong / Soul Bounty: 180 -> 225.",
+      "match": [
+        {"path": "^m_flGoldReward$", "id": "^neutral_"}
+      ]
+    },
+    {
+      "patch": "2025-08-01",
+      "line": "Side Walkers +16% HP, Mid Walkers +8% HP",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier2 / Health: 8500 -> 9200; alt_npc_boss_tier2_weak / Health: 5000 -> 5800; npc_boss_tier2 / Health: 8500 -> 9200; npc_boss_tier2_weak / Health: 5000 -> 5800.",
+      "match": [
+        {"path": "^m_nMaxHealth$", "id": "npc_boss_tier2"}
+      ]
+    },
+    {
+      "patch": "2025-08-01",
+      "line": "Tankbuster cooldown increased from 12s to 14s",
+      "why": "Audit 2026-12-24, read against the line: Tankbuster / Charge-Up Time: 12s -> 14s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.AbilityChargeUpTime\\.m_strValue", "id": "^upgrade_magic_shock$"}
+      ]
+    },
+    {
+      "patch": "2025-10-02",
+      "line": "Shooting while jumping now applies a -10% inaccuracy period for 0.15s after jumping",
+      "why": "Audit 2026-12-24, read against the line: Jump / Shooting Inaccuracy Duration After Jump: — -> 0.15; Jump / Shooting Inaccuracy % After Jump: — -> -10.",
+      "match": [
+        {"path": "m_flShootingInaccuracy", "id": "^citadel_ability_jump$"}
+      ]
+    },
+    {
+      "patch": "2025-10-02",
+      "line": "Reduced shooting lock-out period when jumping from 0.15s to 0.0s",
+      "why": "Audit 2026-12-24, read against the line: Jump / Shooting Lockout After Jump: — -> 0.",
+      "match": [
+        {"path": "m_flShootingLockoutAfterJump", "id": "^citadel_ability_jump$"}
+      ]
+    },
+    {
+      "patch": "2025-10-02",
+      "line": "Vyper: Slither is no longer leveled up by default at the start of the game",
+      "why": "Audit 2026-12-24, read against the line: Vyper / Level 1: ability unlocks: 0 -> 1.",
+      "match": [
+        {"path": "^m_mapLevelInfo\\.1\\.", "id": "^hero_viper$"}
+      ]
+    },
+    {
+      "patch": "2025-10-02",
+      "line": "Seven: Power Surge spirit power scaling reduced by 10%",
+      "why": "Audit 2026-12-24, read against the line: Power Surge / T3: Damage on Jump (spirit scaling): 0.3 -> 0.27; Power Surge / T3: Shock Damage (spirit scaling): 0.3 -> 0.27.",
+      "match": [
+        {"path": "EAddToScale.*m_strBonus$", "id": "^ability_power_surge$"}
+      ]
+    },
+    {
+      "patch": "2025-10-02",
+      "line": "Sprint Boots: Sprint increased from 2 to 2.25 (affects upgrades)",
+      "why": "Audit 2026-12-24, read against the line: Enduring Speed / Move Speed: 2m/s -> 2.25m/s; Juggernaut / Move Speed: 2m/s -> 2.25m/s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.BonusMoveSpeed\\.m_strValue", "id": "^upgrade_(cardio_calibrator|juggernaut)$"}
+      ]
+    },
+    {
+      "patch": "2025-10-02",
+      "line": "Mirage: Djinn's Mark is now affected by cooldown reduction",
+      "why": "Audit 2026-12-24, read against the line: Djinn's Mark / Per Target Cooldown: 2.5s -> —.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.ProcCooldown\\.m_strValue", "id": "^mirage_sand_phantom$"}
+      ]
+    },
+    {
+      "patch": "2025-10-24",
+      "line": "Silence Wave: Cooldown increased from 30s to 35s (affects component)",
+      "why": "Audit 2026-12-24, read against the line: Spirit Sap / Cooldown: 30s -> 35s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.AbilityCooldown\\.m_strValue", "id": "^upgrade_spirit_sap$"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Very small tweaks to the secure/deny lag calculation to improve it",
+      "why": "Audit 2026-12-24, read against the line: xp_orb_neutral / Orb Claim Window: 0.07 -> 0.06; xp_orb_siege_trooper / Orb Claim Window: 0.07 -> 0.06; xp_orb_spawner / Orb Claim Window: 0.07 -> 0.06; xp_orb_trooper / Orb Claim Window: 0.07 -> 0.06.",
+      "match": [
+        {"path": "m_flOrbClaimWindow", "id": "^xp_orb"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Capacitor: Shock damage reduced from 50 to 43",
+      "why": "Audit 2026-12-24, read against the line: Capacitor / Damage on Jump: 50 -> 43.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.BonusPerChain\\.m_strValue", "id": "^upgrade_capacitor$"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Tesla Bullets: Shock damage reduced from 40 to 33",
+      "why": "Audit 2026-12-24, read against the line: Tesla Bullets / Damage on Jump: 40 -> 33.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.BonusPerChain\\.m_strValue", "id": "^upgrade_chain_lightning$"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Capacitor: Slow duration reduced from 5s to 4s (75%->0%)",
+      "why": "Audit 2026-12-24, read against the line: Capacitor / Max Movement Slow: 100% -> 75%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.MaxSlowPercent\\.m_strValue", "id": "^upgrade_capacitor$"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Walker engagement ranges reduced (ranges for attacks, being attacked, stomps, etc)",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier2 / Invulnerability aura range: 34m -> 22m; alt_npc_boss_tier2 / Player Initial Sight Range: 30.48m -> 22m; alt_npc_boss_tier2 / Sight Range: — -> 36m; alt_npc_boss_tier2 / Sight Range NPCs: 40.64m -> 28m and 20 more.",
+      "match": [
+        {"path": "(Range|Radius)\\w*$", "id": "npc_boss_tier2"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Walker engagement ranges reduced (ranges for attacks, being attacked, stomps, etc)",
+      "why": "Audit 2026-12-24, read against the line: Laser / Beam Length: 40.64m -> 31.75m; Stomp / Activation Distance: 15.24m -> 12m.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.(PathLength|ActivationDistance)\\.m_strValue", "id": "^citadel_ability_tier2boss_"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Small neutrals damage +15%",
+      "why": "Audit 2026-12-24, read against the line: neutral_trooper_weak / Bullet Damage: 3 -> 3.45.",
+      "match": [
+        {"path": "m_flBulletDamage", "id": "^neutral_trooper_weak$"}
+      ]
+    },
+    {
+      "patch": "2025-11-22",
+      "line": "Stamina regen returned from 5.25s to 5s",
+      "why": "Audit 2026-12-24, read against the line: All heroes (54) / Stamina Cooldown: 5.26s -> 5s; Kelvin / Stamina Cooldown: 6.32s -> 6s; Mina / Stamina Cooldown: 4.21s -> 4s.",
+      "match": [
+        {"path": "EStaminaRegenPerSecond"}
+      ]
+    },
+    {
+      "patch": "2025-11-23",
+      "line": "Fixed Base Guardians HP not matching Lane Guardians (were 1000 less)",
+      "why": "Audit 2026-12-24, read against the line: npc_barrack_boss / Health: 3225 -> 5500.",
+      "match": [
+        {"path": "^m_nMaxHealth$", "id": "^npc_barrack_boss$"}
+      ]
+    },
+    {
+      "patch": "2025-11-27",
+      "line": "Medic Pack now heal amounts increased by 2x",
+      "why": "Audit 2026-12-24, read against the line: medic_trooper_aoe_health_pickup_amber / Missing % Regen › Base: 8 -> 16; medic_trooper_aoe_health_pickup_amber / Regen Fixed › Base: 75 -> 150; medic_trooper_aoe_health_pickup_sapphire / Missing % Regen › Base: 8 -> 16; medic_trooper_aoe_health_pickup_sapphire / Regen Fixed › Base: 75 -> 150.",
+      "match": [
+        {"path": "^m_fl(MissingPctRegen|RegenFixed)\\.m_flBase$", "id": "^medic_trooper_aoe"}
+      ]
+    },
+    {
+      "patch": "2025-11-27",
+      "line": "Medic Pack pickup range scales after 10 minutes (similar to the expiry duration), from",
+      "why": "Audit 2026-12-24, read against the line: medic_trooper_aoe_health_pickup_amber / Pickup Radius › Max Value: — -> 26m; medic_trooper_aoe_health_pickup_amber / Pickup Radius › Per Minute After Start: 0m -> 1m; medic_trooper_aoe_health_pickup_amber / Pickup Radius › Start Minute: — -> 10; medic_trooper_aoe_health_pickup_sapphire / Pickup Radius › Max Value: — -> 26m and 2 more.",
+      "match": [
+        {"path": "^m_flPickupRadius\\.", "id": "^medic_trooper_aoe"}
+      ]
+    },
+    {
+      "patch": "2025-11-27",
+      "line": "Walkers now have escalating health after each one dies. From a constant 12880 to",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier2 / Health (empowered, stage 1): — -> 11000; alt_npc_boss_tier2 / Health (empowered, stage 2): — -> 14000; alt_npc_boss_tier2_weak / Health (empowered, stage 1): — -> 11000; alt_npc_boss_tier2_weak / Health (empowered, stage 2): — -> 14000 and 4 more.",
+      "match": [
+        {"path": "^(m_EmpoweredModifierLevel[12]\\.)?m_nMaxHealth$", "id": "npc_boss_tier2"}
+      ]
+    },
+    {
+      "patch": "2025-12-03",
+      "line": "Walkers and Mid Boss now have +15% Bullet Resistance and -15% HP",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier2 / Health: 8000 -> 6800; alt_npc_boss_tier2_weak / Health: 8000 -> 6800; npc_boss_tier2_weak / Health: 8000 -> 6800.",
+      "match": [
+        {"path": "^m_nMaxHealth$", "id": "npc_boss_tier2"}
+      ]
+    },
+    {
+      "patch": "2025-12-16",
+      "line": "The 10% move speed slow from taking damage is now a 20% slow only for the portion over",
+      "why": "Audit 2026-12-24, read against the line: modifier_combat_status / Bullet Hit Slow: 15% -> 20%.",
+      "match": [
+        {"path": "m_flBulletHitSlowPct", "id": "^modifier_combat_status$"}
+      ]
+    },
+    {
+      "patch": "2025-12-16",
+      "line": "Medic orbs regen on allied troopers is now applied over 8s instead of 2s",
+      "why": "Audit 2026-12-24, read against the line: medic_trooper_aoe_health_pickup_amber / Regen Duration Troopers: — -> 8; medic_trooper_aoe_health_pickup_sapphire / Regen Duration Troopers: — -> 8.",
+      "match": [
+        {"path": "m_flRegenDurationTroopers", "id": "^medic_trooper_aoe"}
+      ]
+    },
+    {
+      "patch": "2025-12-16",
+      "line": "Medic orbs now heals allied troopers 30% more",
+      "why": "Audit 2026-12-24, read against the line: medic_trooper_aoe_health_pickup_amber / Regen Trooper Multi: — -> 1.3; medic_trooper_aoe_health_pickup_sapphire / Regen Trooper Multi: — -> 1.3.",
+      "match": [
+        {"path": "m_flRegenTrooperMulti", "id": "^medic_trooper_aoe"}
+      ]
+    },
+    {
+      "patch": "2025-12-16",
+      "line": "Medic Pack pickup range scales from 18m->26m to 18m->30m (over the same time period,",
+      "why": "Audit 2026-12-24, read against the line: medic_trooper_aoe_health_pickup_amber / Pickup Radius › Per Minute After Start: 1m -> 1.5m; medic_trooper_aoe_health_pickup_sapphire / Pickup Radius › Per Minute After Start: 1m -> 1.5m.",
+      "match": [
+        {"path": "^m_flPickupRadius\\.", "id": "^medic_trooper_aoe"}
+      ]
+    },
+    {
+      "patch": "2025-12-16",
+      "line": "Medic Troopers attack range vs troopers and players increased by +5m over the default",
+      "why": "Audit 2026-12-24, read against the line: alt_super_trooper_medic / Attack Trooper Max Range: 17.78m -> 22.86m; alt_super_trooper_medic / Sight range vs heroes: 17.78m -> 22.86m; alt_trooper_medic / Attack Trooper Max Range: 17.78m -> 22.86m; alt_trooper_medic / Sight range vs heroes: 17.78m -> 22.86m and 6 more.",
+      "match": [
+        {"path": "^m_fl(AttackTrooperMaxRange|SightRangePlayers)$", "id": "trooper_medic"}
+      ]
+    },
+    {
+      "patch": "2025-12-16",
+      "line": "Bonus Health on all Weapon and Spirit items is reduced by ~25",
+      "why": "Audit 2026-12-24, read against the line: Headshot Booster / Bonus Health: 40 -> 30.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.BonusHealth\\.m_strValue", "id": "^upgrade_headshot_booster$"}
+      ]
+    },
+    {
+      "patch": "2025-12-29",
+      "line": "Bebop: Sticky Bomb per hero hit from 1.5% to 1% + 0.0025% Spirit Scaling",
+      "why": "Audit 2026-12-24, read against the line: Sticky Bomb / Sticky Bomb Damage (spirit scaling): — -> 0.0025.",
+      "match": [
+        {"path": "BonusDamagePctPerPlayerHit\\..*m_flStatScale", "id": "^citadel_ability_sticky_bomb$"}
+      ]
+    },
+    {
+      "patch": "2025-12-29",
+      "line": "Bebop: Sticky Bomb per hero kill from 4% to 2.5% + 0.015% Spirit Scaling",
+      "why": "Audit 2026-12-24, read against the line: Sticky Bomb / Sticky Bomb Damage (spirit scaling): — -> 0.015.",
+      "match": [
+        {"path": "BonusDamagePctPerPlayerKilled\\..*m_flStatScale", "id": "^citadel_ability_sticky_bomb$"}
+      ]
+    },
+    {
+      "patch": "2026-01-30",
+      "line": "Fire Rate increases and reductions from most abilities and items are reduced globally by",
+      "why": "Audit 2026-12-24, read against the line: Alchemical Flask / T3: Fire Rate Slow: 35% -> 30%; Arctic Beam / Max Fire Rate Slow: 40% -> 35%; Battle Vest / Fire Rate: 8% -> 7%; Blasted / Fire Rate Slow: 15% -> 14% and 46 more.",
+      "match": [
+        {"path": "(FireRate|FireRateSlow)\\w*(\\.m_strValue|\\}\\.m_strBonus)$"}
+      ]
+    },
+    {
+      "patch": "2026-01-30",
+      "line": "Curse: No longer grants +15% Weapon Damage",
+      "why": "Audit 2026-12-24, read against the line: Cursed Relic / Weapon Damage: 15% -> —; Cursed Relic / Enhanced: Weapon Damage: 30% -> —.",
+      "match": [
+        {"path": "BaseAttackDamagePercent(\\.m_strValue|\\}\\.m_strBonus)$", "id": "^upgrade_glitch$"}
+      ]
+    },
+    {
+      "patch": "2026-01-30",
+      "line": "Curse: While holding this item you have a -8% Total Damage Penalty",
+      "why": "Audit 2026-12-24, read against the line: Cursed Relic / Damage Penalty: — -> -8%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.OutgoingDamagePenaltyPercent\\.m_strValue", "id": "^upgrade_glitch$"}
+      ]
+    },
+    {
+      "patch": "2026-01-30",
+      "line": "Seven: Storm Cloud damage reduced by 25%",
+      "why": "Audit 2026-12-24, read against the line: Storm Cloud / T3: Damage Per Second (Street Brawl): — -> 48.75.",
+      "match": [
+        {"path": "\\{DPS\\}\\.m_strStreetBrawlBonus", "id": "^citadel_ability_storm_cloud$"}
+      ]
+    },
+    {
+      "patch": "2026-01-30",
+      "line": "Lash: Death Slam throw distance reduced by 30%",
+      "why": "Audit 2026-12-24, read against the line: Death Slam / T1: Max Throw Distance (Street Brawl): — -> 5.6m.",
+      "match": [
+        {"path": "\\{ThrowDistance\\}\\.m_strStreetBrawlBonus", "id": "^citadel_ability_lash_ultimate$"}
+      ]
+    },
+    {
+      "patch": "2026-02-02",
+      "line": "Graves: Jar of Dead overall damage reduced by 18%",
+      "why": "Audit 2026-12-24, read against the line: Jar of Dead / Damage: 20 -> 16.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.Damage\\.m_strValue", "id": "^ability_necro_hauntingskull$"}
+      ]
+    },
+    {
+      "patch": "2026-02-02",
+      "line": "Graves: Jar of Dead distances deadheads bounce off enemies is reduced",
+      "why": "Audit 2026-12-24, read against the line: Jar of Dead / Target Hit Recoil Ratio: 0.15 -> 0.1; Jar of Dead / Target Hit Up Velocity: 2.03m/s -> 1.52m/s.",
+      "match": [
+        {"path": "^m_flTargetHit(UpVelocity|RecoilRatio)$", "id": "^ability_necro_hauntingskull$"}
+      ]
+    },
+    {
+      "patch": "2026-02-02",
+      "line": "Graves: Jar of Dead deadheads now die a little faster to damage",
+      "why": "Audit 2026-12-24, read against the line: Jar of Dead / Kill Time: 0.25s -> 0.2s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.KillTime\\.m_strValue", "id": "^ability_necro_hauntingskull$"}
+      ]
+    },
+    {
+      "patch": "2026-02-02",
+      "line": "Shiv: Serrated Knives overall damage reduced by 12%",
+      "why": "Audit 2026-12-24, read against the line: Serrated Knives / T3: Impact Damage: 36 -> 30.",
+      "match": [
+        {"path": "\\{ImpactDamage\\}\\.m_strBonus", "id": "^citadel_ability_shiv_dagger$"}
+      ]
+    },
+    {
+      "patch": "2026-02-04",
+      "line": "Graves: Reduced gun range from 18m to 16m",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_necro_set / Falloff End: 17.78m -> 15.98m.",
+      "match": [
+        {"path": "FalloffEndRange", "id": "^citadel_weapon_necro_set$"}
+      ]
+    },
+    {
+      "patch": "2026-02-04",
+      "line": "Graves: Jar of Dead pickup range for death from 10m to 18m",
+      "why": "Audit 2026-12-24, read against the line: dropped_necro_pickup / Pickup Radius › Base: 10.16m -> 17.98m.",
+      "match": [
+        {"path": "^m_flPickupRadius\\.m_flBase$", "id": "^dropped_necro_pickup$"}
+      ]
+    },
+    {
+      "patch": "2026-02-04",
+      "line": "Silver: Fixed slowing down when using her weapon in Lycan Curse (was doing that in human",
+      "why": "Audit 2026-12-24, read against the line: Lycan Claws / Move Speed while Shooting: 75% -> 100%; citadel_weapon_werewolf_rifle / Move Speed while Shooting: 100% -> 75%.",
+      "match": [
+        {"path": "m_flShootMoveSpeedPercent", "id": "^citadel_weapon_werewolf_"}
+      ]
+    },
+    {
+      "patch": "2026-02-04",
+      "line": "Bebop: Sticky Bomb fuse timer increased from 3.0 to 3.5",
+      "why": "Audit 2026-12-24, read against the line: Sticky Bomb / Duration: 3s -> 3.5s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.AbilityDuration\\.m_strValue", "id": "^citadel_ability_sticky_bomb$"}
+      ]
+    },
+    {
+      "patch": "2026-02-13",
+      "line": "Celeste: Radiant Daggers CD increased by 3s (moved to T2)",
+      "why": "Audit 2026-12-24, read against the line: Radiant Daggers / Cooldown: 30s -> 33s; Radiant Daggers / T2: Cooldown: -12s -> -15s.",
+      "match": [
+        {"path": "AbilityCooldown(\\.m_strValue|\\}\\.m_strBonus)$", "id": "^ability_unicorn_luminousstrike$"}
+      ]
+    },
+    {
+      "patch": "2026-03-06",
+      "line": "Spades: +70% Damage",
+      "why": "Audit 2026-12-24, read against the line: Card Trick / Bonus Damage: — -> 70%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.SpadeDamageBonus\\.m_strValue", "id": "^citadel_ability_card_toss$"}
+      ]
+    },
+    {
+      "patch": "2026-03-06",
+      "line": "Diamond: Cuts enemy resistances by -8% for 5s. Does not stack.",
+      "why": "Audit 2026-12-24, read against the line: Card Trick / Bullet and Spirit Resist Reduction: — -> -8%; Card Trick / Diamond Resist Shred Duration: — -> 5s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.DiamondResistShred(Duration)?\\.m_strValue", "id": "^citadel_ability_card_toss$"}
+      ]
+    },
+    {
+      "patch": "2026-03-06",
+      "line": "Hearts: Heals you for 75 HP (1.25 spirit scaling, half heal on non-heroes)",
+      "why": "Audit 2026-12-24, read against the line: Card Trick / Heal: — -> 75; Card Trick / Heal (spirit scaling): — -> 1.25; Card Trick / Heart Heal Non Hero Ratio: — -> 0.5.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.HeartHeal(NonHeroRatio)?\\.(m_strValue|m_subclassScaleFunction\\.m_flStatScale)", "id": "^citadel_ability_card_toss$"}
+      ]
+    },
+    {
+      "patch": "2026-03-06",
+      "line": "Clubs: 30% Slow for 3s",
+      "why": "Audit 2026-12-24, read against the line: Card Trick / Club Slow Duration: — -> 3s; Card Trick / Movement Slow: — -> 30%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.ClubSlow(Duration|Percent)\\.m_strValue", "id": "^citadel_ability_card_toss$"}
+      ]
+    },
+    {
+      "patch": "2026-03-21",
+      "line": "Runed Gauntlet: Cooldown on hit reduced from -12% to -16%",
+      "why": "Audit 2026-12-24, read against the line: Runed Gauntlets / Min Reduction: 3s -> 4s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.CooldownReductionOnHitMin\\.m_strValue", "id": "^upgrade_runed_gauntlets$"}
+      ]
+    },
+    {
+      "patch": "2026-03-21",
+      "line": "Mirage: Fire Scarabs now reduces enemy damage output by 20% (and +15% in T3)",
+      "why": "Audit 2026-12-24, read against the line: Fire Scarabs / Damage Penalty: — -> -20%.",
+      "match": [
+        {"path": "OutgoingDamagePenaltyPercent(\\.m_strValue|\\}\\.m_strBonus)$", "id": "^mirage_fire_beetles$"}
+      ]
+    },
+    {
+      "patch": "2026-03-21",
+      "line": "Brawl Bebop: Hyper Beam duration from -4s to -5s",
+      "why": "Audit 2026-12-24, read against the line: Hyper Beam / Channel Duration (Street Brawl): 7s -> 6s.",
+      "match": [
+        {"path": "AbilityChannelTime\\.m_strStreetBrawlValue", "id": "^citadel_ability_bebop_laser_beam$"}
+      ]
+    },
+    {
+      "patch": "2026-04-10",
+      "line": "Holliday: Various behavior and feel improvements to her gun",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_astro_set / Spread: 0.2 -> 0; citadel_weapon_astro_set / Bullet Gravity: 0.8 -> 0; citadel_weapon_astro_set / Bullet Radius: 0.0762m -> 0.127m; citadel_weapon_astro_set / Bullet Velocity: 635m/s -> 1155.7m/s and 2 more.",
+      "match": [
+        {"path": "m_mapWeaponInfos\\.primary\\.", "id": "^citadel_weapon_astro_set$"}
+      ]
+    },
+    {
+      "patch": "2026-04-10",
+      "line": "Victor: Aura of Suffering Max DPS increased by 20% (affects base damage, AP and spirit",
+      "why": "Audit 2026-12-24, read against the line: Aura of Suffering / Max DPS: 48 -> 58; Aura of Suffering / Max DPS (spirit scaling): 0.6 -> 0.72; Aura of Suffering / T2: Max DPS: 23 -> 28.",
+      "match": [
+        {"path": "MaxDPS", "id": "^ability_frank_painaura$"}
+      ]
+    },
+    {
+      "patch": "2026-05-22",
+      "line": "Graves: Bullet damage and growth reduced by -10%",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_necro_set / Bullet Damage: 4 -> 3.6.",
+      "match": [
+        {"path": "m_mapWeaponInfos\\.primary\\.m_flBulletDamage$", "id": "^citadel_weapon_necro_set$"}
+      ]
+    },
+    {
+      "patch": "2026-05-22",
+      "line": "Silver: Bullet Cycle Time reduced from 0.9s to 0.85s (overall DPS adjusted to remain the",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_werewolf_rifle / Bullet Damage: 5.4 -> 5.1; Silver / Bullet damage per boon: 0.124 -> 0.117; Silver / Alt-fire damage per boon: 0.819 -> 0.7735.",
+      "match": [
+        {"path": "BulletDamage|BULLET_DAMAGE", "id": "^(citadel_weapon_werewolf_rifle|hero_werewolf)$"}
+      ]
+    },
+    {
+      "patch": "2026-05-22",
+      "line": "Rem: Tag Along lingering heal duration reduced from 3s to 2s (values rebalanced to be the",
+      "why": "Audit 2026-12-24, read against the line: Tag Along / Health Restored: 28/s -> 42/s; Tag Along / Health Restored (spirit scaling): 0.44 -> 0.66.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.HealingPerSecond\\..*(m_strValue|m_flStatScale)$", "id": "^ability_familiar_attach$"}
+      ]
+    },
+    {
+      "patch": "2026-05-22",
+      "line": "Rem: Naptime now provides +30% damage reduction in the base ability (T3 still adds +50%)",
+      "why": "Audit 2026-12-24, read against the line: Naptime / Damage Resist % While Channeling: 0% -> 30%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.DamageResistPctWhileChanneling\\.m_strValue", "id": "^ability_familiar_ability01$"}
+      ]
+    },
+    {
+      "patch": "2026-05-22",
+      "line": "Midboss now starts spawned at the beginning of the game",
+      "why": "Audit 2026-12-24, read against the line: neutral_camp_midboss / Initial Spawn Delay: 600s -> 0s.",
+      "match": [
+        {"path": "InitialSpawn", "id": "^neutral_camp_midboss$"}
+      ]
+    },
+    {
+      "patch": "2026-05-25",
+      "line": "Urn runner for the team that is behind now gains an extra +4m Sprint",
+      "why": "Audit 2026-12-24, read against the line: Drop Soul Urn / Trailing Team Bonus Sprint Speed: 0m/s -> 6m/s.",
+      "match": [
+        {"path": "TrailingTeamBonusSprintSpeed", "id": "^ability_golden_idol$"}
+      ]
+    },
+    {
+      "patch": "2026-05-25",
+      "line": "Urn runner now gains +2m Sprint, +1 Stamina, +10% Dash Distance and +15% Stamina Regen",
+      "why": "Audit 2026-12-24, read against the line: Drop Soul Urn / Ground Move Increase: — -> 10%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.GroundMoveIncreasePercent\\.m_strValue", "id": "^ability_golden_idol$"}
+      ]
+    },
+    {
+      "patch": "2026-06-04",
+      "line": "Increased time allowed to run the urn before taking damage by 10s",
+      "why": "Audit 2026-12-24, read against the line: Drop Soul Urn / Time To Damage: 30s -> 40s.",
+      "match": [
+        {"path": "^m_flTimeToDamage$", "id": "^ability_golden_idol$"}
+      ]
+    },
+    {
+      "patch": "2026-05-31",
+      "line": "Graves: Ghouls damage reduced by 15%",
+      "why": "Audit 2026-12-24, read against the line: Borrowed Decree / Damage (Street Brawl): 85 -> 70; Borrowed Decree / T3: Current Health as Damage: 6% -> 5%; Borrowed Decree / T3: Current Health as Damage (Street Brawl): 4 -> 3.4.",
+      "match": [
+        {"path": "Damage\\w*(\\.m_strValue|\\.m_strStreetBrawlValue|\\}\\.m_strBonus|\\}\\.m_strStreetBrawlBonus)$", "id": "^ability_necro_gravestone$"}
+      ]
+    },
+    {
+      "patch": "2026-06-30",
+      "line": "Shiv: Slice and Dice now deals +25 light melee damage (75 total) instead of 60 spirit",
+      "why": "Audit 2026-12-24, read against the line: Slice and Dice / Impact Damage: 60 -> 25.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.ImpactDamage\\.(m_strValue|.*m_flStatScale)$", "id": "^citadel_ability_shiv_dash$"}
+      ]
+    },
+    {
+      "patch": "2026-06-30",
+      "line": "Shiv: Slice and Dice changed from -6% Spirit Resist to +4% Damage Amp",
+      "why": "Audit 2026-12-24, read against the line: Slice and Dice / Damage Amplification: — -> 4%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.VulnerabilityPerStack\\.m_strValue", "id": "^citadel_ability_shiv_dash$"}
+      ]
+    },
+    {
+      "patch": "2026-06-30",
+      "line": "Holliday: Powder Keg velocity reduced slightly",
+      "why": "Audit 2026-12-24, read against the line: Powder Keg / Barrel Heavy Melee Force Forward: 2000 -> 1800; Powder Keg / Barrel Light Melee Force Forward: 1600 -> 1400.",
+      "match": [
+        {"path": "Force(Forward|Up)\\w*\\.m_strValue", "id": "^ability_explosive_barrel$"}
+      ]
+    },
+    {
+      "patch": "2026-06-30",
+      "line": "Celeste: Shining Wonder damage increased by 10%",
+      "why": "Audit 2026-12-24, read against the line: Shining Wonder / Damage: 135 -> 150; Shining Wonder / T2: Damage: 70 -> 80.",
+      "match": [
+        {"path": "Damage(\\.m_strValue|\\}\\.m_strBonus)$", "id": "^ability_unicorn_dazzlingorb$"}
+      ]
+    },
+    {
+      "patch": "2026-06-30",
+      "line": "Celeste: Shining Wonder bounce range increased from 15.5m to 16.5m",
+      "why": "Audit 2026-12-24, read against the line: Shining Wonder / Priority Bounce Radius: 11.5m -> 12.5m.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.PriorityBounceRadius\\.m_strValue", "id": "^ability_unicorn_dazzlingorb$"}
+      ]
+    },
+    {
+      "patch": "2026-07-28",
+      "line": "Cursed Relic: Now applies a -25% Damage Output debuff for the 3.25s duration",
+      "why": "Audit 2026-12-24, read against the line: Cursed Relic / Damage Penalty: -14% -> -25%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.OutgoingDamagePenaltyPercent\\.m_strValue", "id": "^upgrade_glitch$"}
+      ]
+    },
+    {
+      "patch": "2026-07-28",
+      "line": "Echo Shard: Cooldown increased from 35s to 30s + the cooldown of the imbued ability",
+      "why": "Audit 2026-12-24, read against the line: Echo Shard / Imbued Ability Cooldown: — -> 1%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.ImbuedCooldownMultiplier\\.m_strValue", "id": "^upgrade_ability_power_shard$"}
+      ]
+    },
+    {
+      "patch": "2026-07-28",
+      "line": "Spirit Burn: Changed from the cooldown being on the item to being target based",
+      "why": "Audit 2026-12-24, read against the line: Spirit Burn / Immunity Duration: — -> 20s.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.ImmunityDuration\\.m_strValue", "id": "^upgrade_spirit_burn$"}
+      ]
+    },
+    {
+      "patch": "2026-10-05",
+      "line": "Fixed bugs that were causing troopers to walk too slowly in lane",
+      "why": "Audit 2026-12-24, read against the line: trooper_base / Acceleration: 1000 -> 200; trooper_medic / Acceleration: 1000 -> 200; trooper_melee / Acceleration: 1000 -> 200; trooper_normal / Acceleration: 1000 -> 200 and 1 more.",
+      "match": [
+        {"path": "^m_flAcceleration$", "id": "trooper_"}
+      ]
+    },
+    {
+      "patch": "2026-10-14",
+      "line": "Deadman Danny: Strix Salvo - T3 increased from +0.2 spirit scaling to +0.35",
+      "why": "Audit 2026-12-24, read against the line: Strix Salvo / T3: Damage (spirit scaling): 0.225 -> 0.35.",
+      "match": [
+        {"path": "Damage.*m_strBonus$", "id": "^ability_deadpack_chargeblast$"}
+      ]
+    },
+    {
+      "patch": "2026-10-14",
+      "line": "Street Brawl: Baba Threadsap duration lasts 35% less",
+      "why": "Audit 2026-12-24, read against the line: Threadsap / T2: Debuff Duration (Street Brawl): — -> 5s.",
+      "match": [
+        {"path": "\\{DebuffDuration\\}\\.m_strStreetBrawlBonus", "id": "^ability_baba_bubbling_brew$"}
+      ]
+    },
+    {
+      "patch": "2026-11-05",
+      "line": "We still feel strongly that it is very important that players in Ranked have deep",
+      "why": "Audit 2026-12-24, read against the line: default_ranked / Hero Wins to Unlock a Hero: 15 -> —; season_2 / Hero Points to Unlock a Hero: — -> 35; season_2 / Hero Wins to Unlock a Hero: 15 -> —.",
+      "match": [
+        {"path": "m_unMinHero(UnlockPoints|Wins)"}
+      ]
+    },
+    {
+      "patch": "2026-11-26",
+      "line": "Hero base health reduced by 8%. The health is redistributed into boons, so total health",
+      "why": "Audit 2026-12-24, read against the line: Abrams / Health per boon: 49 -> 51; Apollo / Health per boon: 45 -> 47; Baba / Health per boon: 45 -> 47; Bebop / Health per boon: 52 -> 55 and 43 more.",
+      "match": [
+        {"path": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL", "id": "^hero_"}
+      ]
+    },
+    {
+      "patch": "2026-03-21",
+      "line": "Improved the following Enhanced Items: Blood Tribute, Shadow Weave, Cultist Sacrifice,",
+      "why": "Audit 2026-12-24, read against the line: Blood Tribute / Enhanced: Spirit Resist: 8% -> 14%; Cloak of Opportunity / Enhanced: Move Speed: 2m/s -> 4m/s; Cloak of Opportunity / Enhanced: Barrier: 200 -> 300; Cultist Sacrifice / Enhanced: Weapon Damage: 37% -> 47% and 54 more.",
+      "match": [
+        {"path": "m_vecPropertyUpgrades\\{.*\\.m_strBonus$", "id": "^(upgrade_blood_tribute|upgrade_cloak_of_opportunity|upgrade_cloaking_device_active|upgrade_dps_aura|upgrade_fury_trance|upgrade_glitch|upgrade_greater_withering_whip|upgrade_health_stimpak|upgrade_magic_carpet|upgrade_melee_rebuttal|upgrade_metal_skin|upgrade_non_player_bonus|upgrade_non_player_bonus_sacrifice|upgrade_rescue_beam|upgrade_restorative_locket|upgrade_return_fire|upgrade_rocket_booster|upgrade_spirit_sap|upgrade_split_shot|upgrade_veil_walker|upgrade_weapon_shielding|upgrade_withering_whip)$"}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Pocket: Affliction T3 reduced from +27 DPS to +15 DPS",
+      "why": "Audit 2026-12-24, read against the line: Affliction / T3: Damage Per Second: 27 -> 12.",
+      "match": [
+        {"path": "\\{DPS\\}\\.m_strBonus$", "id": "^synth_affliction$"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "Ability base damage and AP bonus damage reduced by ~8% (spirit power growth unaffected)",
+      "why": "Audit 2026-12-24, read against the line: Storm Cloud / Strike Damage: 100 -> 90.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.LightningStrikeDamage\\.m_strValue", "id": "^citadel_ability_storm_cloud$"}
+      ]
+    },
+    {
+      "patch": "2025-01-27",
+      "line": "Sinclair: Vexing Bolt damage mechanics reworked, increases damage as the bolt travels,",
+      "why": "Audit 2026-12-24, read against the line: Vexing Bolt / Assistant Damage (spirit scaling): 0.8 -> —; Vexing Bolt / Damage (spirit scaling): 1.2 -> —; Vexing Bolt / Max Damage (spirit scaling): — -> 2; Vexing Bolt / Minimum Damage (spirit scaling): — -> 1.",
+      "match": [
+        {"path": "Damage\\w*\\.m_subclassScaleFunction\\.m_flStatScale$", "id": "^ability_magician_magicbolt$"}
+      ]
+    },
+    {
+      "patch": "2026-01-30",
+      "line": "Dispel Magic: No longer grants +30% Debuff Resistance",
+      "why": "Audit 2026-12-24, read against the line: Dispel Magic / Enhanced: Debuff Resist: 5% -> —.",
+      "match": [
+        {"path": "\\{StatusResistancePercent\\}\\.m_strBonus$", "id": "^upgrade_reduce_debuff_duration$"}
+      ]
+    },
+    {
+      "patch": "2026-11-05",
+      "line": "The highest players can be placed in the new season will be Ascendant I, with some",
+      "why": "Audit 2026-12-24, read against the line: season_2 / Highest Placement Rank: 86 -> 101.",
+      "match": [
+        {"path": "^m_unCalibrationMaxRank$", "id": "^season_2$"}
+      ]
+    },
+    {
+      "patch": "2024-06-27",
+      "line": "Fire Rate powerup duration increased from 35s to 45s and +15% Fire Rate to +18%",
+      "why": "Audit 2026-12-24, read against the line: fire_rate_pickup / Effect › Fire Rate: 15 -> 18.",
+      "match": [
+        {"path": "m_flFireRate$", "id": "^fire_rate_pickup$"}
+      ]
+    },
+    {
+      "patch": "2026-10-30",
+      "line": "Haunts - Past Dues: Now channels their special attack, creating a build-up aura on the",
+      "why": "Audit 2026-12-24, read against the line: citadel_neutral_attack_lob_book / Ground Point › Build-up › Build Up Decay Delay: — -> 0.4s; citadel_neutral_attack_lob_book / Ground Point › Explode Debuff › Duration: 3s -> —; citadel_neutral_attack_lob_book / Ground Point › Sleep › Duration: — -> 3s; citadel_neutral_attack_lob_book / Ground Point › Drain Time: — -> 3s and 3 more.",
+      "match": [
+        {"path": "^(m_flChannelTime|m_GroundPointModifier\\..*m_fl(SleepDuration|Duration|FillTime|DrainTime|BuildUp\\w*))$", "id": "^citadel_neutral_attack_lob_book$"}
+      ]
+    },
+    {
+      "patch": "2024-09-26",
+      "line": "Guardians now deal 10% more damage to players",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier1 / DPS vs Heroes: 28 -> 88; npc_barrack_boss / DPS vs Heroes: 28 -> 88; npc_boss_tier1 / DPS vs Heroes: 28 -> 88.",
+      "match": [
+        {"path": "^m_flPlayerDPS$", "id": "^(alt_npc_boss_tier1|npc_barrack_boss|npc_boss_tier1)$"}
+      ]
+    },
+    {
+      "patch": "2024-11-07",
+      "line": "Walkers damage vs players increased by 10%",
+      "why": "Audit 2026-12-24, read against the line: alt_npc_boss_tier1 / DPS vs Heroes: 106 -> 116; npc_barrack_boss / DPS vs Heroes: 106 -> 116; npc_boss_tier1 / DPS vs Heroes: 106 -> 116.",
+      "match": [
+        {"path": "^m_flPlayerDPS$", "id": "^(alt_npc_boss_tier1|npc_barrack_boss|npc_boss_tier1)$"}
+      ]
+    },
+    {
+      "patch": "2025-05-08",
+      "line": "Now uses charge-up mechanic (recharges its proc strength over its cooldown duration).",
+      "why": "Audit 2026-12-24, read against the line: Tankbuster / Charge-Up Time: — -> 8s; Tankbuster / Cooldown: 0s -> 8s.",
+      "match": [
+        {"path": "(AbilityChargeUpTime|AbilityCooldown)\\.m_strValue$", "id": "^upgrade_magic_shock$"}
+      ]
+    },
+    {
+      "patch": "2025-05-19",
+      "line": "Healing Booster: Healing Effectiveness reduced from +25% to +20%",
+      "why": "Audit 2026-12-24, read against the line: Healing Booster / Health Regen Boost: 25% -> 20%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.HealAmpRegenPercent\\.m_strValue$", "id": "^upgrade_healing_booster$"}
+      ]
+    },
+    {
+      "patch": "2025-05-19",
+      "line": "Healing Tempo: Healing Effectiveness reduced from +30% to +25%",
+      "why": "Audit 2026-12-24, read against the line: Healing Tempo / Health Regen Boost: 30% -> 25%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.HealAmpRegenPercent\\.m_strValue$", "id": "^upgrade_healbuff$"}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "Trooper ally split updated from 100/65/30/20/15/11% to 100/65/28/15/12/8%",
+      "why": "Audit 2026-12-24, read against the line: m_flTrooperKillGoldShareFrac / Added to the game files:  -> .",
+      "match": [
+        {"path": "^@add$", "id": "^m_flTrooperKillGoldShareFrac$"}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "Hero bounties are now reduced based on the amount of players, similar to the trooper",
+      "why": "Audit 2026-12-24, read against the line: m_flHeroKillGoldShareFrac / Added to the game files:  -> .",
+      "match": [
+        {"path": "^@add$", "id": "^m_flHeroKillGoldShareFrac$"}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "Dynamo: Kinetic Pulse damage height increased from 0.5m to 0.7m",
+      "why": "Audit 2026-12-24, read against the line: Kinetic Pulse / Distance Above Ground: 0.5m -> 0.7m.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.DistanceAboveGround\\.m_strValue$", "id": "^citadel_ability_stomp$"}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "McGinnis: Turrets health per boon reduced from 12 to 10",
+      "why": "Audit 2026-12-24, read against the line: Mini Turret / Turret Health Per Boon: 20 -> 10.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.TurretHealthPerBoon\\.m_strValue$", "id": "^citadel_ability_shieldedsentry$"}
+      ]
+    },
+    {
+      "patch": "2025-10-02",
+      "line": "Dropped Unsecured soul bags now require a Heavy Melee to secure rather than standing",
+      "why": "Audit 2026-12-24, read against the line: citadel_item_punchable_gold / Added to the game files:  -> .",
+      "match": [
+        {"path": "^@add$", "id": "^citadel_item_punchable_gold$"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Seven: Crit reduction increased from 25% to 35%",
+      "why": "Audit 2026-12-24, read against the line: Seven / Headshot Damage Taken ×: 0.75 -> 0.65.",
+      "match": [
+        {"path": "ECritDamageReceivedScale$", "id": "^hero_gigawatt$"}
+      ]
+    },
+    {
+      "patch": "2026-05-22",
+      "line": "Seven: Crit reduction increased from 35% to 55%",
+      "why": "Audit 2026-12-24, read against the line: Seven / Headshot Damage Taken ×: 0.65 -> 0.45.",
+      "match": [
+        {"path": "ECritDamageReceivedScale$", "id": "^hero_gigawatt$"}
+      ]
+    },
+    {
+      "patch": "2026-03-06",
+      "line": "Celeste: Gravity reduced from -20% to -28% (less gravity)",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_unicorn_set / Auto Intrinsic Modifiers hero gravity › Gravity Change: — -> -28.",
+      "match": [
+        {"path": "m_flGravityChange$", "id": "^citadel_weapon_unicorn_set$"}
+      ]
+    },
+    {
+      "patch": "2026-03-06",
+      "line": "Ivy: Now has -10% Gravity",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_tengu_set / Auto Intrinsic Modifiers hero gravity › Gravity Change: — -> -10.",
+      "match": [
+        {"path": "m_flGravityChange$", "id": "^citadel_weapon_tengu_set$"}
+      ]
+    },
+    {
+      "patch": "2026-03-10",
+      "line": "Celeste: Gravity from 28% to 25% (was 20% previous patch)",
+      "why": "Audit 2026-12-24, read against the line: citadel_weapon_unicorn_set / Auto Intrinsic Modifiers hero gravity › Gravity Change: -28 -> -25.",
+      "match": [
+        {"path": "m_flGravityChange$", "id": "^citadel_weapon_unicorn_set$"}
+      ]
+    },
+    {
+      "patch": "2026-04-10",
+      "line": "Victor: Shocking Reanimation now applies a heavy diminishing slow immediately when you die",
+      "why": "Audit 2026-12-24, read against the line: Shocking Reanimation / Movement Slow: 80% -> 120%.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.\\w*Slow\\w*\\.m_strValue$", "id": "^ability_frank_revive$"}
+      ]
+    },
+    {
+      "patch": "2026-01-22",
+      "line": "If you're lucky, an Enhanced or Legendary item might make an appearance.",
+      "why": "Audit 2026-12-24, read against the line: Aerial Supremacy / Added to the game files:  -> ; Ancient Shield / Added to the game files:  -> ; Apex Combat / Added to the game files:  -> ; Celestial Blessing / Added to the game files:  ->  and 19 more.",
+      "match": [
+        {"path": "^@add$", "id": "^(upgrade_aerial_supremacy|upgrade_ancient_shield|upgrade_apex_combat|upgrade_celestial_guidance|upgrade_cloak_of_opportunity|upgrade_eldritch_shot|upgrade_electric_slippers|upgrade_eternal_gift|upgrade_haunting_scream|upgrade_icarus_wings|upgrade_infinite_rounds|upgrade_mystical_piano|upgrade_nullification_aura|upgrade_omnicharge_pendant|upgrade_patrons_blessing|upgrade_prism_blast|upgrade_runed_gauntlets|upgrade_shadow_step|upgrade_shadow_strike|upgrade_shivas_bracelet|upgrade_shrink_ray|upgrade_timeless_emblem|upgrade_unstable_concoction)$"}
+      ]
+    },
+    {"patch": "2025-05-08", "under": "Mystic Burst", "line": "Now uses charge-up mechanic.", "why": "The recharge of the charge-up is its cooldown field: 6.25s to 14s, the same number as the new Charge-Up Time.", "match": [{"path": "^m_mapAbilityProperties\\.AbilityCooldown\\.m_strValue$", "id": "^upgrade_magic_burst$"}]},
+    {"patch": "2025-05-08", "under": "Quicksilver Reload", "line": "Now uses charge-up mechanic.", "why": "The recharge of the charge-up is its cooldown field: 0s to 16s, the same number as the new Charge-Up Time.", "match": [{"path": "^m_mapAbilityProperties\\.AbilityCooldown\\.m_strValue$", "id": "^upgrade_quick_silver$"}]},
+    {
+      "patch": "2024-10-24",
+      "line": "Walkers now have resist vs troopers starting at 60% and ending at -30% at 14 minutes",
+      "why": "Audit 2026-12-24, read against the line: Many units (21) / Walker Resist vs Troopers at the end: 0% -> -30%; Many units (21) / Time to the end of Walker Resist vs Troopers: 600s -> 840s.",
+      "match": [
+        {"path": "^m_flT2BossDPSMaxResist(TimeInSeconds)?$"}
+      ]
     }
   ]
 }

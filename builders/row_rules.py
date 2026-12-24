@@ -432,11 +432,38 @@ def facing_scope():
         _FACING = saved
 
 
+def drop_twins(rows: list[dict]) -> list[dict]:
+    """One stat kept in two fields reads once: Decay's "Incoming Healing −45% → −50%" stood twice, a range item's "Radius
+    15% → 12%" beside its "Ability Range 15% → 12%" (audit 2026-12-24). The row a note tells of stays."""
+    def key(c: dict, label: str) -> tuple:
+        return label, c.get('op'), str(c.get('old_s')), str(c.get('new_s'))
+    ranged = {key(c, str(c.get('label'))) for c in rows if 'Ability Range' in str(c.get('label'))}
+    best: dict[tuple, dict] = {}
+    out = []
+    for c in rows:
+        label = str(c.get('label') or '')
+        if not label or str(c.get('path') or '').startswith('@') or c.get('drafts'):
+            out.append(c)
+            continue
+        if '%' in f"{c.get('old_s')}{c.get('new_s')}" and key(c, re.sub(r'\bRadius$', 'Ability Range', label)) in ranged:
+            label = re.sub(r'\bRadius$', 'Ability Range', label)
+        k = key(c, label)
+        first = best.get(k)
+        if first is None:
+            best[k] = c
+            out.append(c)
+        elif first.get('status') in HIDDEN_LIKE and c.get('status') not in HIDDEN_LIKE:
+            out[next(i for i, x in enumerate(out) if x is first)] = best[k] = {**c, 'label': label}
+        elif label != str(first.get('label')):
+            out[next(i for i, x in enumerate(out) if x is first)] = best[k] = {**first, 'label': label}
+    return out
+
+
 def _player_facing(changes: list[dict]) -> list[dict]:
     groups: dict[str, list[dict]] = {}
     for c in changes:
         groups.setdefault(':'.join(str(c.get('key') or '').split(':', 2)[:2]), []).append(c)
-    return [c for g in groups.values() for c in combine_levels(fold_tier_swaps(fold_versions(merge_renames(g))))
+    return [c for g in groups.values() for c in combine_levels(fold_tier_swaps(fold_versions(drop_twins(merge_renames(g)))))
             if not is_engine(c) and not is_noop(c)]
 
 

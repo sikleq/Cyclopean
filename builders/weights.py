@@ -41,7 +41,10 @@ def band_score(rows: list[dict]) -> tuple[float, float]:
 
 
 def net_class(net: float, volume: float) -> str:
-    """'net-buff' / 'net-nerf' / 'net-mix' by the weighed sum."""
+    """'net-buff' / 'net-nerf' / 'net-mix' by the weighed sum. When every row goes one way there is nothing to mix, however
+    small: 2026-11-29's only row for most heroes, Max Health +3.5%, read "Mixed"."""
+    if volume and abs(net) == volume:
+        return 'net-buff' if net > 0 else 'net-nerf'
     if abs(net) < MIX_NET or (volume and abs(net) / volume < MIX_SHARE):
         return 'net-mix'
     return 'net-buff' if net > 0 else 'net-nerf'
