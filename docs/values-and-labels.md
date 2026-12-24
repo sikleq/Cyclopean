@@ -50,8 +50,16 @@ A value the game does not take as the files have it (owner 2026-12-22) keeps the
 words: `data/overrides/value_notes.json` (unit + column key, or `convar` + variable), drawn by
 `builders/value_notes.note_parts` on Unit Stats, unit pages, Game rules and the systems' pages. "i" = the fight goes by
 other numbers (Guardian's 50.8 m range: heroes to 25.4 m) or only part of the damage; the OFF box + a dimmed number =
-not used (Walker's melee 300). Every note carries its proof and the number it was proved at: when a build changes the
-number, the icon goes and the build log warns.
+not used (Walker's melee 300). Every note carries its proof, its facts and the number it was proved at: when a build
+changes the number, or a fact no longer holds, the icon goes and the build log warns.
+
+**Sentences and their proof** (owner 2026-12-24, `builders/mechanics.py`): a header's sentence (`stat_heads.Head.facts`)
+and a value note (`facts`) name the facts of the mechanics base they stand on. `data/mechanics.json` is the base's public
+list: per fact "ok" or "stale" and a print of its wording, no text, no address. `data/overrides/mechanics_seen.json`
+keeps the print each fact had when the words here were read against it. Stale, rewritten or gone = the sentence is not
+shown (the column stays with its name and field). Numbers counted by a fact (`mechanics.FORMULAS`) stay, the build log
+warns. A new list: `python tools/import_mechanics.py <list.json>`; it names what must be read again, and
+`--accept "weapon_damage F3"` after reading puts the sentence back.
 
 ## Labels and units (`pipeline/semantics.py`, enrich 33)
 

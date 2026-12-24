@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from builders import builds_pages, dev_posts_page, entities_pages, home_page, patches_pages, tables_pages  # noqa: E402
+from builders import builds_pages, dev_posts_page, entities_pages, home_page, mechanics, patches_pages, tables_pages  # noqa: E402
 from builders.common import DIST, ICONS, SITE, site_text  # noqa: E402
 
 STEPS = (
@@ -129,6 +129,7 @@ def main() -> int:
             t = time.time()
             n = fn()
             print(f'  {key:9s} {n} ({time.time() - t:.1f}s)')
+    mechanics.check_formulas()
     print(f'built dist/ in {time.time() - t0:.1f}s')
     return 0
 

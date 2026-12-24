@@ -9,6 +9,12 @@ from builders.pixel_icons import INFO_ART, note_mask
 from tests.helpers import site_css
 
 
+@pytest.fixture(autouse=True)
+def _facts_hold(monkeypatch):
+    """These tests are about the notes; what a stale fact does is tests/test_mechanics.py."""
+    monkeypatch.setattr(value_notes.mechanics, 'holds', lambda *_a: True)
+
+
 def test_a_noted_value_keeps_the_files_number_and_gets_an_icon():
     from builders.tables_pages import render_table
     col = {'key': 'range', 'label': 'Range (m)', 'group': 'Attack', 'pol': 0, 'digits': 1}

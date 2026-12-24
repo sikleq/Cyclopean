@@ -8,13 +8,14 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+from . import mechanics
 from .common import esc
 
 OVERRIDE = Path(__file__).resolve().parent.parent / 'data' / 'overrides' / 'value_notes.json'
 CONVAR = 'convar'           # `of` of a console variable's note: its `key` is the variable's name
 MARKS = ('info', 'off')
 UNREAD = 'unread'           # the value's class when the game does not use it: a dimmed number
-_FIELDS = ('of', 'key', 'value', 'mark', 'text', 'proof')
+_FIELDS = ('of', 'key', 'value', 'mark', 'text', 'facts', 'proof')
 
 
 def load(path: Path = OVERRIDE) -> dict[tuple[str, str], dict]:
@@ -38,7 +39,8 @@ def _warn(owner: str, key: str, was, now) -> None:
 
 
 def note_of(owner: str, key: str, value) -> dict | None:
-    """The value's note; None when it has none or its number moved since the proof (said once in the build log)."""
+    """The value's note; None when it has none, its number moved since the proof or the fact behind it no longer holds
+    (said once in the build log)."""
     n = _notes().get((owner, key))
     if n is None or value is None:
         return None
@@ -49,7 +51,7 @@ def note_of(owner: str, key: str, value) -> dict | None:
     if not same:
         _warn(owner, key, n['value'], value)
         return None
-    return n
+    return n if mechanics.holds(n['facts'], f'value note {owner} {key}') else None
 
 
 def note_parts(owner: str, key: str, value) -> tuple[str, str]:
