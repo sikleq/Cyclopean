@@ -48,9 +48,11 @@ def _groups(slot: dict, order: dict, meta: dict, names: list[str], hints: dict |
         for ln in lines:
             text = _drop_prefix(ln['text'], names + [nm])
             # a line whose wording names no kind gets the neutral NOTE (its tag column was blank)
-            rows += row(ln['status'], text_tag(text, ln.get('topic')) or note_badge('NOTE'),
-                        _highlight(text, 'changed') + reported_chip(slot['row']['id'], ln['text']))
-        rows += text_rows(texts.get(key, []), hero, changes)
+            tag = text_tag(text, ln.get('topic')) or note_badge('NOTE')
+            got = row(ln['status'], tag, _highlight(text, 'changed') + reported_chip(slot['row']['id'], ln['text']))
+            # NEW leads a list of changes, a line of the notes too ("Now procs on melee hits" stood under the BUFFs)
+            rows = got + rows if 'class="tag new"' in tag else rows + got
+        rows += text_rows(texts.get(key, []), hero)
         rows += model_rows(models.get(key, []))
         if not rows:
             continue
@@ -81,7 +83,7 @@ def _groups(slot: dict, order: dict, meta: dict, names: list[str], hints: dict |
 def _namesakes(groups: list[dict], meta: dict, gone: set[str] | frozenset[str] = frozenset()) -> dict[int, str]:
     """Group index -> its header when an earlier group of the band has the same name and other rows (an ability and
     its trigger, an old and a new version: Kelvin's two "Frozen Shelter", Wrecker's two "Wrecking Ball"; review
-    2026-10-05): a removed one is "(old version)", another says how its id differs ("Frozen Shelter · trigger")."""
+    2026-10-05): a removed one is "(old version)", another says how its id differs ("Frozen Shelter, trigger")."""
     by_name: dict[str, list[int]] = {}
     for gi, g in enumerate(groups):
         by_name.setdefault(meta[g['keys'][0]][0], []).append(gi)
@@ -99,7 +101,7 @@ def _namesakes(groups: list[dict], meta: dict, gone: set[str] | frozenset[str] =
         for gi in live[1:]:
             tail = id_tail(a, groups[gi]['keys'][0].partition(':')[2])
             if tail:
-                out[gi] = f'{nm} · {tail}'
+                out[gi] = f'{nm}, {tail}'
     return out
 
 

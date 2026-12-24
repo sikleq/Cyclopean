@@ -41,6 +41,15 @@ STATES = {
     'MOVEMENT_ABILITY_ACTIVATION_RESTRICTED': ('movement abilities restricted', 0),
     'PULLDOWN_TO_GROUND': ('pulled to the ground', 0), 'OUT_OF_GAME': ('out of the game', 0),
     'VISIBLE_TO_ENEMY': ('revealed to enemies', 0),
+    # without words a change made only of these was on no page: Itani Lo Sahn's heal lock (6316) and its debuff that can no
+    # longer be cleansed (6468), Riposte's parry lock (6826); audit 2026-12-24, 433 rows of 138 unlisted bits
+    'HEALING_DISABLED': ('no healing', 0), 'PARRY_DISABLED': ('no parrying', 0), 'SPRINT_DISABLED': ('no sprinting', 0),
+    'SHOOTING_DISABLED': ('no shooting', 0), 'SILENCED_HIDDEN': ('silenced', 0),
+    'MOVEMENT_INPUT_DISABLED': ('no movement input', 0), 'MOD_NO_CLEANSE': ("can't be cleansed", 0),
+    'DAMAGE_MOVEMENT_PENALTY_IMMUNE': ('no movement penalty from damage', 1), 'FORCE_CAN_PARRY': ('can always parry', 1),
+    'ADDITIONAL_AIR_MOVES': ('additional air moves', 1),
+    'GLOW_THROUGH_WALLS_TO_PROVIDER': ('seen through walls by its caster', 0),
+    'GLOW_THROUGH_WALLS_TO_ENEMY': ('seen through walls by enemies', 0),
 }
 # --- the same states in a modifier's DISABLED mask: what the holder cannot be put into while it lasts. Nouns,
 # under "Immune to": "Immune to +no dashing +disarmed" read as a double negative on Abrams, Yamato, Warden
@@ -73,9 +82,21 @@ BEHAVIOURS = {
     'PROJECTILE_PASS_THROUGH_WORLD': ('passes through walls', 1),
     'ALLOW_SELF_CAST': ('self-cast', 1), 'ALLOW_ALT_CAST': ('alt-cast', 1),
     'CHANNELLED': ('channelled', 0), 'MOVEMENT': ('movement ability', 0),
+    'NOT_SILENCABLE': ('usable while silenced', 1), 'COOLDOWN_ON_CHANNEL_END': ('cooldown starts when the channel ends', -1),
+    'DAMAGE_DOESNT_WAKE_FROM_SLEEP': ("its damage doesn't wake sleepers", 1), 'CLEAVE_DISABLED': ('no cleave', -1),
+}
+# --- how a projectile behaves (PBF_*): "+pbf sticktotarget" stood on Essence Bomb (audit 2026-12-24)
+PROJECTILE = {
+    'DetonateOnHitWorld': ('explodes on hitting the world', 0), 'DetonateOnHitTarget': ('explodes on hitting a target', 0),
+    'DetonateOnLifetimeExpire': ('explodes when its time runs out', 0), 'StickToWorld': ('sticks to the world', 0),
+    'StickToTarget': ('sticks to targets', 0), 'OnlyTouchWorld': ('passes through units', 0),
+    'StartDetonateTimeOnHitWorld': ('its fuse starts on hitting the world', 0),
+    'StartDetonateTimeOnHitTarget': ('its fuse starts on hitting a target', 0), 'BounceOffWall': ('bounces off walls', 0),
+    'DontTravelThroughPortals': ("doesn't go through portals", 0),
 }
 TARGET_FLAGS = {'PENETRATE_INVULNERABLE': ('pierces invulnerability', 1),
-                'ALLOW_SMALL_DEPLOYABLES': ('hits small deployables', 1)}
+                'ALLOW_SMALL_DEPLOYABLES': ('hits small deployables', 1),
+                'NO_INVIS': ("can't target the invisible", -1)}
 
 # field leaf -> (vocabulary, how an added bit counts: 'own' its own side, +1 / -1 every bit, 0 none)
 FIELDS = {
@@ -87,12 +108,13 @@ FIELDS = {
     'm_nAttributes': ('attribute', 'own'),
     'm_AbilityBehaviorsBits': ('behaviour', 'own'), 'm_nAbilityBehaviors': ('behaviour', 'own'),
     'm_nAbilityTargetFlags': ('targetflag', 'own'),
+    'm_nBehaviors': ('projectile', 'own'),
 }
 _PREFIX = {'state': 'MODIFIER_STATE_', 'immunity': 'MODIFIER_STATE_', 'attribute': 'MODIFIER_ATTRIBUTE_',
            'behaviour': 'CITADEL_ABILITY_BEHAVIOR_', 'target': 'CITADEL_UNIT_TARGET_',
-           'targetflag': 'CITADEL_UNIT_TARGET_FLAG_'}
+           'targetflag': 'CITADEL_UNIT_TARGET_FLAG_', 'projectile': 'PBF_'}
 _VOCAB = {'state': STATES, 'immunity': {k: (w, 1) for k, w in IMMUNITIES.items()}, 'attribute': ATTRIBUTES,
-          'behaviour': BEHAVIOURS, 'targetflag': TARGET_FLAGS}
+          'behaviour': BEHAVIOURS, 'targetflag': TARGET_FLAGS, 'projectile': PROJECTILE}
 
 # single-value enums: field leaf -> value pattern, words of its capture
 ENUMS = {
@@ -104,7 +126,7 @@ ENUMS = {
 # booleans: leaf -> side when it becomes true
 BOOLS = {'m_bDurationReducibleByCrowdControlDiminish': -1}   # the owner's crowd control wears off sooner
 
-_PLURAL = {'HERO': 'heroes', 'BOSS': 'bosses', 'TROPHY': 'trophies', 'ALL': 'everything', 'GOLD_ORBS': 'soul orbs',
+_PLURAL = {'HERO': 'heroes', 'BOSS': 'bosses', 'PICKUP': 'pickups', 'ALL': 'everything', 'GOLD_ORBS': 'soul orbs',
            'ABILLITY_TRIGGER': 'ability triggers', 'BREAKABLE_PROP': 'breakable props'}
 
 # CITADEL_UNIT_TARGET_TYPE as the game defines it (DumpSource2/schemas/client/CITADEL_UNIT_TARGET_TYPE.h): one bit a
@@ -112,13 +134,13 @@ _PLURAL = {'HERO': 'heroes', 'BOSS': 'bosses', 'TROPHY': 'trophies', 'ALL': 'eve
 # HERO_ENEMY | TROOPER_ENEMY | … | CREEP_ENEMY" (Life Drain, 2024-10-11) is "+allied heroes", not "−all enemies"
 # and nine "+…" chips (#22)
 TARGET_BITS = {'HERO_FRIENDLY': 1, 'TROOPER_FRIENDLY': 2, 'BOSS_FRIENDLY': 4, 'BUILDING_FRIENDLY': 8,
-               'PROP_FRIENDLY': 16, 'MINION_FRIENDLY': 32, 'GOLD_ORBS_FRIENDLY': 64, 'TROPHY_FRIENDLY': 128,
+               'PROP_FRIENDLY': 16, 'MINION_FRIENDLY': 32, 'GOLD_ORBS_FRIENDLY': 64, 'PICKUP_FRIENDLY': 128,
                'HERO_ENEMY': 256, 'TROOPER_ENEMY': 512, 'BOSS_ENEMY': 1024, 'BUILDING_ENEMY': 2048,
-               'PROP_ENEMY': 4096, 'MINION_ENEMY': 8192, 'GOLD_ORBS_ENEMY': 16384, 'TROPHY_ENEMY': 32768,
+               'PROP_ENEMY': 4096, 'MINION_ENEMY': 8192, 'GOLD_ORBS_ENEMY': 16384, 'PICKUP_ENEMY': 32768,
                'NEUTRAL': 65536, 'ZIPLINE': 131072, 'BREAKABLE_PROP': 262144, 'ABILITY_TRIGGER': 524288}
 # unions, widest first: a group of bits that moved together is said by its name
 TARGET_UNIONS = (('ALL', 81727), ('ALL_ENEMY', 81664), ('CREEP', 67078), ('CREEP_ENEMY', 67072),
-                 ('ALL_FRIENDLY', 63), ('GOLD_ORBS', 16448), ('TROPHY', 32896), ('MINION', 8224), ('PROP', 4112),
+                 ('ALL_FRIENDLY', 63), ('GOLD_ORBS', 16448), ('PICKUP', 32896), ('MINION', 8224), ('PROP', 4112),
                  ('BUILDING', 2056), ('BOSS', 1028), ('TROOPER', 514), ('HERO', 257), ('CREEP_FRIENDLY', 6))
 _TARGET_VALUE = {**TARGET_BITS, **dict(TARGET_UNIONS), 'DYNAMIC_PROP': 262144}
 _TARGET_PREFIX = 'CITADEL_UNIT_TARGET_'
@@ -164,7 +186,9 @@ def bits(v) -> set[str]:
     s = str(v).strip()
     if s in ('', '—'):
         return set()
-    return {p.strip() for p in s.split('|') if p.strip()}
+    # build 6826 renamed the bit, 128 / 32768 as before: "+allied pickups −allied trophies" was a change of 28 abilities
+    # that nobody could notice (Fable's audit 2026-12-24)
+    return {p.strip().replace('_TARGET_TROPHY', '_TARGET_PICKUP') for p in s.split('|') if p.strip()}
 
 
 def _target_words(name: str) -> str:

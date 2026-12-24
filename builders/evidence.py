@@ -110,7 +110,7 @@ def patch_builds(builds: list[dict], rel: str = '../', pid: str | None = None):
     tech = tech_only_files()
     got = sorted((b for b in builds or () if b.get('build')), key=lambda b: (b['build'], b.get('file') not in tech))
     notes_build, noted, notes_date = notes_window(pid) if pid else (None, frozenset(), '')
-    tok = _PATCH.set({'first': got[0]['build'], 'rel': rel, 'notes_build': notes_build, 'noted': noted,
+    tok = _PATCH.set({'first': got[0]['build'], 'pid': pid, 'rel': rel, 'notes_build': notes_build, 'noted': noted,
                       'notes_date': notes_date,
                       'dates': {b['build']: game_date(b.get('file') or '') or str(b.get('date') or '')[:10]
                                 for b in got},
@@ -227,14 +227,31 @@ def _late(build: int, ctx: dict) -> bool:
     return bool(ctx['notes_date']) and ctx['dates'].get(build, '') > ctx['notes_date']
 
 
+# rows a patch-note line covers without their exact numbers: their mark says Valve's own words
+NOTED_LOOSELY = ('described', 'mismatch')
+
+
+def _valves_words(c: dict, pid: str | None) -> str | None:
+    """"Patch notes: …" for a row of NOTED_LOOSELY — the lines that cover it, each once; None for any other. They were
+    quoted under every ability beside the rows (owner 2026-12-24: "too much scattered text")."""
+    if not pid or c.get('status') not in NOTED_LOOSELY:
+        return None
+    from . import archive
+    idx, lines = archive.note_lines(pid)
+    said = {' '.join(lines[i][0].lower().split()): lines[i][0] for i in idx.get(str(c.get('key') or ''), ())}
+    return 'Patch notes: ' + ' / '.join(said.values()) if said else None
+
+
 def row_evidence(c: dict, link: bool = True) -> tuple[str | None, str | None, bool]:
     """(the eye's words, the build page it opens, came after the patch?) for one row not in the notes; all
     None outside a patch (`patch_builds`) or for a row in the notes. `link=False`: the words only (an eye inside a
     <summary> that folds rows with linked eyes of their own: a click there should fold, not leave the page)."""
     from .render import not_in_notes
     ctx = _PATCH.get()
-    if ctx is None or not not_in_notes(c):
+    if ctx is None:
         return None, None, False
+    if not not_in_notes(c):
+        return _valves_words(c, ctx.get('pid')), None, False
     builds = _row_builds(c, ctx)
     if not builds:
         return None, None, False

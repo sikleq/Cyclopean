@@ -146,7 +146,7 @@ def test_history_tip_reads_penalties_by_size_and_names_added_and_removed(browser
                              'data-hist=\'[[1,"2026-01-01",null,-0.5],[2,"2026-02-01",-0.5,-1],[3,"2026-03-01",-1,null]]\'>x</span>')
     page.hover('.fx')
     text = page.locator('.hist-tip').inner_text()
-    assert '+100.0%' in text and '-100.0%' not in text
+    assert '+100%' in text and '-100%' not in text
     tags = page.evaluate("() => [...document.querySelectorAll('.hist-tip li .tag')].map(t => t.className + ' ' + t.textContent)")
     assert tags == ['tag del DEL', 'tag new NEW']
     # the "Overall" line reads the same way as its steps (it said −100% over steps of +50% and +33%)
@@ -154,7 +154,7 @@ def test_history_tip_reads_penalties_by_size_and_names_added_and_removed(browser
                              'data-hist=\'[[1,"2026-01-01",-0.5,-0.75],[2,"2026-02-01",-0.75,-1]]\'>x</span>')
     page.hover('.fx')
     overall = page.locator('.hist-tip .t-overall').inner_text()
-    assert '(+100.0%)' in overall
+    assert '(+100%)' in overall
 
 
 def test_souls_per_point_restored_on_back(browser):

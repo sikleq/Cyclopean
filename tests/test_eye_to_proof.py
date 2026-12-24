@@ -36,7 +36,8 @@ def test_dannys_10_14_rows_shipped_with_the_notes_own_build():
     with evidence.patch_builds(archive.builds_of('2026-10-14'), '../', '2026-10-14'):
         got = [evidence.row_evidence(c) for e in archive.patch('2026-10-14')['entities'] for c in e['changes']
                if e['id'].startswith(('hero_deadpack', 'ability_deadpack')) and c.get('status') == 'hidden']
-    assert len(got) == 14
+    # (Strix Salvo's T3, 0.225 > 0.35, is the notes' own "+0.2 to +0.35" since the audit of 2026-12-24)
+    assert len(got) == 13
     for tip, href, late in got:
         assert not late and 'after the patch' not in tip
         assert 'in the game files of build 6785 (2026-10-14)' in tip and href.startswith('../builds/6785.html#')
@@ -113,8 +114,9 @@ def test_shared_blocks_with_one_path_each_show_their_source_and_their_targets_st
                       r'<span><code>"?(\d+)"?</code> → <code>"?([\d.]+)"?</code>', chunk)
         if m and m.group(1) in ('10', '20', '120'):
             got[m.groups()] = ('mark hidden' in chunk.split('</summary>')[0], chunk.startswith(' id='))
-    # (the eye, an anchor): the described blocks are quiet, the hidden one has its eye; none of them an anchor
-    assert got == {('10', '10.5'): (False, False), ('20', '21'): (False, False), ('120', '127'): (True, False)}
+    # (the eye, an anchor): "All ability and item cooldowns increased by 6%" describes all three (120 -> 127 too since the
+    # audit of 2026-12-24): quiet, and none of them an anchor
+    assert got == {('10', '10.5'): (False, False), ('20', '21'): (False, False), ('120', '127'): (False, False)}
     # a hero page's eye on such a block opens the card or the page, never another block's row
     dupes = {evidence.row_anchor(k) for k in twice}
     with evidence.patch_builds(archive.builds_of('2024-09-12'), '../', '2024-09-12'):
@@ -153,8 +155,8 @@ def test_the_eye_lands_on_its_row_and_the_row_holds_its_source():
     sha = hashlib.sha256(b'game/citadel/pak01_dir/scripts/abilities.vdata').hexdigest()
     assert (f'<a id="df-abilities.vdata" href="https://github.com/SteamTracking/GameTracking-Deadlock/commit/'
             f'c9e648071661aaaa794507bb304cf52679eb2a10#diff-{sha}" rel="noopener">abilities.vdata ↗</a>') in html
-    # a row the notes cover stays quiet; every row of the page has an anchor
-    assert html.count('<span class="mark hidden" data-tooltip') == 8 and html.count('<details class="src"') == 37
+    # a row the notes cover stays quiet (Strix Salvo's T3, Threadsap's Street Brawl T2); every row of the page has an anchor
+    assert html.count('<span class="mark hidden" data-tooltip') == 6 and html.count('<details class="src"') == 37
 
 
 @real_data
@@ -289,11 +291,11 @@ def test_on_a_phone_the_chip_shows_its_words_then_opens_the_build(browser):
 
 def test_a_bands_chip_is_one_link(monkeypatch):
     from builders.history_view import _eye_chip
-    html = _eye_chip('all 2 hidden changes', 'Hidden change — build 6440 · click to open that build',
+    html = _eye_chip('2', '2 hidden changes', 'Hidden change — build 6440 · click to open that build',
                      '../builds/6440.html#r-1')
     assert html.startswith('<a class="chip eye-chip" href="../builds/6440.html#r-1" data-tooltip="Hidden change —')
-    assert html.count('<a ') == 1 and 'aria-label="all 2 hidden changes — Hidden change —' in html
-    assert _eye_chip('1 hidden change', 'w', None).startswith('<span class="chip eye-chip"><span class="mark hidden"')
+    assert html.count('<a ') == 1 and 'aria-label="2 hidden changes — Hidden change —' in html
+    assert _eye_chip('1', '1 hidden change', 'w', None).startswith('<span class="chip eye-chip"><span class="mark hidden"')
 
 
 def _token(css: str, name: str) -> tuple[float, ...]:
@@ -346,13 +348,13 @@ def test_a_filter_renames_the_bands_chip_with_its_count(browser, tmp_path, monke
     try:
         pg.goto((tmp_path / 'x' / 'page.html').as_uri())
         name = "() => document.querySelector('a.chip.eye-chip').getAttribute('aria-label')"
-        assert pg.evaluate(name).startswith('all 2 hidden changes — Hidden changes — in the game files')
+        assert pg.evaluate(name).startswith('2 hidden changes — Hidden changes — in the game files')
         pg.click('[data-f-tag="buff"]')
-        pg.wait_for_function("document.querySelector('.ec-n').textContent === '1 hidden change'")
+        pg.wait_for_function("document.querySelector('.ec-n').textContent === '1'")
         assert pg.evaluate(name).startswith('1 hidden change — Hidden changes — in the game files')
         pg.click('[data-f-tag="buff"]')
-        pg.wait_for_function("document.querySelector('.ec-n').textContent === 'all 2 hidden changes'")
-        assert pg.evaluate(name).startswith('all 2 hidden changes — ')
+        pg.wait_for_function("document.querySelector('.ec-n').textContent === '2'")
+        assert pg.evaluate(name).startswith('2 hidden changes — ')
     finally:
         ctx.close()
 

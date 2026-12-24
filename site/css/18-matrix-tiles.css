@@ -71,7 +71,6 @@ table.dt-rows td.dt-tg { width: 1%; padding-left: 0; }
 /* the field gets a fair share of the card: "Min Sleep Time" wrapped in a cramped column while the values had ~200px to
    spare, a rework's long list taking the width (visual pass 2026-10-17, round 2) */
 table.dt-rows td.dt-tg + td.dt-field { min-width: 10em; }
-table.dt-rows .tag { min-width: 58px; padding: var(--sp-3) var(--sp-5) var(--sp-2) var(--sp-7); }
 table.dt-rows td.dt-field { text-align: left; }
 table.dt-rows tr.dt-hid td { background: var(--eye-06); }
 

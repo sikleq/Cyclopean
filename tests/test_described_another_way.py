@@ -75,7 +75,7 @@ def test_the_street_brawl_line_heads_that_modes_lines(patch):
 def test_faster_is_speed_and_mid_boss_lines_reach_its_rejuvenator(patch):
     flask = _rows(patch, 'ability_warden_crowd_control')       # Warden: Alchemical Flask
     assert flask['Projectile Infos › primary › Speed']['status'] != 'hidden'
-    assert _rows(patch, 'm_RejuvParams')['Rejuvinator Drop Duration']['status'] == 'documented'
+    assert _rows(patch, 'm_RejuvParams')['Rejuvenator Drop Duration']['status'] == 'documented'
     assert _line(patch, 'Mid-Boss: Rejuvenator crystal drop time')['status'] != 'unmatched'
 
 

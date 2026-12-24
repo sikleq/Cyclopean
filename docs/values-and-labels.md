@@ -26,7 +26,7 @@ notes (`patch_strip.tile_card`, `home_page.chip_card`, scripts.js `rowsHtml(eyeS
 
 Description changes (`text_rows`): tokens are words / marks / spaces compared without case, short equal gaps join
 changed stretches (`_marked`); `cosmetic` (same `wording`: case, punctuation, spacing, a key binding's spelling)
-reads "Wording fixed"; ≤ 300 characters open (`SHORT_DIFF`); the banner chip "renamed" / "description changed"
+reads "Wording fixed"; always closed; the banner chip "renamed" / "description changed"
 (`text_kind`, `.txt-chip`, hidden under a tag / eye filter). Status 'unmatched' has its mark ("?", `MARK_ART['question']`) and the patch page's check line counts it.
 
 `render.bool_move`: a yes / no field whose label reads as what holds (`_PREDICATE`: Can / Is / Has / Should / Uses /
@@ -63,8 +63,9 @@ warns. A new list: `python tools/import_mechanics.py <list.json>`; it names what
 
 ## Labels and units (`pipeline/semantics.py`, enrich 33)
 
-`field_label_tables.boss_field`: a trooper's flat fields against a boss in the m_VS words ("Damage Resist at most vs
-Guardian"; T1 Guardian, T2 Walker, T3 Patron, barracks = Base Guardian). `game_words`: "Phase 1", "Distance",
+`field_label_tables.boss_field`: a trooper's flat fields against a boss in the m_VS words ("DPS vs Guardian", "Guardian
+Resist vs Troopers at the end"; T1 Guardian, T2 Walker, T3 Patron, barracks = Base Guardian); its `…DPSBaseResist` / `…DPSMaxResist` are the BOSS's resist to the trooper (Valve's lines of
+2024-10-24 and 2025-05-19). A coefficient's label says the stat it grew with in its own build (`match_window._window_change`). `game_words`: "Phase 1", "Distance",
 "NPC", "AoE". An aura's container (`m_modifierProvidedByAura`) drops out; container / flag words match any
 case; CamelCase keys without m_ read as words.
 

@@ -91,7 +91,7 @@ table.kvt td.spirit { color: var(--tag-rework); }
 .ability-card > .tiers { margin-top: auto; }      /* the upgrades line up at the foot of cards of one height */
 .ability-card .ac-head { display: flex; gap: var(--sp-10); align-items: center; padding: var(--sp-8) var(--sp-10); background: var(--bg-panel-2); }
 .ability-card .ac-head .ab-ic { width: 48px; height: 48px; padding: var(--sp-6); }
-.ability-card .ac-last .tsum { margin-left: 0; gap: var(--sp-5); vertical-align: -1px; }
+.ability-card .ac-last .tsum { margin: 0 var(--sp-6) 0 0; gap: var(--sp-5); vertical-align: -1px; }
 .ability-card .ac-last .pip { font: var(--fw-bold) var(--fs-xs)/1 var(--font-ui); }
 .ability-card .ac-name { font: var(--fs-xl)/1.1 var(--font-px); color: var(--text-bright); }
 .ability-card .ac-id { min-width: 0; flex: 1; }
@@ -114,6 +114,7 @@ table.kvt td.spirit { color: var(--tag-rework); }
   text-transform: none; font-variant-numeric: tabular-nums; color: var(--text-bright); }
 .ability-card .ac-desc { padding: var(--sp-6) var(--sp-10); font-size: var(--fs-sm); color: var(--text-dim); }
 .ability-card table.kvt td { padding: var(--sp-3) var(--sp-10); }
+.ability-card table.kvt td.v { font-weight: var(--fw-semi); }
 /* the scaling rides under its number on a line of its own (nowrap from td.v), so the label keeps its width:
    "Movement / Slow" broke beside "20 +0.6×Light Melee Damage" (52 rows, review 2026-10-05) */
 .ability-card .scale { display: block; margin-left: 0; color: var(--tag-rework); font-size: var(--fs-xs); }

@@ -10,7 +10,7 @@ from .brawl import drafts_html, gameplay_rows, is_gameplay  # noqa: F401 (THE ga
 from .common import esc, mark, plural, visual, wbr_ids
 from .evidence import row_evidence, row_source
 from .fix_reports import reported_words
-from .render import (HIDDEN_LIKE, NOT_IN_NOTES, fold_tier_swaps, fold_versions, folded_source, not_in_notes, sort_changes,
+from .render import (HIDDEN_LIKE, NOT_IN_NOTES, fold_tier_swaps, fold_versions, folded_source, not_in_notes, shown_pair, sort_changes,
                      tag_badge, tag_html, tag_of, tag_summary, vals_html)
 from .shared_rows import is_every
 
@@ -30,6 +30,10 @@ from .row_rules import (FACING_CACHE_MAX, NOTED, RENAME_RATIO, RENAME_RATIO_CHAN
 # icon, the key to it being in the summary only (review 2026-10-17) — the summary still counts those lines
 ROW_MARKS = ('rounded', 'described', 'mismatch', 'fix', 'untracked', 'nodata', 'repeated',
              'hidden', 'unreleased', 'unannounced')
+
+
+# the marks a row of an entity page shows (styles.css `.hblocks .erow .st`)
+SHOWN_MARKS = (*NOT_IN_NOTES, 'described', 'mismatch', 'unreleased')
 
 
 def is_hidden(changes: list[dict]) -> bool:
@@ -63,15 +67,19 @@ def ability_plate(icon_url: str | None, glyph: str, ult: bool = False) -> str:
     return f'<span class="ab-ic{" ult" if ult else ""}">{visual(icon_url, glyph, "si2")}</span>'
 
 
-def sub_head(name: str, icon_url: str | None, glyph: str, counted: list[dict], hidden: bool = False,
-             icon: bool = True) -> str:
-    """An ability inside its hero's card. `icon=False`: the caller puts the plate in its own column (an
-    entity page's history: the icon anchors all of the ability's rows, like Sloppy's)."""
+def side_head(name: str, icon_url: str | None, glyph: str, hidden: bool = False, ult: bool = False) -> str:
+    """An ability's cell at the left of its rows in an entity page's history: the icon and the name, in sight while its
+    rows scroll by (owner 2026-12-24). No counters: the rows' own marks stand beside it."""
+    return (f'<div class="hg-h"><div class="esub{" has-hidden" if hidden else ""}">{ability_plate(icon_url, glyph, ult)}'
+            f'<span class="nm">{esc(name)}</span></div></div>')
+
+
+def sub_head(name: str, icon_url: str | None, glyph: str, counted: list[dict], hidden: bool = False) -> str:
+    """An ability inside its hero's card."""
     counted = player_facing(counted)
     counters = tag_summary(counted) if counted else ''
     cls = 'esub' + (' has-hidden' if hidden else '')
-    plate = ability_plate(icon_url, glyph) if icon else ''
-    return f'<div class="{cls}">{plate}<span class="nm">{esc(name)}</span>{counters}</div>'
+    return f'<div class="{cls}">{ability_plate(icon_url, glyph)}<span class="nm">{esc(name)}</span>{counters}</div>'
 
 
 def row(status: str, tag: str, text_html: str, values_html: str = '', extra: str = '', attrs: str = '',
@@ -84,17 +92,19 @@ def row(status: str, tag: str, text_html: str, values_html: str = '', extra: str
     # .all-hidden): its words are the proof
     late = bool(tip) if late is None else late
     hid = (' is-hidden' if status in NOT_IN_NOTES else '') + (' late' if late and m else '')
-    return (f'<div class="erow st-{esc(status)}{hid}{(" " + extra) if extra else ""}"{attrs}><span class="st">{m}</span>'
+    # a row without values gives its text their room; `mk`: a mark an entity page shows stands after the text
+    bare = ('' if values_html else ' nov') + (' mk' if m and status in SHOWN_MARKS else '')
+    return (f'<div class="erow st-{esc(status)}{hid}{bare}{(" " + extra) if extra else ""}"{attrs}><span class="st">{m}</span>'
             f'<span class="tg">{tag}</span><span class="tx">{text_html}</span><span class="vv">{values_html}</span></div>')
 
 
 def change_row(c: dict, source: bool = True) -> str:
     # a replaced tier lists both bonus sets: they go on their own full-width line under the
     # label (two lines at most, click to expand) instead of a tall right-aligned column
-    extra = 'rw' if c.get('op') == 'rework' or c.get('bonus_list') else ''
+    extra = 'rw' if c.get('op') == 'rework' or c.get('bonus_list') else 'gone' if tag_of(c)[0] == 'del' else ''
     tip, href, late = row_evidence(c)        # the eye names the build it came in and opens it
     if c.get('drafts'):                      # Street Brawl's draft weights of a patch: one row, its lines folded in it
-        return row(c.get('status', 'hidden'), tag_html(c), esc(c.get('label')), drafts_html(c), 'rw', tip=tip,
+        return row(c.get('status', 'hidden'), tag_html(c), esc(c.get('label')), drafts_html(c), 'rw drafts', tip=tip,
                    href=href, late=late)
     # a long console variable's name breaks after its underscores, not mid-word (common.wbr_ids)
     # a fix in the code no note line names: how long players had reported the bug (fix_reports, owner 2026-11-03)
@@ -160,6 +170,8 @@ def family_rows(rows: list[dict]) -> str:
         if fam in done:
             continue
         done.add(fam)
+        # by the number, not as text: 1,600 stood after 16,000 (audit 2026-12-24)
+        group = sorted(group, key=lambda c: [int(n.replace(',', '')) for n in _NUM_IN_LABEL.findall(str(c.get('label', '')))])
         html.append(_family_row(fam, group))
     return ''.join(html)
 
@@ -186,7 +198,7 @@ def _family_row(fam: str, group: list[dict]) -> str:
     out = [c for c in group if c.get('status', 'hidden') in NOT_IN_NOTES]
     tip, href, late = (row_evidence({**out[0], 'status': status, **folded_source(out)}, link=False) if out
                        else (None, None, False))
-    head = row(status, tag_html(rep), f'{esc(label)} <span class="fam-n">· {len(group)} rows</span>', vals, 'fam-head',
+    head = row(status, tag_html(rep), f'{esc(label)} <span class="fam-n">{len(group)} rows</span>', vals, 'fam-head',
                tip=tip, href=href, late=late)
     hid = ' has-hidden' if is_hidden(group) else ''
     return f'<details class="fam{hid}"><summary>{head}</summary>{inner}</details>'
@@ -250,7 +262,7 @@ def disambiguate(rows: list[dict], known: dict[tuple[str, str], str] | None = No
                 hs = [_moved_hint(rows[i]) for i, _ in members]
             hint_of |= dict(zip((i for i, _ in members), hs))
         hint_of |= {i: known[(lab, p)] for i, p in members if (lab, p) in known}
-    return [{**c, 'label': f'{c.get("label")} · {hint_of[i]}'} if hint_of.get(i) else c for i, c in enumerate(rows)]
+    return [{**c, 'label': f'{c.get("label")} ({hint_of[i]})'} if hint_of.get(i) else c for i, c in enumerate(rows)]
 
 
 def _group_hints(label: str, props: list[str]) -> list[str]:
@@ -307,8 +319,49 @@ def entity_rows(changes: list[dict], known: dict[tuple[str, str], str] | None = 
     if keep:
         head = row('hidden' if is_hidden(rows) else rows[0].get('status', 'hidden'),
                    tag_badge('new', 'NEW'), 'Added to the game', attrs=behind_attr(changes, keep))
-        return head + ''.join(change_row(c) for c in keep)
-    return family_rows(rows)
+        return head + new_values(keep)
+    news = [c for c in rows if plain_new(c)]
+    if len(news) < NEWS_MIN:
+        return family_rows(rows)
+    mine = {id(c) for c in news}
+    return new_values(news) + family_rows([c for c in rows if id(c) not in mine])
+
+
+NEWS_MIN = 4             # from this many on, an ability's new values are one block of cells, not a row each
+NEWS_SHOWN = 12          # its cells in sight (four lines of three); the rest fold
+GUN_PATH = 'm_mapWeaponInfos'
+NEWS_VALUE = 14          # a longer value (a list of names) keeps a row of its own
+
+
+def plain_new(c: dict) -> bool:
+    """A new field with one short value: "Damage 100". A bonus list, flags or a console variable keep their row."""
+    if c.get('op') != 'add' or tag_of(c)[0] != 'new' or c.get('bonus_list') or c.get('drafts') or c.get('convar'):
+        return False
+    v = shown_pair(c)
+    return v[0] == 'pair' and 0 < len(str(v[2] or '')) <= NEWS_VALUE
+
+
+def new_values(news: list[dict]) -> str:
+    """An ability's new values as ONE block: its NEW mark once, then a cell per value (owner 2026-12-24: Riposte's 37 NEW rows
+    filled a screen). The properties a player reads come first (`_added_split`), what is past NEWS_SHOWN folds. Each cell is
+    still a `.erow`: the filters and the counters read it like any row."""
+    if len(news) < NEWS_MIN or not all(map(plain_new, news)):
+        return ''.join(change_row(c) for c in news)
+    first = _added_split(news)[0]
+    kept = {id(c) for c in first}
+    # an ability that throws a bullet carries a whole gun ("Ammo 10", "Falloff Bias 0.5"): its own values lead, the gun folds
+    gun = [c for c in news if id(c) not in kept and GUN_PATH in str(c.get('path') or '')]
+    mine = [c for c in news if id(c) not in kept and GUN_PATH not in str(c.get('path') or '')]
+    lead, last = (first + mine, gun) if len(first + mine) >= NEWS_MIN - 1 else (first + mine + gun, [])
+    shown = lead[:NEWS_SHOWN]
+    rest = [change_row(c) for c in lead[NEWS_SHOWN:] + last]
+    # what the notes say of the block is said once, under the NEW mark, not in 37 cells (styles.css hides theirs)
+    said = list(dict.fromkeys(filter(None, (row_evidence(c)[0] for c in news if c.get('status') == 'described'))))
+    more = (f'<details class="fam more"><summary>{plural(len(rest), "more value")}</summary>'
+            f'<div class="nw-g">{"".join(rest)}</div></details>' if rest else '')
+    return (f'<div class="news"><span class="nw-t">{tag_badge("new", "NEW")}'
+            f'{mark("described", " / ".join(said)) if said else ""}</span>'
+            f'<div class="nw-g">{"".join(change_row(c) for c in shown)}</div>{more}</div>')
 
 
 def every_rows(changes: list[dict], every_href=None) -> str:
@@ -372,7 +425,7 @@ def change_rows(changes: list[dict], added: bool = False) -> str:
     if added:
         head = row('hidden' if is_hidden(rows) else rows[0].get('status', 'hidden') if rows else 'hidden',
                    tag_badge('new', 'NEW'),
-                   f'Added to the game files · {len(rows)} fields')
+                   f'Added to the game files, {len(rows)} fields')
         html = head + ''.join(change_row(c) for c in first)
         if second:
             # a new entity's every field (a new hero: ~200): no source per row — the build page grew 2.0 -> 4.2 MB;

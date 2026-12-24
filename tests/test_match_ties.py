@@ -1,0 +1,334 @@
+"""The last looks at a window's ties and the rules of Fable's audit of every change (2026-12-24)."""
+from builders import row_rules
+from pipeline import classify, field_labels, flags, match_rules, semantics
+from pipeline.match_score import ent_key
+from pipeline.match_ties import drop_looks, own_line_only, stated_values, states, untie
+from pipeline.match_values import MChange
+
+
+def change(path='m_mapAbilityProperties.WeaponPower.m_strValue', label='Weapon Damage', old=None, new=12, op='add', eid='upgrade_x',
+           file='abilities.vdata', kind='item', unit='%', status='hidden', lines=()):
+    c = MChange(file, eid, path, op, old, new, 'balance', kind, None, label, False, [1])
+    c.unit, c.status, c.lines = unit, status, list(lines)
+    return c
+
+
+def line(text, status='unmatched', changes=()):
+    return {'text': text, 'status': status, 'changes': list(changes)}
+
+
+def stated(text, c, name='rapid recharge'):
+    ln = line(text)
+    n = stated_values([{'title': '', 'lines': [ln]}], [c], {name: [f'{c.file}:{c.eid}']}, lambda _: False)
+    return n, ln
+
+
+def test_a_hidden_value_its_own_line_states_is_documented():
+    c = change()
+    n, ln = stated('Rapid Recharge: Now gains +12% Weapon Damage (T1 Extra Charge gives +6%)', c)
+    assert n == 1 and c.status == 'documented' and ln['status'] == 'documented' and ln['changes'] == [c.key]
+
+
+def test_a_value_stays_hidden_when_the_line_names_another_property_or_number():
+    for text in ('Rapid Recharge: Now gains +12% Fire Rate', 'Rapid Recharge: Now gains +14% Weapon Damage',
+                 'Rapid Recharge: Weapon Damage increased by 12%', 'Other Thing: Now gains +12% Weapon Damage'):
+        c = change()
+        assert stated(text, c)[0] == 0 and c.status == 'hidden', text
+
+
+def test_a_damage_resistance_is_the_bullets_and_the_spirits_but_bullet_is_not_spirit():
+    spirit = {'label': 'Spirit Resist', 'path': 'm_mapAbilityProperties.TechResist.m_strValue', 'new': 80}
+    assert stated('Rapid Recharge: provides 80% Damage Resistance', change(**spirit))[0] == 1
+    assert stated('Rapid Recharge: provides 80% Bullet Resist', change(**spirit))[0] == 0
+
+
+def test_a_change_keeps_only_the_line_that_gives_its_numbers():
+    own, other = 'Vindicta: Assassinate T2 reduced from +120 to +110', 'All objectives now take 50% less damage'
+    c = change(label='T2: Damage', old=120, new=110, op='change', unit='', status='documented', lines=[own, other])
+    a, b = line(own, 'documented', [c.key]), line(other, 'described', [c.key])
+    assert own_line_only([{'title': '', 'lines': [a, b]}], [c]) == 1
+    assert c.lines == [own] and a['changes'] == [c.key] and b == {'text': other, 'status': 'unmatched', 'changes': []}
+
+
+def test_the_line_with_the_numbers_beats_one_whose_percent_happens_to_fit():
+    own, other = 'Doorman: Hotel Guest cost of stay damage reduced from 150 to 75', 'Doorman: Gun pierces, damage reduced by 50%'
+    c = change(label='Damage', old=150, new=75, op='change', unit='', status='documented', lines=[own, other])
+    own_line_only([{'title': '', 'lines': [line(own, 'documented', [c.key]), line(other, 'documented', [c.key])]}], [c])
+    assert c.lines == [own]
+
+
+def test_a_change_no_line_gives_numbers_for_keeps_them_all():
+    c = change(old=5, new=6, op='change', status='described', lines=['A: reworked', 'A: now stronger'])
+    assert own_line_only([], [c]) == 0 and len(c.lines) == 2
+
+
+def test_a_move_by_a_percent_states_no_value():
+    assert not states(change(new=10, unit=''), 'Haze: Sleep dagger hitbox reduced by 10%')
+
+
+def test_a_class_named_first_makes_a_line_global_and_small_clips_round_either_way():
+    num = semantics.__dict__.get('_num') or (lambda v: float(v))
+    cat = {f'abilities.vdata:gun{i}': {'kind': 'weapon', 'id': f'gun{i}'} for i in range(2)}
+    guns = [change(path='m_mapWeaponInfos.primary.m_iClipSize', label='Ammo', old=o, new=n, op='change', eid=f'gun{i}', kind='weapon', unit='')
+            for i, (o, n) in enumerate(((8, 9), (30, 31)))]
+    assert len(match_rules.global_line('Base ammo increased by 5% (except for Haze and Wraith)', guns, cat, num)) == 2
+
+
+def test_neutral_souls_cover_every_camp_and_not_its_health():
+    cat = {'npc_units.vdata:a': {'kind': 'neutral', 'id': 'a'}}
+    souls = change(path='m_flGoldReward', label='Soul Bounty', old=100, new=85, op='change', eid='a', file='npc_units.vdata', kind='neutral')
+    health = change(path='m_nMaxHealth', label='Health', old=100, new=85, op='change', eid='a', file='npc_units.vdata', kind='neutral')
+    assert match_rules.global_line('Neutrals soul values reduced by 15%', [souls, health], cat, float) == [souls]
+    assert match_rules.global_line('Small neutrals bounty reduced by 15%', [souls], cat, float) is None
+
+
+def test_work_on_sounds_and_looks_is_not_looked_for_in_the_data():
+    topic = match_rules.untracked_topic
+    assert topic('Updated bounce pad sound') == 'sound' and topic('Remastered weapon fire for Paradox') == 'sound'
+    assert topic('Added new effects for Knockdown') == 'visual'
+    assert topic('Hovering items in the shop will now highlight their components') == 'interface'
+    assert topic('Walkers now regenerate out of combat') is None
+    assert topic('Doorways now reveal on the minimap for enemies', has_subject=True) is None
+
+
+def side(path, old, new, kind='ability'):
+    return semantics.direction(path, old, new, kind)[0]
+
+
+def test_the_side_valves_own_words_give():
+    prop = 'm_mapAbilityProperties.{}.m_strValue'.format
+    worse = [('RegenIncomingDamageDuration', 14, 16), ('DamageToStack', 100, 120), ('RevealOnDamageDuration', 0.25, 1),
+             ('DrowsyDuration', 0.25, 0.35), ('MinDistance', 6, 7), ('MoveSpeedReduction', 25, 40),
+             ('InfestDamageTakenPercent', 35, 30)]
+    for name, old, new in worse:
+        assert side(prop(name), old, new) == 'nerf', name
+    assert side(prop('AllyOutgoingDamagePercent'), -50, -30) == 'buff'
+    assert side(prop('MultiHitPenaltyPercentage'), 50, 65) == 'buff'
+    assert side(prop('BuildUpPerShot'), 0.92, 1.06, 'item') == 'nerf'          # "Buildup is now 15% harder"
+    assert side(prop('BuildUpPerShot'), 5, 6) == 'buff'                        # a hero's own venom
+    assert side(prop('TickRate'), 1, 0.25) == 'changed'
+
+
+def test_a_property_named_a_percent_prints_one():
+    assert field_labels.prop_unit({'dothealthpercent_postfix': '% DPS'}, 'DotHealthPercent') == '%'
+    assert field_labels.prop_unit({}, 'SlideResist') == '%'
+    assert field_labels.prop_unit({}, 'BonusHealth') == ''
+
+
+def test_the_games_words_stand_for_the_engines():
+    assert field_labels.game_words('Rejuvinator Drop Duration') == 'Rejuvenator Drop Duration'
+    assert field_labels.game_words('Tier1 Kill Souls') == 'Guardian Kill Souls'
+    assert field_labels.game_words('Idol Drop Height') == 'Urn Drop Height'
+    added, _ = flags.diff('m_projectileInfo.m_nBehaviors', None, 'PBF_StickToTarget | PBF_DisableTouchOnHit')
+    assert added == [('sticks to targets', 0)]
+
+
+def test_a_multiplier_written_out_as_one_is_no_change():
+    assert classify.category('m_mapStartingStats.ECritDamageReceivedScale', None, 1) == 'technical'
+    assert classify.category('m_mapStartingStats.ECritDamageReceivedScale', None, 0.75) == 'balance'
+
+
+def test_one_stat_in_two_fields_reads_once():
+    def r(label, path, status='hidden', old='15%', new='12%'):
+        return {'key': f'abilities.vdata:upgrade_x:{path}', 'path': path, 'label': label, 'op': 'change', 'old_s': old, 'new_s': new,
+                'status': status}
+    rows = row_rules.drop_twins([r('Radius', 'a'), r('Ability Range', 'b', 'documented'), r('Damage', 'c', old='1', new='2')])
+    assert [(x['label'], x['status']) for x in rows] == [('Ability Range', 'documented'), ('Damage', 'hidden')]
+    assert len(row_rules.drop_twins([r('Radius', 'a', old='15m', new='12m'), r('Ability Range', 'b', old='15m', new='12m')])) == 2
+
+
+def test_the_line_that_names_the_entity_beats_one_with_the_same_numbers():
+    own, other = 'Metal Skin duration reduced from 4s to 3s', 'Rejuv duration reduced from 4 to 3 minutes'
+    c = change(label='Duration', old=4, new=3, op='change', unit='s', status='documented', lines=[other, own])
+    ls = [line(other, 'documented', [c.key]), line(own, 'documented', [c.key])]
+    own_line_only([{'title': '', 'lines': ls}], [c], {'metal skin': [ent_key(c)]})
+    assert c.lines == [own]
+    assert ls[0]['changes'] == [] and ls[0]['status'] == 'unmatched'
+
+
+def test_the_line_that_names_the_property_beats_its_twin():
+    own, other = 'Veil Walker: Spirit Shield increased from 200 to 250', 'Veil Walker: Bullet Shield increased from 200 to 250'
+    c = change(label='Spirit Shield', old=200, new=250, op='change', unit='', status='documented', lines=[other, own])
+    own_line_only([{'title': '', 'lines': [line(other, 'documented', [c.key]), line(own, 'documented', [c.key])]}], [c], {})
+    assert c.lines == [own]
+
+
+def test_a_line_about_a_sound_holds_no_numbers():
+    text = 'Now plays a sound every time a stack is gained.'
+    c = change(label='Heal Per Stack', old=30, new=20, op='change', unit='', status='described', lines=[text])
+    ln = line(text, 'described', [c.key])
+    assert drop_looks([{'title': '', 'lines': [ln]}], [c]) == 1
+    assert c.status == 'hidden' and c.lines == []
+    assert ln['changes'] == [] and (ln['status'], ln['topic']) == ('untracked', 'sound')
+
+
+def test_a_line_under_a_heading_is_let_go_too():
+    text = 'Now plays a sound every time a stack is gained.'
+    c = change(label='Heal Per Stack', old=30, new=20, op='change', unit='', status='described', lines=[f'Restorative Locket: {text}'])
+    ln = line(text, 'described', [c.key])
+    assert drop_looks([{'title': '', 'lines': [ln]}], [c]) == 1
+    assert c.status == 'hidden' and ln['changes'] == []
+
+
+def test_a_line_that_only_mentions_a_look_keeps_its_change():
+    text = 'Effects revision, damage reduced from 30 to 20'
+    c = change(label='Damage', old=30, new=20, op='change', unit='', status='documented', lines=[text])
+    assert drop_looks([{'title': '', 'lines': [line(text, 'documented', [c.key])]}], [c]) == 0
+    assert c.status == 'documented'
+
+
+def test_untie_frees_only_the_rows_in_its_scope_and_patch():
+    text = 'Bullet damage falloff now maxes out at ~65m instead of ~70m'
+    gun = change(label='Bullet Damage', old=5, new=6, op='change', unit='', status='described', lines=[text])
+    fix = [{'patch': 'p', 'line': 'Bullet damage falloff', 'match': [{'path': gun.path}]}]
+    ln = line(text, 'described', [gun.key])
+    scope = lambda m, c: m['path'] == c.path
+    assert untie('other', [{'title': '', 'lines': [ln]}], [gun], fix, scope) == 0
+    assert untie('p', [{'title': '', 'lines': [ln]}], [gun], fix, scope) == 1
+    assert gun.status == 'hidden' and ln['status'] == 'unmatched'
+
+
+def test_a_channel_that_is_the_effect_itself_is_better_longer():
+    from pipeline import semantics
+    path = 'm_mapAbilityProperties.AbilityChannelTime.m_strValue'
+    assert semantics.turned('citadel_ability_bebop_laser_beam', path, semantics.direction(path, 8, 10, 'ability')[0]) == 'buff'
+    assert semantics.turned('citadel_ability_lash_ultimate', path, semantics.direction(path, 2, 2.3, 'ability')[0]) == 'nerf'
+    assert semantics.turned('ability_frank_painaura', 'm_mapAbilityProperties.AbilityDuration.m_strValue', 'nerf') == 'buff'
+
+
+def test_valves_own_words_give_the_tag():
+    from pipeline.match import tag_by_words
+    row = {'key': 'k', 'file': 'abilities.vdata', 'id': 'viscous_telepunch', 'path': 'r', 'op': 'change', 'dir': 'buff'}
+    lines = [{'text': 'Viscous: Puddle Punch Range reduced from 70m to 60m', 'changes': ['k']}]
+    fixes = [{'patch': 'p', 'line': 'Puddle Punch Range reduced', 'tag': 'nerf', 'match': [{'path': '^r$'}]}]
+    assert tag_by_words('p', [{'lines': lines}], [row], fixes) == 1 and row['dir'] == 'nerf'
+    assert tag_by_words('p', [{'lines': [{**lines[0], 'changes': []}]}], [{**row, 'dir': 'buff'}], fixes) == 0
+
+
+def test_every_line_fix_names_a_patch_a_line_and_why():
+    import re
+    from pipeline.match import load_line_fixes
+    fixes = load_line_fixes()
+    assert fixes['not_this_line'] and fixes['tag']
+    for f in fixes['not_this_line'] + fixes['tag']:
+        assert f['patch'] and f['line'] and f['why'] and f['match']
+        assert all(re.compile(m[k]) for m in f['match'] for k in ('path', 'id') if m.get(k))
+    assert {f['tag'] for f in fixes['tag']} <= {'buff', 'nerf', 'changed'}
+
+
+def test_a_matcher_run_that_breaks_leaves_the_old_patches(tmp_path, monkeypatch):
+    import pytest
+    from pipeline import match
+    (tmp_path / '2026-01-01.json.gz').write_bytes(b'old')
+    monkeypatch.setattr(match, 'OUT', tmp_path)
+    monkeypatch.setattr(match, 'group', lambda: ['patch'])
+    monkeypatch.setattr(match, 'reassign_ambiguous', lambda *a: 0)
+
+    def broken(*a):
+        raise NameError('untie')
+    monkeypatch.setattr(match, 'build_patch', broken)
+    with pytest.raises(NameError):
+        match.run()
+    assert (tmp_path / '2026-01-01.json.gz').read_bytes() == b'old'
+
+
+def test_a_slow_on_dannys_jetpack_is_his_loss():
+    for leaf in ('Lateral', 'Vertical'):
+        path = f'm_flSlowEffectiveness{leaf}'
+        assert semantics.direction(path, 0.7, 0.8, 'ability')[0] == 'nerf'
+        assert semantics.direction(path, 0.5, 0.35, 'ability')[0] == 'buff'
+
+
+def test_a_coefficient_reads_the_stat_it_grew_with_then():
+    from pipeline import labels
+    from pipeline.match_window import _window_change
+    path = 'm_mapAbilityProperties.Damage.m_subclassScaleFunction.m_flStatScale'
+    tok = {'Damage_label': 'Damage'}
+    now = {'label': 'Damage (light melee damage scaling)', 'unit': '', 'sign': '', 'src': 'loc'}
+    old = labels.canonical
+    labels.canonical = lambda key, d: now
+    try:
+        c = _window_change('abilities.vdata', 'hook', {'path': path, 'op': 'add', 'new': 2, 'cat': 'balance'}, {'kind': 'ability'}, [5339], False, tok, {})
+        later = _window_change('abilities.vdata', 'hook', {'path': path, 'op': 'change', 'old': 1, 'new': 2, 'cat': 'balance', 'scaled_by': 'ELightMeleeDamage'},
+                               {'kind': 'ability'}, [6433], False, tok, {})
+    finally:
+        labels.canonical = old
+    assert c.shown == 'Damage (spirit scaling)' and later.shown == now['label']
+
+
+def test_a_charge_delay_that_left_its_upgrade_for_the_ability_is_no_change():
+    from pipeline.match_window import mark_moved_delays
+    path = 'm_mapAbilityProperties.AbilityCooldownBetweenCharge.m_strValue'
+    tier = 'm_vecAbilityUpgrades[1].m_vecPropertyUpgrades{AbilityCooldownBetweenCharge}.m_strBonus'
+    base, gone = change(path=path, old=0, new=7, op='change', eid='a'), change(path=tier, old=7, new=None, op='remove', eid='a')
+    other, less = change(path=path, old=0, new=7, op='change', eid='b'), change(path=tier, old=9, new=None, op='remove', eid='b')
+    assert mark_moved_delays([base, gone, other, less]) == 1
+    assert base.moved and gone.moved and not other.moved and not less.moved
+
+
+def test_a_bonus_given_another_way_is_a_rework():
+    from builders.render import tag_of
+    from pipeline.match_window import given_another_way
+    reg = 'm_vecAutoRegisterModifierValueFromAbilityPropertyName'
+    always, proc = 'm_AutoIntrinsicModifiers{modifier_intrinsic_base}', 'm_AutoIntrinsicModifiers{watcher}.m_ProcModifier'
+    rate = change(path='m_mapAbilityProperties.BonusFireRate.m_strValue', old=20, new=35, op='change')
+    lists = [change(path=f'{always}.{reg}', old=['Lifesteal', 'BonusFireRate'], new=['Lifesteal'], op='change'),
+             change(path=f'{proc}.{reg}', old='BonusSpirit', new='BonusFireRate, BonusSpirit', op='change')]
+    assert given_another_way([rate, *lists]) == {rate.key}
+    renamed = [change(path=f'{always}.{reg}', old=['BonusFireRate'], new=[], op='change'),
+               change(path='m_AutoIntrinsicModifiers{stats}.' + reg, old=[], new=['BonusFireRate'], op='change')]
+    assert given_another_way([rate, *renamed]) == set()
+    assert tag_of({'op': 'change', 'dir': 'changed', 'cat': 'balance', 'rebuilt': True})[0] == 'rework'
+
+
+def test_an_old_copy_of_a_live_item_does_not_read_as_the_item_gone():
+    from pipeline.match import entity_events
+    cat = {k: {'file': 'abilities.vdata', 'id': k, 'name': 'Armor Piercing Rounds', 'first': [f, ''], 'last': [6956, ''], 'alive': True}
+           for k, f in (('upgrade_aprounds', 5554),)}
+    x = {'file': 'abilities.vdata', 'id': 'upgrade_old', 'kind': 'item', 'name': 'Armor Piercing Rounds', 'build': 6540}
+    ev = entity_events({'entities_removed': [x]}, '', {}, cat, [{'build': 6540}])[0]['change']
+    assert ev['label'] == 'An old copy removed from the game files' and ev['copy']
+    alone = entity_events({'entities_removed': [{**x, 'name': 'Combo Breaker'}]}, '', {}, cat, [{'build': 6540}])[0]['change']
+    assert alone['label'] == 'Removed from the game files' and 'copy' not in alone
+    new = entity_events({'entities_added': [{**x, 'build': 6000}]}, '', {}, cat, [{'build': 6000}])[0]['change']
+    assert new['label'] == 'Added to the game files'                 # an item that comes is news
+    both = {'entities_removed': [x, {**x, 'id': 'upgrade_aprounds'}]}      # the two went together: neither lives on
+    assert not any('copy' in e['change'] for e in entity_events(both, '', {}, cat, [{'build': 6540}]))
+    renamed = {'k': {**cat['upgrade_aprounds'], 'name': 'Armor Piercer'}}  # today's name is another, the window's is the same
+    tok = {'upgrade_aprounds': 'Armor Piercing Rounds'}
+    assert entity_events({'entities_removed': [x]}, '', tok, renamed, [{'build': 6540}])[0]['change']['copy']
+
+
+def test_a_line_whose_change_landed_later_with_other_numbers_is_tied_by_hand():
+    from types import SimpleNamespace as NS
+
+    import pytest
+    from pipeline.match import landed_by_hand
+    row = {'key': 'k', 'file': 'misc.vdata', 'id': 'medic', 'path': 'm_flBase', 'op': 'change', 'status': 'hidden', 'cat': 'balance', 'builds': [9]}
+    ln = {'text': 'Medic heal reduced from 16% to 14%', 'status': 'unmatched', 'changes': []}
+    a = {'sections': [{'lines': [ln]}], 'line_counts': {'unmatched': 1}, 'entities': []}
+    b = {'sections': [], 'entities': [{'changes': [row]}], 'counts': {'hidden': 1, 'described': 0}}
+    results = [(NS(id='a', title='A'), a), (NS(id='b', title='B'), b)]
+    x = {'patch': 'a', 'in': 'b', 'line': 'medic heal reduced', 'match': [{'path': '^m_flBase$'}]}
+    assert landed_by_hand(results, [x]) == 1
+    assert row['status'] == 'described' and row['noted_in'] == {'patch': 'a', 'title': 'A'} and b['counts'] == {'hidden': 0, 'described': 1}
+    assert ln['status'] == 'described' and ln['late']['patch'] == 'b' and a['line_counts'] == {'unmatched': 0, 'described': 1}
+    with pytest.raises(ValueError):
+        landed_by_hand(results, [{**x, 'match': [{'path': 'nothing'}]}])
+
+
+def test_a_line_is_found_under_its_own_heading():
+    from pipeline.match import _line_under
+    ls = [{'text': t} for t in ('Mystic Burst', 'Now uses charge-up mechanic.', 'Quicksilver Reload', 'Now uses charge-up mechanic.')]
+    s = [{'lines': ls}]
+    assert _line_under(s, 'now uses charge-up', '') is ls[1]
+    assert _line_under(s, 'now uses charge-up', 'quicksilver reload') is ls[3]
+    assert _line_under(s, 'now uses charge-up', 'phantom strike') is None
+
+
+def test_one_small_buff_is_a_net_buff_not_mixed():
+    from builders.weights import net_of
+    buff = {'op': 'change', 'dir': 'buff', 'cat': 'balance', 'pct': 3.5, 'path': 'x'}
+    nerf = {**buff, 'dir': 'nerf'}
+    assert net_of([buff]) == 'buff' and net_of([nerf, nerf]) == 'nerf'
+    assert net_of([buff, nerf]) == 'mix'

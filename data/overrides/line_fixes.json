@@ -1,0 +1,439 @@
+{
+  "_why": "What the rules read wrong and no rule can tell (audit of every change, 2026-12-24). not_this_line: a line that shares a word or a number with these rows and speaks of something else; they leave it and are hidden unless another line has them. tag: BUFF / NERF / CHANGED by the words of the line where the number alone says another.",
+  "not_this_line": [
+    {
+      "patch": "2024-06-06",
+      "line": "Bullet damage falloff now maxes out at ~65m instead of ~70m",
+      "why": "The line is about the falloff distance, not the damage of a bullet.",
+      "match": [
+        {"id": ".", "path": "m_flBulletDamage$"}
+      ]
+    },
+    {
+      "patch": "2024-07-04",
+      "line": "Troopers spawn rate before 10 minutes is now the same as after 10 minutes (30s->25s)",
+      "why": "A spawn interval, 30s to 25s; the resist only shares the numbers.",
+      "match": [
+        {"id": ".", "path": "m_flTrooperDamageResistPct"}
+      ]
+    },
+    {
+      "patch": "2024-07-04",
+      "line": "Weapon Damage: +2% to +3%",
+      "why": "A Golden Statue bonus, not a hero gun.",
+      "match": [
+        {"id": "^citadel_weapon_", "path": "."}
+      ]
+    },
+    {
+      "patch": "2024-07-04",
+      "line": "After 25 minutes, the Golden Statue bonuses that drop are slightly stronger:",
+      "why": "Stronger bonuses after 25 minutes, not the chance of a drop.",
+      "match": [
+        {"id": ".", "path": "^m_flPrimaryDropChance$"}
+      ]
+    },
+    {
+      "patch": "2024-07-18",
+      "line": "Phantom Strike: Now disarms the enemy for the slow duration (3s)",
+      "why": "The removed barrier belongs to \"No longer grants Bullet Shield\".",
+      "match": [
+        {"id": "^upgrade_phantom_strike$", "path": "^m_mapAbilityProperties\\.BarrierDuration"}
+      ]
+    },
+    {
+      "patch": "2024-09-12",
+      "line": "Hollow Point Round: Conditional Weapon Damage increased from 20% to 22%",
+      "why": "An item line, not a hero gun.",
+      "match": [
+        {"id": "^citadel_weapon_", "path": "."}
+      ]
+    },
+    {
+      "patch": "2024-09-12",
+      "line": "Wraith: Card Trick card projectiles spawn above the reticle rather than on the left side",
+      "why": "Where the cards appear, not how fast.",
+      "match": [
+        {"id": "^citadel_ability_card_toss$", "path": "CardResourceGenPctScale"}
+      ]
+    },
+    {
+      "patch": "2024-09-26",
+      "line": "Added Zipline hotkey that can be independently bound from space/jump",
+      "why": "A key binding, not the stamina refund.",
+      "match": [
+        {"id": "^citadel_ability_jump$", "path": "m_flZiplineRefundWindow"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Urn delivery now gives each player on your team a Golden Statue permanent buff",
+      "why": "The weights of the tier 3 statues in crates, not the reward of the Urn.",
+      "match": [
+        {"id": ".", "path": "^m_vecPickups_lv3"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Grey Talon: Guided Owl 3s grace period for kill increased to 4s",
+      "why": "The grace of a kill, not of a collision.",
+      "match": [
+        {"id": "^ability_guided_arrow$", "path": "m_flWorldCollideGraceWindow"}
+      ]
+    },
+    {
+      "patch": "2024-10-10",
+      "line": "Vindicta: Health growth per boon reduced from 20 to 15",
+      "why": "A line about health.",
+      "match": [
+        {"id": "^hero_hornet$", "path": "BULLET_DAMAGE"}
+      ]
+    },
+    {
+      "patch": "2024-11-21",
+      "line": "Powerups now start weaker and grow stronger (from 10 minutes to 40 minutes)",
+      "why": "10 and 40 are minutes on this line.",
+      "match": [
+        {"id": ".", "path": "m_vecModifierValues"}
+      ]
+    },
+    {
+      "patch": "2025-01-27",
+      "line": "All objectives now take 50% less damage from Spirit Damage (abilities no longer have one",
+      "why": "A rule for objectives, not the damage of an ability.",
+      "match": [
+        {"id": "^(ability_|citadel_ability_|upgrade_|citadel_weapon_)", "path": "^(?!.*(Boss|Objective|NPC))"}
+      ]
+    },
+    {
+      "patch": "2025-02-25",
+      "line": "Increased post-laning trooper bounty to match the previous 4 lane global economy.",
+      "why": "Lane troopers, and an increase; these are camps, and a cut.",
+      "match": [
+        {"id": "^(neutral_|small_gold)", "path": "."}
+      ]
+    },
+    {
+      "patch": "2025-01-17",
+      "line": "Armed with an heirloom revolver and a spirit lasso, Holliday's investigations have led",
+      "why": "The story of a hero names no change.",
+      "match": [
+        {"id": ".", "path": "."}
+      ]
+    },
+    {
+      "patch": "2024-12-06",
+      "line": "Pocket: Affliction DPS reduced from 27 to 12",
+      "why": "The base damage; the T3 bonus has its own line.",
+      "match": [
+        {"id": "^synth_affliction$", "path": "^m_vecAbilityUpgrades"}
+      ]
+    },
+    {
+      "patch": "2025-05-08",
+      "line": "The losing team now gains up to 25% more souls from troopers, neutrals, vaults, and",
+      "why": "Souls of the losing team, not how long a vault stands.",
+      "match": [
+        {"id": ".", "path": "m_flVaultSuccessDestroyTime"}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "McGinnis: Heavy Barrage DPS increased by 6%",
+      "why": "The ability, not the gun: the gun has the global +5% cycle time.",
+      "match": [
+        {"id": "^citadel_weapon_", "path": "."}
+      ]
+    },
+    {
+      "patch": "2025-07-04",
+      "line": "Seven: Storm Cloud DPS reduced by 10%",
+      "why": "The DPS row is this line; the strike has the global cut.",
+      "match": [
+        {"id": "^citadel_ability_storm_cloud$", "path": "LightningStrikeDamage"}
+      ]
+    },
+    {
+      "patch": "2025-07-29",
+      "line": "Heroes now have different dash speeds (same distance, slower to get there). They are",
+      "why": "Wall jump and spread fields are not the dash speed.",
+      "match": [
+        {"id": "^citadel_ability_dash$", "path": "WallJump|SpreadPenalty"}
+      ]
+    },
+    {
+      "patch": "2025-08-28",
+      "line": "Drifter: Rend T3 Bullet Lifesteal reduced from 55% to 45%",
+      "why": "An ability line, not the gun.",
+      "match": [
+        {"id": "^citadel_weapon_", "path": "."}
+      ]
+    },
+    {
+      "patch": "2025-10-02",
+      "line": "Wall Jumps after the first one now cost 0.5 stamina (first wall jump per sequence is free)",
+      "why": "Stamina of a wall jump, not the inaccuracy after a jump.",
+      "match": [
+        {"id": "^citadel_ability_jump$", "path": "Shooting"}
+      ]
+    },
+    {
+      "patch": "2025-10-02",
+      "line": "Added an extra boon at 12k (nearby boon levels adjusted slightly, 10.2/11.6/13.2k to",
+      "why": "Vyper no longer starts with Slither: her own line.",
+      "match": [
+        {"id": "^hero_viper$", "path": "^m_mapLevelInfo\\.1\\."}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Base gun damage and gun damage growth increased by 10% (excluding Paige)",
+      "why": "Hero guns, not a camp.",
+      "match": [
+        {"id": "^neutral_", "path": "."}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Walker on the Side Lanes now have same HP as Midlane (rather than ~37% less)",
+      "why": "The line is about health only.",
+      "match": [
+        {"id": ".", "path": "^(?!m_nMaxHealth$)"}
+      ]
+    },
+    {
+      "patch": "2025-11-21",
+      "line": "Trooper bounty values increased by 10%",
+      "why": "Lane troopers; the camps have their own line.",
+      "match": [
+        {"id": "^neutral_", "path": "."}
+      ]
+    },
+    {
+      "patch": "2025-12-03",
+      "line": "Neutrals HP increases by 0.5% per minute",
+      "why": "The line is about health.",
+      "match": [
+        {"id": ".", "path": "^(?!.*[Hh]ealth)"}
+      ]
+    },
+    {
+      "patch": "2025-12-03",
+      "line": "Neutrals damage increases by 0.5% per minute",
+      "why": "Damage they deal, not melee damage they take.",
+      "match": [
+        {"id": ".", "path": "[Mm]elee|MELEE"}
+      ]
+    },
+    {
+      "patch": "2025-12-16",
+      "line": "Medic orbs now heals allied troopers 30% more",
+      "why": "The orb, not the trooper.",
+      "match": [
+        {"id": "^(alt_|super_|trooper)", "path": "."}
+      ]
+    },
+    {
+      "patch": "2025-12-29",
+      "line": "Bebop: Sticky Bomb Spirit Scaling increased from 1.1 to 1.5",
+      "why": "The bomb itself; the stacks have their own lines.",
+      "match": [
+        {"id": "^citadel_ability_sticky_bomb$", "path": "BonusDamagePctPerPlayer"}
+      ]
+    },
+    {
+      "patch": "2026-01-30",
+      "line": "Curse: No longer grants +15% Weapon Damage",
+      "why": "An item line, not the guns of heroes.",
+      "match": [
+        {"id": "^hero_", "path": "."}
+      ]
+    },
+    {
+      "patch": "2026-01-30",
+      "line": "Dispel Magic: No longer builds from Debuff Reducer",
+      "why": "What it is built from, not its resist.",
+      "match": [
+        {"id": ".", "path": "StatusResistancePercent"}
+      ]
+    },
+    {
+      "patch": "2026-02-02",
+      "line": "Graves: Jar of Dead deadheads now die a little faster to damage",
+      "why": "How fast they die, not how they bounce.",
+      "match": [
+        {"id": ".", "path": "TargetHit"}
+      ]
+    },
+    {
+      "patch": "2026-03-06",
+      "line": "McGinnis: Medicinal Specter duration no longer scales with spirit power",
+      "why": "One line a stat.",
+      "match": [
+        {"id": "^citadel_ability_mobile_resupply$", "path": "^(?!.*AbilityDuration)"}
+      ]
+    },
+    {
+      "patch": "2026-03-06",
+      "line": "McGinnis: Medicinal Specter radius no longer scales with spirit power",
+      "why": "One line a stat.",
+      "match": [
+        {"id": "^citadel_ability_mobile_resupply$", "path": "^(?!.*Radius)"}
+      ]
+    },
+    {
+      "patch": "2026-03-06",
+      "line": "McGinnis: Medicinal Specter regen now scales with spirit power (+0.3)",
+      "why": "One line a stat.",
+      "match": [
+        {"id": "^citadel_ability_mobile_resupply$", "path": "AbilityDuration|Radius"}
+      ]
+    },
+    {
+      "patch": "2026-04-10",
+      "line": "Victor: Aura of Suffering Min DPS increased by 10% (affects base damage, AP and spirit",
+      "why": "Max DPS has its own line.",
+      "match": [
+        {"id": "^ability_frank_painaura$", "path": "MaxDPS"}
+      ]
+    },
+    {
+      "patch": "2026-05-22",
+      "line": "Rem: Tag Along time to fly to your ally is now 50% faster",
+      "why": "The flight, not the heal.",
+      "match": [
+        {"id": "^ability_familiar_attach$", "path": "HealingPerSecond"}
+      ]
+    },
+    {
+      "patch": "2026-05-22",
+      "line": "Rem: Tag Along now allows friendly auras to affect Rem",
+      "why": "The same field came to other heroes: not a change of Tag Along.",
+      "match": [
+        {"id": "^hero_familiar$", "path": "m_bAllowedInTunnels"}
+      ]
+    },
+    {
+      "patch": "2026-05-25",
+      "line": "Urn pickup spot is now where the old comeback drop off spots were for when your team is",
+      "why": "The extra sprint of the team behind has its own line.",
+      "match": [
+        {"id": "^ability_golden_idol$", "path": "TrailingTeamBonusSprintSpeed"}
+      ]
+    },
+    {
+      "patch": "2026-05-25",
+      "line": "Urn runner no longer has sprint disabled",
+      "why": "The extra sprint of the team behind has its own line.",
+      "match": [
+        {"id": "^ability_golden_idol$", "path": "TrailingTeamBonusSprintSpeed"}
+      ]
+    },
+    {
+      "patch": "2026-05-25",
+      "line": "Urn runner now has max sprint acceleration",
+      "why": "The extra sprint of the team behind has its own line.",
+      "match": [
+        {"id": "^ability_golden_idol$", "path": "TrailingTeamBonusSprintSpeed"}
+      ]
+    },
+    {
+      "patch": "2026-05-25",
+      "line": "Urn runner now gains +2m Sprint, +1 Stamina, +10% Dash Distance and +15% Stamina Regen",
+      "why": "The extra sprint of the team behind has its own line.",
+      "match": [
+        {"id": "^ability_golden_idol$", "path": "TrailingTeamBonusSprintSpeed"}
+      ]
+    },
+    {
+      "patch": "2026-06-30",
+      "line": "Unstable Rift no longer grants +1 permanent buff to each player (there is also no +3",
+      "why": "A permanent buff, not the flight of the orbs.",
+      "match": [
+        {"id": "^xp_orb", "path": "."}
+      ]
+    },
+    {
+      "patch": "2026-09-29",
+      "line": "In both Sandbox and Explore NYC have the first spawns on crates/neutrals at 5s instead of",
+      "why": "A spawn time of 5s, not a chance of 0.05.",
+      "match": [
+        {"id": ".", "path": "m_flAbilityChance"}
+      ]
+    }
+  ],
+  "tag": [
+    {
+      "patch": "2024-08-06",
+      "line": "Viscous: Puddle Punch Range reduced from 70m to 60m",
+      "tag": "nerf",
+      "why": "\"Range reduced from 70m to 60m\": the punch reached twice its 35 m.",
+      "match": [
+        {"path": "AbilityCastRange\\.m_strValue", "id": "^viscous_telepunch$"}
+      ]
+    },
+    {
+      "patch": "2024-07-11",
+      "line": "Burst Fire: Now innately gives +12% fire rate",
+      "tag": "changed",
+      "why": "A new innate bonus in the field that held the conditional one (40%, now 30% in a field of its own).",
+      "match": [
+        {"path": "BonusFireRate\\.m_strValue", "id": "^upgrade_burst_fire$"}
+      ]
+    },
+    {
+      "patch": "2024-06-27",
+      "line": "Heroic Aura: Now provides +16% Bullet Lifesteal",
+      "tag": "changed",
+      "why": "A new passive bonus in the field that held the active one.",
+      "match": [
+        {"path": "BulletLifestealPercent\\.m_strValue", "id": "^upgrade_dps_aura$"}
+      ]
+    },
+    {
+      "patch": "2024-09-26",
+      "line": "Non-Health boon bonuses rescaled over the 14 levels (same total as before)",
+      "tag": "changed",
+      "why": "\"Same total as before\": less a boon, more boons.",
+      "match": [
+        {"path": "FROM_LEVEL$|LevelUpUpgrades"}
+      ]
+    },
+    {
+      "patch": "2026-07-28",
+      "line": "Echo Shard: Cooldown increased from 35s to 30s + the cooldown of the imbued ability",
+      "tag": "nerf",
+      "why": "\"Cooldown increased from 35s to 30s + the cooldown of the imbued ability\".",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.AbilityCooldown\\.m_strValue", "id": "^upgrade_ability_power_shard$"}
+      ]
+    },
+    {
+      "patch": "2026-07-28",
+      "line": "Spirit Burn: Changed from the cooldown being on the item to being target based",
+      "tag": "changed",
+      "why": "The cooldown moved from the item to each target (Immunity Duration 20s).",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.AbilityCooldown\\.m_strValue", "id": "^upgrade_spirit_burn$"}
+      ]
+    },
+    {
+      "patch": "2026-07-28",
+      "line": "Scourge: Active now grants +20% Debuff Resist (retroactive on application)",
+      "tag": "changed",
+      "why": "An innate bonus became one while the active lasts.",
+      "match": [
+        {"path": "^m_mapAbilityProperties\\.StatusResistancePercent\\.m_strValue", "id": "^upgrade_discord$"}
+      ]
+    }
+  ],
+  "landed_later": [
+    {"patch": "2026-04-10", "in": "2026-05-28", "line": "Medic Trooper missing health percent heal reduced from 16% to 14%", "why": "The Medic Trooper's heal reached the files on 2026-05-28 (16 -> 13, 4 -> 2 per minute, 2s -> 4s) after three posts had announced the steps.", "match": [{"id": "^medic_trooper_aoe_health_pickup", "path": "^m_flMissingPctRegen"}]},
+    {"patch": "2026-04-10", "in": "2026-05-28", "line": "Medic Trooper fixed regen growth per minute reduced from 4 to 3", "why": "The Medic Trooper's heal reached the files on 2026-05-28 (16 -> 13, 4 -> 2 per minute, 2s -> 4s) after three posts had announced the steps.", "match": [{"id": "^medic_trooper_aoe_health_pickup", "path": "^m_flRegenFixed"}]},
+    {"patch": "2026-04-30", "in": "2026-05-28", "line": "Medic Trooper missing health percent heal reduced from 14% to 12%", "why": "The Medic Trooper's heal reached the files on 2026-05-28 (16 -> 13, 4 -> 2 per minute, 2s -> 4s) after three posts had announced the steps.", "match": [{"id": "^medic_trooper_aoe_health_pickup", "path": "^m_flMissingPctRegen"}]},
+    {"patch": "2026-04-30", "in": "2026-05-28", "line": "Medic Trooper fixed regen growth per minute reduced from 3 to 2", "why": "The Medic Trooper's heal reached the files on 2026-05-28 (16 -> 13, 4 -> 2 per minute, 2s -> 4s) after three posts had announced the steps.", "match": [{"id": "^medic_trooper_aoe_health_pickup", "path": "^m_flRegenFixed"}]},
+    {"patch": "2026-05-22", "in": "2026-05-28", "line": "Medic trooper heal duration increased from 2s to 4s", "why": "The Medic Trooper's heal reached the files on 2026-05-28 (16 -> 13, 4 -> 2 per minute, 2s -> 4s) after three posts had announced the steps.", "match": [{"id": "^medic_trooper_aoe_health_pickup", "path": "^m_flRegenDuration$"}]},
+    {"patch": "2026-05-22", "in": "2026-05-28", "line": "the duration will now be added ontop rather than stacking", "why": "The Medic Trooper's heal reached the files on 2026-05-28 (16 -> 13, 4 -> 2 per minute, 2s -> 4s) after three posts had announced the steps.", "match": [{"id": "^medic_trooper_aoe_health_pickup", "path": "^m_RegenModifier\\."}]},
+    {"patch": "2026-05-22", "in": "2026-05-28", "line": "Medic Trooper heal increased from 12% missing hp to 13%", "why": "The Medic Trooper's heal reached the files on 2026-05-28 (16 -> 13, 4 -> 2 per minute, 2s -> 4s) after three posts had announced the steps.", "match": [{"id": "^medic_trooper_aoe_health_pickup", "path": "^m_flMissingPctRegen"}]}
+  ]
+}

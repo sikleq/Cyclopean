@@ -9,7 +9,7 @@ Serves dist/ on a local port, loads each page in headless Chromium (1600 x 900) 
     its p95 frame and long tasks (columns in-p95 / in-long; reported, not part of the pass budget).
 
     python tools/perf_probe.py                       # the default pages
-    python tools/perf_probe.py --urls heroes/nano.html items/changes.html
+    python tools/perf_probe.py --urls heroes/calico.html items/changes.html
     python tools/perf_probe.py --label before        # .cache/perf/<date>_before.json
     python tools/perf_probe.py --throttle 4 --urls items/changes.html   # a 4x slower CPU (CDP), see below
 
@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
 OUT_DIR = ROOT / '.cache' / 'perf'
 DEFAULT_URLS = [
-    'index.html', 'heroes/index.html', 'heroes/nano.html', 'heroes/haze.html', 'heroes/changes.html',
+    'index.html', 'heroes/index.html', 'heroes/calico.html', 'heroes/haze.html', 'heroes/changes.html',
     'items/index.html', 'items/changes.html', 'units/index.html', 'units/npc_boss_tier2.html',
     'units/neutral_dock_creature_weak.html', 'units/changes.html', 'tables/heroes.html', 'tables/items.html',
     'tables/units.html',

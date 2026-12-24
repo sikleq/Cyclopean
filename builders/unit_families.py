@@ -87,7 +87,7 @@ def merged_label(labels: list[str], total: int = 0) -> str:
         return 'All tiers'
     if total and len(labels) >= total:
         return 'All variants'
-    return ' · '.join(dict.fromkeys(labels))
+    return ', '.join(dict.fromkeys(labels))
 
 
 def main_of(units: list[dict]) -> dict[str, str]:

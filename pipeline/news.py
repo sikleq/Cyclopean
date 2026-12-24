@@ -209,6 +209,16 @@ def forum_notes() -> list[Notes]:
 _FOLLOW_UP = re.compile(r'^\[\s*Follow-up\s+(\d{4}-\d{2}-\d{2})\s*\]$', re.I)
 
 
+def _once(n: Notes) -> Notes:
+    """A post whose text stands in it twice, whole, once (2026-03-10: 79 lines read as 158, every counter doubled; so did
+    2026-03-07)."""
+    for s in n.sections:
+        half, odd = divmod(len(s.lines), 2)
+        if half >= 2 and not odd and s.lines[:half] == s.lines[half:]:
+            s.lines = s.lines[:half]
+    return n
+
+
 def all_notes() -> list[Notes]:
     notes = sorted(forum_notes() + steam_notes(), key=lambda n: n.date)
     # a patch Valve also posted on its own (03-21-2026) is that post, not the copy appended to an old one
@@ -220,7 +230,7 @@ def all_notes() -> list[Notes]:
         if key in seen or (' · follow-up ' in n.title and n.date in own_posts):
             continue
         seen.add(key)
-        result.append(n)
+        result.append(_once(n))
     return result
 
 

@@ -53,7 +53,7 @@
 .erow:first-child { border-top: 0; }
 .erow:hover { background: var(--patina-06); }
 .erow .st { padding-top: var(--sp-1); }
-.erow .tg { padding-top: var(--sp-1); }
+.erow .tg { line-height: 1; }
 .erow .tx { color: var(--text-main); }
 .erow .vv { text-align: right; white-space: nowrap; color: var(--label); font-size: var(--fs-base); max-width: 460px; }
 .erow .vv .vals { white-space: normal; overflow-wrap: anywhere; }
@@ -75,9 +75,6 @@
 .erow.is-hidden::before, .erow.st-mismatch::before, .erow.st-unreleased::before { content: ""; position: absolute;
   left: 0; top: 5px; width: 3px; height: 18px; background: var(--strip); pointer-events: none; }
 .erow.is-hidden { background: var(--eye-06); }
-/* on a hero / item / unit / Game page the strip stood against the ability icon's right edge and read as the icon
-   sitting crooked (owner 2026-11-13, screenshot): there the eye and the row's tint say it, no strip */
-.hblocks .erow.is-hidden::before, .hblocks .erow.st-mismatch::before, .hblocks .erow.st-unreleased::before { content: none; }
 .erow.st-unreleased { background: var(--dev-10); }
 .erow.st-untracked .tx, .erow.st-nodata .tx, .erow.st-repeated .tx { color: var(--text-dim); }
 /* a replaced upgrade tier: its two bonus lists on a muted full-width line, two lines at most */
@@ -92,9 +89,6 @@
 .erow.rw.clamped.open .vv::after { content: "less \25B4"; }
 .erow.rw .vals .old { color: var(--text-dimmer); }
 .erow.rw .vals .new { color: var(--text-main); font-weight: var(--fw-semi); }
-.tag.topic-tag { --c: var(--text-dimmer); }
-/* TEXT on a name / description change, NOTE on a line the files cannot back (render.note_badge): neutral, no icon */
-.tag.note-tag { --c: var(--text-dimmer); }
 .eye-chip { color: var(--eye); }
 /* the entity head's way to what the notes left out (history_view.hidden_link) */
 a.chip.eye-link { color: var(--eye); }
@@ -171,7 +165,6 @@ details.src:target > .src-b { box-shadow: inset var(--ring-1) var(--eye-53); }
 /* the chip rides with the last count (scripts.js dyn-tip countsHtml): never on a line of its own */
 .dt-counts .dt-tail { display: inline-flex; align-items: center; gap: var(--sp-12); white-space: nowrap; }
 /* the band's rules for every hero: ONE block after its groups (history_view.split_every), quieter than a group */
-.hgroup.shr-band { background: var(--bg-panel-2); padding: var(--sp-2) 0; }
 /* a band that holds only such rules waits behind "For all heroes" (toolbar), in place */
 .hblocks:not(.show-every) .pblock.every-only { display: none; }
 .hist-bar .hf-every .n { color: var(--text-dimmer); margin-left: var(--sp-4); }
@@ -238,27 +231,6 @@ details.src:target > .src-b { box-shadow: inset var(--ring-1) var(--eye-53); }
 .hblocks .pblock > .banner .bt .pkind { margin: 0; font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--label); text-transform: uppercase;
   letter-spacing: .08em; }
 .hblocks .pblock[open] { margin-bottom: var(--sp-18); }
-/* "patch ↗": the band's patch in the archive, on purpose (the title opens the band in place) */
-.banner .pnotes { font: var(--fw-medium) var(--fs-xs)/1 var(--font-ui); color: var(--text-dimmer); letter-spacing: 0; text-transform: none; margin-left: var(--sp-4); }
-.banner .pnotes:hover { color: var(--patina-strong); }
-/* a band's banner: ONE chip spec after its counters — the net mark, the eye, "+N for all …", "description changed" and
-   "patch ↗" differ only by their colour token (five looks in three sizes sat on one line; visual pass 2026-10-17) */
-.hblocks .banner .bc > .chip, .hblocks .banner .bc > .net-chip, .hblocks .banner .bc > .pnotes {
-  align-items: center; gap: var(--sp-5); height: 20px; padding: 0 var(--sp-7); margin: 0;
-  font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
-  color: color-mix(in srgb, var(--c) 85%, var(--text-main)); background: none;
-  box-shadow: inset var(--ring-1) color-mix(in srgb, var(--c) 40%, transparent); }
-.hblocks .banner .bc > .chip, .hblocks .banner .bc > .pnotes { --c: var(--label); }
-.hblocks .banner .bc > .eye-chip { --c: var(--eye); }
-.hblocks .banner .bc > .shr-chip { --c: var(--text-dimmer); }
-.hblocks .banner .bc > .txt-chip { --c: var(--text-dim); }
-.hblocks .banner .bc > .pnotes { --c: var(--patina); display: inline-flex; }
-.hblocks .banner .bc > .pnotes:hover, .hblocks .banner .bc > .pnotes:focus-visible { color: var(--text-bright);
-  box-shadow: inset var(--ring-1) var(--patina); }
-.hblocks .banner .eye-chip .mark, .hblocks .banner .eye-chip .mark::before { width: 13px; height: 13px; margin: 0; }
-/* the whole "N not in notes" chip opens the build its rows came in (history_view._eye_chip) */
-.hblocks .banner .bc > a.eye-chip:hover, .hblocks .banner .bc > a.eye-chip:focus-visible { color: var(--text-bright);
-  box-shadow: inset var(--ring-1) var(--eye); }
 /* a filter recounts the band's counters and each ability head's; a tag it left at zero goes (scripts.js hist-filter) */
 .hblocks .bc .n0, .hblocks .esub .n0 { display: none; }
 /* one full-width panel per patch: per part its icon on a plate in a column of its own, the name and the
@@ -267,35 +239,9 @@ details.src:target > .src-b { box-shadow: inset var(--ring-1) var(--eye-53); }
   background: var(--bg-panel);
   box-shadow: 0 2px 0 var(--edge), -2px 0 0 var(--edge), 2px 0 0 var(--edge), var(--drop-lg) var(--shadow-deep);
 }
-.hgroup + .hgroup { border-top: var(--bw-2) solid var(--frame-line); }
-.hgroup .esub { border-top: 0; margin-top: 0; }
-.hgroup { padding-bottom: var(--sp-4); }
-.hgroup.has-ic { display: grid; grid-template-columns: 54px minmax(0, 1fr); }
-.hgroup > .ab-ic { margin: var(--sp-12) 0 var(--sp-8) var(--sp-14); }
-.hg-b { min-width: 0; }
-.hgroup.has-ic .esub { padding-top: var(--sp-14); min-height: 30px; }
 .hgroup.flash { box-shadow: inset var(--ring-2) var(--patina); }
 .h2row { display: flex; align-items: center; gap: var(--sp-16); }
 .h2row .px-btn { margin-top: var(--sp-10); }
-/* an entity page's row reads like a sentence (Sloppy): the label, its old → new right after it, then the % (the
-   numbers sat ~700px from their label) */
-.hblocks .erow { grid-template-columns: 22px var(--tag-w) minmax(0, max-content) minmax(150px, 1fr); }
-.hblocks .erow .vv { max-width: none; text-align: left; }
-.hblocks .erow .vv .vals:not(.wrap):not(.flags) { display: flex; align-items: baseline; }
-/* flags follow their label like numbers do (Parry's "+STUNNED" sat 400px off its label: the right-aligned
-   `.vals.flags` is for the patch and build lists) */
-.hblocks .erow .vv .vals.flags { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-8); justify-content: flex-start; max-width: none; }
-/* the % sits at the row's right edge, as in Sloppy, and a dashed ruler on hover runs from the new value to it so the eye
-   keeps the row (owner 2026-11-13: "the % is written right next to the cells"; it followed the value since the visual
-   pass of 2026-10-17). The % takes the rest of the row and its ::before is the ruler; a row without one keeps no slot */
-.hblocks .erow .vv .pct { flex: 1 1 auto; display: flex; align-items: baseline; width: auto; min-width: 56px;
-  margin-left: var(--sp-10); }
-.hblocks .erow .vv .pct::before { content: ""; flex: 1 1 auto; align-self: center; margin-right: var(--sp-10);
-  border-bottom: var(--bw-1) dashed transparent; }
-.hblocks .erow:hover .vv .pct::before { border-bottom-color: var(--grid-strong); }
-.hblocks .erow .vv .pct-pad { display: none; }
-/* a line from the notes about the game's code has no values: its text takes the whole row */
-.hblocks .erow.st-code { grid-template-columns: 22px var(--tag-w) minmax(0, 1fr) auto; }
 /* a name / description change (builders/text_rows.py): no tag, never counted; a description opens on the old text
    and the new one, the words that went struck through, the words that came lit; a filter hides them */
 .hblocks .erow.st-text .tx { color: var(--label); }
@@ -312,20 +258,9 @@ details.txt[open] > summary .erow .tx::before { content: "\2212"; }
 .txt-diff del { color: var(--tag-del); text-decoration-color: var(--arrow); }
 .txt-diff ins { color: var(--text-bright); text-decoration: none; box-shadow: inset 0 -2px 0 var(--patina); }
 .hblocks.filtering-rows details.txt, .hblocks.filtering-rows .erow.st-text { display: none; }
-/* Valve's own line under the rows it covers without exact numbers (history_view.valve_notes): a quiet note,
-   never a row; a tag or eye filter that picks rows drops it */
-.vnote { margin: var(--sp-2) var(--sp-12) var(--sp-6) 46px; padding: var(--sp-4) var(--sp-10); font-size: var(--fs-sm); line-height: 1.4; color: var(--text-dim);
-  border-left: var(--bw-2) solid var(--line-soft); }
-.vnote .vn-l { font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); color: var(--label); text-transform: uppercase; letter-spacing: .06em;
-  margin-right: var(--sp-8); }
-.vnotes { padding: var(--sp-6) 0 var(--sp-2); border-bottom: var(--bw-2) solid var(--frame-line); }
-.vnotes .vnote { margin-left: var(--sp-14); }
-.hblocks.filtering-rows .vnote, .hblocks.filtering-rows .vnotes { display: none; }
 @media (max-width: 700px) {
   .txt-diff { grid-template-columns: minmax(0, 1fr); margin-left: var(--sp-12); }
 }
-/* a removed value (DEL: the old value alone) reads struck through */
-.hblocks .erow .vals > .old:first-child:nth-last-child(2) { text-decoration: line-through; text-decoration-color: var(--arrow); }
 /* the entity's patch strip (history_view.patch_strip): oldest → newest, the newest on the right like the
    matrices (owner 2026-10-05); ONE row with no scrollbar;
    the newest tiles that fit whole show, the older ones are `ps-out` (scripts.js strip-end) */
@@ -360,7 +295,7 @@ details.txt[open] > summary .erow .tx::before { content: "\2212"; }
 .head-strip .patch-strip { grid-column: 2; min-width: 0; margin: 0; }
 /* the entity page's history (builders/history_view.py, owner 2026-10-03): one mark only — the eye on
    what the notes left out; work on a hero in development behind "In development"; filters (scripts.js) */
-.hblocks .erow:not(.is-hidden):not(.st-unreleased):not(.st-unannounced) .st .mark { visibility: hidden; }
+.hblocks .erow:not(.mk) .st .mark { display: none; }
 /* a patch the notes never mentioned: its banner's chip says so, and each row keeps a dimmed eye — the link to that
    row's own proof (review 2026-10-17: the rows had none, the band's chip was the only way to a build). Dimmed to .7,
    not less: a link icon keeps 3:1 on the row (.45 read 2.6:1). A row that came after the patch in a later build
@@ -420,11 +355,8 @@ table.kvt.tier-grid td.v { text-align: center; }
   table.tier-grid th, table.tier-grid td { padding: var(--sp-5) var(--sp-6); }
 }
 @media (max-width: 700px) {
-  .erow, .hblocks .erow { grid-template-columns: 22px var(--tag-w) minmax(0, 1fr); }
+  .erow { grid-template-columns: 22px var(--tag-w) minmax(0, 1fr); }
   .erow .vv { grid-column: 3; text-align: left; white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
-  .hgroup.has-ic { grid-template-columns: 40px minmax(0, 1fr); }
-  .hgroup > .ab-ic { width: 30px; height: 30px; padding: var(--sp-3); margin: var(--sp-12) 0 var(--sp-8) var(--sp-8); }
-  .hblocks .erow { padding-left: var(--sp-6); padding-right: var(--sp-8); }
   .erow .vv .vals, .erow .vv .vals.wrap { max-width: 100%; white-space: normal; text-align: left; }
   .ecard-h { grid-template-columns: 36px minmax(0, 1fr); }
   .ecard-h .er { grid-column: 1 / -1; flex-wrap: wrap; justify-content: flex-start; }
@@ -439,28 +371,10 @@ table.kvt.tier-grid td.v { text-align: center; }
   table.tier-grid th, table.tier-grid td { padding: var(--sp-5) var(--sp-6); }
   table.tier-grid thead th { font-size: var(--fs-xs); }
 }
-/* a phone's history rows use the width (visual pass 2026-10-17: the icon column, the eye and the tag started the label
-   at x≈188 of 390, so every change wrapped to 2-3 lines): the ability's icon sits in its sub-head, the eye and the tag
-   hang at the row's left, and the label and a short value share a line — a long one wraps under the label */
-@media (max-width: 600px) {
-  .hblocks .hgroup.has-ic { grid-template-columns: 38px minmax(0, 1fr); column-gap: 0; align-items: center; }
-  .hblocks .hgroup.has-ic > .hg-b { display: contents; }
-  .hblocks .hgroup.has-ic > .hg-b > * { grid-column: 1 / -1; }
-  .hblocks .hgroup.has-ic > .hg-b > .esub { grid-column: 2; padding-top: var(--sp-10); min-height: 0; }
-  .hblocks .hgroup.has-ic > .ab-ic { grid-column: 1; grid-row: 1; margin: var(--sp-10) 0 var(--sp-3) var(--sp-8); }
-  .hblocks .erow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-8); position: relative;
-    padding: var(--sp-4) var(--sp-8) var(--sp-4) calc(var(--sp-26) + var(--tag-w) + var(--sp-8)); }
-  .hblocks .erow > .st { position: absolute; left: 4px; top: 5px; }
-  .hblocks .erow > .tg { position: absolute; left: 26px; top: 5px; }
-  .hblocks .erow > .tx { flex: 0 1 auto; min-width: 0; }
-  .hblocks .erow > .vv { flex: 0 1 auto; min-width: 0; max-width: 100%; }
-  .hblocks .erow.rw > .vv { flex-basis: 100%; }
-  /* "All heroes: 38 changes · Hero progression ›" and its counts start on the label's line, not 8-10px in from it */
-  .hblocks .erow.shr-all .shr-go, .hblocks .erow.shr-all .vv .tsum { margin-left: 0; }
-}
 
 .ptitle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8) var(--sp-16); }
 .ptitle h1 { margin: 0 0 var(--sp-6); }
+.meta .src-link { margin-left: var(--sp-14); }
 .steps { display: flex; gap: var(--sp-2); margin-left: auto; }
 /* both steps always, named ("◀ Older", "Newer ▶"); the one past the end dimmed (review 2026-10-17: a lone ◀) */
 .step.off { color: var(--text-dimmer); background: none; cursor: default; }

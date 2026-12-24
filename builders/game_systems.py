@@ -333,5 +333,5 @@ def merged_label(names: list[str]) -> str:
     """The header of entries whose rows are identical in a patch (one edit spread over twelve breakables)."""
     names = list(dict.fromkeys(names))
     if len(names) <= 3:
-        return ' · '.join(names)
+        return ', '.join(names)
     return f'{names[0]}, {names[1]} + {len(names) - 2} more'

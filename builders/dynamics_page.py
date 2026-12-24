@@ -528,7 +528,7 @@ def hero_entries(heroes: list[dict], rel: str, trow: dict | None = None) -> list
     for h in sorted(heroes, key=lambda h: display_name(h).lower()):
         pre = h.get('state') != 'EHeroDevState_Release'
         role = str(((trow or {}).get(h['id']) or {}).get('type') or '').rsplit('_', 1)[-1].lower()
-        # the page is heroes/atlas.html, not hero_atlas.html (every name link was a 404)
+        # the page is heroes/abrams.html, not hero_atlas.html (every name link was a 404)
         out.append((f'hero:{h["id"]}', display_name(h), hero_icon(h['id'], rel),
                     slug(h['file'], h['id']).split('/', 1)[1], 'extra' if pre else '',
                     {'data-role': role or '*'}))

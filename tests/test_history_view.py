@@ -46,7 +46,7 @@ def test_one_band_never_shows_two_groups_of_one_name():
     html = history_table(keys, ['Hero'], by_ent, {}, '../', gone={'abilities.vdata:ball'})
     names = re.findall(r'<span class="nm">([^<]*)</span>', html)
     assert names.count('Weapon (shotgun)') == 1 and 'data-ab="gun gun_shared_base"' in html
-    assert 'Frozen Shelter' in names and 'Frozen Shelter · trigger' in names
+    assert 'Frozen Shelter' in names and 'Frozen Shelter, trigger' in names
     assert names.count('Wrecking Ball') == 1 and 'Wrecking Ball (old version)' in names
 
 
@@ -106,7 +106,7 @@ def test_player_terms_and_the_strip_puts_the_newest_on_the_right():
     html = history_table([(key, 'X', None)], ['X'], by_ent, {}, '../')
     strip = html.split('class="patch-strip"')[1].split('</div>')[0]
     assert strip.index('#p-p1') < strip.index('#p-p2')
-    assert '2 changes, 2 hidden changes' in strip and 'all 2 hidden changes' in html
+    assert '2 changes, 2 hidden changes' in strip and '<span class="ec-n">2</span>' in html
 
 
 def test_an_entity_page_puts_its_strip_under_the_head():
@@ -147,10 +147,10 @@ def test_a_bands_patch_link_lands_on_the_entity(monkeypatch):
     assert 'href="../patches/p1.html"' in game                         # a Game system: the page itself
 
 
-def test_valves_words_sit_under_the_rows_they_cover(monkeypatch):
-    """Review 2026-10-05: a described row looked like any other — Valve's line is a quiet note under the ability's
-    rows; a line about many entities ("Spirit Power scaling globally reduced by -7%") is said once per band;
-    a documented row gets none (its line repeats "label old → new"). A change that came in a later build than the
+def test_valves_words_are_on_the_mark_of_the_rows_they_cover(monkeypatch):
+    """Review 2026-10-05: a described row looked like any other — its "?" says Valve's line, once however often Valve
+    posted it (owner 2026-12-24: the lines quoted under the rows were scattered text); a documented row has none (its
+    line repeats "label old → new"). A change that came in a later build than the
     notes' own says so on its eye."""
     from builders import archive
     from builders.history_view import history_table
@@ -171,9 +171,11 @@ def test_valves_words_sit_under_the_rows_they_cover(monkeypatch):
             ch(key='abilities.vdata:a:w', path='w', label='Width', status='hidden', builds=[104])]
     keys = [('heroes.vdata:h', 'Base stats', None), ('abilities.vdata:a', 'Alpha', None)]
     html = history_table(keys, ['Hero'], {'abilities.vdata:a': [(r1, rows)]}, {}, '../')
-    notes = re.findall(r'class="vnote"><span class="vn-l">Patch notes</span>([^<]*)', html)
-    assert notes == ['Spirit Power scaling globally reduced by -7%', 'Wake Up delay no longer increases with spirit scaling']
-    assert html.index('class="vnotes"') < html.index('class="hgroup')          # the band's line first
+    notes = re.findall(r'class="mark described" data-tooltip="([^"]*)"', html)
+    assert sorted(notes) == ['Patch notes: Alpha: Wake Up delay no longer increases with spirit scaling',
+                             'Patch notes: Alpha: Wake Up delay no longer increases with spirit scaling / '
+                             'Spirit Power scaling globally reduced by -7%']          # two lines cover it: both
+    assert 'vnote' not in html and 'Range increased from' not in html
     assert 'came in build 104 (2026-03-09), after the patch' in html
 
 
@@ -184,12 +186,12 @@ def test_one_hidden_change_is_never_all_of_one():
     r1 = {'id': 'p1', 'date': '2026-01-01', 'title': '01-01-2026 Update'}
     key = 'abilities.vdata:upgrade_x'
     html = history_table([(key, 'X', None)], ['X'], {key: [(r1, [ch(key='a')])]}, {}, '../')
-    assert '>1 hidden change<' in html and 'all 1 not in' not in html
+    assert '<span class="ec-n">1</span>' in html
     css = site_css()
     assert '.pblock.all-hidden .erow:not(.late) .st .mark { opacity: .7; }' in css
     # a row that came after the patch in a later build keeps its full eye there: its words are the proof (review 2026-10-05)
     from builders.cards import row
-    assert 'class="erow st-hidden is-hidden late"' in row('hidden', '', 'x', tip='came in build 104 (2026-03-09), after the patch')
+    assert 'class="erow st-hidden is-hidden late nov mk"' in row('hidden', '', 'x', tip='came in build 104 (2026-03-09), after the patch')
     assert ' late' not in row('hidden', '', 'x')
 
 

@@ -290,14 +290,14 @@ def test_a_band_of_an_update_without_notes_keeps_saying_so_under_a_filter(browse
     body = ('<div class="toolbar hist-bar"><button class="px-btn hf-hidden" data-toggle-class="only-hidden" '
             'data-target="#history" aria-pressed="false">Hidden changes</button></div><div id="history" '
             'class="hblocks">' + band.format(pid='p1', text='no patch notes')
-            + band.format(pid='p2', text='all 2 hidden changes') + '</div>')
+            + band.format(pid='p2', text='2') + '</div>')
     from builders.common import page
     ctx, pg, errors = _open(browser, tmp_path, page('X', body, '../'))
     try:
         pg.click('.hf-hidden')
         pg.wait_for_function("document.getElementById('history').classList.contains('filtering')")
         got = pg.evaluate("[...document.querySelectorAll('.ec-n')].map(e => e.textContent)")
-        assert got == ['no patch notes', 'all 2 hidden changes'] and not errors
+        assert got == ['no patch notes', '2'] and not errors
     finally:
         ctx.close()
 

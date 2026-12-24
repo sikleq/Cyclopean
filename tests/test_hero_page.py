@@ -60,7 +60,7 @@ def test_the_alt_fire_has_a_panel_of_its_own_numbers(monkeypatch):
     text = re.sub(r'<[^>]+>', ' ', html)
     assert re.search(r'Bullet damage\s+42\s', text) and re.search(r'Ammo per shot\s+5\s', text) and re.search(r'38\s+m/s', text)
     assert 'Pellets' not in text and html.count('class="nw one"') == 8
-    assert 'data-title="Viscous · Alt fire · Bullet DMG"' in html
+    assert 'data-title="Viscous, Alt fire, Bullet DMG"' in html
     assert hero_page._alt_section({**row, 'alt': None}, 'Haze') == ''
 
 

@@ -1,33 +1,15 @@
 /* ---------- 06. Badges & markers ---------- */
-/* Tag (render.tag_badge — the only markup): the tag's pixel icon and its word in the UI font, 600 11px
-   uppercase (pixel fonts read poorly at badge size; Sloppy's badges are 11px UI font too), a muted
-   tint of its colour with a 2px bar on the left, ONE width for every tag (--tag-w) and one fill — the size
-   of a change is the % beside it, never the badge (owner 2026-10-04: two shaded chips per row). No
-   clip-path: it cut the focus ring and the "chosen" ring of the filter buttons. */
+/* Tag (render.tag_badge — the only markup): a square in the tag's fill with its pixel icon, one look on every page (owner
+   2026-12-24: the framed words took 80px a row and stood too close to the text). The word is in the markup at no size: a
+   screen reader and the hover (scripts.js `tooltip`) say it; a filter button and a head's fact show it. The size of a
+   change is the % beside it, never the badge */
 .tag {
-  --c: var(--tag-changed);
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-4);
-  min-width: var(--tag-w);
-  /* CHANGED, the longest word, fits the width: at 8px / 6px and .03em it came to 82.6px and stood out of its column */
-  padding: var(--sp-4) var(--sp-5) var(--sp-3) var(--sp-7);
-  font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui);
-  text-transform: uppercase;
-  letter-spacing: .02em;
-  color: color-mix(in srgb, var(--c) 85%, var(--text-main));
-  background:
-    linear-gradient(var(--c), var(--c)) left / 2px 100% no-repeat,
-    color-mix(in srgb, var(--c) 12%, var(--bg-panel));
-  box-shadow: inset var(--ring-1) color-mix(in srgb, var(--c) 32%, transparent);
-  vertical-align: 1px;
-  white-space: nowrap;
+  --c: var(--tag-changed); --f: var(--fill-changed);
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: var(--tag-w); height: var(--tag-w); overflow: hidden;
+  font-size: 0; line-height: 0; white-space: nowrap; vertical-align: middle;
+  color: var(--text-bright); background: var(--f);
 }
-button.tag { border: 0; cursor: pointer; }
-button.tag:hover { background: linear-gradient(var(--c), var(--c)) left / 2px 100% no-repeat,
-  color-mix(in srgb, var(--c) 22%, var(--bg-panel)); }
-/* a chosen filter tag: aria-pressed (the class "on" is the ON tag's colour — a chosen NERF turned green) */
-.tag[aria-pressed="true"] { color: var(--text-bright);
-  background: linear-gradient(var(--c), var(--c)) left / 2px 100% no-repeat, color-mix(in srgb, var(--c) 34%, var(--bg-panel));
-  box-shadow: inset var(--ring-1) var(--c), var(--ring-2) var(--text-bright); }
 /* reached with the keyboard (scripts.js gives them the tab order): a value with a history, a sortable or
    foldable header */
 [data-hist]:focus-visible, table.stats thead th[tabindex]:focus-visible { outline-offset: -2px; }
@@ -35,6 +17,8 @@ button.tag:hover { background: linear-gradient(var(--c), var(--c)) left / 2px 10
    own colour, so a page carries no SVG per badge (pixel_icons.tag_mask; tests keep these in sync). A tag
    without art (a topic) gets no ::before. 10px: the art is a 10x10 grid. */
 .ti { display: inline-block; width: 10px; height: 10px; flex: none; }
+/* no counted change (a text, a note, a topic, a fix: builders/pixel_icons.py NOTE_ART): lines of text */
+.tag { --ti-content: ""; --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h8v1h-8zM1 3h8v1h-8zM1 5h8v1h-8zM1 7h5v1h-5z'/%3E%3C/svg%3E"); }
 .tag::before { content: var(--ti-content, none); width: 10px; height: 10px; flex: none; background: currentColor;
   -webkit-mask: var(--ti) center / 10px 10px no-repeat; mask: var(--ti) center / 10px 10px no-repeat; }
 .pip::before { content: var(--ti-content, none); width: 11px; height: 11px; flex: none; background: currentColor;
@@ -47,12 +31,12 @@ button.tag:hover { background: linear-gradient(var(--c), var(--c)) left / 2px 10
 .tag.changed, .pip.changed { --ti-content: ""; --ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 2h1v1h-1zM7 2h1v1h-1zM1 3h2v1h-2zM7 3h2v1h-2zM0 4h10v1h-10zM0 5h10v1h-10zM1 6h2v1h-2zM7 6h2v1h-2zM2 7h1v1h-1zM7 7h1v1h-1z'/%3E%3C/svg%3E"); }
 .pip { display: inline-flex; align-items: center; gap: var(--sp-3); }
 .ixs .pip::before { width: 12px; height: 12px; }
-.tag.buff, .pip.buff, .rl.t-buff { --c: var(--tag-buff); }
-.tag.nerf, .pip.nerf, .rl.t-nerf { --c: var(--tag-nerf); }
-.tag.new, .pip.new, .rl.t-new { --c: var(--tag-new); }
-.tag.del, .pip.del, .rl.t-del { --c: var(--tag-del); }
-.tag.rework, .pip.rework, .rl.t-rework { --c: var(--tag-rework); }
-.tag.changed, .pip.changed, .rl.t-changed { --c: var(--tag-changed); }
+.tag.buff, .pip.buff, .rl.t-buff { --c: var(--tag-buff); --f: var(--fill-buff); }
+.tag.nerf, .pip.nerf, .rl.t-nerf { --c: var(--tag-nerf); --f: var(--fill-nerf); }
+.tag.new, .pip.new, .rl.t-new { --c: var(--tag-new); --f: var(--fill-new); }
+.tag.del, .pip.del, .rl.t-del { --c: var(--tag-del); --f: var(--fill-del); }
+.tag.rework, .pip.rework, .rl.t-rework { --c: var(--tag-rework); --f: var(--fill-rework); }
+.tag.changed, .pip.changed, .rl.t-changed { --c: var(--tag-changed); --f: var(--fill-changed); }
 
 /* a filter's tag button (render.filter_tag) and the eye's: THE button in the tag's own colour, the word in the buttons' letters
    (owner 2026-12-23: "make the tag buttons better"; grey with 11px capitals before); pressed = filled, its icon and word dark */
@@ -61,7 +45,7 @@ button.tag:hover { background: linear-gradient(var(--c), var(--c)) left / 2px 10
 .px-btn.rl, .px-btn.hid-btn, .px-btn.hf-dev { background: color-mix(in srgb, var(--c) 15%, var(--bg-panel)); box-shadow: var(--btn-tint); }
 .px-btn.rl:hover, .px-btn.hid-btn:hover, .px-btn.hf-dev:hover { background: color-mix(in srgb, var(--c) 28%, var(--bg-panel)); }
 .px-btn.rl[aria-pressed="true"], .px-btn.hid-btn[aria-pressed="true"], .px-btn.hf-dev[aria-pressed="true"] { background: var(--c); color: var(--bg-page); box-shadow: var(--btn-tint-on); }
-.rl .tag { min-width: 0; padding: 0; gap: var(--sp-6); font: inherit; letter-spacing: 0; text-transform: none; color: inherit; background: none; box-shadow: none; }
+.rl .tag { gap: var(--sp-6); width: auto; height: auto; font: inherit; color: inherit; background: none; }
 .rl .tag::before { background: var(--c); }
 .rl[aria-pressed="true"] .tag::before { background: currentColor; }
 .rl.n0:not([aria-pressed="true"]) > * { opacity: .4; }

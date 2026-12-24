@@ -136,6 +136,21 @@ def svg_mask(d: str, view: int = 16, evenodd: bool = False) -> str:
             f"viewBox='0 0 {view} {view}' shape-rendering='crispEdges'%3E%3Cpath {rule}d='{d}'/%3E%3C/svg%3E\")")
 
 
+# a row that is no counted change (render.note_badge, a topic, a fix): lines of text
+NOTE_ART: tuple[str, ...] = (
+    '..........',
+    '.########.',
+    '..........',
+    '.########.',
+    '..........',
+    '.########.',
+    '..........',
+    '.#####....',
+    '..........',
+    '..........',
+)
+
+
 def tag_mask(tag: str) -> str:
     """The tag's icon as a CSS mask, written into styles.css as `.tag.<t>, .pip.<t> { --ti-content: ""; --ti: … }`
     (not :root): a tag badge and a counter draw it with ::before in their colour. tests/test_entity_page.py keeps

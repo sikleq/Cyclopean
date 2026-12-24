@@ -21,7 +21,7 @@ from .flatten import _id_case
 from .history import OUT as BUILDS
 from .history import reindex
 
-ENRICH_VERSION = 42       # 42: a side for recoil / spread spans, pickups, objective souls, a resist under a threshold; 41: a ranked season's fields named (semantics.RANKED_FIELDS), no seconds; 40: a scaling T1-T3 bonus keyed by its property alone says so (scale_parts), a modifier's attributes are "<name> effect", "Gold" reads Souls, ping targets / shop filters / a trooper's boss-weapon key not gameplay; 39: Street Brawl ability values balance + their base, a light melee's attack and an exponent ("Power") no visual / length; 38: a notification's attributes sideless; 37: a target set compared bit by bit; 36: a trooper's resist vs one foe in %; 35: capped / modifier / killer-plane / sub-field speeds m/s, a growing value in its field's unit; 34: Spawn On Ground / a buff's value type technical; 33: looks / sounds / engine tuning out of gameplay, boss-tier and "Pct" labels, helpers UP / DOWN; 32: corrupted bonuses: tooltip token, m/s speeds, enemy-slow sign; 31: qualifier-only loc text is no label, a hero's signed base stat % with its sign; 30: modifier states a mechanic, flag rows (pipeline.flags), polarity rules, container words; 29: shared abilities ownerless, label_src / sign, enemy slows, -1 not metres; 28: game words, time "s", "Nm" speeds m/s; 27: id map keys as words; 26: typed fields without m_ named; 25: tier speeds m/s; 24: modifier values; 23: shares %
+ENRICH_VERSION = 47       # 44: penalties, waits and camps by Valve's words; 45: a channel that is the effect itself (semantics.TURNED); 43: a side for times until an effect, Street Brawl units, a renamed target bit; 42: a side for recoil / spread spans, pickups, objective souls, a resist under a threshold; 41: a ranked season's fields named (semantics.RANKED_FIELDS), no seconds; 40: a scaling T1-T3 bonus keyed by its property alone says so (scale_parts), a modifier's attributes are "<name> effect", "Gold" reads Souls, ping targets / shop filters / a trooper's boss-weapon key not gameplay; 39: Street Brawl ability values balance + their base, a light melee's attack and an exponent ("Power") no visual / length; 38: a notification's attributes sideless; 37: a target set compared bit by bit; 36: a trooper's resist vs one foe in %; 35: capped / modifier / killer-plane / sub-field speeds m/s, a growing value in its field's unit; 34: Spawn On Ground / a buff's value type technical; 33: looks / sounds / engine tuning out of gameplay, boss-tier and "Pct" labels, helpers UP / DOWN; 32: corrupted bonuses: tooltip token, m/s speeds, enemy-slow sign; 31: qualifier-only loc text is no label, a hero's signed base stat % with its sign; 30: modifier states a mechanic, flag rows (pipeline.flags), polarity rules, container words; 29: shared abilities ownerless, label_src / sign, enemy slows, -1 not metres; 28: game words, time "s", "Nm" speeds m/s; 27: id map keys as words; 26: typed fields without m_ named; 25: tier speeds m/s; 24: modifier values; 23: shares %
 
 
 def _num(v):
@@ -148,7 +148,7 @@ def enrich_record(rec: dict) -> dict:
         below_zero = negative_props(data) if f == 'abilities.vdata' and eid != '@shared' else set()
         tokens = loc_tokens_of(data) if f == 'abilities.vdata' and eid != '@shared' else {}
         # an NPC's ability (Walker's Stomp) moves like its unit: UP / DOWN, not a player's BUFF / NERF
-        side = 'unit' if f == 'abilities.vdata' and eid in npc_bound else e['kind']
+        side = 'unit' if f == 'abilities.vdata' and eid in npc_bound or eid.startswith('citadel_neutral_') else e['kind']
         for c in e['changes']:
             # classification rules evolve: re-derive the category, but never move a
             # change whose values were dropped (cosmetic) into a category that shows values
@@ -162,6 +162,11 @@ def enrich_record(rec: dict) -> dict:
             # match.window_changes labels it the same way (140 rows all said "spirit scaling")
             scaled = (semantics.scale_stat(data, semantics.property_name(c['path']))
                       if f == 'abilities.vdata' and eid != '@shared' and 'Scale' in c['path'] else None)
+            if scaled is None and c.get('op') == 'remove' and f == 'abilities.vdata' and c['path'].endswith('.m_flStatScale'):
+                # a coefficient that went is read where it still was: the build before
+                if prev_abilities is None:
+                    prev_abilities = cache.vdata(rec['prev_commit'], tracker.SCRIPTS + 'abilities.vdata')
+                scaled = semantics.scale_stat(prev_abilities.get(eid), semantics.property_name(c['path']))
             if scaled and scaled != 'ETechPower':
                 c['scaled_by'] = scaled
             token = tokens.get(semantics.property_name(c['path'])) if tokens else None
@@ -214,7 +219,7 @@ def enrich_record(rec: dict) -> dict:
                     c['flag'] = True            # a bit set / enum a player plays with (pipeline.flags)
                     if side not in semantics.SHARED_KINDS:
                         dirn = flags.direction(c['path'], c.get('old'), c.get('new')) or dirn
-                c['dir'] = dirn
+                c['dir'] = dirn = semantics.turned(eid, c['path'], dirn)
                 c['pct'] = None if pct is None else round(pct, 1)
                 c['grad'] = semantics.gradient(pct)
                 if semantics.reencoded(c.get('old'), c.get('new'), c['path']):

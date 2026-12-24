@@ -98,7 +98,61 @@ POLARITY_RULES = (
     # Goo Ball's lockout before it can stun the same target again ("stun frequency cooldown improved from
     # 1.5s to 1.25s", 2024-09-12)
     (re.compile(r'^m_DamagePreventionModifier\.m_flDuration$'), -1),
+    # how long before an effect is there: "Spectral Wall speed increased by 10%" is Time To Max Distance 2 -> 1.8, Lurking
+    # Terrors' fear and Arctic Beam's slow take longer to build (Fable's audit 2026-12-24: tagged the wrong way round)
+    (re.compile(r'(TimeToMax\w+|BuildupTime|\.BrewTime|TeleportCompletedTime|\.MaxSlowTime)\b'), -1),
+    # how long the enemy cannot be hit by Abstract Landscape again ("cooldown between times you can be affected by it")
+    (re.compile(r'BambooModifier\.m_flImmuneDuration'), -1),
+    # Valve's own words say the side (Fable's audit 2026-12-24). A shorter wait: "Urn pickup time reduced from 4s", "Healing
+    # Nova: Time to heal increased", "Infernal Resilience regen increased from 14s to 16s (this is a nerf)"
+    (re.compile(r'DropOffTimer|m_PickupTimer$|m_flLandingTime|\.RegenDuration\.|RegenIncomingDamageDuration|DrowsyDuration|'
+                r'm_flTransform(From|To)BallTime|m_flAttackTime$|m_flRampUpTime$|DamageToStack|'
+                # nearer is allowed ("Heavy Barrage min range reduced from 7m to 6m"), seen for less time, from nearer by
+                r'\bMinDistance\.|RevealOn(Spotted|Damage)Duration|SpottedRadius|'
+                # the Urn's carrier takes it; Lycan Curse "requires more damage to transform" with a higher Max Rage
+                r'^m_flMaxHealthDamage$|MaxRage\b'), -1),
+    # what the name calls a penalty or damage taken is a gain: "multi bomb damage ratio increased from 50% to 65%", the
+    # helped trooper's resistance; a wider cone hits more ("Flog T3 reduced from +40 degrees angle to +25")
+    (re.compile(r'MultiHitPenaltyPercentage|InfestDamageTakenPercent|ConeAngle'), 1),
+    # an interval that ticks smoother for the same damage ("Increased tick rate, roughly the same DPS overall")
+    (re.compile(r'\bTickRate\b|m_flBulletHitSlowPct'), 0),
+    # the time a cursed hero has to get away (Binding Word's text: "If they don't move away … within the escape time"); Ava's
+    # slow on herself; Goo Ball's turn ratio ("turn rate improved by 10%" is 100 -> 90)
+    # (and how fast a hero put to sleep by Haze still moves)
+    (re.compile(r'\.EscapeTime\.|\.SpeedLostDuration\.|^m_flTurnRatio$|\bSleepMoveSpeed\b'), -1),
+    # how hard enemy slows hold Danny's jetpack: "Slows now reduce the jetpack's in-air impulse more effectively" is
+    # 0.7 -> 0.8 (2026-10-30), so a smaller one is his gain (2026-10-14, among his buffs)
+    (re.compile(r'^m_flSlowEffectiveness(Lateral|Vertical|MovementAbilitySilenceFrac)$'), -1),
+    # what a player needs to unlock a hero for Ranked
+    (re.compile(r'm_unMinHero(UnlockPoints|Wins)'), -1),
 )
+
+# the holder's or an ally's own downside, whatever the sign it is stored with: a smaller one is better. Life Drain's "self
+# slow reduced from -40% to -25%", Air Drop's "damage penalty for ally you are carrying", Slam Fire's accuracy
+OWN_DOWNSIDE = re.compile(r'^m_mapAbilityProperties\.(MoveSpeedReduction|AllyOutgoingDamagePercent|AccuracyPercentage)\.')
+# on a shop item: "Toxic Bullets: Buildup is now 15% harder" is Buildup Per Shot 0.92 -> 1.06 (six lines say so), and the
+# immunity is the enemy's, to the next proc (Silencer)
+ITEM_LOWER_BETTER = re.compile(r'^m_mapAbilityProperties\.(BuildUpPerShot|ImmunityDuration)\.')
+
+# A field named as a wait that is the effect itself, by the entity: how long Hyper Beam fires, Guided Owl flies, Singularity
+# holds ("Hyper Beam duration increased from 8s to 10s" read NERF, "Singularity duration reduced from 3 to 2.75" BUFF; audit
+# 2026-12-24). And the other way: Aura of Suffering's Duration is "time to max DPS", the Jump Pad's how long you can be stunned.
+TURNED = (
+    (re.compile(r'\bAbilityChannelTime\b'), frozenset((
+        'citadel_ability_bebop_laser_beam', 'ability_guided_arrow', 'citadel_ability_self_vacuum', 'ability_ult_combo',
+        'synth_pulse', 'ability_nurse_fear', 'ability_bullet_flurry', 'citadel_ability_rocket_barrage'))),
+    (re.compile(r'\bAbilityDuration\b'), frozenset(('ability_frank_painaura',))),
+    (re.compile(r'^m_flDuration$'), frozenset(('modifier_citadel_catapult_damage_watcher',))),
+)
+_OTHER_SIDE = {'buff': 'nerf', 'nerf': 'buff'}
+
+
+def turned(eid: str | None, path: str, dirn: str) -> str:
+    """The tag of a change once its entity is known (`TURNED`)."""
+    if any(eid in ids and rx.search(path) for rx, ids in TURNED):
+        return _OTHER_SIDE.get(dirn, dirn)
+    return dirn
+
 
 GRADIENT_STEPS = (5, 10, 15, 20, 25, 33, 45, 60, 80)
 
@@ -154,6 +208,8 @@ def direction(path: str, old, new, kind: str = '', drawback: bool = False,
         return 'changed', None
     if (is_sentinel(old, new) or is_sentinel(new, old)) and not UPGRADE_BONUS.search(path):
         return 'changed', None              # "no limit" (-1, 9999) on one side: no direction, no %
+    if kind == 'item' and ITEM_LOWER_BETTER.search(path) or OWN_DOWNSIDE.search(path):
+        drawback = True
     if drawback and kind not in SHARED_KINDS:
         return ('changed' if a == b else 'nerf' if b > a else 'buff'), pct
     if kind in SHARED_KINDS:
@@ -239,7 +295,7 @@ UPGRADE_BONUS = re.compile(r'm_vecAbilityUpgrades.*\.m_strBonus$')
 _ARMOR_INVEST = re.compile(r'^m_MapModCostBonuses\.EItemSlotType_Armor\W.*\.flBonus$')
 # a property that hits the enemy, written as a negative: a bigger (more negative) tier bonus is a stronger
 # debuff even when the base value is 0 (Aura of Suffering T1 Enemy Dash Slow -25 -> -22 is a nerf)
-_ENEMY_DEBUFF = re.compile(r'(enemy|slow|shred|debuff|armordamagereduction|resistreduction)', re.I)
+_ENEMY_DEBUFF = re.compile(r'(^BonusFireRate$|enemy|slow|shred|debuff|armordamagereduction|resistreduction|spiritdamagereduction)', re.I)
 # (a 'helper' — the Hideout's copy of Sinner's Sacrifice, the bots — is a unit too: its rows read BUFF / NERF next
 # to the same rows UP / DOWN on the unit's page; review 2026-10-05)
 SHARED_KINDS = ('trooper', 'building', 'neutral', 'unit', 'global', 'helper')

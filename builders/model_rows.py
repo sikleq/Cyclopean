@@ -60,7 +60,7 @@ def model_rows(models: list[dict]) -> str:
         name = model_name(m['path'])
         vals = (f'<span class="vals"><span class="old">{esc(size_text(m["old"]))}</span><span class="arrow">→</span>'
                 f'<span class="new">{esc(size_text(m["new"]))}</span>'
-                f'<span class="muted">&nbsp;· {esc(ratio_text(m["old"], m["new"]))}</span></span>')
+                f'<span class="pct">{esc(ratio_text(m["old"], m["new"]))}</span></span>')
         # the eye names the build and opens its page, as a field change's does (evidence.row_evidence)
         tip, href, late = build_evidence(m['build']) if m.get('build') else (None, None, False)
         out.append(row('hidden', tag, esc(f'Model {name}: file size'), vals, extra='model-row', tip=tip or TIP,

@@ -17,13 +17,13 @@ import re
 from .common import esc
 
 TEXT_PREFIX = 'text:'
+PART_WORD = {'desc': 'base', 't1': 'T1', 't2': 'T2', 't3': 'T3'}
 PART_LABEL = {'name': 'Name', 'desc': 'Description changed', 't1': 'T1 description changed',
               't2': 'T2 description changed', 't3': 'T3 description changed'}
 # words, punctuation marks and runs of space as tokens of their own: with "\S+\s*" "Rate " and "Rate, " differed and
 # Active Reload 2025-05-19 struck "Rate, Bullet Lifesteal." to re-add the same words (review 2026-10-05)
 _TOKEN = re.compile(r'\w+|[^\w\s]|\s+')
 _SHORT_EQUAL = re.compile(r'^(?:\s+|[^\w\s]+|\w{1,3})$')
-SHORT_DIFF = 300          # descriptions this short open on their old and new text
 # key bindings Valve wrote two ways over the years ("[[Iv attack]]" → "[Attack]"; 2025-05-08): one name each
 _KEY_NAMES = (('iv attack2', 'ads'), ('iv attack', 'attack'), ('in mantle', 'mantle'), ('key duck', 'crouch'),
               ('key forward', 'moveforward'), ('key innate 1', 'roll'), ('key reload', 'reload'),
@@ -67,25 +67,6 @@ def sides(t: dict, hero: str | None = None) -> tuple[str, str, bool]:
     if hero:
         a, b = _HERO_NAME.sub(hero, a), _HERO_NAME.sub(hero, b)
     return a, b, gap_a or gap_b
-
-
-_NUMBER = re.compile(r'\d+(?:\.\d+)?')
-
-
-def _numbers(s) -> list[float]:
-    return [float(x) for x in _NUMBER.findall(str(s or ''))]
-
-
-def numbers_only(a: str, b: str, changes: list[dict]) -> bool:
-    """The two texts differ only in numbers, and each moved number is a change row of the same patch ("30s Cooldown"
-    → "28s Cooldown" beside the row "Cooldown 30s → 28s"): the description says nothing the rows don't."""
-    if _NUMBER.sub('#', a) != _NUMBER.sub('#', b):
-        return False
-    moved = [(x, y) for x, y in zip(_numbers(a), _numbers(b)) if x != y]
-    if not moved:
-        return False
-    pairs = [(set(map(abs, _numbers(c.get('old_s')))), set(map(abs, _numbers(c.get('new_s'))))) for c in changes]
-    return all(any(abs(x) in old and abs(y) in new for old, new in pairs) for x, y in moved)
 
 
 def _canon_key(m: re.Match) -> str:
@@ -146,37 +127,36 @@ def text_kind(texts: list[dict]) -> str | None:
 _HERO_NAME = re.compile(r'\[hero ?name\]', re.I)
 
 
-def text_rows(texts: list[dict], hero: str | None = None, changes: list[dict] | None = None) -> str:
+def text_rows(texts: list[dict], hero: str | None = None) -> str:
     """The rows of one entity's text changes in one patch, names first. `hero`: the page's hero, whose name the game
-    fills into "[Hero name]" (61 rows showed the token; review 2026-10-05). `changes`: the entity's change rows of the
-    same patch (`numbers_only`)."""
+    fills into "[Hero name]" (61 rows showed the token; review 2026-10-05)."""
     from .cards import row
     from .render import note_badge
     tag = note_badge('TEXT')            # neutral: no counter or tag filter takes it (the column was blank)
-    out = []
+    out, moved, worded = [], [], []
     for t in sorted(texts, key=lambda t: list(PART_LABEL).index(t['part']) if t['part'] in PART_LABEL else 9):
-        a, b, gap = sides(t, hero)
+        a, b, _ = sides(t, hero)
         if not a or not b or a == b:
             continue
-        label = PART_LABEL.get(t['part'], 'Text changed')
         if t['part'] == 'name':
-            vals = (f'<span class="vals wrap"><span class="old">{esc(a)}</span><span class="arrow">→</span>'
+            vals = (f'<span class="vals"><span class="old">{esc(a)}</span><span class="arrow">→</span>'
                     f'<span class="new">{esc(b)}</span></span>')
-            out.append(row('text', tag, esc(label), vals))
+            out.append(row('text', tag, esc(PART_LABEL['name']), vals))
             continue
-        old, new = marked(a, b)
-        if cosmetic(a, b):
-            # the wording only ("infront" → "in front", a key binding spelled the new way): one quiet line, still
-            # there — the owner wants every change, but it is no description change
-            label = label.replace('description changed', 'wording fixed').replace('Description changed', 'Wording fixed')
-        head = row('text', tag, esc(label), '')
-        # a short text opens on its old and new versions, like a tooltip card side by side, with the values the game
-        # filled in at each build — not one with a value no build record knows (its gaps are no reading), nor one whose
-        # only change is numbers the patch's rows already say
-        opened = (' open' if len(a) <= SHORT_DIFF and len(b) <= SHORT_DIFF and not gap
-                  and not numbers_only(a, b, changes or []) else '')
-        out.append(f'<details class="txt"{opened}><summary>{head}</summary><div class="txt-diff">'
-                   f'<p class="txt-old">{old}</p><p class="txt-new">{new}</p></div></details>')
+        # the wording only ("infront" → "in front", a key binding spelled the new way) is no description change, but the
+        # owner wants every change: a quiet line of its own
+        (worded if cosmetic(a, b) else moved).append((PART_WORD.get(t['part'], 'text'), *marked(a, b)))
+    # ONE line an entity, closed: it opens on every part's old and new text (four "T1 description changed" folds stood
+    # open under an ability; owner 2026-12-24)
+    for said, parts in (('Description changed', moved), ('Wording fixed', worded)):
+        if not parts:
+            continue
+        words = [p for p, _, _ in parts]
+        label = said if words == [PART_WORD['desc']] else f'{said}: {", ".join(words)}'
+        diffs = ''.join(
+            (f'<div class="txt-part">{esc(p)}</div>' if len(parts) > 1 else '')
+            + f'<div class="txt-diff"><p class="txt-old">{old}</p><p class="txt-new">{new}</p></div>' for p, old, new in parts)
+        out.append(f'<details class="txt"><summary>{row("text", tag, esc(label))}</summary>{diffs}</details>')
     return ''.join(out)
 
 

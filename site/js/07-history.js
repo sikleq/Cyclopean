@@ -90,17 +90,12 @@
       var bc = b.querySelector('summary .bc');
       if (!bc) return;
       var pips = bc.querySelectorAll('.tsum .pip'), eye = bc.querySelector('.ec-n');
-      // an ability's own counters (its head) follow its shown rows too: Haze's Bullet Dance read 10 over 1 row.
-      // The head only: a link row's own "+N" pip (inside .vv) is not one of them
-      var gpips = b.querySelectorAll('.hgroup > .hg-b > .esub > .tsum .pip');
       // "+34 for all heroes": only while its link row is shown (a tag or the eye never keeps it)
       var shr = bc.querySelectorAll('.shr-chip');
       if (!active) {
         if (!b.__rc) return;
         b.__rc = false;
-        [pips, gpips].forEach(function (ps) {
-          ps.forEach(function (p) { if (p.__n !== undefined) p.lastChild.nodeValue = p.__n; p.classList.remove('n0'); });
-        });
+        pips.forEach(function (p) { if (p.__n !== undefined) p.lastChild.nodeValue = p.__n; p.classList.remove('n0'); });
         if (eye) { eye.textContent = eye.__t; eye.parentNode.classList.remove('n0'); named(eye); }
         shr.forEach(function (c) { c.classList.remove('n0'); });
         return;
@@ -111,20 +106,10 @@
       var got = countRows(b.querySelectorAll('.erow'), onlyHidden);
       var counts = got.counts, hidden = got.hidden;
       setPips(pips, counts);
-      b.querySelectorAll('.hgroup').forEach(function (g) {
-        var gp = g.querySelectorAll(':scope > .hg-b > .esub > .tsum .pip');
-        if (gp.length) setPips(gp, countRows(g.querySelectorAll('.erow'), onlyHidden).counts);
-      });
       if (eye) {
         if (eye.__t === undefined) eye.__t = eye.textContent;
-        // the built wording (history_view._banner): "all N" when every shown row is out of the notes and N > 1; an
-        // update with no patch notes at all keeps saying so (a filter turned it into "all 2 not in notes", review
-        // 2026-10-17)
-        var shown = 0;
-        for (var t in counts) shown += counts[t];
-        var none = eye.__t === 'no patch notes';
-        var words = none ? eye.__t : (hidden > 1 && hidden === shown && b.classList.contains('all-hidden') ? 'all ' : '') +
-          hidden + ' hidden change' + (hidden === 1 ? '' : 's');
+        // an update with no patch notes at all keeps saying so (a filter turned it into a number, review 2026-10-17)
+        var words = eye.__t === 'no patch notes' ? eye.__t : String(hidden);
         if (eye.textContent !== words) { eye.textContent = words; named(eye); }
         eye.parentNode.classList.toggle('n0', !hidden);
       }
@@ -133,7 +118,8 @@
     function named(eye) {
       var a = eye.parentNode;
       if (a.tagName === 'A' && a.hasAttribute('data-tooltip')) {
-        a.setAttribute('aria-label', eye.textContent + ' — ' + a.getAttribute('data-tooltip'));
+        var n = eye.textContent;
+        a.setAttribute('aria-label', (isNaN(n) ? n : n + ' hidden change' + (n === '1' ? '' : 's')) + ' — ' + a.getAttribute('data-tooltip'));
       }
     }
     function apply() {
@@ -177,8 +163,10 @@
           var fams = g.querySelectorAll('details.fam');
           for (var fi = fams.length - 1; fi >= 0; fi--) {
             fams[fi].classList.toggle('f-out',
-              !fams[fi].querySelector(':scope > .erow:not(.f-out), :scope > details.fam:not(.f-out)'));
+              !fams[fi].querySelector(':scope > .erow:not(.f-out), :scope > .nw-g > .erow:not(.f-out), :scope > details.fam:not(.f-out)'));
           }
+          // a block of new values goes with its last cell (cards.new_values)
+          g.querySelectorAll('.news').forEach(function (n) { n.classList.toggle('f-out', !n.querySelector('.erow:not(.f-out)')); });
           // a description change (a fold of its own, text_rows) keeps its group under a part or ability filter
           if (!gany && gok && !state.tags.length && !onlyHidden && g.querySelector('details.txt')) gany = true;
           g.classList.toggle('f-out', !gany);

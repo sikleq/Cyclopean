@@ -43,7 +43,7 @@ def test_a_corrupted_version_names_its_penalties_and_tells_namesakes_apart(monke
             {'op': 'add', 'path': p % 'HealAmpReceivePenaltyPercent', 'label': 'Corrupted: Incoming Healing', 'new_s': '-25%'},
             {'op': 'add', 'path': p % 'HealAmpRegenPenaltyPercent', 'label': 'Corrupted: Incoming Healing', 'new_s': '-25%'}]
     [row] = render.fold_corrupted(rows)
-    assert row['new_s'] == ('Bonus Health +175, Incoming Healing · receive -25%, Incoming Healing · regen -25%'
+    assert row['new_s'] == ('Bonus Health +175, Incoming Healing (receive) -25%, Incoming Healing (regen) -25%'
                             ' · never rolls: Ability Duration, Fire Rate')
     assert 'shared_n' not in row and not row['shared']
     # the row of a later tweak reads the game's names too

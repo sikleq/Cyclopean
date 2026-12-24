@@ -133,6 +133,58 @@ def mark_inherited_defaults(changes: list[MChange], cat: dict[str, dict]) -> Non
             c.cat = 'technical'
 
 
+_SCALES_WITH = re.compile(r'\([^()]* scaling')
+
+
+def mark_moved_delays(changes: list[MChange]) -> int:
+    """A charge delay an upgrade gave that is the ability's own from now on (build 6894: Smoke Bomb 0s -> 7s, its T2's 7s
+    gone): the delay only counts with the charge the same upgrade still gives, so nothing changed for a player. Both
+    rows are `moved`; they read as a hidden nerf and a loss."""
+    base = {c.eid: c for c in changes if c.path == _CHARGE_DELAY and c.op == 'change' and num(c.old) == 0}
+    n = 0
+    for c in changes:
+        b = base.get(c.eid)
+        if b and c.op == 'remove' and _TIER_DELAY.search(c.path) and num(c.old) is not None and num(c.old) == num(b.new):
+            b.moved = c.moved = True
+            n += 1
+    return n
+
+
+_CHARGE_DELAY = 'm_mapAbilityProperties.AbilityCooldownBetweenCharge.m_strValue'
+_TIER_DELAY = re.compile(r'^m_vecAbilityUpgrades\[\d\]\.m_vecPropertyUpgrades\{AbilityCooldownBetweenCharge\}\.m_strBonus$')
+_REGISTERS = 'm_vecAutoRegisterModifierValueFromAbilityPropertyName'
+# a modifier its holder always has (an aura of his own too), not a buff, a proc or an active
+_ALWAYS_ON = re.compile(r'^m_AutoIntrinsicModifiers\{[^}]*\}(\.m_modifierProvidedByAura)?$')
+_PROPERTY_VALUE = re.compile(r'^m_mapAbilityProperties\.(\w+)\.m_strValue$')
+
+
+def _listed(v) -> set[str]:
+    return set(v) if isinstance(v, (list, tuple)) else {x.strip() for x in str(v or '').split(',') if x.strip()}
+
+
+def given_another_way(changes: list[MChange]) -> set[str]:
+    """Keys of the values whose bonus went from always on to conditional or back in the window: Spiritual Overflow lost
+    "+20% Fire Rate" and got "+35% upon full build-up" (2024-10-10) in one field, which read BUFF 20% -> 35%. The two
+    numbers are two bonuses: a rework, no side, no percent."""
+    left: dict[tuple[str, str], set[bool]] = {}
+    came: dict[tuple[str, str], set[bool]] = {}
+    for c in changes:
+        where, _, leaf = c.path.rpartition('.')
+        if c.file != 'abilities.vdata' or leaf != _REGISTERS:
+            continue
+        old, new, on = _listed(c.old), _listed(c.new), bool(_ALWAYS_ON.match(where))
+        for side, props in ((left, old - new), (came, new - old)):
+            for p in props:
+                side.setdefault((c.eid, p), set()).add(on)
+    out = set()
+    for c in changes:
+        m = _PROPERTY_VALUE.match(c.path)
+        k = (c.eid, m.group(1)) if m and c.op == 'change' else None
+        if k in left and k in came and not left[k] & came[k]:
+            out.add(c.key)
+    return out
+
+
 def _window_change(file: str, tid: str, c: dict, ce: dict, builds: list, shared: bool, tok: dict[str, str],
                    canon: dict[str, dict]) -> MChange:
     """A record's field change `c` of entity `tid` as the window's MChange (labels of that build's text)."""
@@ -141,6 +193,11 @@ def _window_change(file: str, tid: str, c: dict, ce: dict, builds: list, shared:
                            c.get('scale_parts'))
     cn = canon[key] = labels.canonical(key, d)
     shown = cn['label']
+    own = _SCALES_WITH.search(d['label'])
+    if own and c['path'].endswith('.m_flStatScale'):
+        # one name per field, but the stat it grew with THEN: Hook's 2 of 2024-11-07 is "spirit scaling of 2x", it
+        # read "light melee damage scaling", its stat since 2026-04-11 (27 coefficients changed theirs)
+        shown = _SCALES_WITH.sub(own.group(0), shown)
     if c.get('scale_parts') and 'scaling' not in shown:
         # a scaling T1-T3 bonus its path does not name (enrich.tier_scaling) says so in ITS window only: one field can
         # be a flat bonus in one build and a scaling one later (Warden's T3 Barrier +150, Fire Scarabs' T3 63 → 1.2)
@@ -148,7 +205,7 @@ def _window_change(file: str, tid: str, c: dict, ce: dict, builds: list, shared:
     return MChange(
         file, tid, c['path'], c['op'], c.get('old'), c.get('new'), c['cat'],
         # an NPC's ability (catalog 'units': Walker's Stomp) is judged as its unit: UP / DOWN
-        'unit' if ce.get('units') else ce.get('kind', ''), ce.get('owner'), d['label'], d['meters'],
+        'unit' if ce.get('units') or tid.startswith('citadel_neutral_') else ce.get('kind', ''), ce.get('owner'), d['label'], d['meters'],
         builds, shared, chain=[c.get('old'), c.get('new')],
         drawback=bool(c.get('drawback')), neg_base=bool(c.get('neg_base')),
         unit=labels.display_unit(d, cn), invert=bool(d.get('invert')),

@@ -45,6 +45,12 @@ _GAME_WORDS = ((re.compile(r'\bBullet Armor Damage (Resist|Reduction)\b'), 'Bull
                (re.compile(r'\bFrictio Npercentage\b'), 'Friction Percentage'),
                # the game's currency is souls; "gold" is only the engine's word ("Tier1 Gold Kill", "Gold Amount",
                # "Bonus Buffs Per Gold": review 2026-10-17, round 4) — console variable names keep it (AGENTS.md)
+               # Valve's "Urn", "Rejuvenator", "Guardian", "Walker" (audit 2026-12-24)
+               (re.compile(r'\bIdol\b'), 'Urn'),
+               (re.compile(r'\bRejuvinator\b'), 'Rejuvenator'),
+               (re.compile(r'\bTier ?1 (?=Gold|Kill|Soul|Max Resist)'), 'Guardian '),
+               (re.compile(r'\bTier ?2 (?=Gold|Kill|Soul|Max Resist)'), 'Walker '),
+               (re.compile(r'\bFrac\b'), 'Fraction'),
                (re.compile(r'\bGold Orb(s?)\b'), r'Soul Orb\1'),
                (re.compile(r'\bGold Kill\b'), 'Kill Souls'),
                (re.compile(r'\bPer Gold\b'), 'Per Soul'),
@@ -126,15 +132,26 @@ def override_label(tok: dict[str, str], token: str | None, entity: str = '') -> 
     return _loc_label(tok, token, entity)
 
 
+# properties the game prints with no unit, though its notes write one (audit 2026-12-24: "T3: Slide Resist 30 → 25" is
+# "from 30% to 25%"); named one by one, for a number of the same kind may be flat ("Bonus Health")
+_PCT_PROP = re.compile(r'^(HealthThreshold|SlideResist|VictimDamagePenalty|BulletLifesteal|LowHealthEnemyDamageBonus|MoveSpeedReduction|'
+                       r'PunchRollSlow|(Bullet|Tech)ResistBelowThreshold|TechResistDebuff|SpiritResist|AfterburnSpiritDamageReduction|'
+                       r'(NonHero|Boss)DamagePercentOutgoing|CooldownReductionPctOnNonHeroes|LifeStealPercentOnHitNonHero|'
+                       r'MoveWhileShootingSpeedPenaltyReductionPercent)$')
+_SEC_PROP = re.compile(r'^(DropOffTimer|GracePeriod|MinTimeBeforeDestroy|TickRate)$')
+
+
 def prop_unit(tok: dict[str, str], prop: str, token: str | None = None) -> str:
     """The unit the tooltip prints after a property's value (its loc postfix): 's', '%', 'm', 'm/s'.
     Values had none ("Cooldown 30 → 38") on 6,395 rows."""
     for name in (token, prop):
         if name and not name.startswith('#'):
             post = tok.get(f'{name}_postfix'.lower(), '').strip()
+            if post.startswith('%'):
+                return '%'              # "% DPS", "% per stack": Bleed Damage 2.2 had no unit on 36 rows
             if post and '{' not in post and len(post) <= 4:
                 return post
-    return ''
+    return '%' if _PCT_PROP.search(prop) else 's' if _SEC_PROP.search(prop) else ''
 
 
 def prop_sign(tok: dict[str, str], prop: str, token: str | None = None) -> str | None:
@@ -238,7 +255,8 @@ def describe(path: str, tok: dict[str, str], entity: str = '', kind: str = '', s
         name = d.get('prop') or scaled_parent(path) or re.sub(r'\{.*\}|\[\d+\]', '', path.rsplit('.', 1)[-1])
         if _TIME_FIELD.search(name) and not _NOT_SECONDS.search(name):
             d = {**d, 'unit': 's'}
-    d = _percent_word(d)
+    d = _percent_word({**d, 'field': path} if path in _NOT_A_PERCENT else d)
+    d.pop('field', None)
     # "Dash Jump Distance (m) 18m → 19m": the value carries the unit, the label need not say it
     if ' (m)' in d['label'] and (d.get('meters') in (METRES, True) or d.get('unit') == 'm'):
         d = {**d, 'label': d['label'].replace(' (m)', '')}
@@ -251,16 +269,16 @@ def describe(path: str, tok: dict[str, str], entity: str = '', kind: str = '', s
 # Bullet Lifetime… 1,867 rows without "s"); a T1-T3 bonus or a corrupted value keeps its own unit. A time with
 # what it is of after it is one too ("Cooldown On Hit", "Time To Give Up", "Failed Execute Cooldown Penalty": 147
 # rows without "s", review 2026-10-05)
-_TIME_FIELD = re.compile(r'(Time|Duration|Delay|Interval|Cooldown|Lifetime|InSeconds)'
+_TIME_FIELD = re.compile(r'(Time|Duration|Delay|Interval|Cooldown|Lifetime|InSeconds|GraceWindow)'
                          r'(On[A-Z][a-z]\w*|To[A-Z][a-z]\w*|Penalty)?$')
 
 
 # …but not minutes, nor a distance or an amount the name ends with ("Cast Delay Max Dist 40" is a length)
 # (nor an edit's date: m_iUpdateTime 1719414769 is a unix time, not "1719414769s", data audit 2026-11-13)
-_NOT_SECONDS = re.compile(r'(Mins?|Minutes|Dist|Distance|Range|Radius|Percent|Pct|Scale|Mult|Count)$|InMinutes|UpdateTime')
+_NOT_SECONDS = re.compile(r'(Mins?|Minutes|Dist|Distance|Range|Radius|Percent|Pct|Scale|Mult|Count)$|InMinutes|UpdateTime|Tier[12]MaxResistTime')
 
 
-_TIMED_GROUPS = ('weapon', 'unit', 'other', 'property', 'powerup')
+_TIMED_GROUPS = ('streetbrawl', 'weapon', 'unit', 'other', 'property', 'powerup')
 
 
 # a share whose field name says so and no tooltip gives a unit (review 2026-10-05: "Non Hero Heal Pct — → 40",
@@ -269,6 +287,8 @@ _TIMED_GROUPS = ('weapon', 'unit', 'other', 'property', 'powerup')
 # (the Golden Statue), and a scaling coefficient is never a percent ("Deal Max Health Damage Pct (spirit scaling)
 # 0.035"). A share kept as a fraction is FRACTION by its field (`_FRACTION_FIELD`, `_FRACTION_PROP`).
 _PCT_TAIL = re.compile(r'\s+(?:Pct|Percent|Percentage)$')
+# named a percent and kept as a multiplier: Flight's 1.0 took the place of a target of 8.13 m/s, not of 1%
+_NOT_A_PERCENT = ('m_flVerticalMoveSpeedPercent',)
 
 
 _PCT_WORD = re.compile(r'\b(?:Pct|Percent|Percentage)\b')
@@ -276,6 +296,8 @@ _PCT_WORD = re.compile(r'\b(?:Pct|Percent|Percentage)\b')
 
 def _percent_word(d: dict) -> dict:
     label = d['label']
+    if d.get('field') in _NOT_A_PERCENT:
+        return {**d, 'label': _PCT_TAIL.sub(' ×', label)}
     if d.get('src') == 'loc' or not _PCT_WORD.search(label) or 'scaling' in label:
         return d
     if _PCT_TAIL.search(label):
@@ -341,7 +363,9 @@ def _describe_raw(path: str, tok: dict[str, str], entity: str = '', kind: str = 
                     'prop': prop, 'unit': unit, 'speed_m': speed_prop(prop), 'src': src,
                     'sign': prop_sign(tok, prop, token)}
         if rest == 'm_strStreetBrawlValue':
-            return {'label': f'{label} (Street Brawl)', 'meters': False, 'group': 'streetbrawl', 'prop': prop, 'src': src}
+            # its unit is the property's ("Duration (Street Brawl) 6 → 5" beside "T3: Duration 4s → 3s", 76 rows)
+            return {'label': f'{label} (Street Brawl)', 'meters': False, 'group': 'streetbrawl', 'prop': prop, 'src': src,
+                    'unit': prop_unit(tok, prop, token), 'speed_m': speed_prop(prop)}
         if rest.endswith('m_flStatScale'):
             return {'label': f'{label} (spirit scaling)', 'meters': False, 'group': 'scaling', 'prop': prop, 'src': src}
         return {'label': f'{label} · {humanize(rest.rsplit(".", 1)[-1])}', 'meters': False, 'group': 'property-meta',
@@ -575,6 +599,8 @@ def _slot_name(slot: str) -> str:
 def plain_label(path: str) -> dict | None:
     """'m_mapLevelInfo."22".m_unRequiredGold' -> 'Level 22: souls needed', investment bonuses,
     the hero's kit slots, powerups, the shotgun pellet pattern."""
+    if path.endswith('{modifier_hero_gravity}.m_flGravityChange'):
+        return {'label': 'Gravity', 'meters': False, 'group': 'other', 'unit': '%'}     # "Ivy: Now has -10% Gravity"
     m = _LEVEL_RE.match(path)
     if m and m.group(2) in _LEVEL_FIELD:
         return {'label': f'Level {m.group(1)}: {_LEVEL_FIELD[m.group(2)]}', 'meters': False, 'group': 'levels'}

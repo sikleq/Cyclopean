@@ -50,7 +50,9 @@ _BY_RE = re.compile(rf'(increased|reduced|decreased|lowered|raised)\s+by\s+~?(?P
 
 
 # … and "now have a 7% reduced pickup range" (2026-11-26)
-_PCT_LESS = re.compile(rf'(?P<p>{_NUM})\s*%\s+(?:less|more|shorter|longer|lower|higher|faster|slower|'
+# (not "gains up to 25% more souls … based on how behind they are": no field moved by 25%, it took 166 rows; "secure
+# rate is now up to 50% faster" is a field's own value)
+_PCT_LESS = re.compile(rf'(?<![\d.])(?!(?<=up to ){_NUM}\s*%\s+more\b)(?P<p>{_NUM})\s*%\s+(?:less|more|shorter|longer|lower|higher|faster|slower|'
                        rf'reduced|increased|decreased)\b', re.I)
 
 

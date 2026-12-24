@@ -231,7 +231,7 @@ def test_labels_read_without_engine_words():
     """Review 2026-10-05: 1,533 rows on 102 pages read engine words — boss tiers, "Phase01", "Pct", an aura's
     container, CamelCase keys, "Ao E"."""
     from pipeline import semantics
-    assert semantics.describe('m_flT1BossDPSMaxResist', {})['label'] == 'Damage Resist at most vs Guardian'
+    assert semantics.describe('m_flT1BossDPSMaxResist', {})['label'] == 'Guardian Resist vs Troopers at the end'
     assert semantics.describe('m_flT2BossDamageResistPct', {})['unit'] == '%'
     assert semantics.describe('m_flAttackT3BossPhase2MaxRange', {})['label'] == 'Max Range vs Patron Phase 2'
     assert semantics.describe('m_flBarrackBossDPS', {})['label'] == 'DPS vs Base Guardian'

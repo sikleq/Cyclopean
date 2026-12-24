@@ -163,9 +163,11 @@ _BOSS_NAME = {'T1Boss': 'Guardian', 'T2Boss': 'Walker', 'T3Boss': 'Patron', 'T3B
 # what the field is: (label, meters, unit)
 _BOSS_WHAT = {'DPS': ('DPS', False, ''), 'DPSBase': ('Base DPS', False, ''), 'DPSMax': ('End DPS', False, ''),
               'DPSMaxTimeInSeconds': ('End DPS Time', False, 's'),
-              'DPSBaseResist': ('Damage Resist at start', False, '%'),
-              'DPSMaxResist': ('Damage Resist at most', False, '%'),
-              'DPSMaxResistTimeInSeconds': ('Time to most Damage Resist', False, 's'),
+              # the BOSS's resist to this trooper: "Guardian resist vs troopers changed from starting at 70%"
+              # (2024-10-24), "Walkers resistance vs troopers reaches -40% at 20 minutes" (2025-05-19)
+              'DPSBaseResist': ('{boss} Resist vs Troopers at start', False, '%'),
+              'DPSMaxResist': ('{boss} Resist vs Troopers at the end', False, '%'),
+              'DPSMaxResistTimeInSeconds': ('Time to the end of {boss} Resist vs Troopers', False, 's'),
               'DamageResistPct': ('Damage Resist', False, '%'), 'MaxRange': ('Max Range', True, '')}
 
 
@@ -175,4 +177,5 @@ def boss_field(leaf: str) -> dict | None:
     if not m or m.group(3) not in _BOSS_WHAT:
         return None
     label, meters, unit = _BOSS_WHAT[m.group(3)]
-    return {'label': f'{label} vs {_BOSS_NAME[m.group(2)]}', 'meters': meters, 'unit': unit}
+    boss = _BOSS_NAME[m.group(2)]
+    return {'label': label.format(boss=boss) if '{boss}' in label else f'{label} vs {boss}', 'meters': meters, 'unit': unit}

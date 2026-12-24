@@ -27,6 +27,8 @@ KEY_LIMIT = 24
 def sentence(name: str, c: dict) -> str:
     """Valve-style line for a change: 'Abrams: Health increased from 780 to 800'."""
     label = c.get('label') or ''
+    if c.get('copy'):
+        return f'{name}: {label[0].lower()}{label[1:]}'
     if c.get('path') == '@add':
         return f'{name}: added to the game'
     if c.get('path') == '@return':

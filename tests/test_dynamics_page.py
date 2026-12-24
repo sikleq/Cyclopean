@@ -101,16 +101,16 @@ def test_net_mark_is_one_rule_on_bands_cards_and_matrices(monkeypatch):
     assert net_of([small, small]) == 'nerf'
     assert net_of([big, ch(dir='nerf', pct=-50.0)]) == 'mix'
     assert net_of([ch(op='rework'), ch(cat='mechanic', dir='changed', pct=None)]) == ''    # nothing takes a side
-    assert net_chip('buff') == '<span class="net-chip net-buff">net buff</span>' and net_chip('') == ''
+    assert net_chip('buff') == '<span class="net-chip net-buff">Net buff</span>' and net_chip('') == ''
     # the band's banner: one chip after the counters; none for a band of reworks only
     hdr = {'id': 'p1', 'date': '2026-01-01', 'title': '01-01-2026 Update'}
     summary, _ = history_view._banner('p1', hdr, [big, small, small], '../')
-    assert summary.count('net-chip') == 1 and '<span class="net-chip net-buff">net buff</span>' in summary
+    assert summary.count('net-chip') == 1 and '<span class="net-chip net-buff">Net buff</span>' in summary
     assert summary.index('class="tsum"') < summary.index('net-chip') < summary.index('patch ↗')
     assert 'net-chip' not in history_view._banner('p1', hdr, [ch(op='rework')], '../')[0]
     # the strip tile's card carries the band's mark and the words
     data = history_view.strip_data([('p1', hdr, {'buff': 1, 'nerf': 2}, 0, [], net_of([big, small, small]))])
-    assert data['t'][0][6] == 'buff' and data['nets']['mix'] == 'mixed'
+    assert data['t'][0][6] == 'buff' and data['nets']['mix'] == 'Mixed'
     # the home icon: its underline by the weighed sum, not by which side has more rows
     ents = [{'key': 'abilities.vdata:a1', 'file': 'abilities.vdata', 'id': 'a1', 'kind': 'ability', 'owner': 'hero_atlas',
              'name': 'Siphon Life', 'changes': [{**big, 'key': 'k1'}, {**small, 'key': 'k2', 'label': 'Radius'},

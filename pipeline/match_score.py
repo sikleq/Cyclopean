@@ -98,6 +98,25 @@ def names_other_stat(c: MChange, line_words: set[str]) -> bool:
     return bool(own) and bool(label) and not label & rules.expand_label_words(line_words)
 
 
+def players_own(c: MChange, cat: dict[str, dict]) -> bool:
+    """A hero's ability or an item. A line that names nobody and says only a percent is about the map, its camps or a rule:
+    "Breakables growth values reduced by 10%" took Mo & Krill's spirit scaling, "Haunts bounty +10%" Essence Bomb's
+    (Fable's audit 2026-12-24; of 11 such ties in the archive every one on a hero's ability or an item was wrong)."""
+    e = cat.get(ent_key(c)) or {}
+    return e.get('kind') == 'item' or str(e.get('owner') or '').startswith('hero_')
+
+
+RULE_MIN = 5      # a rule for guns, abilities or items moves at least so many of them
+
+
+def without_coincidences(hits: list[MChange], cat: dict[str, dict]) -> list[MChange]:
+    """The fields taken by a line that names nobody and says only a percent, without the abilities and items that moved by as
+    much by chance: one to four of them; "All hero guns' reload time reduced by 5%" or "Ultimate cooldowns increased by 10%"
+    is many (6 to 109 in the archive)."""
+    own = {ent_key(c) for c in hits if players_own(c, cat)}
+    return hits if len(own) >= RULE_MIN else [c for c in hits if not players_own(c, cat)]
+
+
 def system_alias(text: str, pools: dict[str, set[str]] | None) -> set[str]:
     """The window's entries of every game system a line names by its notes word ("Jump Pad stun window …",
     "Trooper bounty split …", "Time an Urn will wait …"): the files give these entries no name of their own."""

@@ -231,7 +231,7 @@ def test_an_items_series_keeps_one_order_whatever_the_run():
 def test_the_currency_is_souls_in_labels_the_game_never_wrote():
     from pipeline.semantics import describe, humanize
     assert humanize('m_flGoldPerMinuteAmount') == 'Souls Per Minute Amount'
-    assert humanize('m_nTier1GoldKill') == 'Tier1 Kill Souls' and humanize('m_nTier1GoldOrbs') == 'Tier1 Soul Orbs'
+    assert humanize('m_nTier1GoldKill') == 'Guardian Kill Souls' and humanize('m_nTier1GoldOrbs') == 'Guardian Soul Orbs'
     assert humanize('BonusBuffsPerGold') == 'Bonus Buffs Per Soul' and humanize('m_flPerGoldBonus') == 'Per Soul Bonus'
     assert humanize('m_flGoldenRatio') == 'Golden Ratio'
     assert describe('m_flRocketJumpForceUpBias', {}, 'x', 'ability')['label'] == 'Rocket Jump Upward Push'

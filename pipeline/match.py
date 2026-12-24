@@ -41,6 +41,8 @@ from .match_values import (ALIGNED_MAX, APPROX, EXACT, GENERIC_WORDS, HERO_STAT_
                            _numeric, _same_way, _shown_pair, _skeleton, _stems, _tokens, close, data_values,
                            exact_pair, expand_words, granted_pair, half_match, list_match, num, parse_pairs,
                            shown_in_meters, topic_words, two_sided, value_matches, words)
+from .match_ties import untie
+from .match_window import given_another_way, mark_moved_delays
 from .match_window import (BUILDS, LISTED_STATES, LIST_FILES, LIST_IDS, RELEASED_STATES, _BASE_LINK, _DEV_STATE,  # noqa: F401
                            _IN_DEV, _LIST_INDEX, _PROVIDED_TYPE, _SELECTABLE, _TRUTHY, _gameplay_entity, _state,
                            _window_change, event_name, gap_text_states, keyed_list, load_record, mark_availability_moves, mark_dud_guns,
@@ -100,6 +102,7 @@ def change_json(c: MChange) -> dict:
         dirn, pct = semantics.shown_direction(c.path, old_s, new_s, kind, c.drawback, c.neg_base)
     if op == 'change' and kind not in semantics.SHARED_KINDS:
         dirn = semantics.span_direction(c.path, old, new) or dirn
+    dirn = semantics.turned(c.eid, c.path, dirn)
     return {
         'key': c.key, 'file': c.file, 'id': c.eid, 'path': c.path, 'op': op, 'cat': c.cat,
         'label': c.shown or c.label,
@@ -132,9 +135,31 @@ def event_worthy(x: dict) -> bool:
     return kind == 'global' and bool(x.get('gameplay'))
 
 
-def entity_events(extras: dict, notes_text: str, tok: dict[str, str]) -> list[dict]:
+def is_copy(x: dict, path: str, cat: dict[str, dict], builds: list[dict], tok: dict[str, str], moving: set[str]) -> bool:
+    """Another entry of the same file bears the same game name, was there before the window and outlives it: Armor
+    Piercing Rounds, a live item, read "Removed from the game files" when its old entry went (2026-05-31), Frozen
+    Shelter "Added" with its cancel button. What comes is a copy only among abilities: an item is news under any name, and
+    four new camps share the name Gutter Ghoul. `moving`: what came or went in the same window outlives nothing. The name
+    is the window's own (`tok`): the live item is called Armor Piercer today."""
+    name = x.get('name')
+    if not builds or not name or name == x['id'] or (path != '@remove' and (x['file'] != 'abilities.vdata' or x.get('kind') == 'item')):
+        return False
+    first, last = builds[0]['build'], builds[-1]['build']
+    return any(e['file'] == x['file'] and e['id'] != x['id'] and e['id'] not in moving and e['first'][0] < first
+               and (e.get('alive') or e['last'][0] > last)
+               and name in (e.get('name'), loc.plain(loc.entity_name(tok, e['id'], e.get('owner'))))
+               for e in cat.values() if e.get('first') and e.get('last'))
+
+
+COPY_LABELS = {'@add': 'A second copy added to the game files', '@return': 'A second copy back in the game files',
+               '@remove': 'An old copy removed from the game files'}
+
+
+def entity_events(extras: dict, notes_text: str, tok: dict[str, str], cat: dict[str, dict] | None = None,
+                  builds: list[dict] | None = None) -> list[dict]:
     """One change per entity added to / removed from the files in this window."""
     out = []
+    moving = {x['id'] for b in ('entities_added', 'entities_returned', 'entities_removed') for x in extras.get(b, [])}
     for bucket, op, path, label in (('entities_added', 'add', '@add', 'Added to the game files'),
                                     ('entities_returned', 'add', '@return', 'Back in the game files'),
                                     ('entities_removed', 'remove', '@remove', 'Removed from the game files')):
@@ -143,10 +168,12 @@ def entity_events(extras: dict, notes_text: str, tok: dict[str, str]) -> list[di
                 continue
             name = x.get('name') or x['id']
             status = 'described' if name and name != x['id'] and name.lower() in notes_text else 'hidden'
+            copy = is_copy({**x, 'name': name}, path, cat or {}, builds or [], tok, moving)
             out.append({**x, 'name': name, 'change': {
                 'key': f"{x['file']}:{x['id']}:{path}", 'file': x['file'], 'id': x['id'], 'path': path,
-                'op': op, 'cat': 'mechanic', 'label': label, 'old': None, 'new': None, 'old_s': '', 'new_s': '',
-                'dir': 'changed', 'pct': None, 'grad': 5, 'status': status, 'builds': [x['build']], 'shared': False}})
+                'op': op, 'cat': 'mechanic', 'label': COPY_LABELS[path] if copy else label, 'old': None, 'new': None, 'old_s': '', 'new_s': '',
+                'dir': 'changed', 'pct': None, 'grad': 5, 'status': status, 'builds': [x['build']], 'shared': False,
+                **({'copy': True} if copy else {})}})
     return out
 
 
@@ -193,6 +220,30 @@ def load_blankets() -> list[dict]:
         return []
 
 
+LINE_FIXES_FILE = tracker.ROOT / 'data' / 'overrides' / 'line_fixes.json'
+
+
+def load_line_fixes() -> dict:
+    """What the audit read against the lines one by one: ties that are not (`match_ties.untie`), tags Valve's words give."""
+    try:
+        return json.loads(LINE_FIXES_FILE.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        return {}
+
+
+def tag_by_words(pid: str, sections: list[dict], rows: list[dict], fixes: list[dict]) -> int:
+    """BUFF / NERF / CHANGED by the words of the row's own line where its number alone says another ("Puddle Punch Range
+    reduced from 70m to 60m" is 35 -> 60 in the files: it reached twice the number). Returns how many."""
+    n = 0
+    for f in (f for f in fixes if f['patch'] == pid):
+        keys = {k for s in sections for ln in s['lines'] if f['line'].lower() in ln['text'].lower() for k in ln['changes']}
+        for c in rows:
+            if c['key'] in keys and any(_in_scope(m, c['file'], c['id'], c['path'], c['op'], None) for m in f['match']):
+                c['dir'] = f['tag']
+                n += 1
+    return n
+
+
 def _in_scope(scope: dict, file: str, eid: str, path: str, op: str, kind: str | None) -> bool:
     if scope.get('file') and scope['file'] != file:
         return False
@@ -203,6 +254,17 @@ def _in_scope(scope: dict, file: str, eid: str, path: str, op: str, kind: str | 
     if scope.get('kinds') and (kind or '') not in scope['kinds']:
         return False
     return not scope.get('id') or bool(re.search(scope['id'], eid))
+
+
+def _line_under(sections: list[dict], needle: str, heading: str) -> dict | None:
+    """The first line with the words, or the first after its heading: "Now uses charge-up mechanic." stands under Mystic
+    Burst and under Quicksilver Reload (2025-05-08)."""
+    open_ = not heading
+    for ln in (ln for s in sections for ln in s['lines']):
+        open_ = open_ or ln['text'].strip().lower() == heading
+        if open_ and needle in ln['text'].lower():
+            return ln
+    return None
 
 
 def blanket_lines(pid: str, sections: list[dict], changes: list[MChange], events: list[dict],
@@ -216,7 +278,7 @@ def blanket_lines(pid: str, sections: list[dict], changes: list[MChange], events
         if b.get('patch') != pid:
             continue
         needle = b['line'].lower()
-        line = next((ln for s in sections for ln in s['lines'] if needle in ln['text'].lower()), None)
+        line = _line_under(sections, needle, (b.get('under') or '').lower())
         if line is None:
             continue
         scopes = b.get('match') or []
@@ -327,8 +389,12 @@ def build_patch(p: Patch, cat: dict[str, dict]) -> dict:
     tok = loc.tokens(commit) if commit else {}
     changes, extras = window_changes(p, cat, tok)
     sections = annotate(p, changes, cat, tok)
+    fixes = load_line_fixes()
+    untie(p.id, sections, changes, fixes.get('not_this_line', []), lambda m, c: _in_scope(m, c.file, c.eid, c.path, c.op, c.kind))
     notes_text = ' '.join(ln for s in (p.notes.sections if p.notes else []) for ln in s.lines).lower()
-    events = entity_events(extras, notes_text, tok)
+    events = entity_events(extras, notes_text, tok, cat, p.builds)
+    mark_moved_delays(changes)
+    reworked = given_another_way(changes)
     if not p.notes:
         # no changelog exists for this window: nothing can be "hidden from" notes
         for c in changes:
@@ -388,7 +454,10 @@ def build_patch(p: Patch, cat: dict[str, dict]) -> dict:
         entities[ent['key']] = ent
     for ent in entities.values():
         for c in ent['changes']:
+            if c['key'] in reworked and not c['shared']:
+                c.update(dir='changed', pct=None, grad=5, rebuilt=True)
             c['sentence'] = sentence(ent['name'], c)
+    tag_by_words(p.id, sections, [c for e in entities.values() for c in e['changes']], fixes.get('tag', []))
     counts = count_statuses(changes, events)
     line_counts: dict[str, int] = {}
     for s in sections:
@@ -507,7 +576,7 @@ def documented_lines(p: Patch, row: dict, cat: dict[str, dict]) -> int:
     return sum(1 for s in sections for ln in s['lines'] if ln['status'] == 'documented')
 
 
-REASSIGN_MIN_LINES = 2
+REASSIGN_MIN_LINES = 3      # two are chance: build 6410 of 2026-03-24 went three days back to the 03-21 notes
 REASSIGN_MIN_SHARE = 0.05      # documented lines per gameplay field of the build
 
 
@@ -551,6 +620,36 @@ def _late_count(p: Patch, data: dict, later: list[tuple[Patch, dict]], hero_name
     return n
 
 
+def landed_by_hand(results: list[tuple[Patch, dict]], entries: list[dict]) -> int:
+    """Lines whose change is in the files of a later window with other numbers (`line_fixes.json`, landed_later): the Medic
+    Trooper's heal went 16% -> 14% -> 12% -> 13% in three posts and 16 -> 13 in the files, six days after the last.
+    The change is described by them, the lines by the change. Returns the changes tied."""
+    by = {p.id: (p, d) for p, d in results}
+    n = 0
+    for x in entries:
+        (p, data), (q, later) = by[x['patch']], by[x['in']]
+        ln = next(ln for s in data['sections'] for ln in s['lines'] if x['line'].lower() in ln['text'].lower())
+        rows = [c for e in later['entities'] for c in e['changes']
+                if any(_in_scope(m, c['file'], c['id'], c['path'], c['op'], None) for m in x['match'])]
+        for c in rows:
+            if c['status'] == 'hidden':
+                c['status'] = 'described'
+                if c['cat'] in GAMEPLAY_CATS:
+                    later['counts']['hidden'] -= 1
+                    later['counts']['described'] += 1
+                n += 1
+            c['noted_in'] = {'patch': p.id, 'title': p.title}
+        if not rows:
+            raise ValueError(f"line_fixes.json landed_later: nothing for {x['line']!r} in {x['in']}")
+        was = ln['status']
+        for c in rows:
+            _claim_line(ln, c['key'])
+        ln['late'] = {'patch': q.id, 'title': q.title, 'builds': rows[0].get('builds', [])}
+        data['line_counts'][was] -= 1
+        data['line_counts'][ln['status']] = data['line_counts'].get(ln['status'], 0) + 1
+    return n
+
+
 def absorb_late_windows(results: list[tuple[Patch, dict]], cat: dict[str, dict]) -> tuple[list, list[str]]:
     hero_name = {e['id']: e.get('name') or '' for e in cat.values() if e['file'] == 'heroes.vdata'}
     out, absorbed, i = [], [], 0
@@ -574,8 +673,6 @@ def absorb_late_windows(results: list[tuple[Patch, dict]], cat: dict[str, dict])
 def run() -> None:
     cat = catalog.load()
     OUT.mkdir(parents=True, exist_ok=True)
-    for old in list(OUT.glob('*.json')) + list(OUT.glob('*.json.gz')):
-        old.unlink()
     index = []
     patches = group()
     print('re-assigned boundary builds:', reassign_ambiguous(patches, cat))
@@ -583,9 +680,13 @@ def run() -> None:
     results, absorbed = absorb_late_windows(results, cat)
     print('notes-less windows merged into the changelog they implement:', absorbed)
     print('notes that landed in a later build:', late_landings(results, cat))
+    print('... and read by hand:', landed_by_hand(results, load_line_fixes().get('landed_later', [])))
     print('lines repeated from a later patch (edited posts):', repeated_lines(results))
     print('lines about unmoved files (in the code):', code_lines(results))
     print('bug fixes named after an ability ("Ability - Fixed"):', dash_fix_lines(results))
+    # the old files go only now, with every patch read: a run that breaks leaves them whole
+    for old in list(OUT.glob('*.json')) + list(OUT.glob('*.json.gz')):
+        old.unlink()
     for p, data in results:
         jsonio.dump(OUT / f'{p.id}.json.gz', data)
         index.append({'id': p.id, 'title': p.title, 'date': p.date[:10], 'builds': len(p.builds),

@@ -288,32 +288,6 @@ def toolbar(facts: dict, keys: list[tuple], areas: dict | None, gone: set[str], 
     return '<div class="toolbar hist-bar">' + '<span class="sep"></span>'.join(parts) + clear_button() + '</div>'
 
 
-NOTED_LOOSELY = ('described', 'mismatch')  # rows a patch-note line covers without its exact numbers
-BAND_NOTE_MIN = 3         # a line covering this many entities is said once per band, not under each ability
-
-
-def valve_notes(pid: str, rows: list[dict]) -> tuple[dict[str, str], dict[str, str]]:
-    """Valve's own words for the rows a line covers without exact numbers (described / mismatch): (lines about
-    this group, lines about many entities said once for the band), each {its words, lower-cased: text} — a line
-    Valve posted twice is said once. A documented row needs none: its line only repeats "label old → new".
-    Sloppy's rows ARE the patch-note lines; ours showed none, so a described row looked like any other (review
-    2026-10-05: Haze's 67 described rows)."""
-    from . import archive
-    idx, lines = archive.note_lines(pid)
-    mine: dict[str, str] = {}
-    wide: dict[str, str] = {}
-    for c in rows:
-        if c.get('status') not in NOTED_LOOSELY:
-            continue
-        for i in idx.get(str(c.get('key') or ''), ()):
-            text, _, n_ents = lines[i]
-            (wide if n_ents >= BAND_NOTE_MIN else mine).setdefault(' '.join(text.lower().split()), text)
-    return mine, wide
-
-
-def _vnote(text: str) -> str:
-    """One patch-note line under the rows it covers, quiet: a note, never a row (no counter or filter counts it)."""
-    return f'<div class="vnote"><span class="vn-l">Patch notes</span>{esc(text)}</div>'
 
 
 def patch_href(pid: str, rel: str, entity_id: str | None = None, also: tuple[str, ...] | list[str] = ()) -> str:
@@ -337,14 +311,14 @@ def patch_href(pid: str, rel: str, entity_id: str | None = None, also: tuple[str
     return base
 
 
-def _eye_chip(text: str, words: str | None, href: str | None) -> str:
+def _eye_chip(text: str, name: str, words: str | None, href: str | None) -> str:
     """The banner's "N hidden changes" chip. With a build to open the whole chip is the link (review 2026-10-17: only
     its 13px eye was, the words beside it folded the band); its words are the tooltip, the count and the words its
     name for a screen reader."""
     if not href:
         return f'<span class="chip eye-chip">{mark("hidden", words)}<span class="ec-n">{text}</span></span>'
     w = esc(words or '')
-    return (f'<a class="chip eye-chip" href="{esc(href)}" data-tooltip="{w}" aria-label="{esc(text)} — {w}">'
+    return (f'<a class="chip eye-chip" href="{esc(href)}" data-tooltip="{w}" aria-label="{esc(name)} — {w}">'
             f'<span class="mark hidden" aria-hidden="true"></span><span class="ec-n">{text}</span></a>')
 
 
@@ -372,9 +346,7 @@ def _banner(pid: str, hdr: dict, counted_all: list[dict], rel: str, every: list[
     no_notes = all_hidden and all(c.get('status') == 'unannounced' for c in counted_all)
     # one term a site: "hidden change" for what the notes left out, "no patch notes" for an
     # update without any (scripts.js hist-filter keeps that one under a filter); the whole chip links the proof
-    text = ('no patch notes' if no_notes else f'all {hidden_count(n_hidden)}' if all_hidden and n_hidden > 1
-            else hidden_count(n_hidden))
-    chips = _eye_chip(text, *eye) if n_hidden else ''
+    chips = _eye_chip('no patch notes' if no_notes else str(n_hidden), hidden_count(n_hidden), *eye) if n_hidden else ''
     # one short chip per kind: they wrap under the title on a phone (one long chip ran 145px off a 390px screen)
     chips += ''.join(f'<span class="chip shr-chip">+{len(rows)} for {esc(name.lower())}</span>'
                      for name, rows in every_groups(list(every)).items())
@@ -399,7 +371,7 @@ def _patch_block(pid: str, slot: dict, order: dict, meta: dict, names: list[str]
     """One patch = its banner + ONE full-width panel: per part its icon on a plate in a column of its own,
     then its name and rows (Sloppy's ability block). `hints`: part key -> its cards.history_hints."""
     from . import archive
-    from .cards import ability_plate, disambiguate, every_key, every_links, is_hidden, player_facing, sub_head
+    from .cards import disambiguate, every_key, every_links, is_hidden, player_facing, side_head
     from .evidence import band_evidence, patch_builds
     from .render import not_in_notes, same_change, tag_of
     from .weights import band_score, net_of, weighed_rows
@@ -411,7 +383,6 @@ def _patch_block(pid: str, slot: dict, order: dict, meta: dict, names: list[str]
     with patch_builds(builds, rel, pid):                 # each eye names the build it came in and opens it
         groups = _groups(own_slot, order, meta, names, hints, merge)
     namesakes = {} if merge else _namesakes(groups, meta, gone)
-    band_notes: dict[str, str] = {}
     counted_all, all_dev, card = [], True, []
     band_seen: set[tuple] = set()
     single = len(order) == 1 or (merge and len(groups) == 1 and len(groups[0]['keys']) == len(order))
@@ -459,15 +430,11 @@ def _patch_block(pid: str, slot: dict, order: dict, meta: dict, names: list[str]
         # an item's own rows need no header naming the item (its Enhanced version gets one)
         headless = single or (headless_own and key == list(order)[0])
         ult = any(k in ults for k in g['keys'])
-        plate = '' if headless else ability_plate(ic, glyph_for(file, eid), ult)
-        head = '' if headless else sub_head(nm, ic, glyph_for(file, eid), counted, hidden, icon=False)
-        cls = 'hgroup' + (' has-ic' if plate else '') + (' has-hidden' if hidden else '') + (' dev-only' if group_dev else '')
-        mine, wide = valve_notes(pid, counted)
-        band_notes.update(wide)
-        notes = ''.join(_vnote(_drop_prefix(t, names + [nm])) for t in mine.values())
+        head = '' if headless else side_head(nm, ic, glyph_for(file, eid), hidden, ult)
+        cls = 'hgroup' + (' has-ic' if head else '') + (' has-hidden' if hidden else '') + (' dev-only' if group_dev else '')
         # every id of a merged group: a filter or a link to its second entry ("Breakable lion statue") found none
-        parts.append(f'<div class="{cls}" data-ab="{esc(ids)}" data-area="{esc(area)}">{plate}'
-                     f'<div class="hg-b">{head}{g["rows"]}{notes}</div></div>')
+        parts.append(f'<div class="{cls}" data-ab="{esc(ids)}" data-area="{esc(area)}">{head}'
+                     f'<div class="hg-b">{g["rows"]}</div></div>')
         ref = ('' if headless else nm, ic or '', ids, int(ult), 0)
         card.append((ref, disambiguate(fresh, (hints or {}).get(key))))
     # a rule for every hero is ONE block of link rows for the whole band, after its groups: it sat under each of
@@ -477,8 +444,6 @@ def _patch_block(pid: str, slot: dict, order: dict, meta: dict, names: list[str]
                      f'{every_links(every_all, every_href)}</div></div>')
     if not parts:
         return ''
-    if band_notes:                    # a line about many entities, said once for the band ("…globally reduced by 7%")
-        parts.insert(0, '<div class="vnotes">' + ''.join(_vnote(t) for t in band_notes.values()) + '</div>')
     every_only = not groups
     # the band's net mark, ONE for its banner and its strip tile's card (the matrix cell weighs the same rows)
     net = net_of(counted_all, in_dev)

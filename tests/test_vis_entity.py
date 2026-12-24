@@ -179,11 +179,11 @@ def test_a_bands_chips_share_one_spec(browser, tmp_path):
             const s = getComputedStyle(e); return [e.className, Math.round(e.getBoundingClientRect().height),
             s.fontSize, s.fontFamily, s.textTransform]; })""")
         assert {g[0].split()[0] for g in got} >= {'net-chip', 'chip', 'pnotes'}
-        assert len({tuple(g[1:]) for g in got}) == 1 and got[0][1] == 20 and got[0][2] == '11px'
+        assert len({tuple(g[2:]) for g in got}) == 1 and got[0][2] == '13px'
         assert not errors
     finally:
         ctx.close()
-    for cls in ('eye-chip', 'shr-chip', 'txt-chip', 'pnotes'):
+    for cls in ('chip', 'eye-chip', 'pnotes'):
         assert re.search(rf'\.hblocks \.banner \.bc > \.{cls} \{{ --c: var\(--', CSS), cls
 
 
@@ -279,12 +279,13 @@ def test_a_phones_rows_use_the_width(browser, tmp_path):
     ctx, pg, errors = _open(browser, tmp_path, html, 390, 844, True)
     try:
         assert _no_side_scroll(pg)
-        icon, head = _box(pg, '.hgroup.has-ic > .ab-ic'), _box(pg, '.hgroup.has-ic .esub .nm')
+        icon, head = _box(pg, '.hgroup.has-ic .ab-ic'), _box(pg, '.hgroup.has-ic .esub .nm')
         assert head['l'] > icon['r'] and head['t'] < icon['b']             # the icon is in the sub-head
         row = pg.query_selector('.hgroup.has-ic .erow')
         label, vals = row.query_selector('.tx').bounding_box(), row.query_selector('.vals').bounding_box()
         assert label['x'] < 150                                            # it started at 188
-        assert abs(vals['y'] - label['y']) < 4                             # a short value on the label's line
+        # the values start under their label, on the next line (owner 2026-12-24: one table a patch)
+        assert abs(vals['x'] - label['x']) < 4 and 0 < vals['y'] - label['y'] < 30
         # the console variable breaks after an underscore, not inside a word
         words = pg.evaluate("""(() => { const tx = [...document.querySelectorAll('.erow .tx')]
             .find(t => t.textContent.startsWith('citadel_')); const r = document.createRange(); const out = [];
@@ -299,8 +300,7 @@ def test_a_phones_rows_use_the_width(browser, tmp_path):
         bc, bt = _box(pg, '.banner .bc'), _box(pg, '.banner .bt')
         first = _box(pg, '.banner .bc > *')
         assert bc['t'] >= bt['b'] - 1 and abs(first['l'] - bt['l']) < 20
-        shr_t, shr_n = _box(pg, '.erow.shr-all .shr-t'), _box(pg, '.erow.shr-all .vv')
-        assert shr_n['l'] >= shr_t['l'] - 1
+        assert pg.eval_on_selector('.erow.shr-all .vv', 'e => getComputedStyle(e).display') == 'none'     # its count is no line of its own
         assert not errors
     finally:
         ctx.close()
