@@ -667,8 +667,8 @@
    "unreleased": 24
   },
   "line_counts": {
-   "described": 25,
-   "unmatched": 50,
+   "described": 26,
+   "unmatched": 49,
    "untracked": 53,
    "fix": 44,
    "documented": 104,
@@ -685,8 +685,8 @@
   "builds": 10,
   "counts": {
    "documented": 4,
-   "described": 0,
-   "hidden": 10,
+   "described": 1,
+   "hidden": 9,
    "unannounced": 0,
    "unreleased": 0
   },
@@ -2141,15 +2141,15 @@
   "builds": 5,
   "counts": {
    "documented": 167,
-   "described": 184,
-   "hidden": 42,
+   "described": 185,
+   "hidden": 41,
    "unannounced": 0,
    "unreleased": 1
   },
   "line_counts": {
-   "described": 31,
+   "described": 32,
    "documented": 145,
-   "unmatched": 12,
+   "unmatched": 11,
    "fix": 5,
    "rounded": 2,
    "code": 3

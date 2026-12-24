@@ -23,10 +23,14 @@ def load_record(file_name: str) -> dict:
     return jsonio.load(BUILDS / file_name)
 
 
-def merge_ops(first: str, then: str) -> str:
+def merge_ops(first: str, then: str, was_absent: bool = False) -> str:
     """One field's op across the window's builds. A field added then tuned is still NEW (it was
     shown as '— → 0.75' CHANGED), tuned then removed is DEL ('16.2 → —'); added then removed
-    never shipped and becomes a no-op change (old == new == None, dropped below)."""
+    never shipped and becomes a no-op change (old == new == None, dropped below). `was_absent`: the field was not there
+    before the window, so added, rolled back and added again is NEW (Frostbite Charm's Enhanced bonuses, builds 6410,
+    6407 again, 6411: "Damage — -> 100" read CHANGED)."""
+    if first == 'change' and then == 'add' and was_absent:
+        return 'add'
     if first == 'add':
         return 'change' if then == 'remove' else 'add'
     if first == 'remove':
@@ -339,7 +343,7 @@ def window_changes(p: Patch, cat: dict[str, dict], tok: dict[str, str]) -> tuple
                         mc.new = c.get('new')
                         mc.chain.append(c.get('new'))
                         mc.builds.append(rec['build'])
-                        mc.op = merge_ops(mc.op, c['op'])
+                        mc.op = merge_ops(mc.op, c['op'], mc.old is None)
         extras['loc'].extend(dict(x, build=rec['build']) for x in rec.get('loc') or [])
         extras['convars'].extend(dict(x, build=rec['build']) for x in rec.get('convars') or [])
         if rec.get('assets'):

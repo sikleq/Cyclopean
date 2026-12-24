@@ -366,6 +366,8 @@ def test_window_op_merge():
     assert merge_ops('remove', 'add') == 'change'
     assert merge_ops('change', 'change') == 'change'
     assert merge_ops('add', 'remove') == 'change'       # never shipped: old == new == None, dropped
+    assert merge_ops(merge_ops('add', 'remove', True), 'add', True) == 'add'     # rolled back and added again
+    assert merge_ops(merge_ops('change', 'remove'), 'add') == 'change'           # there before the window
 
 
 def test_subject_less_lines_find_their_subject_or_stay_untracked():
