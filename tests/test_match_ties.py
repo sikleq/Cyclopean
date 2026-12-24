@@ -332,3 +332,11 @@ def test_one_small_buff_is_a_net_buff_not_mixed():
     nerf = {**buff, 'dir': 'nerf'}
     assert net_of([buff]) == 'buff' and net_of([nerf, nerf]) == 'nerf'
     assert net_of([buff, nerf]) == 'mix'
+
+
+def test_a_longer_fuse_of_sticky_bomb_is_a_nerf():
+    from pipeline import semantics
+    for field in ('FuseTime', 'AbilityDuration'):
+        path = f'm_mapAbilityProperties.{field}.m_strValue'
+        d, _ = semantics.direction(path, 3.0, 3.5, 'ability')
+        assert semantics.turned('citadel_ability_sticky_bomb', path, d) == 'nerf'

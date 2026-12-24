@@ -136,12 +136,14 @@ ITEM_LOWER_BETTER = re.compile(r'^m_mapAbilityProperties\.(BuildUpPerShot|Immuni
 
 # A field named as a wait that is the effect itself, by the entity: how long Hyper Beam fires, Guided Owl flies, Singularity
 # holds ("Hyper Beam duration increased from 8s to 10s" read NERF, "Singularity duration reduced from 3 to 2.75" BUFF; audit
-# 2026-12-24). And the other way: Aura of Suffering's Duration is "time to max DPS", the Jump Pad's how long you can be stunned.
+# 2026-12-24). And the other way: Aura of Suffering's Duration is "time to max DPS", the Jump Pad's how long you can be stunned, Sticky
+# Bomb's both times the enemy has before it goes off ("fuse timer increased from 3.0 to 3.5", 2026-02-04, read BUFF).
 TURNED = (
     (re.compile(r'\bAbilityChannelTime\b'), frozenset((
         'citadel_ability_bebop_laser_beam', 'ability_guided_arrow', 'citadel_ability_self_vacuum', 'ability_ult_combo',
         'synth_pulse', 'ability_nurse_fear', 'ability_bullet_flurry', 'citadel_ability_rocket_barrage'))),
-    (re.compile(r'\bAbilityDuration\b'), frozenset(('ability_frank_painaura',))),
+    (re.compile(r'\bAbilityDuration\b'), frozenset(('ability_frank_painaura', 'citadel_ability_sticky_bomb'))),
+    (re.compile(r'\bFuseTime\b'), frozenset(('citadel_ability_sticky_bomb',))),
     (re.compile(r'^m_flDuration$'), frozenset(('modifier_citadel_catapult_damage_watcher',))),
 )
 _OTHER_SIDE = {'buff': 'nerf', 'nerf': 'buff'}

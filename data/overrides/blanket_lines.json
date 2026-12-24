@@ -2713,6 +2713,7 @@
       "match": [
         {"path": "^m_flT2BossDPSMaxResist(TimeInSeconds)?$"}
       ]
-    }
+    },
+    {"patch": "2026-03-21", "line": "Mo & Krill: Combo T3 DPS reduced from +60 to +50", "why": "The same bonus; the files say 60 -> 40 where the post says +50.", "match": [{"id": "^ability_ult_combo$", "path": "^m_vecAbilityUpgrades\\[2\\]\\.m_vecPropertyUpgrades\\{DPS\\}\\.m_strBonus$"}]}
   ]
 }
