@@ -417,10 +417,10 @@
   "builds": 15,
   "counts": {
    "documented": 98,
-   "described": 42,
-   "hidden": 153,
+   "described": 74,
+   "hidden": 69,
    "unannounced": 0,
-   "unreleased": 104
+   "unreleased": 156
   },
   "line_counts": {
    "described": 17,
@@ -461,10 +461,10 @@
   "builds": 1,
   "counts": {
    "documented": 171,
-   "described": 44,
-   "hidden": 130,
+   "described": 55,
+   "hidden": 99,
    "unannounced": 0,
-   "unreleased": 43
+   "unreleased": 63
   },
   "line_counts": {
    "unmatched": 31,
@@ -661,10 +661,10 @@
   "builds": 2,
   "counts": {
    "documented": 109,
-   "described": 66,
-   "hidden": 174,
+   "described": 93,
+   "hidden": 85,
    "unannounced": 0,
-   "unreleased": 24
+   "unreleased": 86
   },
   "line_counts": {
    "described": 26,
@@ -1122,10 +1122,10 @@
   "builds": 8,
   "counts": {
    "documented": 0,
-   "described": 14,
-   "hidden": 93,
+   "described": 39,
+   "hidden": 4,
    "unannounced": 0,
-   "unreleased": 5
+   "unreleased": 69
   },
   "line_counts": {
    "untracked": 2,
@@ -1540,10 +1540,10 @@
   "builds": 15,
   "counts": {
    "documented": 0,
-   "described": 32,
-   "hidden": 519,
+   "described": 93,
+   "hidden": 304,
    "unannounced": 0,
-   "unreleased": 167
+   "unreleased": 322
   },
   "line_counts": {
    "described": 2,
@@ -1559,10 +1559,10 @@
   "builds": 15,
   "counts": {
    "documented": 9,
-   "described": 3,
-   "hidden": 230,
+   "described": 118,
+   "hidden": 12,
    "unannounced": 0,
-   "unreleased": 1
+   "unreleased": 104
   },
   "line_counts": {
    "documented": 6,
@@ -1578,10 +1578,10 @@
   "builds": 8,
   "counts": {
    "documented": 14,
-   "described": 26,
-   "hidden": 119,
+   "described": 56,
+   "hidden": 16,
    "unannounced": 0,
-   "unreleased": 0
+   "unreleased": 73
   },
   "line_counts": {
    "documented": 12,
@@ -1598,10 +1598,10 @@
   "builds": 10,
   "counts": {
    "documented": 12,
-   "described": 24,
-   "hidden": 79,
+   "described": 49,
+   "hidden": 8,
    "unannounced": 0,
-   "unreleased": 0
+   "unreleased": 46
   },
   "line_counts": {
    "documented": 12,
@@ -1920,9 +1920,9 @@
   "counts": {
    "documented": 0,
    "described": 504,
-   "hidden": 485,
+   "hidden": 463,
    "unannounced": 0,
-   "unreleased": 33
+   "unreleased": 55
   },
   "line_counts": {
    "unmatched": 14,
@@ -1941,8 +1941,8 @@
    "documented": 0,
    "described": 0,
    "hidden": 0,
-   "unannounced": 30,
-   "unreleased": 1
+   "unannounced": 25,
+   "unreleased": 6
   },
   "line_counts": {},
   "has_notes": false
@@ -1954,10 +1954,10 @@
   "builds": 9,
   "counts": {
    "documented": 126,
-   "described": 101,
-   "hidden": 54,
+   "described": 114,
+   "hidden": 39,
    "unannounced": 0,
-   "unreleased": 0
+   "unreleased": 2
   },
   "line_counts": {
    "unmatched": 19,
@@ -1978,10 +1978,10 @@
   "builds": 4,
   "counts": {
    "documented": 19,
-   "described": 5,
-   "hidden": 46,
+   "described": 21,
+   "hidden": 28,
    "unannounced": 0,
-   "unreleased": 3
+   "unreleased": 5
   },
   "line_counts": {
    "documented": 11,
@@ -1996,10 +1996,10 @@
   "builds": 14,
   "counts": {
    "documented": 34,
-   "described": 12,
-   "hidden": 156,
+   "described": 77,
+   "hidden": 16,
    "unannounced": 0,
-   "unreleased": 0
+   "unreleased": 75
   },
   "line_counts": {
    "documented": 30,
@@ -2037,8 +2037,8 @@
   "builds": 17,
   "counts": {
    "documented": 5,
-   "described": 10,
-   "hidden": 24,
+   "described": 17,
+   "hidden": 17,
    "unannounced": 0,
    "unreleased": 0
   },

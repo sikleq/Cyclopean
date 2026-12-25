@@ -149,9 +149,12 @@ def test_a_pre_release_hero_is_not_released(monkeypatch):
     from pipeline import match
     heroes = {'hero_nurse': {'m_eHeroDevelopmentState': 'EHeroDevState_PreRelease'},
               'hero_artist': {'m_eHeroDevelopmentState': 'EHeroDevState_Release'},
-              'hero_old': {'m_bInDevelopment': 'true'}}
+              'hero_old': {'m_bInDevelopment': 'true'},
+              # the flag before the state existed: Billy, announced and not playable until 5789
+              'hero_punkgoat': {'m_bDisabled': False, 'm_bInDevelopment': False, 'm_bPrereleaseOnly': True},
+              'hero_vampirebat': {'m_bDisabled': False, 'm_bInDevelopment': False, 'm_bPrereleaseOnly': False}}
     monkeypatch.setattr(match.cache, 'vdata', lambda commit, path: heroes)
-    assert match.unreleased_heroes('c') == {'hero_nurse', 'hero_old'}
+    assert match.unreleased_heroes('c') == {'hero_nurse', 'hero_old', 'hero_punkgoat'}
 
 
 def test_unreleased_is_judged_in_a_window_without_notes_too(monkeypatch):
@@ -165,6 +168,53 @@ def test_unreleased_is_judged_in_a_window_without_notes_too(monkeypatch):
     p = Patch('build-6790', 'Paint the Town', '2026-10-16T21:01:56Z', None, [{'build': 6790, 'commit': 'c'}])
     match.mark_unreleased(p, 'c', [boon, other], [], {})
     assert boon.status == 'unreleased' and other.status == 'unannounced'
+
+
+def test_a_kit_that_opens_inside_a_notes_window_is_not_hidden(monkeypatch):
+    """Viscous opened in 5017 (08-01-2024, a changelog): what came with him is described, what stood in the files with
+    another number is before release, what a later build moved is hidden (owner 2026-12-25)."""
+    from pipeline import match
+    in_dev = {'c0': True, 'c1': False, 'c2': False}
+    monkeypatch.setattr(match, 'load_record', lambda file: {'prev_commit': {'f1': 'c0', 'f2': 'c1'}[file]})
+    monkeypatch.setattr(match.cache, 'vdata', lambda commit, path: {
+        'hero_viscous': {'m_bInDevelopment': in_dev[commit]}, 'hero_haze': {}})
+    first, later = {'build': 5017, 'commit': 'c1', 'file': 'f1'}, {'build': 5027, 'commit': 'c2', 'file': 'f2'}
+    opened = match.opened_heroes(Patch('2024-08-01', 'Update', '2024-08-01', None, [first, later]))
+    assert opened == {'hero_viscous': 5017}
+    # 5035 to 5043 have no hero file: the build after them opens nobody
+    monkeypatch.setattr(match, 'load_record', lambda file: {'prev_commit': 'empty'})
+    vdata = match.cache.vdata
+    monkeypatch.setattr(match.cache, 'vdata', lambda commit, path: {} if commit == 'empty' else vdata(commit, path))
+    assert match.opened_heroes(Patch('2024-08-10', 'Update', '2024-08-10', None, [later])) == {}
+    monkeypatch.setattr(match, 'load_record', lambda file: {'prev_commit': 'c1'})
+    # a window that goes on after the release build, itself a window of its own (Baba), opens nobody again
+    assert match.opened_heroes(Patch('2024-08-06', 'Update', '2024-08-06', None, [later])) == {}
+    cat = {'heroes.vdata:hero_viscous': {'file': 'heroes.vdata', 'id': 'hero_viscous'},
+           'abilities.vdata:goo': {'file': 'abilities.vdata', 'id': 'goo', 'owner': 'hero_viscous'},
+           'abilities.vdata:gone': {'file': 'abilities.vdata', 'id': 'gone', 'owner': 'hero_viscous'},
+           'abilities.vdata:knife': {'file': 'abilities.vdata', 'id': 'knife', 'owner': 'hero_haze'}}
+
+    def row(eid, path, old, new, status='hidden', file='abilities.vdata', **kw):
+        op = 'add' if old is None else 'remove' if new is None else 'change'
+        c = _mc(file, eid, path, old, new, path, **{'builds': [5017], 'op': op, **kw})
+        c.status = status
+        return c
+    cases = [(row('goo', 'BallSpeed', None, 450), 'described'), (row('goo', 'Cooldown', 40, 80), 'unreleased'),
+             (row('goo', 'Radius', 20, None), 'unreleased'), (row('goo', 'Resist', 10, 70, builds=[5017, 5027]), 'hidden'),
+             (row('goo', 'Late', 1, 2, builds=[5027]), 'hidden'), (row('goo', 'All', 1, 2, shared=True), 'hidden'),
+             (row('goo', 'Noted', 1, 2, 'documented'), 'documented'), (row('knife', 'Cooldown', 40, 80), 'hidden'),
+             (row('hero_viscous', 'm_bInDevelopment', True, False, file='heroes.vdata', cat='availability'), 'described'),
+             (row('hero_viscous', 'm_mapStartingStats.EMaxHealth', 600, 550, file='heroes.vdata'), 'hidden')]
+    events = [{'file': 'abilities.vdata', 'id': i, 'change': {'status': 'hidden', 'op': op, 'builds': [5017]}}
+              for i, op in (('goo', 'add'), ('gone', 'remove'), ('knife', 'add'))]
+    match.opened_kits(opened, [c for c, _ in cases], events, cat)
+    assert [(c.path, c.status) for c, _ in cases] == [(c.path, want) for c, want in cases]
+    assert [e['change']['status'] for e in events] == ['described', 'unreleased', 'hidden']
+    # no note line covers what came with him: the mark says "Released with the hero", not "a patch-note line"
+    from builders.evidence import WITH_HERO_WORDS, _valves_words
+    came = change_json(cases[0][0])
+    assert came['with_hero'] and events[0]['change']['with_hero'] and _valves_words(came, None) == WITH_HERO_WORDS
+    assert not any('with_hero' in change_json(c) for c, want in cases if want != 'described')
 
 
 def test_the_in_development_flag_that_comes_with_a_release_is_part_of_it():

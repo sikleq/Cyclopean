@@ -117,6 +117,7 @@ class MChange:
     shown: str = ''
     sign: str = ''                                # '-': the tooltip's own minus (an enemy slow), shown as a size
     retyped: bool = False                         # the property's provided type flipped with its sign (Riposte)
+    with_hero: bool = False                       # it came with a hero's release, no note line says it (match.opened_kits)
     moved: bool = False                           # the same fact moved to another field (mark_availability_moves)
     # the old value's unit when Valve dropped or replaced the printed unit inside the window (labels.unit_switch):
     # "Extra Ammo Consumed 30% → 2" is CHANGED, no percent — 30% of a clip and 2 bullets do not compare

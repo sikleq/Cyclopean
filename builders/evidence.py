@@ -231,9 +231,15 @@ def _late(build: int, ctx: dict) -> bool:
 NOTED_LOOSELY = ('described', 'mismatch')
 
 
+# a row that came with a hero's release (match.opened_kits, release_pass): no note line covers it, so the tilde may not say one does
+WITH_HERO_WORDS = 'Released with the hero'
+
+
 def _valves_words(c: dict, pid: str | None) -> str | None:
     """"Patch notes: …" for a row of NOTED_LOOSELY — the lines that cover it, each once; None for any other. They were
     quoted under every ability beside the rows (owner 2026-12-24: "too much scattered text")."""
+    if c.get('with_hero'):
+        return WITH_HERO_WORDS
     if not pid or c.get('status') not in NOTED_LOOSELY:
         return None
     from . import archive

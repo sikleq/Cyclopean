@@ -765,6 +765,16 @@ whose entity a gap build changed reads its values at its own builds (`match_wind
 as a release too, and when several posts lie within the gap the one that names the hero (title or text, `names_hero`)
 wins over the nearest (2026-11-15).
 
+A hero that opens inside a window WITH notes (owner 2026-12-25; Viscous 08-01-2024, Mirage, Holliday, Billy):
+`match.opened_heroes` finds the build that made it playable (against the build right before it), `match.opened_kits`,
+after the note lines took theirs, takes the eye off its kit. What only appeared with it and the flags that opened it are
+`described`; what lay in the files with another value, or was dropped, is `unreleased` ("Before
+release": Goo Ball's cooldown 40 → 80 s). `with_hero` on the row gives its mark the words "Released with the hero"
+(`evidence.WITH_HERO_WORDS`; in a release window too). Hidden stay the edits of later builds (also a row that merges one
+with the release: Drifter's bullet 4 → 20.9), edits shared by many entities and the
+hero's own numbers (base stats, per boon, spirit scaling). `m_bPrereleaseOnly` (builds 5747 to 6710) is a hero announced
+and not playable, so work on it is `unreleased` until the flag turns off.
+
 Fixes in the code with no note line (2026-12-20): `data/overrides/code_fixes.json`, by patch id, one entry per fix with
 the entity, the fix in plain words, the build, the day players first reported the bug and the proof (the code and a
 check in the game; no entry without both). `pipeline/code_fixes.fix_events` gives each a hidden CHANGED row on its entity

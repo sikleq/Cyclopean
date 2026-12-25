@@ -81,8 +81,10 @@ def _audit_line(p: dict) -> str:
     # update without any ("no official notes", "lines not found in the files" and "1 changes" are gone)
     n_mis, n_fix = lc.get('mismatch', 0), lc.get('fix', 0)
     if p.get('sections'):
+        came = any(x.get('with_hero') for e in p.get('entities', ()) for x in e['changes'])
         audit = [('documented', c.get('documented', 0), 'exact in the notes'),
-                 ('described', c.get('described', 0), 'covered by a general line'),
+                 ('described', c.get('described', 0),
+                  'covered by a general line' + (' or released with a hero' if came else '')),
                  ('hidden', c.get('not_in_notes', 0), 'hidden change' if c.get('not_in_notes', 0) == 1 else 'hidden changes'),
                  ('mismatch', n_mis, 'note disagrees with the files' if n_mis == 1 else 'notes disagree with the files'),
                  ('code', lc.get('code', 0), "in the game's code"),

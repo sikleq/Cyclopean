@@ -112,6 +112,7 @@ def change_json(c: MChange) -> dict:
         'same': (semantics.reencoded(c.old, c.new, c.path) or (c.retyped and semantics.sign_flip(c.old, c.new))
                  or c.moved),
         **({'flag': True} if flag else {}),
+        **({'with_hero': True} if c.with_hero and c.status == 'described' else {}),
         **({'unit_switch': True} if switched else {}),
     }
 
@@ -410,6 +411,8 @@ def build_patch(p: Patch, cat: dict[str, dict]) -> dict:
         # unreleased pass: work on a hero still in development stays "Before release")
         name_events(sections, events)
         blanket_lines(p.id, sections, changes, events, cat, convars=extras['convars'])
+        # after the lines took theirs ("Added Viscous" is his In Development row)
+        opened_kits(opened_heroes(p), changes, events, cat)
     # fixes in the code that no note line names (data/overrides/code_fixes.json): hidden rows of their entity
     events += code_fixes.fix_events(p.id, p.date, cat)
     entities: dict[str, dict] = {}
@@ -541,13 +544,63 @@ def release_pass(heroes: list[str], changes: list[MChange], events: list[dict], 
         elif c.file == 'heroes.vdata' and _HERO_NUMBERS.match(c.path):
             c.status = 'hidden'
         else:
-            c.status = 'described'
+            c.status, c.with_hero = 'described', True
     for ev in events:
-        ev['change']['status'] = 'described' if f"{ev['file']}:{ev['id']}" in kit else 'hidden'
+        came = f"{ev['file']}:{ev['id']}" in kit
+        ev['change'].update({'status': 'described', 'with_hero': True} if came else {'status': 'hidden'})
+
+
+def opened_heroes(p: Patch) -> dict[str, int]:
+    """Heroes that became playable inside this window -> the build that opened them. Each build is judged against the
+    build right before it: Baba opened in 6757, a window of his own, and not again in 6762, the next build of the
+    10-05 window his release interrupts. A hero with no entry before counts too."""
+    def playable(commit: str) -> set[str]:
+        heroes = cache.vdata(commit, tracker.SCRIPTS + 'heroes.vdata')
+        return {h for h, v in heroes.items() if h.startswith('hero_') and isinstance(v, dict)} - unreleased_heroes(commit)
+    out: dict[str, int] = {}
+    for row in p.builds:
+        before = load_record(row['file']).get('prev_commit')
+        was = playable(before) if before and row.get('commit') else None
+        if not was:         # no hero file right before (5035 to 5043): 5044 "opened" every hero
+            continue
+        for h in playable(row['commit']) - was:
+            out.setdefault(h, row['build'])
+    return out
+
+
+def opened_kits(opened: dict[str, int], changes: list[MChange], events: list[dict], cat: dict[str, dict]) -> None:
+    """A hero that opened to players inside a window WITH notes (Viscous 08-01-2024, Mirage, Holliday, Billy): the
+    build that opened it shipped its finished kit over the version that lay in the files, and all of it had the eye.
+    Owner 2026-12-25: what only appeared with the hero is not hidden (`described`); what stood in the files with
+    another value, or was dropped, is work before release (`unreleased`: Goo Ball's cooldown 40 -> 80 s), as no
+    player had met the old one; the flags that opened it are the release (`described`). Hidden stay: edits of the
+    later builds, also when a row merges one with the release (Drifter's bullet 4 -> 20.9, the last step a day after:
+    players had the old value by then), an edit shared by many entities, and the hero's own numbers (`_HERO_NUMBERS`,
+    owner 2026-10-21)."""
+    opened_at = {k: b for h, b in opened.items() for k in release_kit(h, cat)}
+
+    def status(key: str, op: str, builds, is_flag: bool = False) -> str | None:
+        at = opened_at.get(key)
+        if at is None or (builds and max(builds) > at):
+            return None
+        return 'described' if op == 'add' or is_flag else 'unreleased'
+    for c in changes:
+        if c.status != 'hidden' or c.shared or (c.file == 'heroes.vdata' and _HERO_NUMBERS.match(c.path)):
+            continue
+        c.status = status(ent_key(c), c.op, c.builds, c.file == 'heroes.vdata' and c.cat == 'availability') or c.status
+        c.with_hero = c.status == 'described'
+    for ev in events:
+        ch = ev['change']
+        if ch['status'] == 'hidden':
+            ch['status'] = status(f"{ev['file']}:{ev['id']}", ch['op'], ch.get('builds')) or ch['status']
+            if ch['status'] == 'described':
+                ch['with_hero'] = True
 
 
 def unreleased_heroes(commit: str) -> set[str]:
-    """Heroes not playable at that build (in development / disabled / pre-release)."""
+    """Heroes not playable at that build (in development / disabled / pre-release). `m_bPrereleaseOnly` is the
+    pre-release state of builds 5747 to 6710 (announced, not playable: Billy until 5789, Paige until 5831); read as
+    released, his kit's tuning (Bashdown's cooldown 127 -> 35 s) had the eye (2026-12-25)."""
     heroes = cache.vdata(commit, tracker.SCRIPTS + 'heroes.vdata')
     out = set()
     for hid, h in heroes.items():
@@ -558,7 +611,8 @@ def unreleased_heroes(commit: str) -> set[str]:
             released = state in RELEASED_STATES
         else:   # builds before the field existed
             released = not (str(h.get('m_bDisabled')).lower() in ('true', '1')
-                            or str(h.get('m_bInDevelopment')).lower() in ('true', '1'))
+                            or str(h.get('m_bInDevelopment')).lower() in ('true', '1')
+                            or str(h.get('m_bPrereleaseOnly')).lower() in ('true', '1'))
         if not released:
             out.add(hid)
     return out
