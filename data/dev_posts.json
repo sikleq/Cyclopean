@@ -1,5 +1,104 @@
 [
 {
+"id": 380007,
+"thread": 201131,
+"href": "/threads/repro-ghost-of-christmas-present-ignores-ability-duration.201131/post-380007",
+"title": "[Repro] Ghost of Christmas Present ignores Ability Duration?",
+"author": "Yoshi",
+"date": "2026-12-25T02:08:59-0800",
+"forum": "Bug Reports",
+"text": "Not intended, should be fixed now. Thanks for the report.",
+"fix": "fixed"
+},
+{
+"id": 380006,
+"thread": 201124,
+"href": "/threads/repro-ghost-of-christmas-present-mcginnis-turret-stops-firing-prematurely.201124/post-380006",
+"title": "[Repro] Ghost of Christmas Present McGinnis Turret stops firing prematurely",
+"author": "Yoshi",
+"date": "2026-12-25T02:08:23-0800",
+"forum": "Bug Reports",
+"text": "This should be fixed now",
+"fix": "fixed"
+},
+{
+"id": 379768,
+"thread": 200961,
+"href": "/threads/repro-ghost-of-christmas-presents-summons-do-not-apply-status-effects.200961/post-379768",
+"title": "[Repro] Ghost of Christmas Present's summons do not apply status effects",
+"author": "Yoshi",
+"date": "2026-12-24T15:17:31-0800",
+"forum": "Bug Reports",
+"text": "- Ghost of Christmas Present: Fixed Graves' Deadheads and ghouls summoned by the ghost not applying Jar of Dead's slow or Essence Theft",
+"fix": "fixed"
+},
+{
+"id": 379767,
+"thread": 200895,
+"href": "/threads/rem-helpers-betrays-rem-also-grief-potential.200895/post-379767",
+"title": "Rem helpers Betrays Rem! (Also grief potential)",
+"author": "Yoshi",
+"date": "2026-12-24T15:16:47-0800",
+"forum": "Bug Reports",
+"text": "Is this better now?",
+"fix": ""
+},
+{
+"id": 379765,
+"thread": 201057,
+"href": "/threads/missing-name-for-stocking-stuffer-broker-item-under-the-crosshair.201057/post-379765",
+"title": "Missing name for stocking stuffer broker item under the crosshair",
+"author": "Yoshi",
+"date": "2026-12-24T15:15:50-0800",
+"forum": "Bug Reports",
+"text": "Fixed",
+"fix": "fixed"
+},
+{
+"id": 379764,
+"thread": 201025,
+"href": "/threads/street-brawl-skip-bug.201025/post-379764",
+"title": "Street Brawl Skip Bug",
+"author": "Yoshi",
+"date": "2026-12-24T15:15:24-0800",
+"forum": "Bug Reports",
+"text": "This is fixed now",
+"fix": "fixed"
+},
+{
+"id": 379762,
+"thread": 200975,
+"href": "/threads/repro-peppermints-stamina-steal-procs-in-situations-it-shouldnt-and-with-no-cooldown.200975/post-379762",
+"title": "[Repro] Peppermint's stamina steal procs in situations it shouldn't, and with NO cooldown",
+"author": "Yoshi",
+"date": "2026-12-24T15:14:20-0800",
+"forum": "Bug Reports",
+"text": "Item proccing regression should be fixed now",
+"fix": "fixed"
+},
+{
+"id": 379761,
+"thread": 200805,
+"href": "/threads/repro-sleep-no-longer-stops-walker-stomps-6949-snow-day-fix-bug.200805/post-379761",
+"title": "[Repro] Sleep no longer stops Walker stomps (6949, snow day fix bug)",
+"author": "Yoshi",
+"date": "2026-12-24T15:13:39-0800",
+"forum": "Bug Reports",
+"text": "This should be fixed now",
+"fix": "fixed"
+},
+{
+"id": 379519,
+"thread": 200483,
+"href": "/threads/fixed-snowman-rem-tag-along-leaves-rem-stuck-during-the-entire-duration.200483/post-379519",
+"title": "[FIXED] Snowman + Rem tag along leaves Rem stuck during the entire duration",
+"author": "Yoshi",
+"date": "2026-12-24T07:49:12-0800",
+"forum": "Bug Reports",
+"text": "Thanks for confirming",
+"fix": ""
+},
+{
 "id": 379391,
 "thread": 200740,
 "href": "/threads/peppermint-description-incorrect.200740/post-379391",
