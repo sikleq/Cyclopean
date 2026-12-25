@@ -2872,12 +2872,12 @@
   "id": "build-6938",
   "title": "The Broker Arrives for the Holidays...",
   "date": "2026-12-22",
-  "builds": 12,
+  "builds": 13,
   "counts": {
    "documented": 0,
    "described": 0,
    "hidden": 0,
-   "unannounced": 121,
+   "unannounced": 124,
    "unreleased": 0
   },
   "line_counts": {},
