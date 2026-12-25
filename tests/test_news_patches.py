@@ -163,6 +163,11 @@ def test_a_fix_in_the_code_no_note_names_is_a_hidden_row_with_the_days_it_was_re
     html = change_row(row, source=False)
     assert 'Fixed hidden stacks' in html and 'was first reported 120 days before' in html and 'href="http' not in html
     assert code_fixes.fix_events('2026-11-26', '2026-11-26', cat, fixes) == []
+    # no known report: no "was first reported"; a window without notes: "no patch notes", not "hidden" (Popgun, 6948)
+    quiet = {'build-6938': [{k: v for k, v in fixes['2026-12-19'][0].items() if k != 'reported'}]}
+    [ev2] = code_fixes.fix_events('build-6938', '2026-12-22', cat, quiet, status='unannounced')
+    assert ev2['change']['status'] == 'unannounced' and 'reported' not in change_row(ev2['change'], source=False)
+    assert len(code_fixes.load()['build-6938']) == 5
     # the patch page's "What the patch notes left out" list: its words, no trailing "changed"
     from builders.written_notes import line_text
     assert line_text(row) == 'Fixed hidden stacks'

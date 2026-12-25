@@ -1,5 +1,5 @@
 {
-  "_why": "Bug fixes Valve shipped in the game code with no line in the patch notes (owner 2026-12-20). One entry per fix: the patch it shipped in, the entity, the fix in plain words, the build, the day players first reported the bug (the site shows only the number of days, no link and no thread: owner 2026-11-03) and the proof. An entry goes in only with proof from the code and a check in the game.",
+  "_why": "Bug fixes Valve shipped in the game code with no line in the patch notes (owner 2026-12-20). One entry per fix: the patch it shipped in, the entity, the fix in plain words, the build, the day players first reported the bug (`reported`, left out when no report is known; the site shows only the number of days, no link and no thread: owner 2026-11-03) and the proof. An entry goes in only with proof from the code and a check in the game.",
   "2026-11-26": [
     {
       "entity": "abilities.vdata:ability_warden_high_alert",
@@ -16,6 +16,38 @@
       "label": "Fixed hidden stacks kept after a Rejuvenator revive: hitting the revived target again no longer continues the old stack count",
       "reported": "2026-08-21",
       "proof": "server.dll 6913 kept the per-target stack record counting on its own (0x5b5937-0x5b5975: old value + 1); 6915 sets it to the debuff's own stack count (0x5b56a7). Checked in a lobby by the owner on 2026-12-20."
+    }
+  ],
+  "build-6938": [
+    {
+      "entity": "abilities.vdata:upgrade_popgun",
+      "build": 6948,
+      "label": "Fixed Popgun taking the alt fire's bullet damage when used after an alt-fire shot (Yamato at level 1: about 69 damage, was about 650)",
+      "proof": "server.dll: 6947 (F:0x549830) read the bullet damage of the gun's current fire mode through slot 0xC08 and the pellet count of the primary; 6948 (F:0x549740) reads both from the primary's record (+0x10, +0x18). 650 is 2.5 x 52 x 5, from the code. Checked in the game by the owner on 2026-12-25."
+    },
+    {
+      "entity": "abilities.vdata:upgrade_goose_egg",
+      "build": 6948,
+      "label": "Fixed an egg losing its gathered souls when an enemy took it with White Elephant and it came back (it returned with 400)",
+      "proof": "server.dll 6948: new item methods save the egg's souls at the swap (F:0x451F40, key accrued_gold) and restore them on return (F:0x575D00); before, a new egg was given with StartingGold (F:0x541C60). Checked in the game by the owner on 2026-12-25."
+    },
+    {
+      "entity": "abilities.vdata:upgrade_snow_boots",
+      "build": 6949,
+      "label": "Fixed displacement resistance not weakening the push or toss of Gutshot, Dust Devil, Storm Cloud's lightning and Threadsap",
+      "proof": "server.dll 6949: these abilities now call the multiplier F:0xD4FEB0 (1 - MODIFIER_VALUE_DISPLACEMENT_RESISTANCE / 100): F:0x17405B0, 0x16BD660, 0x150D910, 0x14A9DE0. Santa's Suit has the same resistance but was not checked in the game, so it is not listed. Checked in the game by the owner on 2026-12-25."
+    },
+    {
+      "entity": "abilities.vdata:ability_punkgoat_goatflip",
+      "build": 6950,
+      "label": "Fixed Rising Ram ignoring the target's displacement resistance: a target with Snow Boots flies lower and shorter",
+      "proof": "server.dll: 6949 scaled the height and the knockback (F:0x17ECC60), not the lift speed; 6950 passes displacement_scale (F:0x17ECF60) and multiplies the target's whole velocity while it is lifted (F:0x16B2570). Checked in the game by the owner on 2026-12-25."
+    },
+    {
+      "entity": "abilities.vdata:upgrade_no_peeking",
+      "build": 6950,
+      "label": "The present can no longer be hidden within 8m of a tunnel (before, only inside one was refused)",
+      "proof": "abilities.vdata 6950: new m_flTunnelEntranceDistance = 315 (8 m); server.dll F:0x43F450 calls the new F:0x48D850, which looks for a tunnel in a box widened by it. Checked in the game by the owner on 2026-12-25."
     }
   ]
 }

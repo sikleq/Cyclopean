@@ -414,7 +414,7 @@ def build_patch(p: Patch, cat: dict[str, dict]) -> dict:
         # after the lines took theirs ("Added Viscous" is his In Development row)
         opened_kits(opened_heroes(p), changes, events, cat)
     # fixes in the code that no note line names (data/overrides/code_fixes.json): hidden rows of their entity
-    events += code_fixes.fix_events(p.id, p.date, cat)
+    events += code_fixes.fix_events(p.id, p.date, cat, status='hidden' if p.notes or p.release else 'unannounced')
     entities: dict[str, dict] = {}
     cv_status = {c.eid: c.status for c in changes if c.file == 'convars'}
     for cv in extras['convars']:

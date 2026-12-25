@@ -776,8 +776,8 @@ hero's own numbers (base stats, per boon, spirit scaling). `m_bPrereleaseOnly` (
 and not playable, so work on it is `unreleased` until the flag turns off.
 
 Fixes in the code with no note line (2026-12-20): `data/overrides/code_fixes.json`, by patch id, one entry per fix with
-the entity, the fix in plain words, the build, the day players first reported the bug and the proof (the code and a
-check in the game; no entry without both). `pipeline/code_fixes.fix_events` gives each a hidden CHANGED row on its entity
+the entity, the fix in plain words, the build, the day players first reported the bug (left out when no report is known) and
+the proof (the code and a check in the game; no entry without both). In a window with no notes the row is `unannounced`. `pipeline/code_fixes.fix_events` gives each a hidden CHANGED row on its entity
 (path `@fix`, counted with the patch's hidden changes); the row carries "was first reported N days before"
 (`reported_days`, no link or thread, as `builders/fix_reports`). First entry: Siphon Bullets' hidden stacks after a
 Rejuvenator revive, fixed in 6915.
