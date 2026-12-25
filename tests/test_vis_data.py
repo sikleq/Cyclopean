@@ -211,9 +211,11 @@ def test_a_kit_that_opens_inside_a_notes_window_is_not_hidden(monkeypatch):
     assert [(c.path, c.status) for c, _ in cases] == [(c.path, want) for c, want in cases]
     assert [e['change']['status'] for e in events] == ['described', 'unreleased', 'hidden']
     # no note line covers what came with him: the mark says "Released with the hero", not "a patch-note line"
-    from builders.evidence import WITH_HERO_WORDS, _valves_words
+    from builders.cards import change_row
+    from builders.evidence import WITH_HERO_WORDS
     came = change_json(cases[0][0])
-    assert came['with_hero'] and events[0]['change']['with_hero'] and _valves_words(came, None) == WITH_HERO_WORDS
+    assert came['with_hero'] and events[0]['change']['with_hero']
+    assert f'data-tooltip="{WITH_HERO_WORDS}"' in change_row(came)          # a patch page's row: outside any patch context
     assert not any('with_hero' in change_json(c) for c, want in cases if want != 'described')
 
 

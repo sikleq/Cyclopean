@@ -238,8 +238,6 @@ WITH_HERO_WORDS = 'Released with the hero'
 def _valves_words(c: dict, pid: str | None) -> str | None:
     """"Patch notes: …" for a row of NOTED_LOOSELY — the lines that cover it, each once; None for any other. They were
     quoted under every ability beside the rows (owner 2026-12-24: "too much scattered text")."""
-    if c.get('with_hero'):
-        return WITH_HERO_WORDS
     if not pid or c.get('status') not in NOTED_LOOSELY:
         return None
     from . import archive
@@ -253,6 +251,8 @@ def row_evidence(c: dict, link: bool = True) -> tuple[str | None, str | None, bo
     None outside a patch (`patch_builds`) or for a row in the notes. `link=False`: the words only (an eye inside a
     <summary> that folds rows with linked eyes of their own: a click there should fold, not leave the page)."""
     from .render import not_in_notes
+    if c.get('with_hero') and not not_in_notes(c):
+        return WITH_HERO_WORDS, None, False         # on a patch page too, where no patch is set
     ctx = _PATCH.get()
     if ctx is None:
         return None, None, False
