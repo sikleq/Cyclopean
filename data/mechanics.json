@@ -1,4 +1,4 @@
-{"build":"6962",
+{"build":"6965",
 "facts":{
 "ability_casting F1":["ok","efbda66a76d7"],
 "ability_casting F10":["ok","db2c38d201db"],
@@ -1520,7 +1520,7 @@
 "shop_items_rules F15":["ok","73a4a55e837b"],
 "shop_items_rules F16":["ok","1eb118f66f8e"],
 "shop_items_rules F17":["ok","16554d861161"],
-"shop_items_rules F18":["ok","952dea993dd0"],
+"shop_items_rules F18":["ok","b545ce9e9b1e"],
 "shop_items_rules F19":["ok","1db71d6129a1"],
 "shop_items_rules F2":["ok","e9a869a65b11"],
 "shop_items_rules F20":["ok","f680d3c4afeb"],
@@ -1551,7 +1551,7 @@
 "shop_items_rules F43":["ok","3758892a2897"],
 "shop_items_rules F44":["ok","5618beaa8dd2"],
 "shop_items_rules F45":["ok","54964a3a02de"],
-"shop_items_rules F46":["ok","445d4c1196e4"],
+"shop_items_rules F46":["ok","047a324ff8f7"],
 "shop_items_rules F47":["ok","030624eb9b6b"],
 "shop_items_rules F48":["ok","96d3339e029e"],
 "shop_items_rules F49":["ok","9a0b63e288fa"],
