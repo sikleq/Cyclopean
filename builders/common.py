@@ -684,13 +684,18 @@ def patch_title_html(row: dict) -> str:
     return f'<span class="pdate solo">{esc(date)}</span><span class="pkind">update</span>{fu}'
 
 
-def band_title_html(row: dict) -> str:
+_UPDATE_WORD = re.compile(r'\s+update$', re.I)
+
+
+def band_title_html(row: dict, before_release: bool = False) -> str:
     """An entity history band's title: ONE template — the date first, always in the same font and place, then the
-    update's name (gold) or "Update". A named band led with its name in pixel caps and an unnamed one with its date, so
+    update's name (gold), without the word "Update", which every band is (owner 2026-12-28); `before_release`: work on
+    an entity not in the game yet, "2024-08-01 / before release". A named band led with its name in pixel caps and an unnamed one with its date, so
     the dates jumped from band to band (visual pass 2026-10-17, round 2)."""
     name, date, follow = patch_parts(row)
     fu = '<span class="pfu">follow-up</span>' if follow else ''
     # gold is for an update with a name of its own; "Minor Update" is Valve's word for the rest
     plain = ' plain' if name and name.lower() == 'minor update' else ''
-    what = f'<span class="pname{plain}">{esc(name)}</span>' if name else '<span class="pkind">Update</span>'
-    return f'<span class="pdate">{esc(date)}</span>{what}{fu}'
+    what = f'<span class="pname{plain}">{esc(_UPDATE_WORD.sub("", name))}</span>' if name else ''
+    dev = '<span class="pdev">Before release</span>' if before_release else ''
+    return f'<span class="pdate">{esc(date)}</span>{what}{fu}{dev}'

@@ -98,7 +98,7 @@ def test_band_title_stays_on_the_page_and_groups_have_a_plate(monkeypatch):
                          ults=frozenset({'abilities.vdata:ab_ult'}))
     band = html.split('id="p-p3"')[1].split('</summary>')[0]
     # plain text: a click opens the band; the date leads (common.band_title_html, visual pass 2026-10-17 round 2)
-    assert '<span class="bt"><span class="pdate">2026-03-01</span><span class="pkind">Update</span>' in band
+    assert '<span class="bt"><span class="pdate">2026-03-01</span></span>' in band
     assert 'class="pnotes" href="../patches/p3.html#c-hero_atlas"' in band   # the archive on purpose, at Abrams
     assert '<span class="ec-n">3</span>' in band         # the eye count scripts.js recounts
     assert html.count('class="hgroup has-ic') >= 3 and '<div class="hg-b">' in html
@@ -219,11 +219,11 @@ def test_a_hero_pages_tabs_hold_the_history_the_stats_and_the_abilities(monkeypa
     assert '<main class="page entity">' in html
     assert re.findall(r'data-tab="([\w-]+)" aria-pressed="(\w+)"', html) == [
         ('t-history', 'true'), ('t-stats', 'false'), ('t-abilities', 'false')]
-    assert 'class="ep-tab narrow" data-tab="t-stats"' in html and '<section class="tab-panel" id="t-stats"></section>' in html
+    assert 'class="ep-tab" data-tab="t-stats"' in html and 'class="ep-now' not in html
     assert '<section class="tab-panel on" id="t-history">' in html
-    assert '<details' not in html.split('id="t-stats"')[1].split('<footer')[0]          # nothing folded in the others
-    now = html.split('<h2>Now</h2>')[1].split('</aside>')[0]
-    assert '>Health<' in now and '>Body radius<' in now
+    assert '<details' not in html.split('id="t-abilities"')[1].split('<footer')[0]      # nothing folded there
+    stats = html.split('id="t-stats"')[1].split('id="t-abilities"')[0]
+    assert '>Health<' in stats and '>Body radius<' in stats.split('<details>')[1]
     assert 'class="ab-ic ult"' in html and 'href="#p-p9" data-p="p9" data-ab="ult"' in html
     # review 2026-10-05: the alt fire is a line of the weapon block, never an (empty) ability card; a card with
     # nothing to read is not drawn; the grid holds the ability slots only

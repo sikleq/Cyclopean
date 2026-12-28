@@ -4,9 +4,13 @@
    the filter shows with the history alone */
 .ep { display: grid; grid-template-columns: var(--side-now) minmax(0, 1fr) var(--side-filter); gap: 0 var(--sp-20); align-items: start;
   grid-template-areas: "now head filter" "now tabs filter" "now body filter"; grid-template-rows: auto auto 1fr; }
-.ep.no-now { grid-template-columns: minmax(0, 1fr) var(--side-filter); grid-template-areas: "head filter" "tabs filter" "body filter"; }
+/* no numbers at the left (a hero): the history in the middle of the window, the filter at its edge, as in Sloppy (owner
+   2026-12-28) */
+.ep.no-now { grid-template-columns: minmax(var(--side-filter), 1fr) minmax(0, var(--col-w)) minmax(var(--side-filter), 1fr);
+  grid-template-areas: ". head filter" ". tabs filter" ". body filter"; }
+.ep.no-now .ep-filter { justify-self: end; width: var(--side-filter); }
 .ep.no-filter { grid-template-columns: var(--side-now) minmax(0, 1fr); grid-template-areas: "now head" "now tabs" "now body"; }
-.ep.no-now.no-filter { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "tabs" "body"; }
+.ep.no-now.no-filter { grid-template-columns: minmax(0, var(--col-w)); justify-content: center; grid-template-areas: "head" "tabs" "body"; }
 .ep-now { grid-area: now; }
 .ep-filter { grid-area: filter; }
 .ep-tabs { grid-area: tabs; }
@@ -17,22 +21,10 @@
   background: var(--bg-panel); box-shadow: inset var(--ring-2) var(--edge); }
 .ep-side > h2, .ep-now h2 { margin: var(--sp-2) var(--sp-2) 0; padding: var(--sp-10) var(--sp-12) var(--sp-9); font: var(--fs-xl)/1 var(--font-px); color: var(--brass);
   background: var(--bg-panel-3); border: 0; }
-/* a table of three columns: the stat, its number, what a boon adds; the lines are a table's (owner 2026-12-23) */
-.ep-now h3, .nw { display: grid; grid-template-columns: minmax(0, 1fr) var(--now-v) var(--now-g); align-items: stretch; margin: 0 var(--sp-2); }
-.ep-now h3 { padding: var(--sp-8) 0 var(--sp-7); background: var(--bg-panel-2); border-top: var(--bw-1) solid var(--grid-strong);
-  font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--brass); padding-left: var(--sp-12); grid-template-columns: minmax(0, 1fr) var(--now-g); }
-.ep-now h3 i { align-self: center; text-align: center; font-size: var(--fs-xs); font-style: normal; font-weight: var(--fw-normal); color: var(--text-dimmer); white-space: nowrap; }
-.nw { border-top: var(--bw-1) solid var(--grid); font-size: var(--fs-sm); line-height: 1.4; }
-.nw.one { grid-template-columns: minmax(0, 1fr) calc(var(--now-v) + var(--now-g)); }
-.nw > * { padding: var(--sp-3) var(--sp-2); }
-.nw > span { padding-left: var(--sp-12); }
-.nw:hover { background: var(--bg-hover); }
-.nw b, .nw i { text-align: center; border-left: var(--bw-1) solid var(--grid); font-variant-numeric: tabular-nums; }
-.nw b { font-weight: var(--fw-semi); color: var(--text-bright); }
-.nw i { font-style: normal; color: var(--text-dim); }
-.nw b.spirit { color: var(--text-bright); }
-.nw .has-hist, .ability-card .has-hist, .ep-now .sc-row .v.has-hist { cursor: help; text-decoration: underline dotted color-mix(in srgb, var(--text-dim) 60%, transparent); text-underline-offset: 3px; }
-.nw .grow { margin-left: var(--sp-1); font-size: var(--fs-2xs); line-height: 0; vertical-align: super; font-weight: var(--fw-medium); color: var(--spirit); }
+/* a table: the stat, its number; the lines are a table's (owner 2026-12-23) */
+.ep-now h3 { margin: 0 var(--sp-2); padding: var(--sp-8) 0 var(--sp-7); background: var(--bg-panel-2); border-top: var(--bw-1) solid var(--grid-strong);
+  font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--brass); padding-left: var(--sp-12); }
+.ability-card .has-hist, .ep-now .sc-row .v.has-hist { cursor: help; text-decoration: underline dotted color-mix(in srgb, var(--text-dim) 60%, transparent); text-underline-offset: 3px; }
 .ep-now section { break-inside: avoid; }
 
 /* an item's, a unit's and a Game system's column: the same table, wider (their labels are longer, their rows have icons) */
@@ -91,17 +83,17 @@
 /* the curve: every patch adds its net weight to the last (patch_strip `data-s`; scripts.js strip-end draws it over the
    tiles that fit). A point has the patch's own colour (the orange ring of a hidden change went, owner
    2026-12-23; its tile keeps the corner) */
-.patch-strip.curve { position: relative; gap: var(--sp-6); padding: 94px var(--sp-6) calc(var(--sp-23) + var(--sp-10)); }
+.patch-strip.curve { position: relative; gap: var(--sp-6); padding: 94px var(--sp-6) var(--sp-23); }
 .patch-strip.curve.full { justify-content: space-between; }
 /* high enough to tell the stripes apart (owner 2026-12-23: at 30px "the coloured layers are barely visible"); as wide as
    the row gives, never under the basis, which decides how many patches fit (scripts.js strip-end) */
-.patch-strip.curve .ps-tile { flex: 1 0 30px; max-width: 60px; height: 48px; }
+.patch-strip.curve .ps-tile { flex: 1 0 36px; max-width: 60px; height: 48px; }
 .crv { position: absolute; left: 0; top: 0; width: 100%; height: 86px; pointer-events: none; }
 .crv path { fill: none; stroke: none; }
-/* the scale (owner 2026-12-23: "more divisions"): thin lines behind the curve, the day under every tile, the month or the
-   year a line lower under its first */
+/* the scale (owner 2026-12-23: "more divisions"): thin lines behind the curve, the day under every tile, with the
+   month under a month's first (one line: owner 2026-12-28) */
 .crv .g { stroke: var(--grid); }
-.curve .ps-tile[data-d]::after { content: attr(data-d) "\a" attr(data-m) attr(data-f); position: absolute; left: 50%; top: 100%; margin-top: var(--sp-4);
+.curve .ps-tile[data-d]::after { content: attr(data-d) " " attr(data-m) attr(data-f); position: absolute; left: 50%; top: 100%; margin-top: var(--sp-4);
   transform: translateX(-50%); font: var(--fw-medium) var(--fs-xs)/13px var(--font-ui); color: var(--text-dim); text-align: center; white-space: pre; pointer-events: none; }
 .crv .a { fill: color-mix(in srgb, var(--brass) 14%, transparent); }
 .crv .z { stroke: var(--edge); stroke-dasharray: 4 4; }
@@ -122,26 +114,41 @@
 .ep .hblocks > .hyear:first-child { margin-top: 0; }
 .ep .tab-panel { scroll-margin-top: calc(var(--nav-h) + 12px); }
 
-/* the filter as a column: the tags and the eye two a line, then the parts, the abilities */
-.hist-bar.rail { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-10); margin: 0; padding: var(--sp-10) var(--sp-12) var(--sp-14); }
-.rail .sep { width: auto; height: 1px; background: var(--line); }
+/* the filter as a column: Sloppy's list (owner 2026-12-28): a box in the tag's colour and its word, a line each; chosen, the box is
+   filled and shows the tag's icon. The parts the same in brass, then the abilities, then two buttons side by side */
+.hist-bar.rail { display: flex; flex-direction: column; align-items: stretch; margin: 0; padding: var(--sp-10) var(--sp-12) var(--sp-12); }
+.rail .sep { width: auto; height: 0; margin: var(--sp-9) 0; background: none; border-top: var(--bw-1) dashed var(--line-bright); }
 .rail .px-btn, .hist-bar.rail .hf-ab { margin: 0; }
-.rail .hf-tags { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-6); }
-.hist-bar.rail .rl { padding-left: var(--sp-2); padding-right: var(--sp-2); }
-/* "Clear" stands in the column's heading */
-.rail .hf-clear { position: absolute; right: var(--sp-12); top: var(--sp-9); }
-.rail > .px-btn { align-self: flex-start; }
-.hist-bar.rail .hf-areas { display: grid; grid-template-columns: auto auto auto; gap: var(--sp-6); }
-.hist-bar.rail .hf-areas .px-btn { justify-content: center; padding-left: 0; padding-right: 0; }
-/* the parts of an item, unit or system are words of any length */
-.entry .hist-bar.rail .hf-areas { display: flex; flex-wrap: wrap; }
-.entry .hist-bar.rail .hf-areas .px-btn { padding: 0 var(--sp-10) var(--sp-2); }
-.hist-bar.rail .hf-abs { gap: var(--sp-7); padding: var(--sp-2); }
+.hist-bar.rail .hf-tags, .hist-bar.rail .hf-areas { display: flex; flex-flow: column nowrap; align-items: stretch; gap: 0; }
+.hist-bar.rail .hf-tags .px-btn.px-btn, .hist-bar.rail .hf-areas .px-btn.px-btn { position: relative; display: flex; justify-content: flex-start; gap: var(--sp-10); height: 26px;
+  padding: 0; font-weight: var(--fw-medium); text-align: left; color: var(--text-main); background: none; box-shadow: none; }
+.hist-bar.rail .hf-tags .px-btn.px-btn:hover, .hist-bar.rail .hf-areas .px-btn.px-btn:hover { color: var(--text-bright); }
+.hist-bar.rail .hf-tags .px-btn.px-btn[aria-pressed="true"], .hist-bar.rail .hf-areas .px-btn.px-btn[aria-pressed="true"] { font-weight: var(--fw-semi); color: var(--brass); }
+.rail .hf-tags .px-btn::before, .rail .hf-areas .px-btn::before { content: ""; box-sizing: border-box; flex: none; width: 16px; height: 16px;
+  border: var(--bw-2) solid var(--c, var(--brass)); }
+.rail .hf-tags .px-btn[aria-pressed="true"]::before { background: var(--c); }
+.rail .hf-areas .px-btn[aria-pressed="true"]::before { background: var(--brass) content-box; padding: var(--sp-2); }
+.rail .rl .tag { position: static; }
+.rail .rl .tag::before { position: absolute; left: 3px; top: 8px; width: 10px; height: 10px; margin: 0; background: var(--bg-page); opacity: 0; }
+.rail .rl[aria-pressed="true"] .tag::before { background: var(--bg-page); opacity: 1; }
+.hist-bar.rail .hid-btn .mark { position: absolute; left: 1px; top: 6px; width: 14px; height: 14px; color: var(--bg-page); opacity: 0; }
+.hist-bar.rail .hid-btn .mark::before { width: 14px; height: 14px; }
+.hist-bar.rail .hid-btn[aria-pressed="true"] .mark { color: var(--bg-page); opacity: 1; }
+.hist-bar.rail .hf-areas .px-btn { white-space: normal; line-height: 1.2; }
+/* the icons fill the column, five a line; fewer, or the last line, stand in its middle (owner 2026-12-28: "at the left edge
+   of the block") */
+.hist-bar.rail .hf-abs { display: flex; justify-content: center; gap: var(--sp-7); padding: var(--sp-2); }
+.hist-bar.rail .hf-ab:not(.txt) { flex: 0 0 calc((100% - 4 * var(--sp-7)) / 5); width: auto; height: auto; aspect-ratio: 1; max-width: 40px; }
+.hist-bar.rail .hf-gone-btn { flex: 1 0 100%; justify-content: center; }
 /* an ability without an icon is its name: two lines rather than out of the column */
 .hist-bar.rail .hf-ab.txt { height: auto; min-height: var(--ctl-h); max-width: 100%; padding: var(--sp-5) var(--sp-8); }
 .hist-bar.rail .hf-txt { display: block; line-height: 1.3; text-align: left; white-space: normal; }
 .hist-bar.rail .hf-abs .hf-gone-btn .n { margin-left: var(--sp-6); color: var(--text-dimmer); }
-.hist-bar.rail > .px-btn .mark { flex: none; }
+/* "Before release" and "For all heroes": side by side (owner 2026-12-28) */
+.rail .hf-more { display: flex; flex-wrap: wrap; gap: var(--sp-6); }
+.rail .hf-more .px-btn { flex: 1 1 auto; justify-content: center; gap: var(--sp-4); padding: 0 var(--sp-2) var(--sp-2); }
+.rail .hf-more .mark { display: none; }
+.rail .hf-clear { align-self: flex-start; margin-top: var(--sp-10); }
 
 /* Abilities in the middle column: two a row, the upgrades side by side */
 .ep .ability-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-16); }
@@ -152,10 +159,8 @@
 .ep .tier .tn { display: block; margin-bottom: var(--sp-4); padding: 0; text-align: left; font-weight: var(--fw-semi); color: var(--brass); background: none; }
 
 @media (max-width: 1350px) {
-  .ep { --side-filter: 188px; column-gap: var(--sp-14); }
+  .ep { --side-filter: 224px; column-gap: var(--sp-14); }
   .hist-bar.rail { padding-left: var(--sp-9); padding-right: var(--sp-9); }
-  .hist-bar.rail .px-btn { padding-left: var(--sp-6); padding-right: var(--sp-6); }
-  .hist-bar.rail > .px-btn .mark { margin-right: var(--sp-4); }
 }
 @media (max-width: 1180px) {
   .ep, .ep.no-now { grid-template-columns: minmax(0, 1fr) var(--side-filter); grid-template-rows: auto auto auto 1fr;
@@ -173,14 +178,10 @@
     grid-template-areas: "head" "tabs" "filter" "body" "now"; }
   .ep:not([data-open="t-history"]) .ep-filter { display: none; }
   .ep-filter { position: static; max-height: none; margin-top: var(--sp-14); }
-  .ep-filter > h2 { display: none; }
-  .hist-bar.rail { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sp-8); padding: var(--sp-10); }
-  .rail .sep { display: none; }
-  .rail .hf-tags { display: flex; flex-flow: row wrap; padding: 0; }
-  .hist-bar.rail .rl { padding: 0 var(--sp-8) var(--sp-2); }
-  .rail .hf-clear { position: static; }
-  .hist-bar.rail .hf-areas { display: flex; }
-  .hist-bar.rail .hf-areas .px-btn { padding: 0 var(--sp-10) var(--sp-2); }
+  .ep.no-now .ep-filter { width: auto; justify-self: stretch; }
+  .hist-bar.rail { padding: var(--sp-8) var(--sp-12) var(--sp-10); }
+  .rail .sep { margin: var(--sp-6) 0; }
+  .hist-bar.rail .hf-tags, .hist-bar.rail .hf-areas { flex-flow: row wrap; gap: 0 var(--sp-16); }
   .ep-tab { flex: 1; padding-left: var(--sp-6); padding-right: var(--sp-6); }
   .ep .hero-head { grid-template-columns: 88px minmax(0, 1fr); padding: var(--sp-12); }
   .ep .hero-head .portrait { grid-row: 1 / span 2; width: 88px; }

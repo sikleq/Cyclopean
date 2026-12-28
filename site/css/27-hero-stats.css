@@ -1,0 +1,66 @@
+/* ---------- 27. A hero's Stats tab (builders/hero_stats.py; the mockup the owner approved on 2026-12-27) ----------
+   a row a stat: its name, today's number, what it was, newest first. Every number that a change brought is a square in the
+   colour of that change. `--n` squares a line, a long way takes more lines */
+.ep.hero[data-open="t-stats"] .ep-filter { display: none; }            /* it has nothing to do here */
+/* how many squares a line has is the table's own width's: the page's column is narrower than the window */
+#t-stats { container: stats / inline-size; }
+.hst-key { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-6) var(--sp-16); margin: 0 0 var(--sp-10); font: var(--fs-sm)/1 var(--font-ui); color: var(--text-dim); }
+.hst-key span { display: flex; align-items: center; gap: var(--sp-6); }
+.hst-key span::before { content: ""; box-sizing: border-box; width: 14px; height: 14px; background: var(--k, transparent); }
+.hst-key .first::before, .hst-u.first::before { box-shadow: inset var(--ring-1) var(--line-bright); }
+/* the tags' quiet fills, as every coloured cell of the site (18-matrix-tiles.css) */
+.hst-u.buff, .hst-key .buff { --k: var(--fill-buff); }
+.hst-u.nerf, .hst-key .nerf { --k: var(--fill-nerf); }
+.hst-u.changed, .hst-key .changed { --k: var(--fill-changed); }
+
+.hst { --n: 15; --st-h: 36px; padding: var(--sp-2); background: var(--bg-panel); box-shadow: inset var(--ring-2) var(--edge); font-size: var(--fs-base);
+  font-variant-numeric: tabular-nums; }
+.hst-r { display: grid; grid-template-columns: 200px 92px minmax(0, 1fr); border-top: var(--bw-1) solid var(--grid-strong); }
+.hst-n { display: flex; align-items: center; padding: var(--sp-4) var(--sp-12); color: var(--text-main); line-height: 1.2; }
+.hst-r.still .hst-n { color: var(--text-dim); }
+.hst-r.sub .hst-n { padding-left: var(--sp-26); font-size: var(--fs-sm); color: var(--text-dim); }
+.hst-w { display: flex; align-items: center; border: solid var(--grid-strong); border-width: 0 var(--bw-1); }
+.hst-w .hst-u { flex: 1; font-size: var(--fs-base); font-weight: var(--fw-bold); }
+.hst-r:not(.hst-h):hover { background: var(--bg-hover); }
+.hst-h { border-top: 0; background: var(--bg-panel-3); font-weight: var(--fw-semi); font-size: var(--fs-sm); }
+.hst-h > * { min-height: 34px; color: var(--brass); }
+.hst-h .hst-w { justify-content: center; }
+.hst-r.hst-h .hst-p { display: flex; align-items: center; padding-left: var(--sp-12); }
+.hst-p { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-auto-rows: var(--st-h); min-height: var(--st-h); }
+/* the lines between the cells, the empty ones too: one drawing, not an element a cell */
+.hst-r:not(.hst-h) .hst-p::before { content: ""; position: absolute; inset: 0 var(--bw-1) var(--bw-1) 0; pointer-events: none;
+  background: repeating-linear-gradient(to right, transparent 0 calc(100% / var(--n) - 1px), var(--grid) calc(100% / var(--n) - 1px) calc(100% / var(--n))),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--st-h) - 1px), var(--grid) calc(var(--st-h) - 1px) var(--st-h)); }
+.hst-u { position: relative; z-index: 0; height: var(--st-h); font: var(--fw-medium) var(--fs-sm)/var(--st-h) var(--font-ui); text-align: center; white-space: nowrap;
+  color: var(--text-bright); text-decoration: none; }
+.hst-u::before { content: ""; position: absolute; inset: 4px; z-index: -1; background: var(--k, transparent); }
+.hst-u.first { color: var(--text-dim); }
+.hst-w .hst-u.first { color: var(--text-bright); }
+.hst-u .grow { margin-left: var(--sp-1); font-size: var(--fs-2xs); line-height: 0; vertical-align: super; font-weight: var(--fw-medium); color: color-mix(in srgb, var(--spirit) 45%, var(--text-bright)); }
+a.hst-u:hover { color: var(--text-bright); }
+.hst-u[data-hist]:hover::before { box-shadow: var(--ring-2) var(--brass); }
+.hst-u:focus-visible { outline: none; }
+.hst-u:focus-visible::before { box-shadow: var(--ring-2) var(--brass); }
+
+.hst summary { padding: var(--sp-10) var(--sp-12); border-top: var(--bw-1) solid var(--grid-strong); list-style: none; cursor: pointer; color: var(--patina); }
+.hst summary::-webkit-details-marker { display: none; }
+.hst summary:hover { background: var(--bg-hover); }
+.hst h3 { margin: 0; padding: var(--sp-9) var(--sp-12) var(--sp-8); border-top: var(--bw-1) solid var(--grid-strong); background: var(--bg-panel-2);
+  font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--brass); }
+.hst-rest { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); overflow: hidden; }
+.hst-rest > div { display: flex; justify-content: space-between; gap: var(--sp-8); margin-right: calc(-1 * var(--bw-1)); padding: var(--sp-7) var(--sp-12); color: var(--text-dim);
+  border: solid var(--grid-strong); border-width: var(--bw-1) var(--bw-1) 0 0; }
+.hst-rest b { font-weight: var(--fw-semi); color: var(--text-main); white-space: nowrap; }
+
+@container stats (max-width: 1060px) { .hst { --n: 13; } }
+@container stats (max-width: 960px) { .hst { --n: 12; } }
+@container stats (max-width: 860px) { .hst { --n: 10; } .hst-r { grid-template-columns: 150px 84px minmax(0, 1fr); } }
+@container stats (max-width: 720px) { .hst { --n: 8; } }
+/* a phone: the old numbers under the name and today's */
+@container stats (max-width: 620px) {
+  .hst { --n: 5; }
+  .hst-r { grid-template-columns: minmax(0, 1fr) 92px; }
+  .hst-w { border-right: 0; }
+  .hst-r .hst-p { grid-column: 1 / -1; border-top: var(--bw-1) solid var(--grid); }
+  .hst-r.still .hst-p, .hst-r.hst-h .hst-p { display: none; }
+}

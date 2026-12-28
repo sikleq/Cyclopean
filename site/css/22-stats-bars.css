@@ -89,9 +89,6 @@ table.stats th .u { color: var(--text-dimmer); font-weight: var(--fw-medium); }
 /* the shop's art at a readable size, smooth, on a framed plate in its category's colour */
 #items-table td.name .ti { flex: none; width: 28px; height: 28px; padding: var(--sp-2); object-fit: contain; border-radius: 3px;
   background: var(--bg-panel-4); box-shadow: var(--ring-1) var(--frame-line); }
-#items-table tr[data-cat="w"] td.name { box-shadow: inset 3px 0 0 var(--weapon); }
-#items-table tr[data-cat="s"] td.name { box-shadow: inset 3px 0 0 var(--spirit); }
-#items-table tr[data-cat="v"] td.name { box-shadow: inset 3px 0 0 var(--vitality); }
 #items-table tr[data-cat="w"] td.name .ti { box-shadow: var(--ring-1) color-mix(in srgb, var(--weapon) 45%, var(--frame-line)); }
 #items-table tr[data-cat="s"] td.name .ti { box-shadow: var(--ring-1) color-mix(in srgb, var(--spirit) 45%, var(--frame-line)); }
 #items-table tr[data-cat="v"] td.name .ti { box-shadow: var(--ring-1) color-mix(in srgb, var(--vitality) 45%, var(--frame-line)); }

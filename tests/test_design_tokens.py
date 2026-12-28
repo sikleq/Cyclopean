@@ -66,3 +66,15 @@ def test_a_name_is_declared_once_and_spacing_names_say_their_step():
     assert len(names) == len(set(names))
     steps = re.findall(r'--sp-(\d+):\s*(\d+)px', text)
     assert all(a == b for a, b in steps) and len(steps) <= MAX_SPACING_STEPS
+
+
+def test_no_coloured_stripe_at_a_left_edge():
+    """Owner 2026-12-28: "I do not like this element, it is all over the site, it is an AI's handwriting": a bar of 3px or more in a
+    colour at the left of a header, a tile or a row. The colour is in the words, the number or the icon beside it."""
+    import re
+    from tests.helpers import site_css
+    css = re.sub(r'/\*.*?\*/', '', site_css(), flags=re.S)
+    bad = re.findall(r'inset (?:[3-9]|1\d)px 0 0 [^,;}]+', css)
+    bad += [m for m in re.findall(r'border-(?:left|inline-start): *(?:[3-9]|1\d)px [^;}]+', css) if 'transparent' not in m]
+    bad += re.findall(r'left: 0;[^}]*?width: [3-6]px;[^}]*background[^}]*', css)
+    assert not bad, bad

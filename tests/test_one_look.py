@@ -70,8 +70,11 @@ def test_every_control_of_a_bar_is_one_height_and_one_type_size(browser):
     ctx, pg, errors = open_inline(browser, html, 1600, 900)
     try:
         got = pg.evaluate("""() => [...document.querySelectorAll('main .px-btn, main .switch, main input[type=search], main .hf-ab')]
-          .filter(e => e.getClientRects().length).map(e => [e.className || e.type, e.getBoundingClientRect().height, getComputedStyle(e).fontSize])""")
-        assert len(got) > 60 and {g[1] for g in got} == {28}, [g for g in got if g[1] != 28]
+          .filter(e => e.getClientRects().length && !e.closest('.rail')).map(e => [e.className || e.type, e.getBoundingClientRect().height, getComputedStyle(e).fontSize])""")
+        # the column beside a history is a list, no bar (owner 2026-12-28): its lines are of one height among themselves
+        rail = pg.evaluate("() => [...document.querySelectorAll('.rail .hf-tags .px-btn, .rail .hf-areas .px-btn')].map(e => [e.getBoundingClientRect().height, getComputedStyle(e).fontSize].join())")
+        assert len(rail) == 9 and set(rail) == {'26,13px'}
+        assert len(got) > 40 and {g[1] for g in got} == {28}, [g for g in got if g[1] != 28]
         assert not [g for g in got if g[0] in ('px-btn', 'switch', 'search') and g[2] != '13px']
         # a tag's button is in the tag's own colour and the buttons' letters; pressed = filled with it (owner 2026-12-23)
         look = "(s) => { const b = document.querySelector(s), t = b.querySelector('.tag'); return [getComputedStyle(b).backgroundColor, getComputedStyle(t).fontSize, getComputedStyle(t, '::before').backgroundColor]; }"

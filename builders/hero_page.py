@@ -1,4 +1,4 @@
-"""Hero page: portrait, the numbers now, ability cards (the in-game tooltip rebuilt from data), and the full history
+"""Hero page: portrait, the Stats tab (hero_stats.py), ability cards (the in-game tooltip rebuilt from data), and the full history
 grouped by patch and by ability."""
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import re
 
 from .common import cosmetics, display_name, entity_icon, esc, first_seen, hero_icon, icon, img, load_json, mark, page
 from .entity_layout import columns, facts_line
+from .hero_stats import stats_tab
 from .history_view import history_table
 from .now_values import Row, flow as now_flow, group as now_group
 from .render import tag_badge
@@ -20,7 +21,6 @@ SLOT_LABEL = {'Weapon_Primary': 'Weapon', 'Weapon_Secondary': 'Alt weapon', 'Sig
 ULT_SLOT = 'Signature_4'    # its icon carries the ultimate's corner mark (cards.ability_plate)
 # the head chip of a hero whose skin base body is in the files (pipeline/cosmetics.py)
 SKIN_FACT = 'Skins in the works'
-WEAPON_DIGITS = 2
 # in-game stat icons (icons/stats/StatDesc) for the stat cells
 STAT_ICON = {
     'dps': 'DPS', 'dps_max': 'DPS', 'bullet_dmg': 'BulletDamage', 'bullet_dmg_lvl': 'BulletDamage',
@@ -135,7 +135,7 @@ def _unit_html(unit: str) -> str:
 
 def weapon_block(card: dict | None, row: dict | None, rel: str, alt: dict | None = None) -> str:
     """The gun of a hero in development, over its abilities: its name, last change, trail and history, never an empty
-    ability card (a playable hero's gun is in the "Now" column). `alt`: the gun's alt fire (a Weapon_Secondary card: the
+    ability card (a playable hero's gun is in the Stats tab). `alt`: the gun's alt fire (a Weapon_Secondary card: the
     files give it no text) as a line of the block; its rows are in the gun's group (hero_page.fold_alt)."""
     wname = (card or {}).get('name') or (row or {}).get('weapon_name') or ''
     wid = (card or {}).get('id') or (row or {}).get('weapon')
@@ -470,124 +470,12 @@ def current_cards(cards: dict, hid: str) -> list[dict]:
     return sorted(mine, key=lambda c: SLOT_ORDER.index(c['slot']))
 
 
-# the "Now" column: every stat heroes differ in, by the panels of the game (owner 2026-12-23: twelve of them, a date under
-# each, read as "not all of it" and took the whole screen). (Hero Stats column, its word, digits, the column of its gain
-# per boon); the gun's, gun's alt fire's and handling details stay in the Stats tab
-NOW = (
-    ('Weapon', (('dps', 'DPS', 1, None), ('dps_max', 'Max DPS', 1, None), ('bullet_dmg', 'Bullet damage', 2, 'bullet_dmg_lvl'),
-                ('pellets', 'Pellets', 0, None), ('bps', 'Shots per second', 2, None), ('fire_rate', 'Fire rate', 1, None),
-                ('clip', 'Ammo', 0, None), ('reload', 'Reload', 2, None), ('headshot', 'Headshot', 2, None),
-                ('bullet_speed', 'Bullet speed', 0, None), ('falloff_start', 'Falloff from', 1, None), ('falloff_end', 'Falloff to', 1, None))),
-    ('Melee', (('light_melee', 'Light', 0, 'melee_lvl'), ('heavy_melee', 'Heavy', 0, None))),
-    ('Vitality', (('hp', 'Health', 0, 'hp_lvl'), ('hp_regen', 'Health regen', 2, None), ('bullet_resist', 'Bullet resist', 1, 'bullet_resist_lvl'),
-                  ('spirit_resist', 'Spirit resist', 1, 'spirit_resist_lvl'), ('melee_resist', 'Melee resist', 1, None),
-                  ('debuff_resist', 'Debuff resist', 1, None), ('headshot_taken', 'Headshot taken', 2, None),
-                  ('bullet_lifesteal', 'Bullet lifesteal', 1, None))),
-    ('Mobility', (('move', 'Move speed', 1, None), ('sprint', 'Sprint', 1, None), ('stamina', 'Stamina', 0, None),
-                  ('stamina_regen', 'Stamina regen', 2, None), ('ground_dash', 'Ground dash', 2, None), ('air_dash', 'Air dash', 2, None))),
-    ('Spirit', (('spirit_lvl', 'Spirit power', 0, 'spirit_lvl'),)),
-)
-# under it, "More stats": what NOW leaves out (owner 2026-12-23: no Stats tab, the column has it all). The gun's engine fields
-# stay in Hero Stats ("Details")
-MORE = (
-    ('Weapon', (('bullet_dmg_max', 'Max bullet dmg', 2, None), ('reload_full', 'Full reload', 2, None),
-                ('full_clip', 'Full clip', 2, None), ('windup', 'Windup', 2, None), ('spread', 'Spread', 2, None),
-                ('bullet_radius', 'Bullet radius', 2, None), ('gravity', 'Bullet gravity', 2, None), ('range', 'Max range', 0, None))),
-    ('Melee', (('light_every', 'Light interval', 2, None), ('melee_angle', 'Half angle', 0, None))),
-    ('Vitality', (('bullet_ls_eff', 'Lifesteal eff.', 0, None),)),
-    ('Mobility', (('crouch', 'Crouch', 2, None), ('jump', 'Jump speed', 2, None), ('hero_gravity', 'Hero gravity', 0, None),
-                  ('air_control', 'Air control', 0, None), ('air_accel', 'Air acceleration', 0, None),
-                  ('collision_r', 'Body radius', 2, None), ('step_h', 'Step height', 2, None))),
-)
-# the alt fire's own numbers (Hero Stats' `alt`), a panel of "More stats"
-ALT_NOW = (('dps', 'DPS'), ('bullet_dmg', 'Bullet damage'), ('pellets', 'Pellets'), ('bps', 'Shots per second'), ('clip', 'Ammo'),
-           ('ammo_shot', 'Ammo per shot'), ('reload', 'Reload'), ('bullet_speed', 'Bullet speed'), ('range', 'Max range'))
-
-
-def _now_cell(tag: str, row: dict, col: dict | None, name: str, digits: int, plus: bool = False) -> str:
-    """One number of the "Now" column with its own history card, as its Hero Stats cell has; the raised gain from Spirit
-    Power after it (`tables_pages._growth`)."""
-    from .tables_pages import _growth
-    v = row['values'].get(col['key']) if col else None
-    if v is None or (plus and not v):
-        return ''
-    cls, attrs = _hist_attrs(row, col, name)
-    grown, hcls, attrs = _growth(None if plus else (row.get('grow') or {}).get(col['key']), f'{name}, {col["label"]}',
-                                 _recent_cutoff(), cls.split(), attrs)
-    unit = '' if plus else _unit_html(_split_unit(col['label'])[1])
-    text = f'{"+" if plus and v > 0 else ""}{_fmt(v, digits)}{unit}{grown}'
-    at = f' class="{" ".join(hcls)}"' if hcls else ''
-    return f'<{tag}{at}{attrs}>{text}</{tag}>'
-
-
-def now_column(row: dict | None, cols: list[dict], name: str) -> str:
-    """The hero's numbers today by panel, a line each: the stat, its value, what a boon adds; what each was before is in
-    its card (hover, tap), as in Hero Stats. '' without a Hero Stats row. A stat the hero does not have, or that prints
-    only a default, has no line. A borrowed gun's numbers (`borrowed_gun`: no weapon in the row) are not the hero's.
-    Under it `MORE` and the alt fire."""
-    if not row:
-        return ''
-    now = _now_sections(row, cols, name, NOW)
-    more = _alt_section(row, name) + _now_sections(row, cols, name, MORE, every=True)
-    if not now:
-        return ''
-    more = f'<div class="now-more"><h2>More stats</h2>{more}</div>' if more else ''
-    return f'<aside class="ep-now ep-side"><div class="now-main"><h2>Now</h2>{now}</div>{more}</aside>'
-
-
-def _alt_section(row: dict, name: str) -> str:
-    """The alt fire's numbers with their history; '' for a hero without one. A default (one pellet) is left out."""
-    alt = row.get('alt') or {}
-    sub = {'values': alt.get('values') or {}, 'history': alt.get('history') or {}}
-    cols = _alt_columns()
-    lines = [f'<div class="nw one"><span>{esc(label)}</span>{cell}</div>' for key, label in ALT_NOW
-             if not at_default(sub, key) and (cell := _now_cell('b', sub, cols.get(key), f'{name}, Alt fire', min((cols.get(key) or {}).get('digits', 2), WEAPON_DIGITS)))]
-    return f'<section><h3>Alt fire</h3>{"".join(lines)}</section>' if lines else ''
-
-
-def _now_sections(row: dict, cols: list[dict], name: str, groups: tuple, every: bool = False) -> str:
-    """The panels of `groups`, a line a stat. `every`: a default prints too (a number no other place on the tab has)."""
-    from .tables_pages import boon_attrs
-    by_key = {c['key']: c for c in cols}
-    out = []
-    for group, stats in groups:
-        if group == 'Weapon' and not row.get('weapon'):
-            continue
-        lines, gains = [], False
-        for key, label, digits, per in stats:
-            c = by_key.get(key)
-            if not c or (key != per and not every and (says_nothing(row, c) or not _now_has(row, key))):
-                continue
-            value = '' if key == per or digits is None else _now_cell('b', row, c, name, digits)
-            gain = _now_cell('i', row, by_key.get(per), name, 3, plus=True) if per else ''
-            if not per and (m := re.search(r'data-per="([^"]+)"', boon_attrs(row, c))):
-                gain = f'<i>+{_fmt(float(m.group(1)), 2)}</i>'        # DPS and the heavy melee: worked out, no field
-            if not value and not gain:
-                continue
-            gains = gains or bool(gain)
-            lines.append((label, value, gain))
-        # a table (owner 2026-12-23: "not enough table lines, one solid text"): an empty cell is a dash, and a panel no boon
-        # raises has no third column
-        dash = '<span class="dash">—</span>'
-        lines = [f'<div class="nw{"" if gains else " one"}"><span>{esc(label)}</span>{value or f"<b>{dash}</b>"}'
-                 f'{(gain or f"<i>{dash}</i>") if gains else ""}</div>' for label, value, gain in lines]
-        if lines:
-            out.append(f'<h3>{group}{"<i>per boon</i>" if gains else ""}</h3>{"".join(lines)}')
-    return ''.join(f'<section>{g}</section>' for g in out)
-
-
-def _now_has(row: dict, key: str) -> bool:
-    """A resist or lifesteal at 0 with nothing raising it is no stat of the hero; one Spirit Power or a boon raises is."""
-    grow = ((row.get('grow') or {}).get(key) or {}).get('now')
-    return bool(row['values'].get(key)) or grow is not None or bool(row['values'].get(f'{key}_lvl'))
-
-
 def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], ents_by_id: dict,
               by_ent, by_subject, pickups: list[dict] = ()) -> str:
     """`pickups`: what the hero's abilities drop (game_map.pickup_owner: Violet's sketches), after its abilities in
     the history (owner 2026-10-21, question 13: they sat in Game › Pickups).
-    The page (redesign of 2026-12-23): the main numbers on the left, the filter on the right, the head with its curve
-    and the tabs History | Abilities between them — the history stood 1600px down under everything else."""
+    The page: the head with its curve, the tabs History | Stats | Abilities, the filter at the right of the history (redesign
+    of 2026-12-23; the numbers, a column at the left until 2026-12-27, are a tab: their changes are easier to see there)."""
     rel = '../'
     hid = h['id']
     name = display_name(h)
@@ -623,7 +511,7 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
     abil_cards = [ability_card(c, rel, SLOT_LABEL.get(c.get('slot', ''), c.get('slot', '')), by_ent.get(f'abilities.vdata:{c["id"]}'))
                   for c in mine if str(c.get('slot', '')).startswith('Signature_') and has_content(c)]
     abil = ('<h2 class="vh">Abilities</h2><div class="ability-grid">' + ''.join(abil_cards) + '</div>') if abil_cards else ''
-    # a hero in development: its gun's name, or that it has none yet, over its abilities; a playable one's is in "Now"
+    # a hero in development: its gun's name, or that it has none yet, over its abilities; a playable one's numbers are in Stats
     if not (gun and table_row and table_row.get('panels')) and (weapon_card or table_row):
         abil = weapon_block(weapon_card, table_row if gun else None, rel,
                             alt_card if alt_card and alt_card['id'] in alts else None) + abil
@@ -658,7 +546,8 @@ def hero_page(h: dict, cards: dict, table_row: dict | None, cols: list[dict], en
     head = (f'<div class="hero-head">{pic}'
             f'<div class="hh-id"><h1>{esc(name)}</h1>{facts_line(facts)}'
             f'</div>{first_seen(h["first"])}{head_strip(told)}</div>')
-    now = now_column(table_row, cols, name)
-    body = nav + columns(now, head, told, [('t-history', 'History', hist), ('t-abilities', 'Abilities', abil)])
+    # a square links to its patch only where the history has the band (one of dropped rows alone has none)
+    stats = stats_tab(table_row, cols, set(re.findall(r' id="p-([^"]+)"', hist)), name)
+    body = nav + columns('', head, told, [('t-history', 'History', hist), ('t-stats', 'Stats', stats), ('t-abilities', 'Abilities', abil)], 'hero')
     return page(name, body, rel, 'heroes', description=f'Deadlock {name}: every change to its stats and abilities',
                 cls='entity')

@@ -22,7 +22,7 @@
     function tagOf(r) {
       if (r.__t === undefined) {
         var t = r.querySelector('.tg .tag');
-        r.__t = '';
+        r.__t = t ? 'misc' : '';           // a badge that is none of the six: TEXT, NOTE, FIX, UI… (history_view.misc_rows)
         if (t) for (var i = 0; i < TAGS.length; i++) if (t.classList.contains(TAGS[i])) { r.__t = TAGS[i]; break; }
       }
       return r.__t;
@@ -49,10 +49,11 @@
       for (var i = 0; i < bs.length; i++) if (state.tags.indexOf(bs[i][0]) >= 0) return true;
       return false;
     }
-    // a row no counter holds: a code line, a name / description change, a fold's head, a rule for all
+    // a row no counter holds: a code line, a name / description change, a fold's head, a rule for all,
+    // the second field of one stat (row_rules.twin_ids)
     function uncounted(r) {
       return r.classList.contains('st-code') || r.classList.contains('st-text') || r.classList.contains('st-fix') ||
-        r.classList.contains('model-row') || r.parentNode.tagName === 'SUMMARY' || inAll(r);
+        r.classList.contains('model-row') || r.classList.contains('twin') || r.parentNode.tagName === 'SUMMARY' || inAll(r);
     }
     // the shown rows by tag (a code line and a name / description change are no counted change) and how many of
     // them are not in the notes — for a band's banner and for each ability's head alike
@@ -128,6 +129,8 @@
       box.classList.toggle('filtering', active);
       // a tag or the eye picks rows: a name / description change is none (text_rows); a part or ability keeps it
       box.classList.toggle('filtering-rows', !!(state.tags.length || onlyHidden));
+      var texts = !onlyHidden && (!state.tags.length || state.tags.indexOf('misc') >= 0);     // Misc keeps the text changes
+      box.classList.toggle('with-texts', texts);
       var blocks = box.querySelectorAll('details.pblock');
       // a band still in its <template> says what it holds (data-tags / -abs / -areas, has-hidden): one that
       // cannot match is folded away unstamped (the first filter stamped all 33 of Calico's)
@@ -167,8 +170,8 @@
           }
           // a block of new values goes with its last cell (cards.new_values)
           g.querySelectorAll('.news').forEach(function (n) { n.classList.toggle('f-out', !n.querySelector('.erow:not(.f-out)')); });
-          // a description change (a fold of its own, text_rows) keeps its group under a part or ability filter
-          if (!gany && gok && !state.tags.length && !onlyHidden && g.querySelector('details.txt')) gany = true;
+          // a description change (a fold of its own, text_rows) keeps its group under a part, an ability or Misc
+          if (!gany && gok && texts && g.querySelector('details.txt')) gany = true;
           g.classList.toggle('f-out', !gany);
           any = any || gany;
         });
@@ -191,7 +194,10 @@
         (t ? t.content : b).querySelectorAll('.hgroup').forEach(function (g) {
           var area = ' ' + g.getAttribute('data-area') + ' ', ids = (g.getAttribute('data-ab') || '').split(' ');
           g.querySelectorAll('.erow').forEach(function (r) {
-            if (uncounted(r)) return;
+            if (uncounted(r)) {              // no counter's, but Misc finds it
+              if (tagOf(r) === 'misc' && !inAll(r)) index.push([area, ids, [['misc', 1, 0]], r.classList.contains('st-unreleased')]);
+              return;
+            }
             index.push([area, ids, behind(r) || [[tagOf(r), 1, r.classList.contains('is-hidden') ? 1 : 0]],
                         r.classList.contains('st-unreleased')]);
           });
@@ -199,7 +205,7 @@
       });
       return index;
     }
-    var tagBtns = bar.querySelectorAll('[data-f-tag]'), eyeN = bar.querySelector('.hf-hidden .n'), clear = bar.querySelector('.hf-clear');
+    var tagBtns = bar.querySelectorAll('[data-f-tag]'), eyeN = bar.querySelector('.hf-hidden .n'), eyeB = bar.querySelector('.hf-hidden[data-n]'), clear = bar.querySelector('.hf-clear');
     // a button says what choosing it would find under the OTHER filters on (a tag: the part, the ability, the eye; the
     // eye: the tags too); the built numbers with none on. 0 fades, it can still be pressed off
     function numbers() {
@@ -222,11 +228,13 @@
         n.textContent = active || dev ? v : n.__n;
         return +n.textContent;
       }
-      tagBtns.forEach(function (b) {
+      function count(b, v) {                    // not printed: at 0 the button fades
         if (b.__n === undefined) b.__n = b.getAttribute('data-n');
-        b.setAttribute('data-n', active || dev ? tags[b.getAttribute('data-f-tag')] || 0 : b.__n);
+        b.setAttribute('data-n', active || dev ? v : b.__n);
         b.classList.toggle('n0', b.getAttribute('data-n') === '0');
-      });
+      }
+      tagBtns.forEach(function (b) { count(b, tags[b.getAttribute('data-f-tag')] || 0); });
+      if (eyeB) count(eyeB, hid);
       if (eyeN) put(eyeN, hid);
     }
     // the bar is sticky on a desktop (styles.css): its height lets a jump to a band land below it
@@ -251,18 +259,27 @@
       var top = first.getBoundingClientRect().top;
       if (top < bottom) window.scrollBy(0, top - bottom - 8);
     }
-    // back to the top of a long history: a button past one screen (a passive listener; the class only on change)
-    var up = document.createElement('button');
+    // back to the top (a passive listener; the class only on change). Past 400px, as in Sloppy: past a whole screen the
+    // Stats tab never showed it
+    var up = document.createElement('button'), UP_FROM = 400, UP_HOLD = 500;
     up.type = 'button';
     up.className = 'back-to-top';
     up.setAttribute('aria-label', 'Back to top');
     up.textContent = '↑';
-    up.addEventListener('click', function () { window.scrollTo({ top: 0 }); });
+    // pressed while the page still rolls (a wheel's momentum, a smooth scroll), the roll went on after the jump and the
+    // page stopped short of its top (owner 2026-12-28: "does not work while scrolling"): the top is held until it is over
+    up.addEventListener('click', function () {
+      var till = performance.now() + UP_HOLD;
+      (function hold() {
+        if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' });
+        if (performance.now() < till) requestAnimationFrame(hold);
+      })();
+    });
     document.body.appendChild(up);
     // a touch screen shows it only while the page goes up: the rest of the time it sat on the right-hand values
     var upOn = false, lastY = window.scrollY, touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
     window.addEventListener('scroll', function () {
-      var y = window.scrollY, on = y > window.innerHeight;
+      var y = window.scrollY, on = y > UP_FROM;
       if (touch && on) {
         if (Math.abs(y - lastY) < 6) return;          // a jitter of the finger is no direction
         on = y < lastY;

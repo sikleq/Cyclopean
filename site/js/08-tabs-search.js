@@ -9,7 +9,7 @@
       var r = b.getBoundingClientRect(), br = bar.getBoundingClientRect();
       if (r.left < br.left || r.right > br.right) bar.scrollLeft += r.left - br.left - 8;
     }
-    // a hero's Stats tab is for a screen with no room for the "Now" column (.narrow): on a wide one its link opens the first
+    // an item's Stats tab is for a screen with no room for the "Now" column (.narrow): on a wide one its link opens the first
     function sight(id) {
       var b = [].filter.call(buttons, function (x) { return x.getAttribute('data-tab') === id; })[0];
       return b && b.classList.contains('narrow') && !b.getClientRects().length ? buttons[0].getAttribute('data-tab') : id;
@@ -59,6 +59,21 @@
       ev.preventDefault();
       open(panel.id);
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  /* ---------- a hero's Stats: on a touch screen the first tap on a square shows its card, the next opens its patch ---------- */
+  safe('stat-squares', function () {
+    var box = document.querySelector('.hst'), armed = null;
+    if (!box || !window.matchMedia || !window.matchMedia('(hover: none)').matches) return;
+    // the card is up before the tap's own mouseover draws it: only then the tap follows the link (hist-tip marks its cell)
+    document.addEventListener('pointerdown', function (ev) {
+      var u = ev.target.closest('a.hst-u');
+      armed = u && u.hasAttribute('aria-describedby') ? u : null;
+    }, true);
+    box.addEventListener('click', function (ev) {
+      var u = ev.target.closest('a.hst-u');
+      if (u && u !== armed) ev.preventDefault();
     });
   });
 

@@ -40,10 +40,11 @@ def test_a_borrowed_stand_in_gun_is_no_gun(monkeypatch):
     assert 'No gun of its own yet' in html and 'ac-hist' not in html and 'ac-last' not in html
 
 
-def test_the_alt_fire_has_a_panel_of_its_own_numbers(monkeypatch):
-    """Review 2026-10-05: only a slim "Alt fire" line. Its numbers (Hero Stats' `alt`) are a panel of "More stats", each with
-    its history on hover; a default (1 pellet) says nothing, and a hero without an alt fire has no panel."""
+def test_the_alt_fire_has_a_group_of_its_own_numbers(monkeypatch):
+    """Review 2026-10-05: only a slim "Alt fire" line. Its numbers (Hero Stats' `alt`) are a group of the Stats tab, each
+    with its history; a default (1 pellet) says nothing, and a hero without an alt fire has no panel."""
     from builders import hero_page
+    from builders.hero_stats import stats_tab
     alt_cols = {k: {'key': k, 'label': lbl, 'group': 'Damage', 'digits': d, 'pol': p} for k, lbl, d, p in [
         ('dps', 'DPS', 1, 1), ('bullet_dmg', 'Bullet DMG', 2, 1), ('pellets', 'Pellets', 0, 1),
         ('bps', 'Bullets / s', 2, 1), ('clip', 'Ammo', 0, 1), ('ammo_shot', 'Ammo / Shot', 0, -1),
@@ -56,12 +57,11 @@ def test_the_alt_fire_has_a_panel_of_its_own_numbers(monkeypatch):
                    # the old five-pellet alt fire's steps do not make "Pellets 1" news
                    'history': {'bullet_dmg': [[5920, '2025-10-02', 48.0, 42.0]],
                                'pellets': [[5017, '2024-08-01', 5.0, None], [5100, '2024-08-30', None, 1.0]]}}}
-    html = hero_page._alt_section(row, 'Viscous')
+    html = stats_tab(row, [], set())
     text = re.sub(r'<[^>]+>', ' ', html)
-    assert re.search(r'Bullet damage\s+42\s', text) and re.search(r'Ammo per shot\s+5\s', text) and re.search(r'38\s+m/s', text)
-    assert 'Pellets' not in text and html.count('class="nw one"') == 8
-    assert 'data-title="Viscous, Alt fire, Bullet DMG"' in html
-    assert hero_page._alt_section({**row, 'alt': None}, 'Haze') == ''
+    assert re.search(r'Alt fire\s+Bullet damage\s+42\s+48\s', text) and re.search(r'Alt fire, ammo per shot\s+5\s', text)
+    assert re.search(r'38\s+m/s', text) and 'ellets' not in text and html.count('Alt fire, ') == 7
+    assert stats_tab({**row, 'alt': None}, [], set()) == ''
 
 
 def test_a_stat_at_its_default_says_nothing_unless_it_moved():

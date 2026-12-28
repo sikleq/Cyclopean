@@ -108,7 +108,7 @@ def patch_strip(items: list[tuple], curve: bool = False) -> str:
         return ''
     shown = items[:CURVE_MAX if curve else STRIP_MAX] if len(items) > 1 else []
     # the month under the first tile of each month, oldest left (review 2026-10-17: a row of tiles with no date)
-    cues = month_cues([str(hdr.get('date') or '') for _, hdr, *_ in reversed(shown)], 1 if curve else CUE_GAP)[::-1]
+    cues = month_cues([str(hdr.get('date') or '') for _, hdr, *_ in reversed(shown)], 1 if curve else CUE_GAP, years=not curve)[::-1]
     tiles = []
     for k, (pid, hdr, tally, hidden, _card, *rest) in enumerate(shown):
         text = f'{patch_title_text(hdr)}: {plural(sum(tally.values()), "change")}'
@@ -154,17 +154,17 @@ def tile_colour(tally: dict[str, int], net: str) -> str:
 CUE_GAP = 2               # tiles from one month label to the next at least
 
 
-def month_cues(dates: list[str], gap: int = CUE_GAP) -> list[str]:
+def month_cues(dates: list[str], gap: int = CUE_GAP, years: bool = True) -> list[str]:
     """A label per tile, oldest first: "Oct" under the first tile of a month, the year ("2026") under the first of a
     year, '' elsewhere; labels at least `gap` tiles apart (a year's wins over the month's before it). The hover card
-    and the tile's label carry the whole date."""
+    and the tile's label carry the whole date. `years` False: a year's first is its month too ("30 Jan" beside its day)."""
     from .dynamics_page import MONTH_ABBR
     out = [''] * len(dates)
     last, last_year = -gap, False
     for i, d in enumerate(dates):
         if len(d) < 7 or not d[5:7].isdigit() or (i and d[:7] == dates[i - 1][:7]):
             continue
-        year = bool(i) and d[:4] != dates[i - 1][:4]
+        year = years and bool(i) and d[:4] != dates[i - 1][:4]
         if i - last < gap:
             if not year or last_year:
                 continue

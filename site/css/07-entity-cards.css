@@ -65,15 +65,7 @@
 .erow .tx .n.dir-changed, .erow .tx .n.dir-up, .erow .tx .n.dir-down { color: var(--text-bright); }
 /* status marks are exceptions: a documented row is quiet, a hidden one is loud */
 .erow.st-documented .mark, .erow.st-rounded .mark { opacity: .55; }
-/* a row's status strip is as tall as its tag and stands level with it, the eye and the text (owner 2026-11-13: the strip
-   ran the whole row, 32-51px beside an 18px tag, "not everything stands on one line"); top = the row's 4px padding + the
-   tag cell's 1px */
 .erow { position: relative; }
-.erow.is-hidden, .erow.st-mismatch, .erow.st-unreleased { --strip: var(--eye); }
-.erow.st-mismatch { --strip: var(--tag-mismatch); }
-.erow.st-unreleased { --strip: var(--dev); }
-.erow.is-hidden::before, .erow.st-mismatch::before, .erow.st-unreleased::before { content: ""; position: absolute;
-  left: 0; top: 5px; width: 3px; height: 18px; background: var(--strip); pointer-events: none; }
 .erow.is-hidden { background: var(--eye-06); }
 .erow.st-unreleased { background: var(--dev-10); }
 .erow.st-untracked .tx, .erow.st-nodata .tx, .erow.st-repeated .tx { color: var(--text-dim); }
@@ -135,7 +127,7 @@ details.src > summary:focus-visible { outline-offset: -2px; }
 .src-b > code:first-child { flex: 1 1 100%; color: var(--text-main); overflow-wrap: anywhere; }
 .src-b > span > code { color: var(--text-bright); overflow-wrap: anywhere; }
 .src-b > .src-w { flex: 1 1 100%; color: var(--eye); }
-details.src:target > summary .erow { background: var(--eye-14); box-shadow: inset 3px 0 0 var(--eye), inset var(--ring-1) var(--eye-53); }
+details.src:target > summary .erow { background: var(--eye-14); box-shadow: inset var(--ring-1) var(--eye-53); }
 details.src:target > .src-b { box-shadow: inset var(--ring-1) var(--eye-53); }
 @media (max-width: 600px) { .src-b { margin-left: var(--sp-12); } }
 .vals.fam-span { color: var(--label); font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); }
@@ -151,7 +143,7 @@ details.src:target > .src-b { box-shadow: inset var(--ring-1) var(--eye-53); }
 .banner .shr-chip { color: var(--text-dimmer); }
 /* "renamed" / "description changed": words of the band's text rows, which a tag or eye filter hides with them */
 .banner .txt-chip { color: var(--text-dim); }
-.hblocks.filtering-rows .banner .txt-chip { display: none; }
+.hblocks.filtering-rows:not(.with-texts) .banner .txt-chip, .hblocks .banner .eye-chip.eye-chip.n0 { display: none; }
 /* what a patch did to one entity on balance (builders/weights.net_of — the change matrices' "Buff vs nerf"): ONE
    quiet chip in the tag colours after a band's counters and in a hover card's counts (strip tile, home icon, matrix
    tile); a filter recounts the band's counters, so its chip steps aside until the filter clears */
@@ -201,7 +193,7 @@ details.src:target > .src-b { box-shadow: inset var(--ring-1) var(--eye-53); }
 .pblock .bc .tsum { margin-left: 0; }
 /* a link the page itself follows (a strip tile, a trail square) lands below the sticky site bar */
 .hblocks .pblock, .hblocks .hgroup, #history { scroll-margin-top: calc(var(--nav-h) + 12px + var(--hist-bar-h, 0px)); }
-/* back to the top of a long history (Sloppy has one): shown past one screen (scripts.js hist-filter) */
+/* back to the top of a long history (Sloppy has one): shown past 400px (scripts.js hist-filter) */
 .back-to-top { position: fixed; right: 18px; bottom: 18px; z-index: var(--z-sticky); width: 40px; height: 40px;
   display: none; align-items: center; justify-content: center; border: 0; cursor: pointer;
   font: var(--fs-xl)/1 var(--font-ui); color: var(--text-bright); background: var(--bg-panel-3);
@@ -215,21 +207,24 @@ details.src:target > .src-b { box-shadow: inset var(--ring-1) var(--eye-53); }
 }
 .hblocks .pblock { margin-bottom: var(--sp-6); }
 .hblocks .pblock > .banner { margin: 0; }
-/* an entity band's banner: ONE template — the date first, in one font and place, then the update's name in gold or
-   "Update" (common.band_title_html); one bar, gold for a named update, on a stronger ground than the year's banner
+/* an entity band's banner: ONE template — the date first, in one font and place, then the update's name in gold,
+   nothing for one without (common.band_title_html); one bar, gold for a named update, on a stronger ground than the year's banner
    (visual pass 2026-10-17, round 2: a named band led with pixel caps and an unnamed one with its date, so dates
    jumped from band to band, both faint beside Sloppy's) */
 .hblocks .pblock > .banner { background: linear-gradient(90deg, color-mix(in srgb, var(--patina) 30%, var(--bg-panel-2)),
   color-mix(in srgb, var(--patina) 12%, var(--bg-panel-2)) 45%, var(--bg-panel-2)); }
 .hblocks .pblock > .banner.named { background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 26%, var(--bg-panel-2)),
-  color-mix(in srgb, var(--gold) 9%, var(--bg-panel-2)) 45%, var(--bg-panel-2));
-  box-shadow: inset 4px 0 0 var(--gold), inset 0 1px 0 var(--bone-08), 0 2px 0 var(--bg-page); }
+  color-mix(in srgb, var(--gold) 9%, var(--bg-panel-2)) 45%, var(--bg-panel-2)); }
+/* a band of work before release: the header says it, its rows need no mark (owner 2026-12-28) */
+.hblocks .pblock.pre > .banner { background: linear-gradient(90deg, color-mix(in srgb, var(--dev) 34%, var(--bg-panel-2)),
+  color-mix(in srgb, var(--dev) 14%, var(--bg-panel-2)) 45%, var(--bg-panel-2)); }
 .hblocks .pblock > .banner .bt { text-transform: none; letter-spacing: 0; }
 .hblocks .pblock > .banner .bt .pdate { margin: 0 var(--sp-12) 0 0; font: var(--fw-bold) var(--fs-lg)/1 var(--font-ui); color: var(--text-bright);
   font-variant-numeric: tabular-nums; }
 .hblocks .pblock > .banner .bt .pname { font: var(--fs-xl)/1 var(--font-px); color: var(--gold); text-transform: uppercase; letter-spacing: .08em; }
-.hblocks .pblock > .banner .bt .pkind { margin: 0; font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--label); text-transform: uppercase;
-  letter-spacing: .08em; }
+.hblocks .pblock > .banner .bt .pdev { font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--dev); text-transform: uppercase; letter-spacing: .08em; }
+.hblocks .pblock > .banner .bt .pdev::before { content: "/"; margin-right: var(--sp-12); color: var(--text-dimmer); }
+.hblocks .pblock > .banner .bt .pname + .pdev { margin-left: var(--sp-12); }
 .hblocks .pblock[open] { margin-bottom: var(--sp-18); }
 /* a filter recounts the band's counters and each ability head's; a tag it left at zero goes (scripts.js hist-filter) */
 .hblocks .bc .n0, .hblocks .esub .n0 { display: none; }
@@ -245,7 +240,7 @@ details.src:target > .src-b { box-shadow: inset var(--ring-1) var(--eye-53); }
 .h2row { display: flex; align-items: center; gap: var(--sp-16); }
 .h2row .px-btn { margin-top: var(--sp-10); }
 /* a name / description change (builders/text_rows.py): no tag, never counted; a description opens on the old text
-   and the new one, the words that went struck through, the words that came lit; a filter hides them */
+   and the new one, the words that went lit red, the words that came green; a filter but Misc hides them */
 .hblocks .erow.st-text .tx { color: var(--label); }
 details.txt > summary { list-style: none; cursor: pointer; }
 details.txt > summary::-webkit-details-marker { display: none; }
@@ -257,9 +252,10 @@ details.txt[open] > summary .erow .tx::before { content: "\2212"; }
 .tab-panel > .txt-diff { margin: 0 0 var(--sp-18); font-size: var(--fs-base); }      /* a patch page's "Post edits" */
 .txt-diff p { margin: 0; padding: var(--sp-6) var(--sp-10); background: var(--bg-panel-2); }
 .txt-diff .txt-old { color: var(--text-dim); }
-.txt-diff del { color: var(--tag-del); text-decoration-color: var(--arrow); }
-.txt-diff ins { color: var(--text-bright); text-decoration: none; box-shadow: inset 0 -2px 0 var(--patina); }
-.hblocks.filtering-rows details.txt, .hblocks.filtering-rows .erow.st-text { display: none; }
+.txt-diff del, .txt-diff ins { padding: var(--sp-1) var(--sp-2); color: var(--text-bright); text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.txt-diff del { background: color-mix(in srgb, var(--tag-nerf) 34%, transparent); }
+.txt-diff ins { background: color-mix(in srgb, var(--tag-buff) 30%, transparent); }
+.hblocks.filtering-rows:not(.with-texts) details.txt, .hblocks.filtering-rows:not(.with-texts) .erow.st-text { display: none; }
 @media (max-width: 700px) {
   .txt-diff { grid-template-columns: minmax(0, 1fr); margin-left: var(--sp-12); }
 }
@@ -385,7 +381,7 @@ table.kvt.tier-grid td.v { text-align: center; }
 .summary { padding: var(--sp-14) var(--sp-16) var(--sp-12); margin: var(--sp-14) 0 var(--sp-18); }
 .sum-tiles { display: flex; flex-wrap: wrap; gap: var(--sp-10); }
 .sum-tile { --c: var(--tag-changed); display: flex; align-items: baseline; gap: var(--sp-8); padding: var(--sp-6) var(--sp-14) var(--sp-6) var(--sp-12);
-  background: color-mix(in srgb, var(--c) 12%, var(--bg-panel)); box-shadow: inset 4px 0 0 var(--c); }
+  background: color-mix(in srgb, var(--c) 12%, var(--bg-panel)); }
 .sum-tile .n { font: var(--fs-3xl)/1 var(--font-px); color: var(--c); }
 .sum-tile .l { font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--label); text-transform: uppercase; letter-spacing: .06em; }
 .sum-tile.t-buff, .sum-bar .b-buff { --c: var(--tag-buff); }

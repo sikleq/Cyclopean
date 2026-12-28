@@ -36,6 +36,7 @@
 .tag.new, .pip.new, .rl.t-new { --c: var(--tag-new); --f: var(--fill-new); }
 .tag.del, .pip.del, .rl.t-del { --c: var(--tag-del); --f: var(--fill-del); }
 .tag.rework, .pip.rework, .rl.t-rework { --c: var(--tag-rework); --f: var(--fill-rework); }
+.rl.t-misc { --c: var(--text-main); }
 .tag.changed, .pip.changed, .rl.t-changed { --c: var(--tag-changed); --f: var(--fill-changed); }
 
 /* a filter's tag button (render.filter_tag) and the eye's: THE button in the tag's own colour, the word in the buttons' letters

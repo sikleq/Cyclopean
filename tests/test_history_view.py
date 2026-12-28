@@ -147,36 +147,28 @@ def test_a_bands_patch_link_lands_on_the_entity(monkeypatch):
     assert 'href="../patches/p1.html"' in game                         # a Game system: the page itself
 
 
-def test_valves_words_are_on_the_mark_of_the_rows_they_cover(monkeypatch):
-    """Review 2026-10-05: a described row looked like any other — its "?" says Valve's line, once however often Valve
-    posted it (owner 2026-12-24: the lines quoted under the rows were scattered text); a documented row has none (its
-    line repeats "label old → new"). A change that came in a later build than the
-    notes' own says so on its eye."""
-    from builders import archive
+def test_only_what_the_notes_left_out_is_marked_on_an_entity_page(monkeypatch):
+    """Owner 2026-12-27: a "?" with Valve's line stood at nearly every row of a hero's page, "a pile of useless information".
+    A row the notes cover has no mark, a new ability's block neither; a hidden row keeps its eye, which says when the change
+    came in a later build than the notes' own."""
+    from builders import archive, evidence
+    from builders.cards import row
     from builders.history_view import history_table
-    idx = {'abilities.vdata:a:x': (0, 1), 'abilities.vdata:a:y': (2,), 'abilities.vdata:a:z': (3,)}
-    lines = (('Alpha: Wake Up delay no longer increases with spirit scaling', 'described', 1),
-             ('Spirit Power scaling globally reduced by -7%', 'described', 40),
-             ('Alpha: Range increased from 10m to 12m', 'documented', 1),
-             ('Alpha: Wake Up delay no longer increases with spirit scaling', 'described', 1))
-    monkeypatch.setattr(archive, 'note_lines', lambda pid: (idx, lines))
     monkeypatch.setattr(archive, 'builds_of', lambda pid: [{'build': 100, 'date': '2026-03-06T00:00:00Z'},
                                                            {'build': 104, 'date': '2026-03-09T00:00:00Z'}])
-    from builders import evidence          # the notes' own build is 100 (what a silent hotfix is newer than)
     monkeypatch.setattr(evidence, 'notes_window', lambda pid: (100, frozenset({100}), '2026-03-06'))
     r1 = {'id': 'p1', 'date': '2026-03-06', 'title': '03-06-2026 Update'}
     rows = [ch(key='abilities.vdata:a:x', path='x', label='Wake Up Delay', status='described'),
             ch(key='abilities.vdata:a:y', path='y', label='Range', status='documented'),
-            ch(key='abilities.vdata:a:z', path='z', label='Radius', status='described'),
             ch(key='abilities.vdata:a:w', path='w', label='Width', status='hidden', builds=[104])]
+    rows += [ch(key=f'abilities.vdata:a:n{i}', path=f'n{i}', label=f'New {i}', status='described', op='add', old_s=None,
+                new_s=str(i + 1), with_hero=True) for i in range(5)]
     keys = [('heroes.vdata:h', 'Base stats', None), ('abilities.vdata:a', 'Alpha', None)]
     html = history_table(keys, ['Hero'], {'abilities.vdata:a': [(r1, rows)]}, {}, '../')
-    notes = re.findall(r'class="mark described" data-tooltip="([^"]*)"', html)
-    assert sorted(notes) == ['Patch notes: Alpha: Wake Up delay no longer increases with spirit scaling',
-                             'Patch notes: Alpha: Wake Up delay no longer increases with spirit scaling / '
-                             'Spirit Power scaling globally reduced by -7%']          # two lines cover it: both
-    assert 'vnote' not in html and 'Range increased from' not in html
+    assert 'class="news"' in html and 'Wake Up Delay' in html
+    assert 'mark described' not in html and 'Patch notes:' not in html and 'Released with the hero' not in html
     assert 'came in build 104 (2026-03-09), after the patch' in html
+    assert 'mark described' in row('described', '', 'x')                # a patch page's audit keeps its tilde
 
 
 def test_one_hidden_change_is_never_all_of_one():
@@ -230,12 +222,23 @@ def test_a_heroes_tiles_bar_runs_left_to_right():
     assert strip_bar('') == ''
 
 
-def test_the_not_in_notes_filter_is_an_eye_with_its_count_in_the_row_and_in_the_column():
-    """Owner 2026-12-23: the filter is an icon everywhere; its words are its label and tooltip."""
+def test_the_not_in_notes_filter_is_an_eye_with_its_count_and_a_word_in_the_column():
+    """Owner 2026-12-23: the filter is an icon, its words are its label and tooltip; in the column it is a line of the list, its
+    word and no number (owner 2026-12-28: "why is the counter there?")."""
     from builders.history_view import toolbar
     facts = {'tags': set(), 'hidden': 7, 'dev': 0, 'areas': set(), 'abs': set()}
-    for rail in (False, True):
-        bar = toolbar(facts, [('heroes.vdata:h', 'Hero', None)], None, set(), False, '', rail=rail)
-        assert ('<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#history" '
-                'aria-pressed="false" aria-label="Hidden changes" data-tooltip="Hidden changes">'
-                '<span class="mark hidden"></span><span class="n">7</span></button>') in bar
+    row, rail = (toolbar(facts, [('heroes.vdata:h', 'Hero', None)], None, set(), False, '', rail=r) for r in (False, True))
+    start = '<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#history" aria-pressed="false"'
+    assert (start + ' aria-label="Hidden changes" data-tooltip="Hidden changes"><span class="mark hidden"></span><span class="n">7</span></button>') in row
+    assert (start + ' data-n="7" aria-label="Hidden changes"><span class="mark hidden"></span><span>Hidden changes</span></button>') in rail
+
+
+def test_the_second_field_of_a_stat_is_a_row_no_filter_counts():
+    """Apollo 2026-02-13: "Healing Reduction" of two fields (receive, regen), both 100% → gone: one change in the band's counter,
+    two rows under it, so the eye found 27 where the button said 26 (owner 2026-12-28). Both rows stay to read."""
+    from builders.cards import entity_rows, player_facing
+    twins = [ch(key=f'abilities.vdata:ult:p.{p}.m_strValue', id='ult', file='abilities.vdata', label='Healing Reduction', op='remove', path=f'p.{p}.m_strValue',
+                old=100, old_s='100%', new=None, new_s=None, status='hidden') for p in ('HealAmpReceivePenaltyPercent', 'HealAmpRegenPenaltyPercent')]
+    html = entity_rows(twins)
+    assert len(player_facing(twins)) == 1 and html.count('class="erow') == 2 and html.count(' twin') == 1
+    assert "contains('twin')" in site_js().split('function uncounted')[1].split('}')[0]

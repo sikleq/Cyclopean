@@ -8,8 +8,9 @@
   --gutter: 20px;
   --ctl-h: 28px;              /* every control of a bar: a button, a switch, a search box, a list (owner 2026-12-23) */
   --side-now: 236px;          /* the columns beside a hero's history: the numbers now, the filter */
-  --side-filter: 200px;
-  --now-v: 60px;  --now-g: 56px;      /* the numbers' columns in "Now": the value, what a boon adds */
+  --side-filter: 240px;
+  --col-w: 1200px;            /* the widest a history in the middle of the window gets */
+  --now-v: 60px;              /* the numbers' column in "Now" */
 
   /* spacing: every padding / margin / gap of 1-39px is one of these (a negative margin: calc(-1 * var(--sp-N))). The
      steps are the ones the pages had; prefer an even one, a new step needs a reason (tests/test_design_tokens.py) */

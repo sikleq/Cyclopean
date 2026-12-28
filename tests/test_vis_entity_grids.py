@@ -180,7 +180,11 @@ def test_a_bands_title_leads_with_its_date(browser, tmp_path):
     assert band_title_html({'title': 'City Never Sleeps · 09-29-2026', 'date': '2026-09-29'}) == (
         '<span class="pdate">2026-09-29</span><span class="pname">City Never Sleeps</span>')
     assert band_title_html({'title': '09-16-2026 Update', 'date': '2026-09-16'}) == (
-        '<span class="pdate">2026-09-16</span><span class="pkind">Update</span>')
+        '<span class="pdate">2026-09-16</span>')
+    # the word "Update" is on no band (owner 2026-12-28); work before release says so after a slash
+    assert '>Gameplay</span>' in band_title_html({'title': 'Gameplay Update - 03-06-2026', 'date': '2026-03-06'})
+    assert band_title_html({'title': '08-01-2024 Update', 'date': '2024-08-01'}, True) == (
+        '<span class="pdate">2024-08-01</span><span class="pdev">Before release</span>')
     key = 'heroes.vdata:h'
     by_ent = {key: [({'id': 'p2', 'date': '2026-09-29', 'title': 'City Never Sleeps · 09-29-2026'},
                      [ch(key=f'{key}:a', label='Health'),
@@ -192,10 +196,10 @@ def test_a_bands_title_leads_with_its_date(browser, tmp_path):
     ctx, pg, errors = _open(browser, tmp_path, html, 1440)
     try:
         got = pg.evaluate("""[...document.querySelectorAll('.hblocks .pblock > .banner')].map(b => {
-            const d = b.querySelector('.pdate'), w = d.nextElementSibling, s = getComputedStyle(d);
-            return [Math.round(d.getBoundingClientRect().left), Math.round(w.getBoundingClientRect().left),
+            const d = b.querySelector('.pdate'), s = getComputedStyle(d);
+            return [Math.round(d.getBoundingClientRect().left), Math.round(d.getBoundingClientRect().right),
                     s.fontFamily, s.fontSize, getComputedStyle(b).backgroundImage]; })""")
-        assert len(got) == 2 and got[0][:4] == got[1][:4]                       # date and name / "Update" in one place
+        assert len(got) == 2 and got[0][:4] == got[1][:4]                       # the date in one place
         assert got[0][4] != got[1][4] and 'gradient' in got[1][4]               # the named band's ground is gold
         assert not errors
     finally:

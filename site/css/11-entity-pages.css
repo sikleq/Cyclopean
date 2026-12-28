@@ -18,7 +18,6 @@
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-10);
   padding: var(--sp-12) var(--sp-14); margin: var(--sp-18) 0 var(--sp-8);
   background: linear-gradient(90deg, var(--patina-14), var(--bg-panel) 45%);
-  border-left: 4px solid var(--patina);
 }
 .wb-id { display: flex; gap: var(--sp-12); align-items: center; min-width: 0; }
 .wb-id img { width: 56px; height: 56px; object-fit: contain; background: var(--bg-panel-4); padding: var(--sp-4); flex: none; }
@@ -215,13 +214,10 @@ table.hist tr.ch.st-unreleased td { background: var(--dev-10); }
 .ss-list .ss-what { font: var(--fs-sm)/1 var(--font-ui); color: var(--text-dimmer); white-space: nowrap; }
 .ss-none { padding: var(--sp-10) var(--sp-12); color: var(--text-dimmer); }
 .home-stats .hs { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 140px; padding: var(--sp-10) var(--sp-14) var(--sp-9) var(--sp-16);
-  background: linear-gradient(180deg, var(--bg-panel-2), var(--bg-panel)); box-shadow: inset 4px 0 0 var(--frame-hi),
-  inset var(--ring-2) var(--frame-line); }
+  background: linear-gradient(180deg, var(--bg-panel-2), var(--bg-panel)); box-shadow: inset var(--ring-2) var(--frame-line); }
 .home-stats .hs .n { font: var(--fs-3xl)/1 var(--font-px); color: var(--text-bright); }
 .home-stats .hs .l { font: var(--fw-semi) var(--fs-xs)/1 var(--font-ui); color: var(--label); text-transform: uppercase; letter-spacing: .06em; }
-.home-stats .hs.documented { box-shadow: inset 4px 0 0 var(--patina), inset var(--ring-2) var(--frame-line); }
 .home-stats .hs.documented .n { color: var(--patina); }
-.home-stats .hs.hidden { box-shadow: inset 4px 0 0 var(--eye), inset var(--ring-2) var(--frame-line); }
 /* the count opens the Hero changes with "Hidden changes" on; the four sections' names under it, each its own
    change matrix so filtered (home_page._top, scripts.js dyn-url) */
 .home-stats .hs-go { display: flex; flex-direction: column; gap: var(--sp-4); color: inherit; }
@@ -232,7 +228,6 @@ table.hist tr.ch.st-unreleased td { background: var(--dev-10); }
 a.au.au-hidden:hover, a.au.au-hidden:focus-visible { color: var(--text-bright); }
 a.au.au-hidden:hover b { text-decoration: underline; }
 .home-stats .hs.hidden .n { color: var(--eye); text-shadow: 0 0 12px var(--eye-glow); }
-.home-stats .hs.mismatch { box-shadow: inset 4px 0 0 var(--tag-mismatch), inset var(--ring-2) var(--frame-line); }
 .home-stats .hs.mismatch .n { color: var(--tag-mismatch); }
 /* the four sections as tiles; their art is the section's own icons */
 .home-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-14); margin: 0 0 var(--sp-26); }

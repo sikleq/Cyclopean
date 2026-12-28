@@ -191,6 +191,10 @@
       if (td) show(td); else if (current) hide();
     });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && current) hide(); });
+    // a square of a hero's Stats opens another tab: its card goes with it
+    document.addEventListener('click', function () {
+      setTimeout(function () { if (current && !shown(current)) hide(); }, 0);
+    });
     // a scroll hides it — except the one the keyboard focused (focusing scrolls the cell into view)
     window.addEventListener('scroll', function () {
       if (current && current === document.activeElement) place(current); else if (current) hide();

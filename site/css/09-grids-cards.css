@@ -44,7 +44,7 @@
 .ix { display: grid; grid-template-columns: 100px minmax(0, 1fr) 168px 244px 250px; gap: var(--sp-14); align-items: center;
   padding: var(--sp-10) var(--sp-14); color: var(--text-main); background: var(--bg-panel);
   box-shadow: 0 1px 0 var(--line-soft); }
-.ix:hover { background: var(--bg-panel-2); box-shadow: inset 4px 0 0 var(--patina), 0 1px 0 var(--line-soft); color: var(--text-main); }
+.ix:hover { background: var(--bg-panel-2); color: var(--text-main); }
 .ix.fu { padding-left: var(--sp-34); background: var(--bg-page); }
 .ix.fu .ixt .t { font-size: var(--fs-xl); color: var(--text-main); }
 .ixd { font: var(--fw-medium) var(--fs-sm)/1 var(--font-ui); color: var(--label); font-variant-numeric: tabular-nums; letter-spacing: 0; }

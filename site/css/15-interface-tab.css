@@ -4,7 +4,6 @@
   box-shadow: inset var(--ring-1) var(--line-soft); font-size: var(--fs-sm); line-height: 1.4; color: var(--text-dim); }
 .feat b { display: block; font: var(--fw-semi) var(--fs-sm)/1.25 var(--font-ui); color: var(--text-bright); margin-bottom: var(--sp-2); }
 .feat .mark { margin-top: var(--sp-1); }
-.feat.st-described, .feat.st-documented { box-shadow: inset 3px 0 0 var(--patina-dim), inset var(--ring-1) var(--line-soft); }
 .erow .tx .fname { color: var(--text-bright); font-weight: var(--fw-semi); margin-right: var(--sp-4); }
 .nchips { display: flex; flex-wrap: wrap; gap: var(--sp-5); margin-top: var(--sp-5); }
 .nchip { display: inline-flex; align-items: center; gap: var(--sp-6); padding: var(--sp-3) var(--sp-8); background: var(--bg-panel-3);

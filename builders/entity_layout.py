@@ -1,5 +1,5 @@
 """The three columns every entity page has (site/css/25-entity-layout.css): what it is now | its head with the curve, the
-tabs, the open tab | the filter. A hero's since 2026-12-23; an item's, a unit's and a Game system's too (owner: "variant
+tabs, the open tab | the filter. An item's, a unit's and a Game system's; a hero has no left column since 2026-12-27, its numbers are a tab (owner: "variant
 A"): their values stood in a wide box, two thirds of it empty, and the history began at the foot of the screen."""
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ def page_tabs(panels: list[tuple[str, str, str]], numbers: bool = False) -> str:
     lone = len(got) == 1
     if numbers:
         got.insert(1, ('t-stats', 'Stats', ''))
-    row = ''.join(f'<button class="ep-tab{" on" if i == 0 else ""}{" narrow" if k == "t-stats" else ""}" data-tab="{k}" '
+    row = ''.join(f'<button class="ep-tab{" on" if i == 0 else ""}{" narrow" if numbers and k == "t-stats" else ""}" data-tab="{k}" '
                   f'aria-pressed="{"false" if i else "true"}">{esc(lbl)}</button>' for i, (k, lbl, _) in enumerate(got))
     return ((f'<div class="ep-tabs{" lone" if lone else ""}">{row}</div>' if len(got) > 1 else '') + '<div class="ep-body">' + ''.join(
         f'<section class="tab-panel{" on" if i == 0 else ""}" id="{k}">{html}</section>'
@@ -24,7 +24,7 @@ def page_tabs(panels: list[tuple[str, str, str]], numbers: bool = False) -> str:
 def columns(now: str, head: str, told: dict, panels: list[tuple[str, str, str]], cls: str = '') -> str:
     """The page's columns. `now`: `now_aside` or '' ; `told`: history_table's facts (its filter, `rail=True`)."""
     bar = told.get('bar') or ''
-    side = f'<aside class="ep-filter ep-side"><h2>Filter</h2>{bar}</aside>' if bar else ''
+    side = f'<aside class="ep-filter ep-side" aria-label="Filter">{bar}</aside>' if bar else ''
     classes = ' '.join(c for c in ('ep', cls, '' if now else 'no-now', '' if side else 'no-filter') if c)
     return f'<div class="{classes}" data-open="t-history">{now}{head}{side}{page_tabs(panels, numbers=bool(now))}</div>'
 

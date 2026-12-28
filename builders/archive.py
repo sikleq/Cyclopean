@@ -51,32 +51,10 @@ def builds_of(pid: str) -> list[dict]:
 
 
 @lru_cache(maxsize=1)
-def patch_dates() -> dict[int, str]:
-    """{build number: the date of the patch it belongs to}: a stat's history is dated by its build, and a build of the
+def patch_of_build() -> dict[int, dict]:
+    """{build number: the index row of the patch it belongs to}: a stat's history is dated by its build, and a build of the
     next day stands under the patch's own date in every history (Haze's health: build 11-30, patch 2026-11-29)."""
-    return {b['build']: r['date'] for r in by_date() for b in builds_of(r['id'])}
-
-
-@lru_cache(maxsize=None)
-def note_lines(pid: str) -> tuple[dict[str, tuple[int, ...]], tuple[tuple[str, str, int], ...]]:
-    """(change key -> the indices of the patch-note lines that name it, the lines as (text, status, how many
-    entities they cover)): which of Valve's lines a row comes from (the match's own link, sections[].lines[].changes)."""
-    try:
-        p = patch(pid)
-    except (OSError, KeyError):
-        return {}, ()
-    keys: dict[str, list[int]] = {}
-    lines: list[tuple[str, str, int]] = []
-    for s in p.get('sections') or ():
-        for ln in s.get('lines') or ():
-            ch = ln.get('changes') or ()
-            if not ch:
-                continue
-            ents = {':'.join(k.split(':', 2)[:2]) for k in ch}
-            for k in ch:
-                keys.setdefault(k, []).append(len(lines))
-            lines.append((ln['text'], ln.get('status') or '', len(ents)))
-    return {k: tuple(v) for k, v in keys.items()}, tuple(lines)
+    return {b['build']: r for r in by_date() for b in builds_of(r['id'])}
 
 
 @lru_cache(maxsize=None)

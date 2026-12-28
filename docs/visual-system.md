@@ -36,7 +36,8 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - One entity-card component for every change list (`builders/cards.py`): one header height everywhere
   (36px framed icon, name, ▲▼✦✕ counters and the 12-patch history strip `builders/trail.py` on one
   line); rows on a grid status | tag (a square) | text | old → new, %. Documented rows carry no mark (the
-  normal case); hidden rows get an orange stripe. Engine plumbing rows fold into "Technical (N)" and are
+  normal case); a hidden row has its eye (no stripe at a left edge anywhere, owner 2026-12-28:
+  `test_design_tokens`). Engine plumbing rows fold into "Technical (N)" and are
   not counted in the patch summary; a field re-keyed between builds (DEL + NEW, same label) shows as one
   CHANGED row; a replaced upgrade tier (REWORK) puts both bonus lists on a muted full-width line, two
   lines at most (click expands).
@@ -47,8 +48,8 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - **A history is one table a patch** (owner 2026-12-24, variant C; `site/css/26-history-rows.css`): left the ability (icon, name; it
   sticks while its rows pass), right its rows: tag | label | was | → | now | %. Every arrow of a page stands in one line, whatever
   the label's length. Four or more new values of one ability are ONE block under one NEW mark (`cards.new_values`: cells of label
-  and value, at most `NEWS_SHOWN` in sight, the gun's fields last); each cell stays a row the filters read. Valve's words are
-  the tooltip of the row's "?" mark (`evidence._valves_words`), not lines of their own. An ability's changed texts are one
+  and value, at most `NEWS_SHOWN` in sight, the gun's fields last); each cell stays a row the filters read. A row's only
+  mark is the eye: what the notes cover has none (owner 2026-12-27). An ability's changed texts are one
   closed line, "Description changed: base, T2". A sub-head has no counters. On a phone the values stand under their label.
   Guard: `tests/test_history_rows.py`.
 - **A tag is a square** (owner 2026-12-24): `.tag` is `--tag-w` (18px) with the tag's icon on its fill; the word is in the markup
@@ -116,17 +117,20 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   drops a column that repeats another (Walk = Run), a glyph where there is no art; the history toolbar
   is not sticky (Sloppy's scrolls away); home counters count what the pages show (`update_feed` over
   every patch).
+- **A list of values is a table, never a paragraph** (`cards.value_cells`, owner 2026-12-28): "Added to the game files", a Corrupted or
+  Enhanced version: a cell a value under the row's name, three a line, two and one on narrower screens, the last line filled up
+  with empty cells (`_fillers`, the block of new values too). A rebuilt tier: what it had at the left, what it has at the right.
+  The words that went and came in a description are lit red and green, no line under or through them.
 - **A hero's page** (2026-12-23, the mockup the owner approved; `builders/hero_page.py`, `25-entity-layout.css`; it replaces
-  "one open column" for heroes: the history began 1600px down). Left `Now`
-  (`now_column`, `NOW`): every stat heroes differ in, by the game's panels, a line each: value, what one Spirit Power adds raised
-  after it (as in Hero Stats), what a boon adds in its own column (DPS and the heavy melee worked out, `boon_attrs`). What it was
-  is in the number's card (dotted line under it); the column is a table (stat | value | per boon, the lines of every table, a
-  dash in an empty cell, no third column where no boon raises anything: owner 2026-12-23, "one solid text"); a date under each of twelve took the whole screen (owner 2026-12-23). A stat
-  the hero does not have has no line; `test_the_numbers_now_leave_no_stat_of_the_hero_out` names the one left out. Under it "More stats" (`MORE`, and the alt
-  fire): there is no Stats tab (owner 2026-12-23), the column has it all; the gun's engine fields stay in Hero Stats behind "Details". Middle: the head (portrait,
-  name, chips, "First seen" at the right, the curve over the patches; no counters, owner 2026-12-23) and the tabs History (open) | Abilities. Right:
-  the filter as a column (`history_view.toolbar(rail=True)`), the tags and the eye two a line; both side columns stick, neither is
-  a `.toolbar` (that one is measured as lying over the history). A filter, the eye and every `#p-` / `#ab-` / `#hidden` link
+  "one open column" for heroes: the history began 1600px down). The numbers are a tab, Stats (owner 2026-12-27; a
+  column at the left until then, where what a number was showed on hover only). Middle: the head (portrait,
+  name, chips, "First seen" at the right, the curve over the patches; no counters, owner 2026-12-23) and the tabs History (open) | Stats | Abilities. Right:
+  the filter as Sloppy's list (`history_view.toolbar(rail=True)`; owner 2026-12-28): a box in the tag's colour and its word, a line
+  each, the eye and the parts too; chosen, the box is filled and shows the tag's icon. "Misc" takes the rows without one of the six tags (text, note, fix, UI, visual,
+  sound: `history_view.misc_rows`). No number on a tag, the eye (`data-n`) or the two buttons at the end. The
+  ability icons fill the width, five a line; "Before release" and "For all …" stand side by side. The history is in the middle of
+  the window (`.ep.no-now`, at most `--col-w`), the filter at its right edge; it sticks, is hidden in Stats and
+  is no `.toolbar` (that one is measured as lying over the history). A filter, the eye and every `#p-` / `#ab-` / `#hidden` link
   open the History tab first (`window.__openTab`). The section's row names the hero (the picker that
   ended it went, owner 2026-12-23). Under 1180px
   the column stands under a Stats tab only such a screen has (`.ep-tab.narrow`); from 860px down one column, the filter with the history only.
@@ -212,13 +216,21 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
 - Weight: only the newest `EAGER_PATCHES` (6) bands are in the DOM; older panels are a
   `<template class="hp-t">` stamped when opened, filtered or named by `#p-<patch>` (Nano: 12k → 1.5k
   elements at load).
-- Hero page stats: the "Now" column with "More stats" under it (the game-style panels and the Boon Rewards card of
-  2026-10-22 went on 2026-12-23). Hero Stats holds every characteristic: its columns, then, hidden with Details in groups
+- **A hero's Stats tab** (`builders/hero_stats.py`, `27-hero-stats.css`; the mockup the owner approved on 2026-12-27): a table
+  Stat | Now | Before, a row a stat: today's number, then what it was, newest first. A number a change brought is a square in
+  the colour of that change (buff, nerf, grey without a side: one shade each, named by the key over the table), a first value has a frame.
+  The builds of a patch are one change, dated by the patch (`archive.patch_of_build`); a step the column's rounding hides is
+  none. A square has the site's history card (`data-hist`): its own change, on today's number all of them with "Overall";
+  a click opens the patch in History (a second tap on a touch screen). On top `MAIN` with the gain per boon
+  under its stat, then "+ All stats": the other stats with a history by group, what one Spirit Power adds as a row of its own when it
+  changed, and "Other stats", the numbers without a history. 15 squares a line, 13 to 5 as the table narrows (container query; a phone has them
+  under the name). `test_no_stat_of_the_hero_is_left_out` names the one stat left out.
+- Hero Stats holds every characteristic: its columns, then, hidden with Details in groups
   (`builders/stat_heads.py`: Fire rate, Charged shot, Bullet, Hit…), the files' numbers no column holds
   (`hero_panels.adv_columns`; values `g.*` / `h.*` from `pipeline/hero_panels.advanced`, with history; no sounds,
   particles, seeds; engine distances in metres).
 - Hero page guns and sub-abilities: the ability grid holds the four Signature slots only and skips a card with nothing to read
-  (`hero_page.has_content`). A playable hero's gun is in "Now"; a hero in
+  (`hero_page.has_content`). A playable hero's gun is in Stats; a hero in
   development has the weapon block (`hero_page.weapon_block`) over its abilities: name, last change, History link and trail
   plus "Gun numbers come with Hero Stats once the hero is playable". The alt fire (a Weapon_Secondary card) is a slim
   line "Alt fire" in the block (`_gun_links`); its history rows join the gun's group as "Alt fire: …"
@@ -503,7 +515,7 @@ Design rules, icons, tooltips and keyboard access. Split out of `architecture.md
   scripts.js `item-filter` builds them from the chips on first open (`th[data-cell-cls]`, a `lazy`
   column in `render_table`; a stat the item lost travels as an empty `.sc.gone` marker with its history).
   Category band rows (`tr.sec[data-cat]`) and a 2px divider at each new tier (`tier-start`) stand aside
-  while the table is sorted (`table.is-sorted`); item icons 28px on a framed plate, a 3px category stripe,
+  while the table is sorted (`table.is-sorted`); item icons 28px on a plate framed in the category's colour,
   units in the headers (`.u`), every table box hugs its table at the page's left edge (no auto margins;
   `.table-fade.center` and `render_table(center=)` are gone), under its title, bar and band.
   Dashes in the default view: 26% of the cells (was 71-84%), no row without a number. "Souls per point"

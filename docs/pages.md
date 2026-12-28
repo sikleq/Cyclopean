@@ -277,8 +277,9 @@ scripts.js `build-src`: `#r-…` in the address (load or hashchange) opens that 
 and scrolls it under the site bar and the sticky search (`details.src { scroll-margin-top }`); `:target` lights it
 (`--eye-14`). A REWORK row's "more ▾" inside such a summary opens the list, not the source (rework-lines).
 
-A described row's "?" says Valve's line on hover ("Patch notes: …", `evidence._valves_words`; the quoted lines under the rows went,
-owner 2026-12-24); documented rows need none. The patch archive's All changes rows keep the plain eye (2,598 hidden rows on City Never Sleeps' page).
+A row the notes cover carries no mark on an entity's page, whether they give its numbers or not (`evidence.in_band`, `cards.row`;
+owner 2026-12-27: the "?" with Valve's line at nearly every row was useless); the banner's link opens the patch, whose page has
+the notes. The patch archive's All changes rows keep the plain eye (2,598 hidden rows on City Never Sleeps' page).
 
 Description changes print what the game printed. `pipeline/entity_texts.with_values` gives every name /
 description / tier text change that holds "{s:Prop}" tokens a `vals` = `{'old': {token: value}, 'new': {…}}`: the
@@ -304,8 +305,8 @@ build like the gun (`hero_table.evaluate_alt`) over `ALT_COLUMNS`: the gun's col
 per-boon growth — plus Ammo / Shot (`m_iAmmoConsumedPerShot`, Viscous 5, Yamato 3, Shiv 4). A hero row gets `alt` =
 `{weapon, values, history}`, heroes.json `alt_columns`; a build without an alt fire after one reads as removed
 (Viscous' five-pellet alt fire went 2024-08-01, the goo ball came 2024-08-30), an alt fire cut from abilities.vdata
-is MISSING and bridged like the gun. `hero_page._alt_section` draws DPS, Bullet damage, Pellets, Shots per second,
-Ammo, Ammo per shot, Reload, Bullet speed, Max range as a panel of "More stats", each with its history on hover; a default (one pellet, one ammo a shot) is left
+is MISSING and bridged like the gun. `hero_stats.stats_of` draws DPS, Bullet damage, Pellets, Shots per second,
+Ammo, Ammo per shot, Reload, Bullet speed, Max range as a group of the Stats tab, each with its history; a default (one pellet, one ammo a shot) is left
 out even if an older alt fire's steps moved it (`at_default`).
 
 **Game pages — the "now" block:**
@@ -458,7 +459,8 @@ the blob comes. The strip has the curve and no label (every entity page passes `
 tiles. The orange corner has no caption (owner 2026-12-23).
 
 A history band's title is `common.band_title_html(row)`: `.pdate` first (700 18px UI font, tabular figures), then
-`.pname` (gold, pixel caps) or `.pkind` "Update", then `.pfu` for a follow-up, so the dates line up from band to band.
+`.pname` (gold, pixel caps) without the word "Update", then `.pfu` for a follow-up and `.pdev` "/ before release"
+(the band is `.pre`, its header purple, its rows without a mark; a group of that kind in a mixed band is `.pre-g`), so the dates line up from band to band.
 `.hblocks .pblock > .banner` is a `--patina` `color-mix` gradient, and a named update's banner takes `--gold`.
 `patch_title_html` (patch pages, home, indexes) is unchanged. The rule-for-all link row (`cards.every_links`) reads
 "N changes for all <what>" with "see <Game system> ›" and its tag counts.

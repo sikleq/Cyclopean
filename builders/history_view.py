@@ -40,7 +40,14 @@ YEAR_BANNERS_MIN = 8      # a history longer than this gets a year banner where 
 # hitboxes): the concept audit of 2026-11-13 found 400 such lines naming a hero, item or unit on no page but the
 # patch's ("Mid-Boss: Bounty reduced from 3000 to 1500")
 TEXT_STATUSES = ('code', 'fix', 'unmatched', 'nodata', 'untracked')
-TAG_FILTERS = tuple(TAG_ORDER)
+# "Misc": the rows without one of the six tags, a text change, a note, a fix, UI, visual, sound (owner 2026-12-28)
+TAG_FILTERS = (*TAG_ORDER, 'misc')
+_BADGE = re.compile(r'<span class="tag ([\w-]+)"')
+
+
+def misc_rows(html: str) -> int:
+    """How many rows of a group's html the Misc filter takes."""
+    return sum(cls not in TAG_ORDER for cls in _BADGE.findall(html))
 AREAS = (('stats', 'Stats'), ('weapon', 'Weapon'), ('abil', 'Abilities'))
 _ENHANCED = 'Enhanced: '
 
@@ -229,7 +236,7 @@ def toolbar(facts: dict, keys: list[tuple], areas: dict | None, gone: set[str], 
     controls are badge-high (owner 2026-10-04). A chosen tag is aria-pressed, never the class "on" — that
     is the ON tag's colour (a chosen NERF turned green). A tag says how many changes it has over the patches (what the bands'
     counters add up to), under the other filters once one is on (scripts.js hist-filter). `rail`: the same controls as a
-    column beside the history, the tags and the eye two a line."""
+    column beside the history, a line each, as Sloppy's list (owner 2026-12-28); the last two side by side."""
     from .render import clear_button, filter_tag
     parts = []
     tags = [t for t in TAG_FILTERS if t in facts['tags']]
@@ -240,7 +247,10 @@ def toolbar(facts: dict, keys: list[tuple], areas: dict | None, gone: set[str], 
         eye = (f'<button class="px-btn hid-btn hf-hidden" data-toggle-class="only-hidden" data-target="#history" '
                f'aria-pressed="false" aria-label="{HIDDEN_WORDS}" data-tooltip="{HIDDEN_WORDS}">'
                f'{EYE_MARK}<span class="n">{facts["hidden"]}</span></button>')
-        if rail and tags:       # in the column it is a cell beside the tags, not a line of its own (owner 2026-12-23)
+        if rail:                # no number in the column (owner 2026-12-28): it rides in data-n, as a tag's
+            eye = eye.replace(f'<span class="n">{facts["hidden"]}</span>', f'<span>{HIDDEN_WORDS}</span>').replace(
+                ' aria-label=', f' data-n="{facts["hidden"]}" aria-label=', 1).replace(f' data-tooltip="{HIDDEN_WORDS}"', '')
+        if rail and tags:       # in the column it is a line of the tags' list
             parts[-1] = parts[-1].removesuffix('</span>') + eye + '</span>'
         else:
             parts.append(eye)
@@ -281,15 +291,20 @@ def toolbar(facts: dict, keys: list[tuple], areas: dict | None, gone: set[str], 
                          f'aria-pressed="false">'
                          f'Removed <span class="n">{len(old)}</span></button>' + ''.join(chip(*c, ' gone') for c in old))
         parts.append('<span class="hf-abs">' + ''.join(chip(*c) for c in now) + gone_html + '</span>')
+    ways = []               # the two that bring bands no filter picks
+
+    def n_of_way(n: int) -> str:        # none in the column: "Before release 308" pushed the other to a second line
+        return '' if rail else f' <span class="n">{n}</span>'
     if facts['dev'] and not in_dev:
         # a toggle button like the eye's, not a switch with a track: the bar fits one row (owner 2026-10-04)
-        parts.append(f'<button class="px-btn hf-dev" data-toggle-class="show-dev" data-target="#history" '
-                     f'aria-pressed="false">{mark("unreleased")}Before release <span class="n">{facts["dev"]}</span></button>')
+        ways.append(f'<button class="px-btn hf-dev" data-toggle-class="show-dev" data-target="#history" '
+                     f'aria-pressed="false">{mark("unreleased")}Before release{n_of_way(facts["dev"])}</button>')
     if facts.get('every'):
         # the bands that hold only a rule for every hero (the level curve, a default of every ability): in place,
         # one click away — like "Before release" (23% of the bands, 22 hero pages opened their history with one)
-        parts.append(f'<button class="px-btn hf-every" data-toggle-class="show-every" data-target="#history" '
-                     f'aria-pressed="false">{esc(every_label)} <span class="n">{facts["every"]}</span></button>')
+        ways.append(f'<button class="px-btn hf-every" data-toggle-class="show-every" data-target="#history" '
+                     f'aria-pressed="false">{esc(every_label)}{n_of_way(facts["every"])}</button>')
+    parts += [f'<span class="hf-more">{"".join(ways)}</span>'] if rail and ways else ways
     if not parts:
         return ''
     if rail:            # no .toolbar: that one sticks and is measured (scripts.js sticky-h); here the column sticks
@@ -334,7 +349,7 @@ def _eye_chip(text: str, name: str, words: str | None, href: str | None) -> str:
 def _banner(pid: str, hdr: dict, counted_all: list[dict], rel: str, every: list[dict] = (),
             entity_id: str | None = None, texts: str | None = None, href: str | None = None,
             also: tuple[str, ...] | list[str] = (), net: str | None = None,
-            eye: tuple[str | None, str | None] = (None, None)) -> tuple[str, str]:
+            eye: tuple[str | None, str | None] = (None, None), pre: bool = False) -> tuple[str, str]:
     """(the band's <summary>, its has-hidden classes). The title is plain text, so a click opens the band in
     place (it used to leave for the patch archive); a small "patch ↗" goes there on purpose, at the entity
     (`patch_href`; `href`: where it goes instead — a band holding only rules for all goes to its Game band). The
@@ -367,7 +382,7 @@ def _banner(pid: str, hdr: dict, counted_all: list[dict], rel: str, every: list[
     cls = ' named' if patch_name(hdr['title']) else ''
     # what the patch did to this entity on balance, weighed as the change matrices weigh it (weights.net_of): one
     # small chip after the counters, none when no row takes a side
-    summary = (f'<summary class="banner{cls}"><span class="bt">{band_title_html(hdr)}</span>'
+    summary = (f'<summary class="banner{cls}"><span class="bt">{band_title_html(hdr, pre)}</span>'
                f'<span class="bc">{tag_summary(counted_all)}{net_chip(net)}{chips}'
                f'<a class="pnotes" href="{href or patch_href(pid, rel, entity_id, also)}">patch ↗</a></span></summary>')
     return summary, hidden_cls
@@ -425,6 +440,11 @@ def _patch_block(pid: str, slot: dict, order: dict, meta: dict, names: list[str]
             band_seen.update(same_change(c) for c in counted)
         counted_all += fresh
         facts['tags'] |= {tag_of(c)[0] for c in rows}
+        misc = misc_rows(g['rows'])
+        if misc:
+            facts['tags'].add('misc')
+            if not group_dev or in_dev:         # as the other tags' numbers: what is on the page before a switch
+                facts.setdefault('tally', {})['misc'] = facts.get('tally', {}).get('misc', 0) + misc
         facts['hidden'] += sum(1 for c in fresh if not_in_notes(c))
         facts['dev'] += len(dev)
         area = ' '.join(dict.fromkeys((areas or {}).get(k, 'abil') for k in g['keys']))
@@ -439,8 +459,10 @@ def _patch_block(pid: str, slot: dict, order: dict, meta: dict, names: list[str]
         # an item's own rows need no header naming the item (its Enhanced version gets one)
         headless = single or (headless_own and key == list(order)[0])
         ult = any(k in ults for k in g['keys'])
-        head = '' if headless else side_head(nm, ic, glyph_for(file, eid), hidden, ult)
-        cls = 'hgroup' + (' has-ic' if head else '') + (' has-hidden' if hidden else '') + (' dev-only' if group_dev else '')
+        # work before release in a band that has more: its head says so (a band of nothing else: its header, below)
+        group_pre = group_dev or (bool(rows) and all(c.get('status') == 'unreleased' for c in rows))
+        head = '' if headless else side_head(nm, ic, glyph_for(file, eid), hidden, ult, group_pre)
+        cls = 'hgroup' + (' has-ic' if head else '') + (' has-hidden' if hidden else '') + (' dev-only' if group_dev else '') + (' pre-g' if group_pre and head else '')
         # every id of a merged group: a filter or a link to its second entry ("Breakable lion statue") found none
         parts.append(f'<div class="{cls}" data-ab="{esc(ids)}" data-area="{esc(area)}">{head}'
                      f'<div class="hg-b">{g["rows"]}</div></div>')
@@ -480,11 +502,12 @@ def _patch_block(pid: str, slot: dict, order: dict, meta: dict, names: list[str]
     also = [k.partition(':')[2] for g in groups for k in g['keys'] if k.partition(':')[0].endswith('.vdata')]
     with patch_builds(builds, rel, pid):
         eye = band_evidence(counted_all, entity_id)     # the banner's eye: the band's builds (an all-hidden band's only eye)
+    pre_band = not every_only and (all_dev or (bool(counted_all) and all(c.get('status') == 'unreleased' for c in counted_all)))
     summary, hidden_cls = _banner(pid, hdr, counted_all, rel, every_all, entity_id,
                                   text_kind([t for ts in (slot.get('texts') or {}).values() for t in ts]),
-                                  href=href, also=also if entity_id else (), net=net, eye=eye)
+                                  href=href, also=also if entity_id else (), net=net, eye=eye, pre=pre_band)
     dev_cls = ' dev-only' if all_dev and not in_dev and not every_only else ''
-    dev_cls += ' every-only' if every_only else ''
+    dev_cls += (' every-only' if every_only else '') + (' pre' if pre_band else '')
     panel = f'<div class="hpanel{hidden_cls}">{"".join(parts)}</div>'
     meta_attrs = ''
     if lazy:
@@ -493,6 +516,7 @@ def _patch_block(pid: str, slot: dict, order: dict, meta: dict, names: list[str]
         tags = {tag_of(c)[0] for g in groups for c in player_facing(g['changes'])}
         tags |= {m.group(1) for g in groups for ln in g['lines']                  # a code line's word tag
                  for m in [re.search(r'class="tag (\w+)', text_tag(ln['text'], ln.get('topic')))] if m}
+        tags |= {'misc'} if any(misc_rows(g['rows']) for g in groups) else set()
         abs_ = ' '.join(dict.fromkeys(k.partition(':')[2] for g in groups for k in g['keys']))
         areas_ = ' '.join(dict.fromkeys(a for g in groups for k in g['keys'] for a in [(areas or {}).get(k, 'abil')]))
         meta_attrs = f' data-tags="{esc(" ".join(sorted(tags)))}" data-abs="{esc(abs_)}" data-areas="{esc(areas_)}"'

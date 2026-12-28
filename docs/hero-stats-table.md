@@ -75,8 +75,8 @@ Heroes shown: `m_eHeroDevelopmentState` = Release or PreRelease (the latter mark
 Alt fire (`ESlot_Weapon_Secondary`: Viscous, Shiv, Yamato): a hero row's `alt` = `{weapon, values, history}`
 over `alt_columns` — the gun's columns that read the weapon alone (no Max DPS, +Bullet DMG / boon,
 +Range / boon) plus Ammo / Shot (`m_iAmmoConsumedPerShot`, what one alt shot takes of the clip); a build without
-an alt fire after one reads as removed. The hero page shows it as the Alt fire panel of "More stats"
-(`hero_page._alt_section`); the Hero Stats table has its main numbers under Details, Alt fire.
+an alt fire after one reads as removed. The hero page shows it as the Alt fire group of its Stats tab
+(`hero_stats.stats_of`); the Hero Stats table has its main numbers under Details, Alt fire.
 
 Pairs: a spread penalty `[0, most]` is one column, its most; a recoil's `m_Range` two, least and most
 (`hero_panels.pair_fields`). The alternate fire has its own Details group (`tables_pages.with_alt`: the hero row's `alt`)

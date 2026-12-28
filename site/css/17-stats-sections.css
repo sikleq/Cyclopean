@@ -29,9 +29,6 @@ table.per-soul th.cat[data-group="Stats"]::after { content: " · souls per point
 .it-filter .cat-i { width: 16px; height: 16px; }
 table.stats td.name .it-act { margin: 0 0 0 var(--sp-6); }
 .tbl-sec .cat-i { width: 20px; height: 20px; margin-right: var(--sp-8); vertical-align: -4px; }
-.tbl-sec.w { box-shadow: inset 4px 0 0 var(--weapon), inset 0 1px 0 var(--bone-08), 0 2px 0 var(--bg-page); }
-.tbl-sec.s { box-shadow: inset 4px 0 0 var(--spirit), inset 0 1px 0 var(--bone-08), 0 2px 0 var(--bg-page); }
-.tbl-sec.v { box-shadow: inset 4px 0 0 var(--vitality), inset 0 1px 0 var(--bone-08), 0 2px 0 var(--bg-page); }
 .tbl-sec.w .bt { color: var(--weapon); }
 .tbl-sec.s .bt { color: var(--spirit); }
 .tbl-sec.v .bt { color: var(--vitality); }
