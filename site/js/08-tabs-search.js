@@ -64,16 +64,16 @@
 
   /* ---------- a hero's Stats: on a touch screen the first tap on a square shows its card, the next opens its patch ---------- */
   safe('stat-squares', function () {
-    var box = document.querySelector('.hst'), armed = null;
+    var box = document.querySelector('.hst'), last = null;
     if (!box || !window.matchMedia || !window.matchMedia('(hover: none)').matches) return;
-    // the card is up before the tap's own mouseover draws it: only then the tap follows the link (hist-tip marks its cell)
+    // the square tapped last, not "is its card up": a browser may hide the card itself between the taps (GitHub's Chromium)
     document.addEventListener('pointerdown', function (ev) {
-      var u = ev.target.closest('a.hst-u');
-      armed = u && u.hasAttribute('aria-describedby') ? u : null;
+      if (last && ev.target.closest('a.hst-u') !== last) last = null;
     }, true);
     box.addEventListener('click', function (ev) {
       var u = ev.target.closest('a.hst-u');
-      if (u && u !== armed) ev.preventDefault();
+      if (!u) return;
+      if (u !== last) { ev.preventDefault(); last = u; } else last = null;
     });
   });
 

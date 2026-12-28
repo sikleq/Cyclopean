@@ -177,6 +177,9 @@ def test_stats_is_a_tab_on_every_screen(browser, tmp_path, html, width):
         assert pg.inner_text('.hist-tip.on').split() == ['Haze,', 'Health', '2025-05-01', '670', '→', '695', '+3.7%'] and _open_tab(pg) == 't-stats t-stats'
         pg.focus('.hst-u.buff')
         pg.wait_for_timeout(350)                       # two taps, not a double tap
+        if width < 600:                                # the browser took the card away in between: the second tap is still the second
+            pg.keyboard.press('Escape')
+            assert not pg.is_visible('.hist-tip.on')
         pg.keyboard.press('Enter') if width > 600 else pg.tap('.hst-u.buff')
         pg.wait_for_function("document.querySelector('.ep').dataset.open === 't-history'")
         assert pg.evaluate("() => document.querySelector('#p-p17').open") and pg.is_visible('.ep-filter') and not pg.is_visible('.hist-tip') and not errors
