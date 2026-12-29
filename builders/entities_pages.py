@@ -27,6 +27,7 @@ def _history() -> tuple[dict, dict]:
     from .game_systems import ALL_PREFIX, CONVAR_PREFIX, convar_changes, convar_start
     from .shared_rows import FOLD_FILES, catalog, entities as spread_all, noun
     from .model_rows import MODEL_PREFIX
+    from .note_rows import about, mention, subject_key
     from .text_rows import TEXT_PREFIX
     from . import archive
     by_ent: dict[str, list] = defaultdict(list)
@@ -74,8 +75,13 @@ def _history() -> tuple[dict, dict]:
         for s in p['sections']:
             for ln in s['lines']:
                 # a heading is a bare name, a repeated line lives on its later patch
-                if ln.get('subject') and ln['status'] not in ('heading', 'repeated'):
-                    by_subject[ln['subject'].strip().lower()].append((row, ln))
+                if ln['status'] in ('heading', 'repeated'):
+                    continue
+                if ln.get('subject'):
+                    by_subject[subject_key(ln['subject'])].append((row, ln))
+                else:
+                    for name in about(ln['text']):
+                        by_subject[mention(name)].append((row, ln))
     return by_ent, by_subject
 
 

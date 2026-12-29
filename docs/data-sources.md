@@ -94,7 +94,9 @@ buckets, bot difficulty, HUD button hints, spline tangents, recoil seeds.
   threads whose first post only linked to Steam carry the Steam text after a `Source: Steam News …` line.
   Steam and forum copies of the same notes are de-duplicated (±2 days, ≥50% identical lines).
 - Marketing posts (hero reveals, events) are stored as title + link only — they are not changelogs and
-  are not republished.
+  are not republished. One rule tells them apart for the text we keep and for the windows that open
+  (`news.is_changelog_post`): five change lines, or one under a dated "Update / Patch / Hotfix" title ("Minor Update -
+  11-30-2026" has three and was lost as a reveal until 2026-12-29).
 - **Big update pages** (playdeadlock.com/cityneversleeps, /oldgods) ARE changelogs, laid out as a
   designed page: the HTML holds only the title, the words live in a webpack chunk
   `<slug>_english.json` (found via `main.js` → chunk id, `manifest.js` → content hash, which changes

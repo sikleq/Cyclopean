@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
 from . import tracker
-from .news import _CHANGE_LINE, TITLE_ONLY, Notes, all_notes, is_changelog_text
+from .news import TITLE_ONLY, Notes, all_notes, is_changelog_post
 
 LEAD = timedelta(hours=3)
 FUZZ_BEFORE = timedelta(hours=12)     # boundary zone: [start - 12h, start + 30h]
@@ -69,17 +69,9 @@ def gameplay_fields(row: dict) -> int:
     return f.get('balance', 0) + f.get('mechanic', 0) + f.get('availability', 0)
 
 
-_DATED_UPDATE = re.compile(r'\b\d{2}-\d{2}-\d{4}\s+(Update|Patch)\b|· follow-up ', re.I)
-
-
 def is_patch_notes(n: Notes) -> bool:
-    """A changelog: five change lines — or fewer under a dated "MM-DD-YYYY Update" title or as an
-    author follow-up. Short ones read as announcements lost 20 posts (2025-01-17's four hero
-    releases, 08-18-2024's Restorative Locket…) and ~210 changes were called hidden (audit 2026-10-01)."""
-    lines = [ln for s in n.sections for ln in s.lines]
-    if is_changelog_text(lines):
-        return True
-    return bool(_DATED_UPDATE.search(n.title)) and any(_CHANGE_LINE.search(ln) for ln in lines)
+    """A changelog (news.is_changelog_post), not a hero reveal or an event."""
+    return is_changelog_post(n.title, [ln for s in n.sections for ln in s.lines])
 
 
 def build_index() -> list[dict]:

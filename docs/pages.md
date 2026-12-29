@@ -73,6 +73,13 @@ matched (or names); each line gets the tag of the change it matched (counters wh
 kinds); "from A to B" / "by N" numbers are highlighted in the direction's colour; the right column keeps
 what the files say.
 
+**Valve's words on an entity's own page** (`builders/note_rows.py`, 2026-12-29, after a comparison with deadlock.wiki): beside
+the rows of the files a history shows the note lines the files could not back (`TEXT_STATUSES`), a `described` line that says
+more than its rows (no numbers, or a number the files do not have; a tier's swap is a REWORK row already), and the lines
+without a "Name:" that are about a boss, the troopers, the Urn, the Rift or the Rejuvenator (`about`: named before the
+line's verb; work on the map is left out). On a unit's page a documented line stands only when its row is on another
+page (Walker's bounty is a field of Souls & economy). "Doorman:" is The Doorman's (`subject_key`).
+
 A notes row (`cards.row`) for a line no change was found for (status `unmatched`) has no mark (`ROW_MARKS` leaves it
 out); the summary's audit line still counts it. `notes_view._pair` prints a described line's values as
 `render.vals_text` does: an added value alone, a removed one as "<value> removed". At ≤600px a card row

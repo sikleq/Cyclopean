@@ -7,6 +7,7 @@ import re
 from .notes_view import _highlight, text_tag
 from .fix_reports import reported_chip
 from .model_rows import model_rows
+from .note_rows import short_names
 from .text_rows import text_rows
 
 
@@ -47,7 +48,7 @@ def _groups(slot: dict, order: dict, meta: dict, names: list[str], hints: dict |
         lines = slot['lines'].get(key, [])
         rows = entity_rows(changes, (hints or {}).get(key), every_href)
         for ln in lines:
-            text = _drop_prefix(ln['text'], names + [nm])
+            text = _drop_prefix(ln['text'], short_names(names + [nm]))
             # a line whose wording names no kind gets the neutral NOTE (its tag column was blank)
             tag = text_tag(text, ln.get('topic')) or note_badge('NOTE')
             got = row(ln['status'], tag, _highlight(text, 'changed') + reported_chip(slot['row']['id'], ln['text']))

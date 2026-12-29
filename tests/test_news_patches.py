@@ -223,3 +223,22 @@ def test_a_post_that_holds_its_text_twice_is_read_once():
     assert got.sections[0].lines == ['a', 'b', 'c'] and got.sections[1].lines == ['x', 'x']      # one line twice is Valve's
     plain = Notes('T', '2026-03-11', 'u', 'forum', [Section('General', ['a', 'b', 'a', 'c'])])
     assert _once(plain).sections[0].lines == ['a', 'b', 'a', 'c']
+
+
+def test_a_short_dated_patch_keeps_its_text(tmp_path, monkeypatch):
+    """"Minor Update - 11-30-2026" has three lines: it was stored as a hero reveal, title only, and the rejuvenator's
+    7.5s -> 6.5s stood on the site as hidden (2026-12-29)."""
+    from pipeline import news, patches, post_edits
+    text = ('[p]- Mid-Boss: Rejuvenator crystal drop time reduced from 7.5s to 6.5s[/p]'
+            '[p]- Unstable Rift: The trailing team no longer gains resists[/p]')
+    reveal = '[p]A new hero is here, and her shield no longer hides.[/p][p]She is now available.[/p]'
+    monkeypatch.setattr(news, 'OUT', tmp_path / 'steam.json')
+    monkeypatch.setattr(post_edits, 'add', lambda edits: None)
+    monkeypatch.setattr(news, 'fetch', lambda: [
+        {'gid': '1', 'title': 'Minor Update - 11-30-2026', 'url': 'u1', 'date': 1796052223, 'contents': text},
+        {'gid': '2', 'title': 'Mind the Birds!', 'url': 'u2', 'date': 1796052300, 'contents': reveal}])
+    news.refresh()
+    monkeypatch.setattr(news, 'FORUM_DIR', tmp_path / 'forum')
+    short, teaser = news.steam_notes()
+    assert short.date == '2026-11-30' and len(list(short.all_lines())) == 2 and patches.is_patch_notes(short)
+    assert teaser.source == news.TITLE_ONLY and not patches.is_patch_notes(teaser)

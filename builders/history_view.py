@@ -1,9 +1,8 @@
 """Entity history (hero, item and unit pages) — the heart of the site (owner, 2026-10-03: "closer to
 Sloppy"): patch by patch, newest first, one group per part of the entity (base stats, the gun, each
 ability), the rows = what the files changed (tag, field, old → new) with the eye on what the notes left
-out, plus the changes the notes name that live in the game's code (status 'code') and the bug fixes they name
-(status 'fix', owner 2026-11-03). Sound / look lines, engine plumbing ("Technical") and unmatched note lines stay
-in data/, off the page.
+out, plus the note lines those rows do not tell, in Valve's words (note_rows). Engine plumbing ("Technical") stays in
+data/, off the page.
 
 A toolbar filters by tag, by "hidden", by part (Stats / Weapon / Abilities) and by ability (scripts.js
 `hist-filter`). Work on a hero still in development hides behind "Before release" once the hero is out, a
@@ -21,6 +20,7 @@ from __future__ import annotations
 import re
 
 from .common import EYE_MARK, HIDDEN_WORDS, band_title_html, esc, glyph_for, hidden_count, mark, patch_name, visual
+from .note_rows import mention, shown_line
 from .notes_view import text_tag
 from .render import TAG_ORDER
 from .model_rows import MODEL_PREFIX, model_window
@@ -35,11 +35,6 @@ from .history_groups import (CONVARS_KEY, _dev_only, _drop_prefix, _groups, _nam
                              every_sig, id_tail, split_every)
 
 YEAR_BANNERS_MIN = 8      # a history longer than this gets a year banner where the year changes
-# note lines shown as rows on their subject's page: changes in the game's code (the files did not move), bug fixes,
-# and a line the files could not back ('unmatched', 'nodata' before mid-2024's files, 'untracked' sounds / looks /
-# hitboxes): the concept audit of 2026-11-13 found 400 such lines naming a hero, item or unit on no page but the
-# patch's ("Mid-Boss: Bounty reduced from 3000 to 1500")
-TEXT_STATUSES = ('code', 'fix', 'unmatched', 'nodata', 'untracked')
 # "Misc": the rows without one of the six tags, a text change, a note, a fix, UI, visual, sound (owner 2026-12-28)
 TAG_FILTERS = (*TAG_ORDER, 'misc')
 _BADGE = re.compile(r'<span class="tag ([\w-]+)"')
@@ -113,6 +108,7 @@ def history_table(keys: list[tuple[str, str, str | None]], names: list[str], by_
     names_by_key = {k: nm for k, nm, _ in keys}
     key_set = set(order)
     own = keys[0][0]
+    is_unit = own.startswith('npc_units.vdata:')
     subjects = [n for n in names if n] + ([nm for k, nm, _ in keys[1:]] if line_names else [])
     per_patch: dict[str, dict] = {}
     if enhanced:
@@ -140,9 +136,13 @@ def history_table(keys: list[tuple[str, str, str | None]], names: list[str], by_
             slot = per_patch.setdefault(row['id'], {'row': row, 'ch': {}, 'lines': {}})
             slot.setdefault('models', {}).setdefault(key, []).extend(ms)
     seen: set[tuple[str, str]] = set()
-    for n in subjects:
-        for row, ln in by_subject.get(n.lower(), []):
-            if ln['status'] not in TEXT_STATUSES or (row['id'], ln['text']) in seen:
+    # a line that only speaks of a boss or the troopers ("Parrying a trooper now stuns …") stands on their page too
+    told = [x for n in subjects for x in by_subject.get(n.lower(), [])]
+    told += [x for n in names if n for x in by_subject.get(mention(n), [])]
+    for row, ln in told:
+        if (row['id'], ln['text']) not in seen:
+            here = per_patch.get(row['id'], {}).get('ch', {})
+            if not shown_line(ln, key_set, here, is_unit):
                 continue
             seen.add((row['id'], ln['text']))
             slot = per_patch.setdefault(row['id'], {'row': row, 'ch': {}, 'lines': {}})

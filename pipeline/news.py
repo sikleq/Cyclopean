@@ -42,6 +42,19 @@ def is_changelog_text(lines: list[str]) -> bool:
     return sum(1 for ln in lines if _CHANGE_LINE.search(ln)) >= 5
 
 
+# "11-10-2024 Update", "Minor Update - 11-30-2026", "Street Brawl Hotfix - 12-19-2026", an author's follow-up
+_DATED_UPDATE = re.compile(r'\b\d{2}-\d{2}-\d{4}\s+(Update|Patch|Hotfix)\b|'
+                           r'\b(Update|Patch|Hotfix)\s*[-:–]?\s*\d{2}-\d{2}-\d{4}|· follow-up ', re.I)
+
+
+def is_changelog_post(title: str, lines: list[str]) -> bool:
+    """A changelog: five change lines, or one under a dated "MM-DD-YYYY Update" title or in an author follow-up. ONE rule
+    for the text we keep (`refresh`) and the windows that open (patches.is_patch_notes): short ones read as announcements
+    lost 20 forum posts (~210 changes called hidden, audit 2026-10-01), and "Minor Update - 11-30-2026" (three lines)
+    lost its text here before the second rule saw it (found against deadlock.wiki, 2026-12-29)."""
+    return is_changelog_text(lines) or (bool(_DATED_UPDATE.search(title)) and any(_CHANGE_LINE.search(ln) for ln in lines))
+
+
 def refresh() -> list[dict]:
     items = fetch()
     old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else []
@@ -49,7 +62,7 @@ def refresh() -> list[dict]:
     by_gid.update({it['gid']: it for it in items})   # Steam only returns recent ones
     for it in by_gid.values():
         # marketing posts (hero reveals, events) keep title + link only
-        if it.get('contents') and not is_changelog_text(bbcode_lines(it['contents'])):
+        if it.get('contents') and not is_changelog_post(it.get('title') or '', bbcode_lines(it['contents'])):
             it['contents'] = ''
     # Valve rewords a post without saying so: what it said before is only here (pipeline/post_edits.py)
     post_edits.add(post_edits.edits_between({it['gid']: it for it in old}, by_gid, datetime.now(timezone.utc).strftime('%Y-%m-%d')))
