@@ -1,0 +1,99 @@
+/* ---------- 28. Map (builders/map_pages.py, site/map/*.js) ---------- */
+/* the page is one screen: the site bar and the tabs keep their height, the map takes the rest */
+.map-page { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.map-page > .top-nav { flex: none; }
+.map-page > .page { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+.map-page .sec-tabs { flex: none; margin-bottom: 0; }
+#map-app { flex: 1; min-height: 0; margin: 0 calc(-1 * var(--gutter)); }
+.map-stage { position: relative; height: 100%; background: var(--hole); overflow: hidden; }
+/* the site's focus ring, drawn inside: outside it the stage cuts it off */
+.map-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; outline-offset: -4px; }
+.map-stage canvas.move { cursor: grabbing; }
+.map-stage [hidden] { display: none; }
+
+.map-panel { position: absolute; left: var(--sp-14); top: var(--sp-14); width: var(--map-panel-w); max-height: calc(100% - 2 * var(--sp-14));
+  box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: var(--sp-14); background: var(--bg-panel);
+  box-shadow: var(--ring-2) var(--edge), var(--drop-lg) var(--shadow); }
+.map-panel::-webkit-scrollbar { display: none; }
+.map-seg { display: flex; gap: var(--sp-10); padding: 0 var(--sp-2); }
+.map-seg .px-btn { flex: 1 1 auto; }
+.map-seg + .map-seg, .map-light, .map-ver { margin-top: var(--sp-12); }
+.map-light { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--sp-10); font-size: var(--fs-sm); color: var(--text-dim); }
+.map-light input { width: 100%; min-width: 0; margin: 0; accent-color: var(--brass); }
+.map-panel hr { border: 0; border-top: var(--bw-1) solid var(--line); margin: var(--sp-14) calc(-1 * var(--sp-14)); }
+.map-ver { display: grid; grid-template-columns: var(--map-row) 1fr var(--map-row); gap: var(--sp-8) var(--sp-10); padding: 0 var(--sp-2); }
+.map-ver .lab { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--text-dim); }
+.map-ver .px-btn { padding-left: 0; padding-right: 0; }
+.map-ver select { width: 100%; min-width: 0; text-align-last: center; }
+.map-ver option { background: var(--bg-panel-2); color: var(--text-main); }
+.map-ver .px-btn:disabled { opacity: .4; cursor: default; }
+
+.map-list { margin-top: var(--sp-10); }
+.map-row { display: flex; align-items: center; border-bottom: var(--bw-1) solid var(--grid); }
+.map-row:last-child { border-bottom: 0; }
+.map-row button { height: var(--map-row); padding: 0; border: 0; background: none; font: var(--fs-base)/1 var(--font-ui); color: var(--text-main); cursor: pointer; }
+.map-row .tg { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-10); text-align: left; }
+.map-row.kid .tg { padding-left: var(--sp-22); font-size: var(--fs-sm); }
+.map-row .tg[aria-pressed="false"] { color: var(--text-dim); }
+.map-row button:hover { color: var(--text-bright); }
+.map-row i { flex: none; width: 12px; height: 12px; box-sizing: border-box; border: var(--bw-2) solid var(--c, var(--brass)); }
+.map-row .tg[aria-pressed="true"] i, .map-list.legend i { background: var(--c, var(--brass)); }
+.map-list.legend .tg { cursor: default; color: var(--text-main); }
+.map-camp { --c: var(--map-camp); }  .map-base { --c: var(--map-base); }  .map-move { --c: var(--map-move); }  .map-shop { --c: var(--map-shop); }
+.map-crate { --c: var(--map-crate); }  .map-statue { --c: var(--map-statue); }  .map-other { --c: var(--map-other); }
+.map-row .n { margin-left: auto; display: flex; gap: var(--sp-8); font-size: var(--fs-sm); color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.map-row .a, table.ms .a { color: var(--tag-buff); }
+.map-row .r, table.ms .r { color: var(--tag-nerf); }
+/* every count ends at one edge: a row without kinds keeps the arrow's room */
+.map-list .map-row .op { flex: none; width: 24px; display: grid; place-items: center; }
+.map-row .op::after { content: ""; width: 10px; height: 10px; background: var(--text-dim);
+  -webkit-mask: var(--mask-more) center / 10px 10px no-repeat; mask: var(--mask-more) center / 10px 10px no-repeat; }
+.map-row .op[aria-expanded="true"]::after { transform: rotate(90deg); }
+.map-row .tg[data-group]:last-child, .map-row .tg[data-kind] { padding-right: var(--sp-24); }
+.map-none { margin: 0; padding: var(--sp-10) 0; font-size: var(--fs-sm); color: var(--text-dim); }
+
+/* the line between the old map and the new one: its handle is as wide as a finger, the line two pixels */
+.map-cut { position: absolute; top: 0; bottom: 0; width: 36px; transform: translateX(-50%); cursor: ew-resize; touch-action: none; }
+.map-cut::before { content: ""; position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: var(--brass); }
+.map-cut::after { content: ""; position: absolute; left: calc(50% - 12px); top: calc(50% - 16px); width: 24px; height: 32px;
+  background: var(--brass-deep); box-shadow: var(--ring-2) var(--brass); }
+.map-side { position: absolute; top: var(--sp-14); padding: var(--sp-8) var(--sp-12); background: var(--bg-panel); box-shadow: var(--ring-2) var(--line);
+  font: var(--fw-semi) var(--fs-sm)/1 var(--font-ui); color: var(--text-bright); white-space: nowrap; pointer-events: none; }
+.map-side.old { transform: translateX(calc(-100% - var(--sp-12))); }
+.map-side.new { transform: translateX(var(--sp-12)); }
+.map-side b { margin-right: var(--sp-4); }
+.map-side.old b { color: var(--tag-nerf); }
+.map-side.new b { color: var(--tag-buff); }
+
+.map-err { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-14); }
+/* the first picture can take seconds (measured 0.4 s, 3.5 s when its site was asked for the first time): an empty stage says why */
+.map-wait { position: absolute; top: 50%; right: 0; left: 0; margin: 0; text-align: center; color: var(--text-dim); pointer-events: none; }
+.map-err p, .map-fail p { margin: 0; }
+.map-fail { display: grid; justify-items: center; gap: var(--sp-14); padding: 60px 0; }
+.map-lost { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-10); margin-top: var(--sp-12); font-size: var(--fs-sm); color: var(--text-dim); }
+.map-panel .map-fold { display: none; }
+/* a phone: the panel is a sheet at the bottom, folded to its button; the map keeps the screen */
+@media (max-width: 760px) {
+  .map-panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 62%; padding-top: var(--sp-12); }
+  .map-panel .map-fold { display: flex; width: calc(100% - 2 * var(--sp-2)); margin: 0 var(--sp-2) var(--sp-12); }
+  .map-panel.shut .map-fold { margin-bottom: 0; }
+  .map-panel.shut > :not(.map-fold) { display: none; }
+  .map-side { padding: var(--sp-6) var(--sp-8); font-size: var(--fs-xs); }
+}
+
+/* ---- Map stats ---- */
+.ms-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--sp-10); }
+.ms-tile { padding: var(--sp-14); background: var(--bg-panel); box-shadow: inset var(--ring-2) var(--line); text-align: center; font-size: var(--fs-sm); color: var(--text-dim); }
+.ms-tile b { display: block; margin-bottom: var(--sp-6); font: var(--fs-2xl)/1 var(--font-px); color: var(--text-bright); }
+.ms-h { margin: var(--sp-24) 0 var(--sp-10); font-size: var(--fs-xl); }
+.ms-chart svg { display: block; width: 100%; }
+.ms-chart text { font: var(--fs-sm) var(--font-ui); fill: var(--text-dim); }
+.ms-chart text.nm { font-weight: var(--fw-semi); }
+.ms-chart path { fill: none; stroke-width: 2; }
+.ms-chart path.crate { stroke: var(--weapon); }  .ms-chart text.crate { fill: var(--weapon); }
+.ms-chart path.statue { stroke: var(--patina); }  .ms-chart text.statue { fill: var(--patina); }
+.ms-chart .gr { stroke: var(--grid); }
+.ms-chart .mp { stroke: var(--text-dimmer); stroke-dasharray: 3 3; }
+table.stats.ms td { padding: var(--sp-6) var(--sp-4); vertical-align: top; font-weight: var(--fw-semi); }
+table.stats.ms td.name { padding: var(--sp-6) var(--sp-10); color: var(--name); }
+table.stats.ms .d { display: block; font: var(--fw-medium) var(--fs-xs)/1.25 var(--font-ui); color: var(--text-dim); }

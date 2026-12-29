@@ -67,6 +67,7 @@ build_site.py          single entrypoint; builders/*.py write dist/ (not committ
   builders/history_view.py  an entity's history; its patch strip is builders/patch_strip.py, a band's groups
                           builders/history_groups.py (both re-exported)
 site/css/NN-*.css      the stylesheet in parts, joined in name order into dist/styles.css; colours only :root tokens
+site/map/NN-*.js       the Map section's own script, joined into dist/map.js, on map/*.html only (docs/pages.md, "Map")
 site/js/NN-*.js        the script in parts (one IIFE across them), joined into dist/scripts.js: sorting, cell
                           history tooltip, heatmap, filters, search
 icons/                 WebP/SVG from the game VPK (tools/extract_icons.py), keyed by entity id

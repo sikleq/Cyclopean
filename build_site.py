@@ -1,7 +1,7 @@
 """Cyclopean — the single site build entrypoint.
 
     python build_site.py              # build every page into dist/
-    python build_site.py patches      # only some steps (patches builds entities tables home forum)
+    python build_site.py patches      # only some steps (patches builds entities tables map home forum)
     python build_site.py --data       # refresh data/ from the tracker first (needs vendor/ clone)
 
 The site is built ONLY from data/ (committed JSON) + site/ + icons/, so CI can
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from builders import builds_pages, dev_posts_page, entities_pages, home_page, mechanics, patches_pages, tables_pages  # noqa: E402
+from builders import builds_pages, dev_posts_page, entities_pages, home_page, map_pages, mechanics, patches_pages, tables_pages  # noqa: E402
 from builders.common import DIST, ICONS, SITE, site_text  # noqa: E402
 
 STEPS = (
@@ -28,13 +28,14 @@ STEPS = (
     ('builds', builds_pages.build_all),
     ('entities', entities_pages.build_all),
     ('tables', tables_pages.build_all),
+    ('map', map_pages.build_all),
     ('home', home_page.build_all),
     ('forum', dev_posts_page.build_all),        # temporary: Valve developers' forum posts (owner 2026-12-20)
 )
 # page folders each step owns: emptied first, so a patch that no longer exists
 # (merged or renamed window) leaves no stale page behind
 STEP_DIRS = {'patches': ('patches',), 'builds': ('builds',), 'entities': ('heroes', 'items', 'units', 'game'),
-             'tables': ('tables',), 'forum': ('forum',)}
+             'tables': ('tables',), 'map': ('map',), 'forum': ('forum',)}
 
 
 def refresh_data(sync: bool) -> None:
@@ -65,15 +66,16 @@ def refresh_data(sync: bool) -> None:
 
 def copy_assets() -> None:
     DIST.mkdir(exist_ok=True)
-    css, js = site_text('styles.css'), site_text('scripts.js')        # site/css/*.css, site/js/*.js joined
+    css, js, map_js = (site_text(name) for name in ('styles.css', 'scripts.js', 'map.js'))        # site/css, site/js, site/map joined
     try:
         import rcssmin
         import rjsmin
-        css, js = rcssmin.cssmin(css), rjsmin.jsmin(js)
+        css, js, map_js = rcssmin.cssmin(css), rjsmin.jsmin(js), rjsmin.jsmin(map_js)
     except ImportError:
         pass
     (DIST / 'styles.css').write_text(css, encoding='utf-8')
     (DIST / 'scripts.js').write_text(js, encoding='utf-8')
+    (DIST / 'map.js').write_text(map_js, encoding='utf-8')
     sync_tree(SITE / 'fonts', DIST / 'fonts')
     for name in ('favicon.svg', 'logo.svg'):
         shutil.copyfile(SITE / name, DIST / name)

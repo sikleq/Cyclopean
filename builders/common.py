@@ -15,8 +15,8 @@ SITE = ROOT / 'site'
 ICONS = ROOT / 'icons'
 DIST = ROOT / 'dist'
 # the only sources of the site's styles and behaviour: their parts, joined in file-name order (NN-name) into
-# dist/styles.css and dist/scripts.js
-SITE_PARTS = {'styles.css': SITE / 'css', 'scripts.js': SITE / 'js'}
+# dist/styles.css, dist/scripts.js and dist/map.js (the Map section's own script, only on its pages)
+SITE_PARTS = {'styles.css': SITE / 'css', 'scripts.js': SITE / 'js', 'map.js': SITE / 'map'}
 
 
 def site_parts(name: str) -> list[Path]:
@@ -51,6 +51,8 @@ NAV = (
     ('units', 'Units', 'units/index.html'),
     # everything that is not one hero, item or unit: the Soul Urn, crates, souls, respawn (coverage audit 2026-10-05)
     ('game', 'Game', 'game/index.html'),
+    # the map from above and its objects, read from our map project's sites (owner 2026-12-29, builders/map_pages.py)
+    ('map', 'Map', 'map/index.html'),
 )
 # a temporary tab after the sections (owner 2026-12-20: Valve developers' forum posts, builders/dev_posts_page.py),
 # shown while its data file is there; to remove it, see that module's docstring
@@ -71,6 +73,7 @@ SECTION_TABS = {
               ('changes', 'Unit changes', 'units/changes.html')),
     'game': (('index', 'Game', 'game/index.html'), ('stats', 'Game rules', 'game/rules.html'),
              ('changes', 'Game changes', 'game/changes.html')),
+    'map': (('index', 'Map', 'map/index.html'), ('stats', 'Map stats', 'map/stats.html')),
 }
 
 
@@ -476,7 +479,7 @@ def slug(file: str, eid: str) -> str:
 @lru_cache(maxsize=1)
 def asset_version() -> str:
     h = hashlib.sha1()
-    for name in ('styles.css', 'scripts.js'):
+    for name in SITE_PARTS:
         h.update(site_source(name))
     return h.hexdigest()[:10]
 
@@ -500,12 +503,15 @@ def build_badge(rel: str) -> str:
 
 
 def page(title: str, body: str, rel: str = '', active: str = '', build: int | None = None,
-         description: str = '', wide: bool = False, fonts: tuple[str, ...] = (), cls: str = '') -> str:
+         description: str = '', wide: bool = False, fonts: tuple[str, ...] = (), cls: str = '',
+         scripts: tuple[str, ...] = (), body_cls: str = '') -> str:
     """`build`: no longer shown — every page's bar names the newest build in the data (`build_badge`); the stats tables
     still pass the build their data last changed in.
     `fonts`: more Google Fonts families for this page only (the shop's stand-ins), in the same request.
     `cls`: one more class on <main> — 'entity' gives a hero / item / unit page its one centred column (owner
     2026-10-04: the history sat pinned left under a full-width head).
+
+    `scripts`: more of our scripts for this page, after scripts.js (map.js); `body_cls`: a class on <body>.
 
     The site's fonts are its own files, preloaded, so a reload never shows another font first. `fonts`: families only this
     page has; their stylesheet does not block the first paint: media="print" until scripts.js switches it on (`fonts`),
@@ -515,6 +521,8 @@ def page(title: str, body: str, rel: str = '', active: str = '', build: int | No
         f'<a class="nav-tab{" active" if key == active else ""}" href="{rel}{href}">{label}</a>'
         for key, label, href in nav_tabs())
     ver = asset_version()
+    more_js = ''.join(f'{chr(10)}<script src="{rel}{s}?v={ver}"></script>' for s in scripts)
+    body_at = f' class="{body_cls}"' if body_cls else ''
     build_s = build_badge(rel)
     desc = f'<meta name="description" content="{esc(description)}">' if description else ''
     preload = '\n'.join(f'<link rel="preload" href="{rel}fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in FONT_FILES)
@@ -535,7 +543,7 @@ def page(title: str, body: str, rel: str = '', active: str = '', build: int | No
 {preload}
 {extra}<link rel="stylesheet" href="{rel}styles.css?v={ver}">
 </head>
-<body>
+<body{body_at}>
 <nav class="top-nav"><div class="nav-inner">
 <a class="nav-brand" href="{rel}index.html"><img class="logo" src="{rel}logo.svg" width="40" height="32" alt=""><span class="nav-brand-text">Cyclopean</span></a>
 <div class="nav-tabs">{tabs}</div>
@@ -544,7 +552,7 @@ def page(title: str, body: str, rel: str = '', active: str = '', build: int | No
 <main class="{main_cls}">
 {body}
 </main>
-<script src="{rel}scripts.js?v={ver}"></script>
+<script src="{rel}scripts.js?v={ver}"></script>{more_js}
 </body>
 </html>
 '''

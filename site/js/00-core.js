@@ -4,9 +4,15 @@
 (function () {
   'use strict';
 
+  var modules = {};
   function safe(name, fn) {
+    modules[name] = fn;
     try { fn(); } catch (e) { console.error('[cyclopean] ' + name + ' failed', e); }
   }
+  /* a page whose only tables come after it loaded (site/map/04-stats.js) says so once: they sort and fit like the rest */
+  document.addEventListener('tables-added', function () {
+    ['table-sort', 'table-fit', 'table-fade'].forEach(function (name) { safe(name, modules[name]); });
+  }, { once: true });
 
   /* a unit family's member page points to the family's page, keeping the #p-<patch> anchor */
   var redirect = document.body && document.body.getAttribute('data-redirect');

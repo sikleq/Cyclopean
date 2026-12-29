@@ -57,6 +57,10 @@
   --vitality: #a5ce3c;        /* the shop's Vitality column (the game's fortitude green) */
   --gold: #e3b955;            /* a named update's title (City Never Sleeps) */
 
+  /* the map's objects, in the colours its blueprint pictures draw them (builders/map_pages.py) */
+  --map-camp: #ff5c5c;  --map-base: #c8f53c;  --map-move: #3ddcff;  --map-shop: #46e0a8;
+  --map-crate: #ff9124;  --map-statue: #ffe000;  --map-other: #e0d8c6;
+
   /* translucent helpers (derived from tokens above) */
   --shadow: rgba(0, 0, 0, 0.55);
   --patina-14: rgba(95, 196, 164, 0.14);

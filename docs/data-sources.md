@@ -179,3 +179,17 @@ buckets, bot difficulty, HUD button hints, spline tangents, recoil seeds.
 
 - `docs/reference/hero-stats-sheet.md` — the original Google Sheet columns and the file fields behind them.
 - `data/reference/stat_icons.json` — CSS class → stat icon path in the VPK.
+
+## The map (read by the page, not by the build)
+
+Our map project publishes on three GitHub Pages sites; any page may read them (`Access-Control-Allow-Origin: *`).
+
+| What | Address under `https://sikleq.github.io/` |
+|---|---|
+| Versions, counts, changes | `Brownstone/versions.json` |
+| Places of the objects, in game units | `Brownstone/versions/<id>/objects.json` |
+| The whole map, 4096 px | `Brownstone/versions/<id>/<layer>_even.webp`, `Brownstone-zoom/whole/<id>/<layer>_game.webp` |
+| Tiles, 512 px, and which version holds each | `Brownstone-zoom/<layer>_even` and `_plan`, `Brownstone-light/<layer>_game` + `.json` |
+
+`<layer>` is under, street or roofs; `<id>` the day, a day's second map `<day>-2`. The pictures show x and y from -10752 to
+10752 units. `python tools/check_map_data.py` (by hand) holds every version to what the page reads: 137 of 137 on 2026-12-29.

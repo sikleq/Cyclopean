@@ -10,6 +10,8 @@
   --side-now: 236px;          /* the columns beside a hero's history: the numbers now, the filter */
   --side-filter: 240px;
   --col-w: 1200px;            /* the widest a history in the middle of the window gets */
+  --map-panel-w: 312px;       /* the map's panel, a row of its list */
+  --map-row: 30px;
   --now-v: 60px;              /* the numbers' column in "Now" */
 
   /* spacing: every padding / margin / gap of 1-39px is one of these (a negative margin: calc(-1 * var(--sp-N))). The

@@ -55,19 +55,20 @@ def site_js() -> str:
 
 
 def site_files() -> list[Path]:
-    """Every part file of the site's stylesheet and script (site/css, site/js)."""
-    return site_parts('styles.css') + site_parts('scripts.js')
+    """Every part file of the site's stylesheet and scripts (site/css, site/js, site/map)."""
+    return site_parts('styles.css') + js_files()
 
 
 def js_files() -> list[Path]:
-    """The part files of the site's script (site/js)."""
-    return site_parts('scripts.js')
+    """The part files of the site's scripts (site/js; site/map, the Map section's own)."""
+    return site_parts('scripts.js') + site_parts('map.js')
 
 
 def write_site_assets(folder: Path) -> None:
-    """styles.css and scripts.js into `folder`, as a built site has them (unminified)."""
+    """styles.css, scripts.js and map.js into `folder`, as a built site has them (unminified)."""
     (folder / 'styles.css').write_bytes(site_source('styles.css'))
     (folder / 'scripts.js').write_bytes(site_source('scripts.js'))
+    (folder / 'map.js').write_bytes(site_source('map.js'))
     shutil.copytree(ROOT / 'site' / 'fonts', folder / 'fonts', dirs_exist_ok=True)
 
 

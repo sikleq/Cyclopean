@@ -55,7 +55,7 @@ def test_every_name_used_is_declared():
     """A misspelt var() is silently nothing. Names a page sets itself (--hero, --st, --n-all) are declared in a builder,
     a script or on the element's own rule."""
     css = ''.join(_plain(p.read_text(encoding='utf-8')) for p in TOKENS + RULES)
-    code = ''.join(p.read_text(encoding='utf-8') for p in [*(ROOT / 'builders').glob('*.py'), *site_parts('scripts.js')])
+    code = ''.join(p.read_text(encoding='utf-8') for p in [*(ROOT / 'builders').glob('*.py'), *site_parts('scripts.js'), *site_parts('map.js')])
     declared = set(re.findall(r'(?<![\w-])(--[\w-]+)\s*:', css + code)) | set(re.findall(r"setProperty\('(--[\w-]+)'", code))
     assert set(re.findall(r'var\((--[\w-]+)\)', css)) - declared == set()
 

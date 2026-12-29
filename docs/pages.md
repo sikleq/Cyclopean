@@ -19,6 +19,40 @@ channel, or of a thread in it, is one row whose title opens the day's first mess
 The places list has the groups Forum and Discord, each can be chosen whole (`src:forum`, `src:discord`). Under the bar
 one line credits the archive.
 
+## Map (`builders/map_pages.py` → `map/index.html`, `map/stats.html`; `site/map/*.js` → `dist/map.js`)
+
+Who comes: a player who wants to see the map from above, find what stands on it and see what Valve changed (owner 2026-12-29,
+by the working mock-up). The map itself is the page; everything else is one panel on it.
+
+**The pages read their data when they open** (`docs/data-sources.md`, "The map"), the one exception to "pages are built from
+`data/`": a new map shows without a build here, and a fault there cannot break this build. The Python builds two shells.
+`dist/map.js` is asked for by these two pages only (`common.page(scripts=)`), after scripts.js.
+
+- **Map** fills the window under the bars (`body.map-page`, a column as high as the window). The panel: layer (Underground /
+  Streets / Roofs), look (Picture / Blueprint), Light from the game's own to even, Objects / Changes, the version (‹ list ›),
+  in Changes also "Compared with": the version before by default, any older one by choice (71 of 137 maps moved no object).
+- **Objects**: six groups in the blueprint's own colours (`--map-*`), each unfolds into its kinds; camps and buildings are on
+  at first. An object on another layer (by its height) is drawn faint. The blueprint pictures have their marks drawn, so there
+  the list only names the colours. "All camps" (a sum), zipline lanes (a line, not a place) and creatures are not listed.
+- **Changes**: one line to drag; left of it the old map with red frames where something stood and is gone, right the new one
+  with green frames where something came. A kind's row says "8 added", "1 removed", "28 moved"; pressing it hides its frames.
+  The rule (`01-data.js` `change`): a new place takes the nearest old one still free, within a metre it is the same object; as
+  many as went and came moved.
+- **Pictures** (`02-view.js` `Pictures`): each is held no larger than it is seen, the oldest go first past 480 MB (160 MB on a
+  phone). The whole picture first, tiles of 512 px once it would be drawn larger than its 4096 px.
+- **The address** keeps the view after `#`: layer, look, mode, now, old, light, on, at (x, y, units across the shorter side, so
+  a link shows the same place in any window). What is as at first is left out; what is not known is ignored.
+- **Loading**: "Loading the map" stands on the empty stage until the first picture. Cold, about 2 MB: 0.4 s here on 2026-12-29, 3.5 s
+  when the pictures' site was asked for the first time.
+- **A file that does not come**: no versions = "The map did not load." with Try again; places or pictures = a line in the panel
+  with Try again. Nothing is asked for again by itself.
+- A phone (≤ 760px): the panel is a sheet at the bottom, folded to its button.
+- There is no 3D view: its files are not published; that needs the owner's word.
+
+**Map stats**: six numbers, crates and statues over time (a dashed line where a new map came in), a table of 28 kinds. A row is
+a map whose objects changed, together with the later ones that left them alone ("6905–6909"). The table comes after the page
+loaded, so it says `tables-added` once and `site/js` sorts and fits it like the others (`00-core.js`).
+
 ## Patch pages: written notes (`builders/written_notes.py`)
 
 An update with notes and changes they left out has the tab "Hidden changes N" (eye on the tab,
