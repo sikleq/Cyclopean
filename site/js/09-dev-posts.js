@@ -27,7 +27,7 @@
           row.querySelectorAll('.dv-reply').forEach(function (r) {
             var hay = title + ' ' + r.textContent.toLowerCase();
             var hit = (!fix || r.getAttribute('data-x') === fix) && (!a || r.getAttribute('data-a') === a) &&
-              (!f || r.getAttribute('data-f') === f) &&
+              (!f || r.getAttribute('data-f') === f || 'src:' + r.getAttribute('data-s') === f) &&
               (!terms.length || terms.some(function (t) { return hay.indexOf(t) >= 0; }));
             r.classList.toggle('hidden-el', !hit);
             if (hit) shown++;

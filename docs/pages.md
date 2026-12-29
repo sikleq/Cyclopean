@@ -14,6 +14,10 @@ board lists; a post that does not match hides, then a thread with no post, then 
 follow (scripts.js 09-dev-posts.js, its own IIFE after the site's one); nothing found shows "No posts match". The tab
 sits last in the bar (`common.TEMP_NAV`) while `data/dev_posts.json` exists; the module's docstring lists what to
 remove to take it away.
+Discord (owner 2026-12-29, `data/discord_posts.json`): the messages stand among the posts in the same rows; a day of a
+channel, or of a thread in it, is one row whose title opens the day's first message, "message ↗" opens each on Discord.
+The places list has the groups Forum and Discord, each can be chosen whole (`src:forum`, `src:discord`). Under the bar
+one line credits the archive.
 
 ## Patch pages: written notes (`builders/written_notes.py`)
 

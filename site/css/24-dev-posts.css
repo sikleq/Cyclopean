@@ -2,6 +2,7 @@
 .dv-bar { display: flex; flex-wrap: wrap; gap: var(--sp-8); align-items: center; }
 .dv-seg { display: inline-flex; gap: var(--sp-2); }
 .dv-count { color: var(--text-dim); font-size: var(--fs-sm); margin-left: auto; }
+.dv-credit { margin: var(--sp-6) 0; color: var(--text-dim); font-size: var(--fs-sm); }
 .dv-fix {
   --c: var(--text-dim);
   display: inline-block; font: var(--fw-semi) var(--fs-xs) var(--font-ui); text-transform: uppercase; letter-spacing: .04em;
