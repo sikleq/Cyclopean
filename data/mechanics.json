@@ -1,6 +1,4 @@
-{"build":"6965",
-"facts":{
-"ability_casting F1":["ok","efbda66a76d7"],
+{"build":"6965","facts":{"ability_casting F1":["ok","efbda66a76d7"],
 "ability_casting F10":["ok","db2c38d201db"],
 "ability_casting F11":["ok","5dd741c575e9"],
 "ability_casting F12":["ok","4b3ba6bed425"],
@@ -2924,5 +2922,4 @@
 "ziplines_teleporters F6":["ok","db822e69b3d6"],
 "ziplines_teleporters F7":["ok","8577e8254e0a"],
 "ziplines_teleporters F8":["ok","ec011f834abe"],
-"ziplines_teleporters F9":["ok","8301b24e9c51"]
-}}
+"ziplines_teleporters F9":["ok","8301b24e9c51"]}}
