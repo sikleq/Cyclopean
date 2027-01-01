@@ -1,5 +1,60 @@
 [
 {
+"id": "1588407481334366219",
+"channel": "deadlock-chat",
+"channel_id": "1231286447131328544",
+"topic": "",
+"href": "https://discord.com/channels/1231286446472691825/1231286447131328544/1588407481334366219",
+"author": "Yoshi",
+"date": "2026-12-31T20:04:14-0800",
+"text": "Will require a client update coming shortly",
+"fix": ""
+},
+{
+"id": "1588369985036878014",
+"channel": "announcements",
+"channel_id": "1231311070786752579",
+"topic": "",
+"href": "https://discord.com/channels/1231286446472691825/1231311070786752579/1588369985036878014",
+"author": "Yoshi",
+"date": "2026-12-31T17:35:14-0800",
+"text": "There will be fireworks again this year at midnight NYC time (<t:1798779600:F>, <t:1798779600:R>), visible from the hideout and in-game. Happy New Year!",
+"fix": ""
+},
+{
+"id": "1588162716172951715",
+"channel": "announcements",
+"channel_id": "1231311070786752579",
+"topic": "",
+"href": "https://discord.com/channels/1231286446472691825/1231311070786752579/1588162716172951715",
+"author": "Yoshi",
+"date": "2026-12-31T03:51:38-0800",
+"text": "Fix is almost here",
+"fix": ""
+},
+{
+"id": "1588158408199241829",
+"channel": "announcements",
+"channel_id": "1231311070786752579",
+"topic": "",
+"href": "https://discord.com/channels/1231286446472691825/1231311070786752579/1588158408199241829",
+"author": "Yoshi",
+"date": "2026-12-31T03:34:31-0800",
+"text": "We are looking into the server outage",
+"fix": ""
+},
+{
+"id": "1588158044817063998",
+"channel": "deadlock-chat",
+"channel_id": "1231286447131328544",
+"topic": "",
+"href": "https://discord.com/channels/1231286446472691825/1231286447131328544/1588158044817063998",
+"author": "Yoshi",
+"date": "2026-12-31T03:33:04-0800",
+"text": "Looking into the server outage",
+"fix": ""
+},
+{
 "id": "1586013841395945573",
 "channel": "deadlock-chat",
 "channel_id": "1231286447131328544",
