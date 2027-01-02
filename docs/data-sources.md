@@ -53,7 +53,8 @@
   by hand: `tools/fetch_discord_archive.py` keeps a local copy of The Deadlock Observatory's public archive
   (`vendor/discord_devs.json`, not in git; one page every two seconds, a later run asks only for the new), then
   `tools/import_discord_posts.py` writes the site's file without chatter (`says_something`: eight words or more, or a
-  word of the game or a number). The page credits the archive; its author may ask to stop: delete the file.
+  word of the game or a number); a time mark of Discord (`<t:…>`) becomes a date in UTC.
+  The page credits the archive; its author may ask to stop: delete the file.
 - Seasonal events: `game/citadel/pak01_dir/events/events.vdata` → `data/events.json` (`pipeline/events.py`): start,
   Valve's test start, end, must be owned. The event's reward list (`events/halloween_2026.vdata_inc`) is not dumped by
   the tracker.

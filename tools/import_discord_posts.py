@@ -29,6 +29,7 @@ SHOW_NEW = 30
 LONG = 8                                                # words: such a message reads without the question before it
 
 MARKUP = re.compile(r'<(a?):(\w+):\d+>|<[@#][!&]?\d+>|@everyone|@here')
+STAMP = re.compile(r',?\s*<t:(\d+)(?::[a-zA-Z])?>')     # Discord shows it as a time in the reader's zone
 URL = re.compile(r'https?://\S+')
 SURELY = re.compile(r'\b10+%')
 GAME = re.compile(
@@ -39,9 +40,22 @@ GAME = re.compile(
     r'|shop|brawl|replays?|steam|fps|performance|animations?|models?|sounds?|voice)\b|\d', re.I)
 
 
+def times(text: str) -> str:
+    """Discord's time marks as dates in UTC; the same moment again ("in 3 hours" after the date) is left out."""
+    seen: set[str] = set()
+
+    def date(m: re.Match) -> str:
+        if m[1] in seen:
+            return ''
+        seen.add(m[1])
+        before = m[0][:m[0].index('<')]
+        return before + datetime.fromtimestamp(int(m[1]), timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+    return STAMP.sub(date, text)
+
+
 def plain(text: str) -> str:
     """The words of a message: no Discord markup, custom emoji as their names' absence, spaces collapsed."""
-    return ' '.join(MARKUP.sub(' ', text or '').split())
+    return ' '.join(MARKUP.sub(' ', times(text or '')).split())
 
 
 def says_something(text: str) -> bool:

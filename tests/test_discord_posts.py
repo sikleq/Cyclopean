@@ -83,6 +83,15 @@ def test_a_message_keeps_its_link_and_valves_time_and_loses_the_markup():
                    'text': 'Fixed in the next build', 'fix': 'fixed'}
 
 
+@pytest.mark.parametrize('text, shown', [
+    ('at midnight NYC time (<t:1798779600:F>, <t:1798779600:R>), visible',
+     'at midnight NYC time (2027-01-01 05:00 UTC), visible'),
+    ('coming today at <t:1769464800:t>!', 'coming today at 2026-01-26 22:00 UTC!'),
+    ('from <t:1769464800> to <t:1798779600:R>', 'from 2026-01-26 22:00 UTC to 2027-01-01 05:00 UTC')])
+def test_discords_time_marks_are_shown_as_dates(text, shown):
+    assert importer.plain(text) == shown
+
+
 @pytest.mark.parametrize('bad', [{'url': 'https://evil.example/x'}, {'name': ''}, {'time': None}])
 def test_a_broken_message_stops_the_import(bad):
     with pytest.raises(ValueError):
@@ -98,6 +107,7 @@ def test_the_committed_file_is_in_the_sites_shape():
     rows = json.loads((ROOT / 'data' / 'discord_posts.json').read_text(encoding='utf-8'))
     assert len(rows) >= 500 and len({r['id'] for r in rows}) == len(rows)
     assert all(set(r) == set(importer.FIELDS) and importer.LINK.fullmatch(r['href']) for r in rows)
+    assert not [r['id'] for r in rows if '<t:' in r['text'] + r['topic']]
 
 
 # ---------- the page ----------
