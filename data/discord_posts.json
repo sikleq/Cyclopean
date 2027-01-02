@@ -1,5 +1,16 @@
 [
 {
+"id": "1588702299167920209",
+"channel": "deadlock-chat",
+"channel_id": "1231286447131328544",
+"topic": "",
+"href": "https://discord.com/channels/1231286446472691825/1231286447131328544/1588702299167920209",
+"author": "Yoshi",
+"date": "2027-01-01T15:35:44-0800",
+"text": "Minor client update to make it so you no longer spawn infront of the train in the hideout",
+"fix": ""
+},
+{
 "id": "1588407481334366219",
 "channel": "deadlock-chat",
 "channel_id": "1231286447131328544",
